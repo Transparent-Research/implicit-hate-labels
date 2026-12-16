@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "implicit-hate-labels"
+version = "0.0.1"
+description = "Rater disagreement, LLM labeling and robustness experiments on implicit hate speech."
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = [
+    "torch>=2.9",
+    "transformers>=4.48",  # ModernBERT
+    "datasets>=3.0",
+    "numpy",
+    "pandas",
+    "pyarrow",
+    "scikit-learn",
+    "scipy",
+    "matplotlib",
+]
+
+[project.optional-dependencies]
+llm = ["anthropic>=0.40"]  # experiment 2 labeling
+
+[dependency-groups]
+dev = ["pytest"]  # uv installs this group by default
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# torch comes from PyTorch's CUDA 13.0 index on Linux (x86_64 and aarch64, which covers the GB10)
+# and from PyPI elsewhere (macOS gets the MPS build). A Linux machine with no GPU still runs:
+# ihl.device falls back to CPU.
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu130", marker = "sys_platform == 'linux'" }]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

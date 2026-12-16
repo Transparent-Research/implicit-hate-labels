@@ -1,0 +1,12 @@
+# Data never enters the repository: Latent Hatred is survey-gated, and no post text or
+# generated text is published (see README, "Data rules").
+data/
+outputs/
+*.parquet
+*.jsonl
+*.csv
+.env
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
