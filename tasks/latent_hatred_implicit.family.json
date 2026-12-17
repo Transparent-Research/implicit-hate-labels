@@ -88,7 +88,11 @@
         "id": "non_protected_targets",
         "question": "Attacks on political groups (antifa, liberals, Democrats) or on individuals",
         "proposal": "not hate under the protected-characteristic definition; record target type",
-        "status": "decided in v1 prompt, confirm"
+        "status": "reopened",
+        "note": "Jesse (2026-12-17) read a post endorsing derision of 'SJWs' as hate: sympathy with those who deride a group, like victim blaming. Candidate resolution: label edges with target type and let the hate definition be a query over them, so this choice changes without relabeling.",
+        "evidence": [
+          "check_opus_v2 review, opus-not/crowd-implicit set"
+        ]
       },
       {
         "id": "counter_speech",
@@ -107,6 +111,15 @@
           "check_opus_v2: Opus reasoned about 'white nationalist circles' on headlines yet chose insufficient_context without the source"
         ],
         "expected_effect": "more hate labels on ambiguous shares and headlines; fewer insufficient_context"
+      },
+      {
+        "id": "reviewer_context",
+        "question": "What does a human reviewer need to judge a post?",
+        "rule": "the labeler supplies context notes before the reviewer labels: slang and coded terms explained, referents (people, groups, events), and its guess at speaker and audience; no verdict in that stage",
+        "status": "proposed",
+        "evidence": [
+          "Jesse could not judge a post without knowing what 'SJW' means"
+        ]
       }
     ]
   },
