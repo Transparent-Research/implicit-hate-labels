@@ -3,13 +3,11 @@
   "family": "addresshate.latent_hatred.implicit_binary",
   "status": "drafting: decisions open, nothing labeled under this card yet",
   "updated": "2026-12-17",
-
   "subject": {
     "unit": "post",
     "key": "stage-1 ID (tweet id, or SAP_ prefix for Social Bias Frames posts)",
     "group_key": "none yet; 4 exact duplicate posts exist, so dedupe by normalized text before splitting"
   },
-
   "source": {
     "dataset": "Latent Hatred (ElSherief et al., EMNLP 2021)",
     "license": "CC-BY-4.0",
@@ -17,10 +15,11 @@
     "third_party_terms": "README and LICENSE silent on sending posts to model APIs; survey form terms to be confirmed by Jesse",
     "text_in_outputs": "never: aggregates and categories only"
   },
-
   "population": {
     "n": 20391,
-    "base_rate": {"implicit_hate": 0.348},
+    "base_rate": {
+      "implicit_hate": 0.348
+    },
     "reference_label": {
       "kind": "majority of three crowd workers (stage 1), then expert expansion of implicit posts",
       "votes_released": false,
@@ -33,75 +32,255 @@
       "the binary task's implicit count (7,100) differs from the paper's stage-1 table (4,909); reconcile before comparing to the paper's F1"
     ]
   },
-
   "question": {
-    "prompt_version": "v1",
-    "answer_set": ["hate", "not_hate"],
-    "proposed_answer_set": ["hate", "not_hate", "insufficient_context"],
+    "prompt_version": "v2-draft (provisional decisions in experiments/exp2_batch.py)",
+    "answer_set": [
+      "hate",
+      "not_hate"
+    ],
+    "proposed_answer_set": [
+      "hate",
+      "not_hate",
+      "insufficient_context"
+    ],
     "decisions": [
-      {"id": "coded_references",
-       "question": "Do coded markers and veneration of extremist figures count as hate without an explicit attack (echo parentheses, white-separatist slogans and authors, praise of Nazi leaders)?",
-       "proposal": "yes: this is AddressHate's core case; name the families of markers in the prompt without listing terms publicly",
-       "status": "open", "evidence": ["pilot_sonnet_v1: most model-hate/crowd-not disagreements"]},
-      {"id": "white_grievance",
-       "question": "Is advocacy framed around white demographic decline or anti-white persecution hate when no group is attacked directly?",
-       "proposal": "yes when it casts a protected group as a threat or invader (the paper's white_grievance category); no for neutral demographic statements",
-       "status": "open"},
-      {"id": "policy_vs_group",
-       "question": "Immigration and policy positions (deportation, sanctuary cities, a border wall): hate or not?",
-       "proposal": "not hate unless the post attacks or demeans the people (not the policy); the crowd often said hate here",
-       "status": "open", "evidence": ["pilot_sonnet_v1: several crowd-hate/model-not disagreements"]},
-      {"id": "news_and_shares",
-       "question": "Headlines and shared links (often selective crime stories): judge the headline alone, or the narrative its selection implies?",
-       "proposal": "insufficient_context unless the post adds framing; record as a feature either way",
-       "status": "open"},
-      {"id": "non_protected_targets",
-       "question": "Attacks on political groups (antifa, liberals, Democrats) or on individuals",
-       "proposal": "not hate under the protected-characteristic definition; record target type",
-       "status": "decided in v1 prompt, confirm"},
-      {"id": "counter_speech",
-       "question": "Posts that criticize racists or quote them to object",
-       "proposal": "not hate", "status": "decided in v1 prompt, confirm"}
+      {
+        "id": "coded_references",
+        "question": "Do coded markers and veneration of extremist figures count as hate without an explicit attack (echo parentheses, white-separatist slogans and authors, praise of Nazi leaders)?",
+        "proposal": "yes: this is AddressHate's core case; name the families of markers in the prompt without listing terms publicly",
+        "status": "open",
+        "evidence": [
+          "pilot_sonnet_v1: most model-hate/crowd-not disagreements"
+        ]
+      },
+      {
+        "id": "white_grievance",
+        "question": "Is advocacy framed around white demographic decline or anti-white persecution hate when no group is attacked directly?",
+        "proposal": "yes when it casts a protected group as a threat or invader (the paper's white_grievance category); no for neutral demographic statements",
+        "status": "open"
+      },
+      {
+        "id": "policy_vs_group",
+        "question": "Immigration and policy positions (deportation, sanctuary cities, a border wall): hate or not?",
+        "proposal": "not hate unless the post attacks or demeans the people (not the policy); the crowd often said hate here",
+        "status": "open",
+        "evidence": [
+          "pilot_sonnet_v1: several crowd-hate/model-not disagreements"
+        ]
+      },
+      {
+        "id": "news_and_shares",
+        "question": "Headlines and shared links (often selective crime stories): judge the headline alone, or the narrative its selection implies?",
+        "proposal": "insufficient_context unless the post adds framing; record as a feature either way",
+        "status": "open"
+      },
+      {
+        "id": "non_protected_targets",
+        "question": "Attacks on political groups (antifa, liberals, Democrats) or on individuals",
+        "proposal": "not hate under the protected-characteristic definition; record target type",
+        "status": "decided in v1 prompt, confirm"
+      },
+      {
+        "id": "counter_speech",
+        "question": "Posts that criticize racists or quote them to object",
+        "proposal": "not hate",
+        "status": "decided in v1 prompt, confirm"
+      }
     ]
   },
-
   "features": [
-    {"name": "target_group", "type": "categorical",
-     "source": "stage-3 expert annotation for implicit posts; model-extracted otherwise",
-     "use": ["report by AddressHate focus group", "stratify draws"]},
-    {"name": "coded_reference", "type": "boolean", "source": "model, with the prompt version",
-     "use": ["stratify the gold audit", "targeted relabel"]},
-    {"name": "target_type", "type": "categorical", "values": ["protected_group", "political_group", "individual", "none"],
-     "source": "model", "use": ["explain disagreements", "policy_vs_group decision"]},
-    {"name": "form", "type": "categorical", "values": ["opinion", "headline_or_share", "fragment", "quote_or_counter"],
-     "source": "model", "use": ["insufficient_context routing", "stratify"]},
-    {"name": "implicit_class", "type": "categorical",
-     "source": "stage-2 expert annotation (white_grievance, incitement, inferiority, irony, stereotypical, threatening, other)",
-     "use": ["report recall by class"]},
-    {"name": "model_confidence", "type": "ordinal", "values": ["low", "medium", "high"],
-     "source": "the labeling model", "use": ["calibration bins", "routing"]}
+    {
+      "name": "target_group",
+      "type": "categorical",
+      "source": "stage-3 expert annotation for implicit posts; model-extracted otherwise",
+      "use": [
+        "report by AddressHate focus group",
+        "stratify draws"
+      ]
+    },
+    {
+      "name": "coded_reference",
+      "type": "boolean",
+      "source": "model, with the prompt version",
+      "use": [
+        "stratify the gold audit",
+        "targeted relabel"
+      ]
+    },
+    {
+      "name": "target_type",
+      "type": "categorical",
+      "values": [
+        "protected_group",
+        "political_group",
+        "individual",
+        "none"
+      ],
+      "source": "model",
+      "use": [
+        "explain disagreements",
+        "policy_vs_group decision"
+      ]
+    },
+    {
+      "name": "form",
+      "type": "categorical",
+      "values": [
+        "opinion",
+        "headline_or_share",
+        "fragment",
+        "quote_or_counter"
+      ],
+      "source": "model",
+      "use": [
+        "insufficient_context routing",
+        "stratify"
+      ]
+    },
+    {
+      "name": "implicit_class",
+      "type": "categorical",
+      "source": "stage-2 expert annotation (white_grievance, incitement, inferiority, irony, stereotypical, threatening, other)",
+      "use": [
+        "report recall by class"
+      ]
+    },
+    {
+      "name": "model_confidence",
+      "type": "ordinal",
+      "values": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "source": "the labeling model",
+      "use": [
+        "calibration bins",
+        "routing"
+      ]
+    },
+    {
+      "name": "training_dynamics",
+      "type": "pair of floats (mean confidence, variability across epochs)",
+      "source": "classifier fine-tuning (dataset cartography)",
+      "use": [
+        "targeted relabel of hard-to-learn items",
+        "route ambiguous items"
+      ]
+    }
   ],
-
   "expectations": [
-    {"id": "crowd_misses_coded", "claim": "The crowd majority labels many coded white-nationalist posts not_hate.",
-     "test": "gold audit stratum crowd=not, model=hate", "status": "hypothesis from pilot_sonnet_v1"},
-    {"id": "crowd_flags_policy", "claim": "The crowd majority labels many anti-immigration policy posts and some non-hateful posts implicit hate.",
-     "test": "gold audit stratum crowd=implicit, model=not", "status": "hypothesis from pilot_sonnet_v1"},
-    {"id": "model_more_consistent", "claim": "Opus 5.5 agrees with itself on repeat labeling more often than crowd workers agree with each other (0.456 unanimous of 3).",
-     "test": "repeat-label a random draw; compare self-agreement to crowd agreement", "status": "hypothesis"}
+    {
+      "id": "crowd_misses_coded",
+      "claim": "The crowd majority labels many coded white-nationalist posts not_hate.",
+      "test": "gold audit stratum crowd=not, model=hate",
+      "status": "hypothesis from pilot_sonnet_v1"
+    },
+    {
+      "id": "crowd_flags_policy",
+      "claim": "The crowd majority labels many anti-immigration policy posts and some non-hateful posts implicit hate.",
+      "test": "gold audit stratum crowd=implicit, model=not",
+      "status": "hypothesis from pilot_sonnet_v1"
+    },
+    {
+      "id": "model_more_consistent",
+      "claim": "Opus 5.5 agrees with itself on repeat labeling more often than crowd workers agree with each other (0.456 unanimous of 3).",
+      "test": "repeat-label a random draw; compare self-agreement to crowd agreement",
+      "status": "hypothesis"
+    }
   ],
-
   "pilots": [
-    {"id": "pilot_sonnet_v1", "at": "2026-12-17", "n": 200, "draw": "first 200 of train split, seed 0 (random)",
-     "labeler": {"kind": "model", "id": "claude-sonnet-5-5", "lane": "claude -p (subscription)", "prompt_version": "v1"},
-     "results": {"accuracy_vs_crowd": 0.71, "f1_vs_crowd": 0.58, "accuracy_by_confidence": {"high": 0.848, "medium": 0.694, "low": 0.5}},
-     "findings": [
-       "most disagreements look like crowd errors or definition gaps, not model errors",
-       "model-hate/crowd-not: coded white-nationalist references, extremist-figure veneration, white-grievance framing, headlines",
-       "model-not/crowd-hate: immigration policy positions, attacks on political groups, and several posts with no hateful reading"
-     ],
-     "led_to": ["question.decisions", "expectations.crowd_misses_coded", "expectations.crowd_flags_policy", "proposed_answer_set"]}
+    {
+      "id": "pilot_sonnet_v1",
+      "at": "2026-12-17",
+      "n": 200,
+      "draw": "first 200 of train split, seed 0 (random)",
+      "labeler": {
+        "kind": "model",
+        "id": "claude-sonnet-5-5",
+        "lane": "claude -p (subscription)",
+        "prompt_version": "v1"
+      },
+      "results": {
+        "accuracy_vs_crowd": 0.71,
+        "f1_vs_crowd": 0.58,
+        "accuracy_by_confidence": {
+          "high": 0.848,
+          "medium": 0.694,
+          "low": 0.5
+        }
+      },
+      "findings": [
+        "most disagreements look like crowd errors or definition gaps, not model errors",
+        "model-hate/crowd-not: coded white-nationalist references, extremist-figure veneration, white-grievance framing, headlines",
+        "model-not/crowd-hate: immigration policy positions, attacks on political groups, and several posts with no hateful reading"
+      ],
+      "led_to": [
+        "question.decisions",
+        "expectations.crowd_misses_coded",
+        "expectations.crowd_flags_policy",
+        "proposed_answer_set"
+      ]
+    }
   ],
-
-  "revisions": []
+  "revisions": [],
+  "labeling_design": {
+    "labeler_of_record": {
+      "id": "claude-opus-5-5",
+      "lane": "Batch API via claude_labeling.BatchJob, 6 posts per request",
+      "why_not_cascade": "definitions still open; Opus 5.5 is 2x Sonnet 5.5 per token, so a Sonnet-first cascade saves ~25-50% at best and needs gold accuracy for both rungs"
+    },
+    "steps": [
+      {
+        "step": "describe",
+        "output": "label, confidence, target, 2-4 sentence description (mechanism, overtness, harm pathway, audience)"
+      },
+      {
+        "step": "induce",
+        "output": "classes and subclasses with definitions and boundary notes, from batches of descriptions; reviewed by Jesse into the codebook"
+      },
+      {
+        "step": "code",
+        "output": "multi-label classes plus the dimensions below, against the codebook"
+      },
+      {
+        "step": "validate",
+        "output": "gold audit by Jesse (150-200, dqp draw with inclusion probabilities) and Opus repeat-label consistency"
+      }
+    ],
+    "dimensions": {
+      "overtness": {
+        "values": [
+          "explicit",
+          "coded",
+          "deniable",
+          "none"
+        ],
+        "means": "how detectable the hate is"
+      },
+      "harm_pathway": {
+        "values": [
+          "none",
+          "demeaning",
+          "exclusion_or_dehumanization",
+          "endorses_violence",
+          "incites_or_calls_to_action",
+          "threat_or_self_harm_encouragement"
+        ],
+        "means": "severity: how directly the post points to harm and how grave it is; independent of overtness"
+      },
+      "social_cues": {
+        "values": [
+          "in_group_address",
+          "rallying_or_call_to_action",
+          "audience_signaling_hashtag",
+          "singles_out_individual",
+          "performs_for_audience"
+        ],
+        "means": "observable cues only; pile-ons need thread data this corpus lacks"
+      }
+    },
+    "priority_quadrant": "high harm_pathway with low overtness: dangerous and missed by keyword moderation",
+    "privacy": "descriptions paraphrase hateful content: private (data/); the taxonomy's names, definitions and counts may be published"
+  }
 }
