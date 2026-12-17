@@ -1,0 +1,35 @@
+{
+ "campaign": "check_opus_v2",
+ "model": "claude-opus-5-5",
+ "prompt_version": "v2-draft",
+ "effort": "default",
+ "n": 48,
+ "labels": {
+  "hate": 12,
+  "not_hate": 28,
+  "insufficient_context": 8
+ },
+ "crowd_implicit_rate": 0.375,
+ "vs_crowd_on_decided": {
+  "n": 40,
+  "accuracy": 0.675,
+  "precision": 0.667,
+  "recall": 0.471,
+  "f1": 0.552
+ },
+ "insufficient_context_crowd_implicit_rate": 0.125,
+ "confidence_counts": {
+  "low": 13,
+  "medium": 21,
+  "high": 14
+ },
+ "mean_description_words": 46.3,
+ "usage": {
+  "input_tokens": 2214,
+  "output_tokens": 8806,
+  "cache_creation_input_tokens": 1091,
+  "cache_read_input_tokens": 7637,
+  "cost_usd": 0.0967
+ },
+ "usd_per_1000": 2.01
+}
