@@ -65,12 +65,13 @@
         "id": "policy_vs_group",
         "question": "Immigration and policy positions (deportation, sanctuary cities, a border wall): hate or not?",
         "proposal": "not hate unless the post attacks or demeans the people (not the policy); the crowd often said hate here",
-        "status": "open: Jesse reviewing the 9 check_opus_v2 posts Opus called not_hate and the crowd called implicit",
+        "status": "leaning decided: Jesse labeled 3 of 3 reviewed restrictionist policy posts not_hate (2026-12-17); confirm after the rest",
         "evidence": [
           "pilot_sonnet_v1",
           "check_opus_v2: most of the 9 opus-not/crowd-implicit posts were restrictionist immigration slogans"
         ],
-        "note": "implicit hate is AddressHate's priority; the provisional rule may be too narrow"
+        "note": "implicit hate is AddressHate's priority; the provisional rule may be too narrow",
+        "rule_draft": "restrictionist policy positions, however terse or harsh, are not hate unless they demean the people; record the stance's compassion and frame as features"
       },
       {
         "id": "news_and_shares",
@@ -251,6 +252,19 @@
         "edges",
         "speaker_audience"
       ]
+    },
+    {
+      "name": "empathy_stance",
+      "type": "ordinal",
+      "values": [
+        "compassionate",
+        "neutral",
+        "uncompassionate",
+        "contemptuous"
+      ],
+      "means": "the stance toward the people a policy or claim affects; separate from hate and from severity",
+      "source": "model",
+      "evidence": "Jesse 2026-12-17: 'terse language describing an uncompassionate political stance', not hate"
     }
   ],
   "expectations": [
@@ -403,5 +417,10 @@
     },
     "priority_quadrant": "high harm_pathway with low overtness: dangerous and missed by keyword moderation",
     "privacy": "descriptions paraphrase hateful content: private (data/); the taxonomy's names, definitions and counts may be published"
+  },
+  "review_practice": {
+    "default": "conversation: Jesse reads posts with context notes and answers in language; the model records the label (dqp-label/1, via: conversation) and turns the reasoning into decisions and features",
+    "apps": "only once the questions have narrowed and the fields are known",
+    "why": "apps fixed in advance miss the nuance and core ideas; the model gets the idea as Jesse walks through cases"
   }
 }
