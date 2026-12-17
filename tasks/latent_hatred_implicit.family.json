@@ -24,7 +24,8 @@
       "kind": "majority of three crowd workers (stage 1), then expert expansion of implicit posts",
       "votes_released": false,
       "unanimous_share": 0.456,
-      "status": "noisy reference, not gold: see expectations.crowd_misses_coded and crowd_flags_policy"
+      "status": "noisy reference, not gold: see expectations.crowd_misses_coded and crowd_flags_policy",
+      "terminology": "'crowd' in this card = the dataset's own labels: the majority of three crowd workers at stage 1"
     },
     "known_quirks": [
       "text is lowercased and tokenized (spaces around punctuation); casing cues are gone",
@@ -65,12 +66,12 @@
         "id": "policy_vs_group",
         "question": "Immigration and policy positions (deportation, sanctuary cities, a border wall): hate or not?",
         "proposal": "not hate unless the post attacks or demeans the people (not the policy); the crowd often said hate here",
-        "status": "leaning decided: Jesse labeled 3 of 3 reviewed restrictionist policy posts not_hate (2026-12-17); confirm after the rest",
+        "status": "leaning decided: Jesse labeled 4 of 4 reviewed restrictionist policy posts not_hate (2026-12-17); confirm after the rest",
         "evidence": [
           "pilot_sonnet_v1",
           "check_opus_v2: most of the 9 opus-not/crowd-implicit posts were restrictionist immigration slogans"
         ],
-        "note": "implicit hate is AddressHate's priority; the provisional rule may be too narrow",
+        "note": "implicit hate is AddressHate's priority; Jesse separates a stance associated with hostility toward a group (e.g. the Hispanic community) from hatred itself: judging a group's political views on a complex topic is not hate. Clauses that strip rights from the people (e.g. 'no voting 25 years') are where it gets hard.",
         "rule_draft": "restrictionist policy positions, however terse or harsh, are not hate unless they demean the people; record the stance's compassion and frame as features"
       },
       {
