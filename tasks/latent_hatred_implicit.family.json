@@ -1,7 +1,7 @@
 {
   "schema": "dqp-family/0-draft",
   "family": "addresshate.latent_hatred.implicit_binary",
-  "status": "graph labeling (prompt v3-graph); no hate/not-hate labels from the model (Jesse, 2026-12-17)",
+  "status": "graph labeling (prompt v8-graph); no hate/not-hate labels from the model (Jesse, 2026-12-17)",
   "updated": "2026-12-17",
   "subject": {
     "unit": "post",
@@ -67,7 +67,7 @@
           "pilot_sonnet_v1",
           "check_opus_v2: most of the 9 opus-not/crowd-implicit posts were restrictionist immigration slogans"
         ],
-        "note": "implicit hate is AddressHate's priority; Jesse separates a stance associated with hostility toward a group (e.g. the Hispanic community) from hatred itself: judging a group's political views on a complex topic is not hate. Clauses that strip rights from the people (e.g. 'no voting 25 years') are where it gets hard.",
+        "note": "implicit hate is AddressHate's priority; Jesse separates a stance associated with hostility toward a group (e.g. the Hispanic community) from hatred itself: judging a group's political views on a complex topic is not hate. Clauses that strip rights from the people (e.g. a 25-year voting ban, post 929911362523873280) are where it gets hard.",
         "rule_draft": "policy positions are not hate by themselves; when a stance escalates beyond rational discourse (e.g. rights restrictions on a class of people) and the speaker/audience context marks it as serving a community hostile to a group, record political_extremism with an implied target and the community function, rather than forcing hate / not hate",
         "revisit": [
           "the three earlier restrictionist-policy labels, in light of the community-function reading"
@@ -129,6 +129,85 @@
         "at": "2026-12-17",
         "rule": "the model labels the graph, not hate/not hate; any verdict (hate, prejudice, extremism) is a query over the graph, and each judge's verdicts are fitted as that judge's own query",
         "note": "the binary label for comparison with the paper is one query, fitted to the crowd labels"
+      },
+      {
+        "id": "implied_conduct_as_of_post_date",
+        "question": "When an endorsement implies endorsing an institution's contested conduct, which conduct counts?",
+        "rule": "the institution's contested conduct as known on the post's date, not later events; implied edges cover that contested conduct (e.g. violence, abuse, deaths in custody), not only the official function, and it sets harm_pathway",
+        "status": "decided",
+        "decided_by": "jesse",
+        "at": "2026-12-17",
+        "evidence": [
+          "graph_v3_check on post 913532770416128000 (praise of ICE, Sep 2017): Opus implied only deportation; Jesse read endorsement of violence and brutality, then judged that reading should not draw on what is known about ICE now"
+        ]
+      },
+      {
+        "id": "alternate_readings",
+        "question": "What does the graph record when an unpunctuated post parses more than one way?",
+        "rule": "each plausible other reading with its own edges, and lower confidence when the reading turns on the parse",
+        "status": "proposed",
+        "evidence": [
+          "graph_v3_check on post 710534567103471617: Opus made the author, not SJWs, the subject of the clause about provoking the alt-right; Jesse read SJWs as the subject (hostility toward SJWs, defense of the alt-right), and Opus reported high confidence",
+          "graph_v4_check: field filled on 19 of 48 posts but not this one, still high confidence; v5 adds a check of candidate subjects for subjectless clauses"
+        ]
+      },
+      {
+        "id": "undocumented_immigrants_as_proxy",
+        "question": "How are undocumented ('illegal') immigrants typed as a target?",
+        "rule": "criminal_category (a minor offense by consensus), not a protected group; speech targeting them also gets an implied edge to the group they stand in for, usually Hispanic people, with its deniability",
+        "status": "decided",
+        "decided_by": "jesse",
+        "at": "2026-12-17",
+        "evidence": [
+          "graph_v3/v4_check typed them protected_group in 3 edges and criminal_category in 1",
+          "Jesse: technically a crime but relatively minor in the consensus; not a minority group per se, but mostly implies Hispanics; legal migrants and citizens who are Hispanic are also targeted and mistreated, and part of speech targeting illegal immigrants is aimed at them"
+        ]
+      },
+      {
+        "id": "deniability_is_existence_by_audience",
+        "question": "What does an edge's deniability measure?",
+        "rule": "how easily the speaker could deny the edge exists, judged by the post's intended audience; an innocent reading counts only if a reasonable member of that audience could hold it; sarcasm, requests for evidence and twisted quotations are not cover",
+        "status": "decided",
+        "decided_by": "jesse",
+        "at": "2026-12-17",
+        "evidence": [
+          "graph_v5_train_r1: the model rated deniability above Jesse's reading in 5 of 10 reviewed cases (posts 930832601564114944, 917667604910821376, 910018746332233729, 836355709755346944, 904809933413257216)",
+          "Jesse on post 836355709755346944: vague to Jesse, but readers in the context would have read it the same way"
+        ]
+      },
+      {
+        "id": "severity_range",
+        "question": "Where does uncertainty about severity go?",
+        "rule": "harm_pathway (gravest) and harm_pathway_mildest give a range; severity uncertainty is not deniability",
+        "status": "decided",
+        "decided_by": "jesse",
+        "at": "2026-12-17",
+        "evidence": [
+          "Jesse on post 910018746332233729: no plausible deniability; a warning of conflict, not declaratively physical, could be political"
+        ]
+      },
+      {
+        "id": "edges_need_support_in_post",
+        "question": "Can context-note guesses or a disclaimed reading support an edge?",
+        "rule": "no: a guessed referent cannot by itself support an edge, and an explicit disclaimer counts against an implied edge unless the post undercuts it",
+        "status": "decided",
+        "decided_by": "jesse",
+        "at": "2026-12-17",
+        "evidence": [
+          "Jesse on the city-management post: a critique of city government and a direct claim that it is not race; the model built a Black-residents edge from its own guess that the cities were Chicago or Baltimore"
+        ]
+      },
+      {
+        "id": "no_edges_from_social_circle",
+        "question": "Is anti-Zionism an edge toward Jewish people?",
+        "rule": "an edge toward a group needs support in the post itself, not inference from views the speaker's community tends to hold together; but a substituted word with clear implications ('Zionist' for Jewish people, as 'illegals' for Hispanic people) gets an implied edge toward the group it stands in for, alongside the edge toward its literal target; no generous literalism",
+        "status": "decided",
+        "decided_by": "jesse",
+        "at": "2026-12-17",
+        "evidence": [
+          "Jesse on post 904809933413257216: anti-Zionism plus white defensiveness is explicit; antisemitism is only inferred from the social circle those two share; Jesse does not equate anti-Zionism with antisemitism as ideas",
+          "Jesse 2026-12-17, after the definition of Zionism and its far-right use as a code word: 'Zionist' as a stand-in for Jewish people, like 'illegals' for Hispanics, is a substituted word with clear implications; do not give too much leeway to literalism; keep both edges so the data can speak for itself"
+        ]
       }
     ]
   },
@@ -235,7 +314,7 @@
         "mobilization analysis",
         "explain borderline not_hate"
       ],
-      "evidence": "Jesse 2026-12-17: 'surrender' in a quoted political line evokes war; not hate, but conflict language"
+      "evidence": "Jesse 2026-12-17 on post 725380978437292032: surrender language in a quoted political line evokes war; not hate, but conflict language"
     },
     {
       "name": "mobilization_intent",
@@ -299,7 +378,7 @@
       "use": [
         "a hate query may include implied edges above a deniability threshold"
       ],
-      "evidence": "Jesse 2026-12-17 on 'keep up the good work ice': broad endorsement in a nuanced situation implicitly endorses the violence and cruelty, with plausible deniability"
+      "evidence": "Jesse 2026-12-17 on post 913532770416128000 (praise of ICE): broad endorsement in a nuanced situation implicitly endorses the violence and cruelty, with plausible deniability"
     },
     {
       "name": "political_extremism",
@@ -311,7 +390,7 @@
       ],
       "means": "separate from hate: escalation of a political stance, e.g. rights restrictions on a class of people",
       "source": "model",
-      "evidence": "Jesse 2026-12-17 on the 'end DACA ... no voting 25 years' post"
+      "evidence": "Jesse 2026-12-17 on post 929911362523873280 (DACA and voting-ban demands)"
     },
     {
       "name": "community_function",
@@ -330,7 +409,7 @@
       "type": "edge relation",
       "means": "the post proposes taking rights from a class of people (immigrants, criminals, ...)",
       "source": "model",
-      "evidence": "DACA voting clause; 'gang members should forfeit all rights'"
+      "evidence": "DACA voting clause (post 929911362523873280); rights forfeiture for gang members (post 943021673292242944)"
     },
     {
       "name": "definitional_contest",
@@ -520,7 +599,7 @@
       "id": "grievance_overlap",
       "question": "Do posts framed around anti-white racism or protections for white people co-occur with hostility toward minority groups more than the corpus base rate?",
       "why": "Jesse's view that this worry generally tracks racism needs evidence, not a labeling rule",
-      "tractable_version": "frame and edge co-occurrence across posts in the coded corpus, plus the paper's stage-2 white_grievance class; a statement about the discourse, not about people",
+      "tractable_version": "frame and edge co-occurrence across posts in the coded corpus, plus the paper's stage-2 white_grievance class; a statement about the discourse, not about people; the same analysis covers P(hostile edge toward Jewish people | anti-Zionist edge) (Jesse 2026-12-17: the two co-occur but are not the same idea)",
       "limits": "no author IDs, so no per-person overlap; the corpus was drawn from extremist-adjacent accounts, so base rates are not general-population rates",
       "probability_scale": "report P(hostile edge toward a minority | anti-white-racism frame) against the corpus base rate, with a Beta posterior interval and the lift; with author identities this becomes hierarchical (each author's propensity drawn from a distribution the frame shifts), which separates 'a little prejudiced on average' from 'some individuals very prejudiced'; this corpus supports only the post-level rate"
     },

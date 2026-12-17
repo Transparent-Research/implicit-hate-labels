@@ -82,8 +82,9 @@ no author identities, so replies, pile-ons and per-person patterns are out of re
   restrictions on a class of people. The reviewer's reading of the voting-ban post: political extremism
   likely targeted at Hispanics, not hate by itself.
 - **Community function**: what the post does for its audience, such as bonding a group angry at a
-  minority, or bulwarking an in-group against a perceived threat (paraphrased: a post mocking a neighbor's
-  "only white people can be racist" view, aimed at an audience worried about anti-white racism).
+  minority, or bulwarking an in-group against a perceived threat (paraphrased: a post mocking a liberal
+  neighbor's view that only white people can be racist, aimed at an audience worried about anti-white
+  racism; post 933546582460465154).
 - **Empathy stance**: compassionate to contemptuous, toward the people a policy affects. The reviewer
   called several immigration posts "terse language describing an uncompassionate political stance": not
   hate, but worth recording.
@@ -111,10 +112,40 @@ This corpus supports the post-level rate only.
 ## How review happened
 
 By conversation, not a review app. The reviewer read each post with context notes (slang explained, the
-quoted speaker named, the date) and answered in his own words; each answer was recorded as a label with
-his reasoning, and the reasoning became the decisions and features above. A review app comes later, once
+quoted speaker named, the date) and answered in their own words; each answer was recorded with its
+reasoning, and the reasoning became the decisions and features above. A review app comes later, once
 the questions have narrowed. Two things the reviewer needed and the first app lacked: context notes before
-judging (he did not know the term "SJW"), and room for a reading that is not a verdict.
+judging (the term "SJW" needed explaining), and room for a reading that is not a verdict.
+
+Review cases come from train. The first graph reviews used the validation 48, which then served to tune
+the prompt; from v5 on, train supplies review cases (a seeded draw per stratum with inclusion
+probabilities, ranked by alternate readings, low confidence, deniable implied edges and disagreement with
+the crowd label) and the validation 48 only checks prompt changes.
+
+### Review log
+
+Labels record conclusions; `src/ihl/process_log.py` records how they were reached, one event per line in
+`data/review/process_log.jsonl` (git-ignored). Events: what the model showed (`shown`, with what was
+withheld), the reviewer's words verbatim (`reading`), how they differ from the graph (`comparison`, on
+named axes), the rule that followed (`decision`, by task card id), the prompt change (`prompt_version`),
+the batch (`run`), and whether a later version fixed it (`verify`). Rows with a closed answer stay in the
+label file as dqp-label/1; a reading with no closed answer is a log event, never an answerless label,
+since the latest label per subject supersedes earlier ones. The schema, dqp-review/1, is proposed for
+data-quality-pipeline and reuses dqp-label/1 field names.
+
+What the log showed in the first session (10 train cases reviewed on v5 graphs, context notes only):
+
+- The model rated deniability above the reviewer in 5 of 10 cases, and never below. It counted innocent
+  readings that no member of the intended audience would hold, and it counted uncertainty about severity
+  as deniability. This led to the deniability rule and the severity range (v7).
+- Once the model read in more than the reviewer: an edge built on its own context-note guess against the
+  post's explicit disclaimer (v7: edges need support in the post).
+- A misparse of a subjectless clause survived two prompt versions at high confidence; it stays a
+  reviewer-only correction.
+- The reviewer's reading moved within the conversation when a term's community use was explained
+  ("Zionist" as a code word); the log keeps both readings, since an explanation can change a label.
+- The trickiness ranking counted edges a post only reports (a news share); ranking and queries count only
+  edges sourced from the author or sharer.
 
 ## Open
 
