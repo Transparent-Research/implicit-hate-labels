@@ -72,9 +72,14 @@ def _per_node_logp(kind, raw, shift):
 def comment_terms(model: RaterNet, X: Tensor, rc: Tensor, y: Tensor, s: Tensor, comments: Tensor):
     """For the ratings (rc = position of each rating's comment within `comments`), return per comment:
     vote NLL, P(split) and expected pairwise disagreement, given the comment's actual raters."""
-    n = len(comments)
-    raw = model(X[comments])[rc]
-    lp, lq, logw = _per_node_logp(model.kind, raw, model.beta * s)
+    return terms_from_raw(model.kind, model(X[comments]), model.beta, rc, y, s)
+
+
+def terms_from_raw(kind: str, raw_c: Tensor, beta: Tensor, rc: Tensor, y: Tensor, s: Tensor):
+    """comment_terms from per-comment head outputs `raw_c` (n, out), for heads on any encoder."""
+    n = len(raw_c)
+    raw = raw_c[rc]
+    lp, lq, logw = _per_node_logp(kind, raw, beta * s)
     yy = y if logw is None else y.unsqueeze(-1)
 
     def csum(v):

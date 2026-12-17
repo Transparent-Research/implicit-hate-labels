@@ -40,6 +40,17 @@ def main():
                 f"Lowest NLL by seed: {best}.", "",
                 table(d, ["all"], list(METRICS)), "", "By focus group (comments most raters tagged):", "",
                 table(d, list(FOCUS_GROUPS), ["nll", "split_auc", "spread_rho"]), ""]
+    ft = DIR / "finetune.json"
+    if ft.exists():
+        f = json.loads(ft.read_text())
+        d = frame(f["runs"])
+        out += ["## Fine-tuned encoder (unclear_is_no)", "",
+                f"ModernBERT-large fine-tuned end to end per head; {d.seed.nunique()} seeds. The +sev heads add "
+                "leak-free rater severity and are scored given each comment's actual raters; their ECE uses "
+                "the vote fraction for an average rater (severity 0).", "",
+                f"Run metadata: `{json.dumps(f['meta'])}`", "",
+                table(d, ["all"], list(METRICS)), "", "By focus group:", "",
+                table(d, list(FOCUS_GROUPS), ["nll", "split_auc", "spread_rho"]), ""]
     (DIR / "summary.md").write_text("\n".join(out))
     print("\n".join(out))
 

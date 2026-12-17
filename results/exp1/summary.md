@@ -67,3 +67,47 @@ By focus group (comments most raters tagged):
 | antisemitic | probit | 101 | 0.507 ± 0.039 | 0.718 ± 0.040 | 0.353 ± 0.069 |
 | anti-Asian | probit | 83 | 0.276 ± 0.034 | 0.753 ± 0.039 | 0.334 ± 0.072 |
 | anti-gay | probit | 432 | 0.337 ± 0.019 | 0.733 ± 0.018 | 0.350 ± 0.037 |
+
+## Fine-tuned encoder (unclear_is_no)
+
+ModernBERT-large fine-tuned end to end per head; 3 seeds. The +sev heads add leak-free rater severity and are scored given each comment's actual raters; their ECE uses the vote fraction for an average rater (severity 0).
+
+Run metadata: `{"encoder": "answerdotai/ModernBERT-large", "epochs": 2, "batch_size": 32, "lr": 2e-05, "max_length": 256, "device": "cuda", "torch": "2.14.1+cu130", "gpu": "NVIDIA GB10", "cuda": "13.0"}`
+
+| scope | head | n | NLL per vote ↓ | ECE ↓ | split AUC ↑ | spread ρ ↑ |
+|---|---|---|---|---|---|---|
+| all | majority | 3455 | 0.391 ± 0.020 | 0.040 ± 0.022 | 0.804 ± 0.011 | 0.490 ± 0.019 |
+| all | soft | 3455 | 0.379 ± 0.008 | 0.027 ± 0.014 | 0.808 ± 0.004 | 0.497 ± 0.009 |
+| all | betabin | 3455 | 0.374 ± 0.005 | 0.022 ± 0.007 | 0.810 ± 0.002 | 0.501 ± 0.004 |
+| all | probit | 3455 | 0.375 ± 0.010 | 0.025 ± 0.005 | 0.809 ± 0.009 | 0.497 ± 0.016 |
+| all | soft+sev | 3455 | 0.359 ± 0.006 | 0.030 ± 0.008 | 0.819 ± 0.008 | 0.514 ± 0.012 |
+| all | probit+sev | 3455 | 0.356 ± 0.005 | 0.037 ± 0.011 | 0.821 ± 0.007 | 0.519 ± 0.010 |
+
+By focus group:
+
+| scope | head | n | NLL per vote ↓ | split AUC ↑ | spread ρ ↑ |
+|---|---|---|---|---|---|
+| anti-Black | majority | 432 | 0.392 ± 0.008 | 0.745 ± 0.013 | 0.389 ± 0.030 |
+| antisemitic | majority | 117 | 0.514 ± 0.072 | 0.782 ± 0.049 | 0.455 ± 0.055 |
+| anti-Asian | majority | 95 | 0.284 ± 0.033 | 0.821 ± 0.041 | 0.455 ± 0.087 |
+| anti-gay | majority | 485 | 0.355 ± 0.032 | 0.783 ± 0.011 | 0.447 ± 0.018 |
+| anti-Black | soft | 432 | 0.393 ± 0.004 | 0.747 ± 0.005 | 0.396 ± 0.006 |
+| antisemitic | soft | 117 | 0.483 ± 0.058 | 0.793 ± 0.050 | 0.458 ± 0.085 |
+| anti-Asian | soft | 95 | 0.275 ± 0.038 | 0.835 ± 0.037 | 0.481 ± 0.077 |
+| anti-gay | soft | 485 | 0.338 ± 0.024 | 0.774 ± 0.010 | 0.432 ± 0.021 |
+| anti-Black | betabin | 432 | 0.373 ± 0.016 | 0.764 ± 0.016 | 0.425 ± 0.013 |
+| antisemitic | betabin | 117 | 0.479 ± 0.059 | 0.799 ± 0.061 | 0.472 ± 0.126 |
+| anti-Asian | betabin | 95 | 0.268 ± 0.027 | 0.837 ± 0.030 | 0.485 ± 0.070 |
+| anti-gay | betabin | 485 | 0.331 ± 0.013 | 0.778 ± 0.016 | 0.438 ± 0.028 |
+| anti-Black | probit | 432 | 0.378 ± 0.011 | 0.748 ± 0.023 | 0.400 ± 0.029 |
+| antisemitic | probit | 117 | 0.490 ± 0.052 | 0.784 ± 0.037 | 0.438 ± 0.079 |
+| anti-Asian | probit | 95 | 0.276 ± 0.027 | 0.821 ± 0.055 | 0.461 ± 0.107 |
+| anti-gay | probit | 485 | 0.333 ± 0.013 | 0.790 ± 0.020 | 0.454 ± 0.033 |
+| anti-Black | soft+sev | 432 | 0.381 ± 0.012 | 0.766 ± 0.020 | 0.426 ± 0.027 |
+| antisemitic | soft+sev | 117 | 0.463 ± 0.045 | 0.810 ± 0.037 | 0.490 ± 0.081 |
+| anti-Asian | soft+sev | 95 | 0.261 ± 0.038 | 0.859 ± 0.038 | 0.517 ± 0.077 |
+| anti-gay | soft+sev | 485 | 0.323 ± 0.013 | 0.784 ± 0.031 | 0.448 ± 0.051 |
+| anti-Black | probit+sev | 432 | 0.382 ± 0.011 | 0.766 ± 0.021 | 0.431 ± 0.022 |
+| antisemitic | probit+sev | 117 | 0.456 ± 0.047 | 0.807 ± 0.038 | 0.488 ± 0.063 |
+| anti-Asian | probit+sev | 95 | 0.253 ± 0.022 | 0.863 ± 0.037 | 0.526 ± 0.070 |
+| anti-gay | probit+sev | 485 | 0.319 ± 0.012 | 0.788 ± 0.032 | 0.453 ± 0.054 |
