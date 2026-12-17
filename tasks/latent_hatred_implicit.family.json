@@ -265,6 +265,33 @@
       "means": "the stance toward the people a policy or claim affects; separate from hate and from severity",
       "source": "model",
       "evidence": "Jesse 2026-12-17: 'terse language describing an uncompassionate political stance', not hate"
+    },
+    {
+      "name": "post_date",
+      "type": "date",
+      "source": "decoded from the tweet ID (Twitter snowflake); none for SAP_ posts",
+      "use": [
+        "temporal context for the labeler",
+        "separate the post's meaning then from later events"
+      ],
+      "evidence": "the ICE post is from 2017-09; the conduct that makes it controversial to a 2026 reader came later"
+    },
+    {
+      "name": "implied_edges",
+      "type": "structure",
+      "means": "edges the post implies rather than states, each with a deniability level: e.g. an unqualified endorsement of an institution implies endorsing its contested conduct toward the people it affects",
+      "values": {
+        "deniability": [
+          "none",
+          "plausible",
+          "high"
+        ]
+      },
+      "source": "model",
+      "use": [
+        "a hate query may include implied edges above a deniability threshold"
+      ],
+      "evidence": "Jesse 2026-12-17 on 'keep up the good work ice': broad endorsement in a nuanced situation implicitly endorses the violence and cruelty, with plausible deniability"
     }
   ],
   "expectations": [
