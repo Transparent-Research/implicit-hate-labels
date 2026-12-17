@@ -619,6 +619,7 @@ dependencies = [
 [package.optional-dependencies]
 llm = [
     { name = "anthropic" },
+    { name = "llm-labeling" },
 ]
 
 [package.dev-dependencies]
@@ -630,6 +631,7 @@ dev = [
 requires-dist = [
     { name = "anthropic", marker = "extra == 'llm'", specifier = ">=0.40" },
     { name = "datasets", specifier = ">=3.0" },
+    { name = "llm-labeling", marker = "extra == 'llm'", directory = "../data-tools/llm-labeling" },
     { name = "matplotlib" },
     { name = "numpy" },
     { name = "pandas" },
@@ -984,6 +986,21 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/10/b1/d61c61a84ff85d1a36a99df2c152b59ffedb1d356c598902aba44abcdb60/kiwisolver-1.5.1-pp311-pypy311_pp73-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:cdaeeb6c350106df6bf9d873395973e5f066a9713200b72cd64f55d0a3eafab6", size = 77605, upload-time = "2026-08-28T10:28:24.322Z" },
     { url = "https://files.pythonhosted.org/packages/d3/52/5aef56f21a460a6e43ab3cdfc7697d59d7b87deb0ec97a0f7b91aa4a521b/kiwisolver-1.5.1-pp311-pypy311_pp73-win_amd64.whl", hash = "sha256:17851e5dad4484be0cbccbde3b15331deae036de9aebd45eed964487802b172f", size = 98465, upload-time = "2026-08-28T10:28:25.696Z" },
 ]
+
+[[package]]
+name = "llm-labeling"
+version = "0.1.1"
+source = { directory = "../data-tools/llm-labeling" }
+dependencies = [
+    { name = "anthropic" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "anthropic", specifier = ">=0.40" },
+    { name = "pypdfium2", marker = "extra == 'pdf'" },
+]
+provides-extras = ["pdf"]
 
 [[package]]
 name = "markdown-it-py"

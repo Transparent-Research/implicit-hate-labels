@@ -1,0 +1,27 @@
+{
+ "campaign": "pilot_sonnet_v1",
+ "n": 200,
+ "human_implicit_rate": 0.32,
+ "llm_hate_rate": 0.37,
+ "accuracy": 0.71,
+ "precision": 0.541,
+ "recall": 0.625,
+ "f1": 0.58,
+ "accuracy_by_confidence": {
+  "low": 0.5,
+  "medium": 0.694,
+  "high": 0.848
+ },
+ "confidence_counts": {
+  "low": 36,
+  "medium": 98,
+  "high": 66
+ },
+ "api_equiv_usd_total": 0.7161,
+ "api_equiv_usd_per_1000": 3.58,
+ "mean_input_tokens": 1393,
+ "mean_output_tokens": 101,
+ "model_ids": [
+  "claude-sonnet-5-5"
+ ]
+}

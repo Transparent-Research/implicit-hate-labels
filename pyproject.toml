@@ -22,7 +22,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-llm = ["anthropic>=0.40"]  # experiment 2 labeling
+llm = [
+    "anthropic>=0.40",
+    "llm-labeling",
+]  # experiment 2 labeling
 
 [dependency-groups]
 dev = ["pytest"]  # uv installs this group by default
@@ -40,6 +43,7 @@ explicit = true
 
 [tool.uv.sources]
 torch = [{ index = "pytorch-cu130", marker = "sys_platform == 'linux'" }]
+llm-labeling = { path = "../data-tools/llm-labeling" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
