@@ -100,6 +100,9 @@ def predict(kind: str, raw: Tensor, m: Tensor) -> dict[str, Tensor]:
 
 
 def make_net(d_in: int, kind: str, width: int = 256, dropout: float = 0.1) -> torch.nn.Module:
+    """One hidden layer of `width`; width=0 is a linear head on the embedding."""
+    if width == 0:
+        return torch.nn.Linear(d_in, OUT_DIM[kind])
     return torch.nn.Sequential(
         torch.nn.Linear(d_in, width), torch.nn.GELU(), torch.nn.Dropout(dropout),
         torch.nn.Linear(width, OUT_DIM[kind]),
@@ -108,10 +111,10 @@ def make_net(d_in: int, kind: str, width: int = 256, dropout: float = 0.1) -> to
 
 def fit(kind: str, X: Tensor, k: Tensor, m: Tensor, y_major: Tensor, tr: Tensor, va: Tensor, *,
         epochs: int = 200, patience: int = 10, batch_size: int = 256, lr: float = 1e-3,
-        weight_decay: float = 1e-4) -> torch.nn.Module:
+        weight_decay: float = 1e-4, width: int = 256) -> torch.nn.Module:
     """Adam on the training comments, early-stopped on validation vote NLL (per comment, per vote).
     The majority head stops on vote NLL too: every head is selected by the measure it is judged on."""
-    net = make_net(X.shape[1], kind).to(X.device)
+    net = make_net(X.shape[1], kind, width).to(X.device)
     opt = torch.optim.AdamW(net.parameters(), lr=lr, weight_decay=weight_decay)
     best, best_state, bad = float("inf"), None, 0
     for _ in range(epochs):

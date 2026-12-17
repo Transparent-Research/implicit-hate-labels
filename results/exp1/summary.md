@@ -68,6 +68,17 @@ By focus group (comments most raters tagged):
 | anti-Asian | probit | 83 | 0.276 ± 0.034 | 0.753 ± 0.039 | 0.334 ± 0.072 |
 | anti-gay | probit | 432 | 0.337 ± 0.019 | 0.733 ± 0.018 | 0.350 ± 0.037 |
 
+## Linear heads on frozen embeddings (unclear_is_no)
+
+No hidden layer: each head is linear in the embedding; 5 seeds. Severity variants are in severity_linear.md.
+
+| scope | head | n | NLL per vote ↓ | ECE ↓ | split AUC ↑ | spread ρ ↑ |
+|---|---|---|---|---|---|---|
+| all | majority | 3449 | 0.419 ± 0.009 | 0.019 ± 0.004 | 0.754 ± 0.003 | 0.403 ± 0.007 |
+| all | soft | 3449 | 0.414 ± 0.008 | 0.014 ± 0.003 | 0.763 ± 0.003 | 0.418 ± 0.008 |
+| all | betabin | 3449 | 0.404 ± 0.006 | 0.013 ± 0.002 | 0.774 ± 0.002 | 0.441 ± 0.004 |
+| all | probit | 3449 | 0.409 ± 0.007 | 0.014 ± 0.004 | 0.749 ± 0.003 | 0.394 ± 0.005 |
+
 ## Fine-tuned encoder (unclear_is_no)
 
 ModernBERT-large fine-tuned end to end per head; 3 seeds. The +sev heads add leak-free rater severity and are scored given each comment's actual raters; their ECE uses the vote fraction for an average rater (severity 0).

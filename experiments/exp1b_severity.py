@@ -41,7 +41,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", type=int, default=5)
     ap.add_argument("--encoder", default="answerdotai/ModernBERT-large")
+    ap.add_argument("--width", type=int, default=256, help="hidden width of each head; 0 = linear")
     args = ap.parse_args()
+    stem = "severity_linear" if args.width == 0 else "severity"
 
     device = pick_device()
     t0 = time.time()
@@ -72,7 +74,7 @@ def main():
             for kind, sname, text in VARIANTS:
                 seed_everything(seed)
                 r_s = torch.tensor(sev[sname], dtype=torch.float32, device=device)
-                model = raters.fit(kind, Xs, r_c, r_y, r_s, idx["tr"], idx["va"], use_text=text)
+                model = raters.fit(kind, Xs, r_c, r_y, r_s, idx["tr"], idx["va"], use_text=text, width=args.width)
                 with torch.no_grad():
                     nll, p_split, D = (v.double().cpu().numpy() for v in raters.comment_terms(
                         model, Xs, rc_te, r_y[ri_te], r_s[ri_te], idx["te"]))
@@ -85,9 +87,9 @@ def main():
                       f"nll {row['nll']:.4f}  split_auc {row['split_auc']:.3f}  rho {row['spread_rho']:.3f}")
 
     OUT.mkdir(parents=True, exist_ok=True)
-    meta = {"encoder": args.encoder, "min_raters": MIN_RATERS, "seconds": round(time.time() - t0),
+    meta = {"encoder": args.encoder, "width": args.width, "min_raters": MIN_RATERS, "seconds": round(time.time() - t0),
             **describe(device)}
-    (OUT / "severity.json").write_text(json.dumps({"meta": meta, "runs": runs}, indent=1))
+    (OUT / f"{stem}.json").write_text(json.dumps({"meta": meta, "runs": runs}, indent=1))
 
     df = pd.DataFrame(runs)
     lines = ["# Experiment 1b: rater severity", "", f"Run metadata: `{json.dumps(meta)}`", "",
@@ -101,7 +103,7 @@ def main():
                          + " | ".join(f"{g[x].mean():.3f} ± {g[x].std():.3f}"
                                       for x in ("nll", "split_auc", "spread_rho")) + " |")
         lines.append("")
-    (OUT / "severity.md").write_text("\n".join(lines))
+    (OUT / f"{stem}.md").write_text("\n".join(lines))
     print("\n".join(lines))
 
 

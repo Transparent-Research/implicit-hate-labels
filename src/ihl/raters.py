@@ -46,10 +46,10 @@ def residual_severity(rt: pd.DataFrame, train_comments: np.ndarray, shrink: floa
 
 
 class RaterNet(torch.nn.Module):
-    def __init__(self, d_in: int, kind: str, use_text: bool = True):
+    def __init__(self, d_in: int, kind: str, use_text: bool = True, width: int = 256):
         super().__init__()
         self.kind, self.use_text = kind, use_text
-        self.net = make_net(d_in, "probit" if kind == "probit" else "soft")
+        self.net = make_net(d_in, "probit" if kind == "probit" else "soft", width)
         self.bias = torch.nn.Parameter(torch.zeros(2))  # the raters-only model's comment score
         self.beta = torch.nn.Parameter(torch.zeros(()))
 
@@ -77,9 +77,13 @@ def comment_terms(model: RaterNet, X: Tensor, rc: Tensor, y: Tensor, s: Tensor, 
 
 def terms_from_raw(kind: str, raw_c: Tensor, beta: Tensor, rc: Tensor, y: Tensor, s: Tensor):
     """comment_terms from per-comment head outputs `raw_c` (n, out), for heads on any encoder."""
-    n = len(raw_c)
-    raw = raw_c[rc]
-    lp, lq, logw = _per_node_logp(kind, raw, beta * s)
+    return rating_terms(kind, raw_c[rc], beta * s, rc, y, len(raw_c))
+
+
+def rating_terms(kind: str, raw: Tensor, shift, rc: Tensor, y: Tensor, n: int):
+    """comment_terms from per-rating head outputs `raw` (R, out) plus a per-rating shift, for models
+    whose output already varies by rater (e.g. ihl.boost.fit_ratings)."""
+    lp, lq, logw = _per_node_logp(kind, raw, shift)
     yy = y if logw is None else y.unsqueeze(-1)
 
     def csum(v):
@@ -111,8 +115,8 @@ def gather(r_c: Tensor, comments: Tensor):
 
 
 def fit(kind, X, r_c, r_y, r_s, tr, va, *, use_text=True, epochs=200, patience=10, batch_size=256,
-        lr=1e-3, weight_decay=1e-4):
-    model = RaterNet(X.shape[1], kind, use_text).to(X.device)
+        lr=1e-3, weight_decay=1e-4, width=256):
+    model = RaterNet(X.shape[1], kind, use_text, width).to(X.device)
     # beta and the shared bias are single scalars: a faster rate and no decay, or early stopping (set by
     # the text network) halts them near their zero init
     opt = torch.optim.AdamW([

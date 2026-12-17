@@ -12,6 +12,7 @@ splits, two codings of the "unclear" answer (ihl.mhs). Scored on test comments w
 Writes results/exp1/results.json (aggregates only; no comment text).
 
     uv run python experiments/exp1_disagreement.py [--seeds 5] [--encoder answerdotai/ModernBERT-large]
+    uv run python experiments/exp1_disagreement.py --width 0   # linear heads -> results_linear.json
 """
 
 import argparse
@@ -57,6 +58,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", type=int, default=5)
     ap.add_argument("--encoder", default="answerdotai/ModernBERT-large")
+    ap.add_argument("--width", type=int, default=256, help="hidden width of each head; 0 = linear")
     args = ap.parse_args()
 
     device = pick_device()
@@ -86,7 +88,7 @@ def main():
             idx = {n: torch.tensor(s, device=device) for n, s in (("tr", tr), ("va", va), ("te", te))}
 
             for kind in heads.KINDS:
-                net = heads.fit(kind, Xs, k, m, y_major, idx["tr"], idx["va"])
+                net = heads.fit(kind, Xs, k, m, y_major, idx["tr"], idx["va"], width=args.width)
                 with torch.no_grad():
                     raw = net(Xs[idx["te"]])
                     pred = heads.predict(kind, raw, m[idx["te"]])
@@ -104,10 +106,11 @@ def main():
                       f"rho {a['spread_rho']:.3f}")
 
     OUT.mkdir(parents=True, exist_ok=True)
-    meta = {"encoder": args.encoder, "pooling": "masked mean, frozen", "min_raters": MIN_RATERS,
+    meta = {"encoder": args.encoder, "pooling": "masked mean, frozen", "width": args.width, "min_raters": MIN_RATERS,
             "split": "70/10/20 by comment_id", "seconds": round(time.time() - t0), **describe(device)}
-    (OUT / "results.json").write_text(json.dumps({"meta": meta, "runs": runs}, indent=1))
-    print("wrote", OUT / "results.json")
+    path = OUT / ("results_linear.json" if args.width == 0 else "results.json")
+    path.write_text(json.dumps({"meta": meta, "runs": runs}, indent=1))
+    print("wrote", path)
 
 
 if __name__ == "__main__":

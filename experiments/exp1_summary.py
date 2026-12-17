@@ -40,6 +40,14 @@ def main():
                 f"Lowest NLL by seed: {best}.", "",
                 table(d, ["all"], list(METRICS)), "", "By focus group (comments most raters tagged):", "",
                 table(d, list(FOCUS_GROUPS), ["nll", "split_auc", "spread_rho"]), ""]
+    lin = DIR / "results_linear.json"
+    if lin.exists():
+        d = frame(json.loads(lin.read_text())["runs"])
+        d = d[d.coding == "unclear_is_no"]
+        out += ["## Linear heads on frozen embeddings (unclear_is_no)", "",
+                f"No hidden layer: each head is linear in the embedding; {d.seed.nunique()} seeds. "
+                "Severity variants are in severity_linear.md.", "",
+                table(d, ["all"], list(METRICS)), ""]
     ft = DIR / "finetune.json"
     if ft.exists():
         f = json.loads(ft.read_text())
