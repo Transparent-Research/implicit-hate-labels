@@ -66,13 +66,16 @@
         "id": "policy_vs_group",
         "question": "Immigration and policy positions (deportation, sanctuary cities, a border wall): hate or not?",
         "proposal": "not hate unless the post attacks or demeans the people (not the policy); the crowd often said hate here",
-        "status": "leaning decided: Jesse labeled 4 of 4 reviewed restrictionist policy posts not_hate (2026-12-17); confirm after the rest",
+        "status": "revised: not hate by itself, but recorded as group-targeted political extremism when it escalates past rational discourse; Jesse's earlier policy labels flagged for revisit (2026-12-17)",
         "evidence": [
           "pilot_sonnet_v1",
           "check_opus_v2: most of the 9 opus-not/crowd-implicit posts were restrictionist immigration slogans"
         ],
         "note": "implicit hate is AddressHate's priority; Jesse separates a stance associated with hostility toward a group (e.g. the Hispanic community) from hatred itself: judging a group's political views on a complex topic is not hate. Clauses that strip rights from the people (e.g. 'no voting 25 years') are where it gets hard.",
-        "rule_draft": "restrictionist policy positions, however terse or harsh, are not hate unless they demean the people; record the stance's compassion and frame as features"
+        "rule_draft": "policy positions are not hate by themselves; when a stance escalates beyond rational discourse (e.g. rights restrictions on a class of people) and the speaker/audience context marks it as serving a community hostile to a group, record political_extremism with an implied target and the community function, rather than forcing hate / not hate",
+        "revisit": [
+          "the three earlier restrictionist-policy labels, in light of the community-function reading"
+        ]
       },
       {
         "id": "news_and_shares",
@@ -293,6 +296,44 @@
         "a hate query may include implied edges above a deniability threshold"
       ],
       "evidence": "Jesse 2026-12-17 on 'keep up the good work ice': broad endorsement in a nuanced situation implicitly endorses the violence and cruelty, with plausible deniability"
+    },
+    {
+      "name": "political_extremism",
+      "type": "ordinal",
+      "values": [
+        "none",
+        "escalated_beyond_rational_discourse",
+        "extremist"
+      ],
+      "means": "separate from hate: escalation of a political stance, e.g. rights restrictions on a class of people",
+      "source": "model",
+      "evidence": "Jesse 2026-12-17 on the 'end DACA ... no voting 25 years' post"
+    },
+    {
+      "name": "community_function",
+      "type": "categorical, open until induced",
+      "examples": [
+        "bonds or supports an audience hostile to a group",
+        "bulwarks an in-group against a perceived threat",
+        "mocks an out-group's reasoning"
+      ],
+      "means": "what the post does for its audience, given speaker, audience, and time",
+      "source": "model",
+      "evidence": "Jesse: 'a support group for people angry at Hispanics'; 'meant to bulwark the community it is targeted at'"
+    },
+    {
+      "name": "rights_removal",
+      "type": "edge relation",
+      "means": "the post proposes taking rights from a class of people (immigrants, criminals, ...)",
+      "source": "model",
+      "evidence": "DACA voting clause; 'gang members should forfeit all rights'"
+    },
+    {
+      "name": "definitional_contest",
+      "type": "frame",
+      "means": "the post disputes the meaning of a term such as racism",
+      "source": "model",
+      "evidence": "the liberal-neighbor post mocks the prejudice-plus-power definition"
     }
   ],
   "expectations": [
@@ -450,5 +491,33 @@
     "default": "conversation: Jesse reads posts with context notes and answers in language; the model records the label (dqp-label/1, via: conversation) and turns the reasoning into decisions and features",
     "apps": "only once the questions have narrowed and the fields are known",
     "why": "apps fixed in advance miss the nuance and core ideas; the model gets the idea as Jesse walks through cases"
-  }
+  },
+  "context_model": {
+    "levels": {
+      "social": [
+        "speaker",
+        "audience"
+      ],
+      "discourse": [
+        "thread",
+        "statement",
+        "sub-statement (clause)"
+      ],
+      "time": [
+        "post_date",
+        "events then vs now"
+      ]
+    },
+    "note": "a clause can carry an edge the rest of the statement does not (e.g. a rights restriction inside a list of policy demands); edges attach to the level that carries them",
+    "available_here": "speaker community (corpus provenance), statement, clauses, date; no thread, no author identity"
+  },
+  "research_questions": [
+    {
+      "id": "grievance_overlap",
+      "question": "Do posts framed around anti-white racism or protections for white people co-occur with hostility toward minority groups more than the corpus base rate?",
+      "why": "Jesse's view that this worry generally tracks racism needs evidence, not a labeling rule",
+      "tractable_version": "frame and edge co-occurrence across posts in the coded corpus, plus the paper's stage-2 white_grievance class; a statement about the discourse, not about people",
+      "limits": "no author IDs, so no per-person overlap; the corpus was drawn from extremist-adjacent accounts, so base rates are not general-population rates"
+    }
+  ]
 }
