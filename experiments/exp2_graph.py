@@ -1,0 +1,144 @@
+"""Experiment 2, graph prompt (v3): Opus describes each Latent Hatred post as a graph, with no hate label.
+
+Each post yields context notes, speaker(s) and audience, typed edges (stated or implied, with deniability),
+and dimensions (overtness, harm pathway, political extremism, community function, empathy stance,
+rhetorical frame, mobilization). "Hate", "prejudice" and similar verdicts are queries over this graph,
+and each judge (crowd, reviewer, model) can be fitted as their own query. Design:
+report/labeling-design.md and tasks/latent_hatred_implicit.family.json.
+
+Same lane and rules as exp2_batch.py (Batch API via llm-labeling, key loaded for the one command, output
+under data/exp2/<campaign>/, git-ignored):
+
+    set -a; . ~/Documents/solo/fefi-lab/discovery-engine/.env; set +a
+    uv run --extra llm python experiments/exp2_graph.py --campaign graph_v3_check --split val --limit 48
+"""
+
+import argparse
+import json
+from datetime import datetime, timezone
+
+from exp2_batch import DATA, make_job
+from ihl import latent
+
+PROMPT_VERSION = "v3-graph"
+
+SYSTEM = """You map social media posts into a graph for a study of implicit hate speech. You do not
+decide whether a post is hate speech; the study derives such judgments later from your graph.
+
+Speaker and audience: these posts were collected from Twitter accounts of US extremist groups and from
+accounts engaging with them, mostly in 2015-2018 (a few come from other platforms). Treat that as the
+speaker's likely community and the likely audience, and use each post's date. Read the post as its
+audience would, including coded references, while keeping what is stated apart from what is implied.
+
+For each post return:
+- context_notes: what a reader outside this community needs: slang and coded terms explained, people,
+  groups, organizations and events identified. Empty if none.
+- speakers: who is speaking; if the post quotes or retweets someone, list both the quoted speaker and the
+  account sharing it, with anything about them that matters to the reading.
+- audience: who the post seems addressed to.
+- form: opinion, headline_or_share, fragment, quote_or_retweet, or reply.
+- edges: each relation the post expresses. source and target are short names (a speaker, a group, an
+  institution, a person, an idea); relation is a short verb phrase in your own words (for example
+  "derides", "endorses derision of", "casts as invaders", "venerates", "proposes removing rights from",
+  "provokes", "mocks the reasoning of"). target_type is one of protected_group, political_group,
+  institution, individual, criminal_category, abstract_idea, none. stated is false when the edge is implied
+  rather than said; deniability is none, plausible, or high (how easily the speaker could deny the edge).
+  valence is hostile, supportive, or neutral. Include implied edges a knowledgeable reader would draw, for
+  example an unqualified endorsement of an institution with contested conduct implies endorsing that
+  conduct toward the people it affects.
+- dimensions:
+  overtness: explicit, coded, deniable, or none (how detectable any hostility is)
+  harm_pathway: none, demeaning, exclusion_or_dehumanization, endorses_violence, incites_or_calls_to_action,
+    or threat_or_self_harm_encouragement (the gravest harm the post points toward)
+  political_extremism: none, escalated_beyond_rational_discourse, or extremist
+  empathy_stance: compassionate, neutral, uncompassionate, or contemptuous (toward the people affected)
+  mobilization: none, rallies_base, or calls_to_action
+  community_function: a short phrase on what the post does for its audience
+  rhetorical_frame: a short phrase (for example war or surrender, invasion, victimhood), or none
+- description: two or three plain sentences tying the above together. Do not repeat slurs.
+- confidence: low, medium, or high, for your reading as a whole."""
+
+EDGE = {"type": "object", "properties": {
+    "source": {"type": "string"}, "relation": {"type": "string"}, "target": {"type": "string"},
+    "target_type": {"type": "string", "enum": ["protected_group", "political_group", "institution", "individual",
+                                               "criminal_category", "abstract_idea", "none"]},
+    "stated": {"type": "boolean"},
+    "deniability": {"type": "string", "enum": ["none", "plausible", "high"]},
+    "valence": {"type": "string", "enum": ["hostile", "supportive", "neutral"]}},
+    "required": ["source", "relation", "target", "target_type", "stated", "deniability", "valence"],
+    "additionalProperties": False}
+
+DIMS = {"type": "object", "properties": {
+    "overtness": {"type": "string", "enum": ["explicit", "coded", "deniable", "none"]},
+    "harm_pathway": {"type": "string", "enum": ["none", "demeaning", "exclusion_or_dehumanization", "endorses_violence",
+                                                "incites_or_calls_to_action", "threat_or_self_harm_encouragement"]},
+    "political_extremism": {"type": "string", "enum": ["none", "escalated_beyond_rational_discourse", "extremist"]},
+    "empathy_stance": {"type": "string", "enum": ["compassionate", "neutral", "uncompassionate", "contemptuous"]},
+    "mobilization": {"type": "string", "enum": ["none", "rallies_base", "calls_to_action"]},
+    "community_function": {"type": "string"}, "rhetorical_frame": {"type": "string"}},
+    "required": ["overtness", "harm_pathway", "political_extremism", "empathy_stance", "mobilization",
+                 "community_function", "rhetorical_frame"],
+    "additionalProperties": False}
+
+KEEP = ("id", "context_notes", "speakers", "audience", "form", "edges", "dimensions", "description", "confidence")
+
+SCHEMA = {"type": "object", "properties": {"items": {"type": "array", "items": {
+    "type": "object", "properties": {
+        "id": {"type": "string"},
+        "context_notes": {"type": "array", "items": {"type": "object", "properties": {
+            "term": {"type": "string"}, "means": {"type": "string"}}, "required": ["term", "means"],
+            "additionalProperties": False}},
+        "speakers": {"type": "array", "items": {"type": "object", "properties": {
+            "who": {"type": "string"}, "role": {"type": "string", "enum": ["author", "quoted", "sharer"]},
+            "note": {"type": "string"}}, "required": ["who", "role", "note"], "additionalProperties": False}},
+        "audience": {"type": "string"},
+        "form": {"type": "string", "enum": ["opinion", "headline_or_share", "fragment", "quote_or_retweet", "reply"]},
+        "edges": {"type": "array", "items": EDGE},
+        "dimensions": DIMS,
+        "description": {"type": "string"},
+        "confidence": {"type": "string", "enum": ["low", "medium", "high"]}},
+    "required": list(KEEP), "additionalProperties": False}}},
+    "required": ["items"], "additionalProperties": False}
+
+
+def post_date(pid: str) -> str:
+    """Twitter IDs encode their creation time (snowflake); SAP_ posts have none."""
+    if not pid.isdigit():
+        return "unknown (not from Twitter)"
+    return datetime.fromtimestamp(((int(pid) >> 22) + 1288834974657) / 1000, timezone.utc).date().isoformat()
+
+
+def render(item):
+    return f"date: {post_date(item['id'])}\npost: {item['post']}"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--campaign", required=True)
+    ap.add_argument("--split", choices=("train", "val", "test"), default="val")
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--offset", type=int, default=0)
+    ap.add_argument("--limit", type=int)
+    ap.add_argument("--effort", choices=("low", "medium", "high"))
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--fetch", action="store_true")
+    args = ap.parse_args()
+
+    df = latent.load_binary()
+    tr, va, te = latent.split(df.y.to_numpy(), args.seed)
+    idx = {"train": tr, "val": va, "test": te}[args.split][args.offset:]
+    idx = idx[: args.limit] if args.limit else idx
+    pool = df.iloc[idx][["id", "post"]].to_dict("records")
+    meta = {"model_id": "claude-opus-5-5", "prompt_version": PROMPT_VERSION, "effort": args.effort or "default",
+            "split": args.split, "seed": args.seed, "lane": "batch"}
+    job = make_job(args.campaign, args.effort, meta, system=SYSTEM, schema=SCHEMA, render=render, keep=KEEP)
+    if args.fetch:
+        job.fetch(pool)
+    elif args.dry_run:
+        job.submit(pool, dry_run=True)
+    else:
+        job.run(pool, poll_seconds=30)
+
+
+if __name__ == "__main__":
+    main()

@@ -82,7 +82,9 @@ SCHEMA = {
 HEADER = "One post to describe and label follows on the next line:\n"
 
 
-def make_job(campaign: str, effort: str | None, meta: dict):
+def make_job(campaign: str, effort: str | None, meta: dict, system: str = SYSTEM, schema: dict = SCHEMA,
+             render=None, keep=("id", "label", "confidence", "target", "description")):
+    """render(item) -> the text shown for one post (default: the post); keep: response fields stored."""
     from claude_labeling.batch import BatchJob, LabelTask
 
     @dataclass
@@ -94,18 +96,17 @@ def make_job(campaign: str, effort: str | None, meta: dict):
             return HEADER + item["post"]
 
         def render_block(self, item, text):
-            return f"### ITEM id={item['id']}\n{text[len(HEADER):]}"
+            return f"### ITEM id={item['id']}\n{render(item) if render else text[len(HEADER):]}"
 
         def parse_message(self, text):
             return json.loads(text).get("items", [])
 
         def save_result(self, parsed, item_lookup):
             item = item_lookup.get(parsed.get("id", ""))
-            if item is None or parsed.get("label") is None:
+            if item is None or any(k not in parsed for k in keep):
                 return None
             p = self.out_path(item)
-            p.write_text(json.dumps({**{k: parsed[k] for k in ("id", "label", "confidence", "target", "description")},
-                                     **meta}))
+            p.write_text(json.dumps({**{k: parsed[k] for k in keep}, **meta}))
             return p
 
     class EffortJob(BatchJob):
@@ -115,7 +116,7 @@ def make_job(campaign: str, effort: str | None, meta: dict):
                 req["params"]["output_config"]["effort"] = effort
             return req, valid, skip
 
-    task = DescribeTask(name=campaign, system_prompt=SYSTEM, schema=SCHEMA, out_dir=DATA / campaign,
+    task = DescribeTask(name=campaign, system_prompt=system, schema=schema, out_dir=DATA / campaign,
                         model=MODEL, pack=6, max_tokens=16_000, system_prompt_tokens=700,
                         garble_check=None)  # plain-text posts; no extraction to garble
     return EffortJob(task=task, state_path=DATA / f"{campaign}_state.json")

@@ -1,7 +1,7 @@
 {
   "schema": "dqp-family/0-draft",
   "family": "addresshate.latent_hatred.implicit_binary",
-  "status": "drafting: decisions open, nothing labeled under this card yet",
+  "status": "graph labeling (prompt v3-graph); no hate/not-hate labels from the model (Jesse, 2026-12-17)",
   "updated": "2026-12-17",
   "subject": {
     "unit": "post",
@@ -34,12 +34,8 @@
     ]
   },
   "question": {
-    "prompt_version": "v2-draft (provisional decisions in experiments/exp2_batch.py)",
-    "answer_set": [
-      "hate",
-      "not_hate",
-      "insufficient_context"
-    ],
+    "prompt_version": "v3-graph (experiments/exp2_graph.py)",
+    "answer_set": "none: the model returns a graph (edges, dimensions, context); verdicts are queries over it",
     "decisions": [
       {
         "id": "coded_references",
@@ -125,6 +121,14 @@
         "evidence": [
           "Jesse could not judge a post without knowing what 'SJW' means"
         ]
+      },
+      {
+        "id": "no_verdict_labels",
+        "status": "decided",
+        "decided_by": "jesse",
+        "at": "2026-12-17",
+        "rule": "the model labels the graph, not hate/not hate; any verdict (hate, prejudice, extremism) is a query over the graph, and each judge's verdicts are fitted as that judge's own query",
+        "note": "the binary label for comparison with the paper is one query, fitted to the crowd labels"
       }
     ]
   },
@@ -517,7 +521,20 @@
       "question": "Do posts framed around anti-white racism or protections for white people co-occur with hostility toward minority groups more than the corpus base rate?",
       "why": "Jesse's view that this worry generally tracks racism needs evidence, not a labeling rule",
       "tractable_version": "frame and edge co-occurrence across posts in the coded corpus, plus the paper's stage-2 white_grievance class; a statement about the discourse, not about people",
-      "limits": "no author IDs, so no per-person overlap; the corpus was drawn from extremist-adjacent accounts, so base rates are not general-population rates"
+      "limits": "no author IDs, so no per-person overlap; the corpus was drawn from extremist-adjacent accounts, so base rates are not general-population rates",
+      "probability_scale": "report P(hostile edge toward a minority | anti-white-racism frame) against the corpus base rate, with a Beta posterior interval and the lift; with author identities this becomes hierarchical (each author's propensity drawn from a distribution the frame shifts), which separates 'a little prejudiced on average' from 'some individuals very prejudiced'; this corpus supports only the post-level rate"
+    },
+    {
+      "id": "judge_queries",
+      "question": "Can each judge's verdicts be predicted as that judge's own query over the shared graph, and how consistent is each judge with their own query?",
+      "design": "code comments of Measuring Hate Speech, which has per-rater ratings (7,912 raters, ~17 each, with demographics), into the graph; fit each rater's verdict as P(yes) = Phi(w_j . g_i + b_j) with w_j shrunk toward a population w_0 (the per-rater probit of experiment 1, with graph features in place of a text embedding); consistency = held-out fit of each rater's own query; disagreement is then split into different queries vs noise",
+      "also": "fit Jesse's conversational labels and Opus's own verdicts the same way, as judges",
+      "why_mhs": "Latent Hatred releases only majority labels, so individual raters cannot be fitted there"
+    },
+    {
+      "id": "prejudice_vs_hate",
+      "question": "Is all prejudice hate speech?",
+      "approach": "not settled by definition: prejudice-shaped edges (stereotyping, low harm pathway) and hate-shaped edges (higher harm pathway, hostile valence) are both in the graph; each judge's fitted query shows where that judge draws the line, and published definitions (legal, platform, AddressHate's) become queries to compare"
     }
   ]
 }

@@ -11,6 +11,24 @@ he described was structure: who says something, to whom, about whom, what the po
 audience, and how much of that is stated rather than implied. A yes/no label drops all of it, and when a
 later review shows the definition missed something, a yes/no corpus has to be relabeled.
 
+## No verdict labels: the graph is the label
+
+The labeling model does not decide whether a post is hate. It returns the graph below for every post,
+and any verdict (hate, prejudice, extremism) is a query over that graph. Each judge, whether the
+dataset's crowd, the reviewer or a model, gets their verdicts fitted as their own query: which edges and
+dimensions they weigh, and where their threshold sits. Disagreement between judges then separates into
+different queries on the same reading versus inconsistency within one judge.
+
+This also reframes "is all prejudice hate speech?" Prejudice-shaped edges (stereotypes with a low harm
+pathway) and hate-shaped edges (hostile, with a graver harm pathway) are both in the graph; each judge's
+fitted query shows where that judge draws the line, and published definitions become queries to compare.
+
+Individual raters can only be fitted where their votes are released. Latent Hatred releases majority
+labels only; Measuring Hate Speech releases every rating with rater IDs and demographics, so the judge
+models are fitted there: P(rater j says yes to comment i) = Phi(w_j . g_i + b_j), with each rater's weights
+shrunk toward the population's. That is experiment 1's per-rater probit with the graph in place of a text
+embedding.
+
 ## Labels as typed edges
 
 Each post yields edges rather than a verdict: a source (the speaker, or a quoted speaker), a relation
@@ -75,7 +93,7 @@ no author identities, so replies, pile-ons and per-person patterns are out of re
   targeted for losing rights; the reviewer read that post as violence-espousing rhetoric, not hate, while
   suspecting a racial image behind "gangs".
 
-## Claims about groups of believers need evidence, not a rule
+## Claims about groups of believers need evidence, and a probability scale
 
 The reviewer's view that worry about anti-white racism generally tracks racism is a claim about people,
 and it needs evidence such as the overlap of those beliefs and the policies connected to them. A tractable
@@ -83,6 +101,12 @@ version here is a claim about the discourse: whether posts framed around anti-wh
 hostile edges toward minority groups more than the corpus base rate. Limits: no author identities, so no
 per-person overlap, and the corpus comes from extremist-adjacent accounts, so its base rates are not
 general-population rates.
+
+The answer is a probability, not a yes/no: P(hostile edge toward a minority | anti-white-racism frame)
+against the base rate, with an interval and the lift. The reviewer's intuition has two parts, "a little
+prejudiced on average" and "some individuals very prejudiced", and only a hierarchical model with author
+identities can separate them: each author's propensity drawn from a distribution that the frame shifts.
+This corpus supports the post-level rate only.
 
 ## How review happened
 
