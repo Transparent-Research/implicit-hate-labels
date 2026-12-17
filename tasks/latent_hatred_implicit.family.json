@@ -211,6 +211,46 @@
         "prompt context",
         "report by source"
       ]
+    },
+    {
+      "name": "rhetorical_frame",
+      "type": "categorical, open until induced",
+      "examples": [
+        "war or surrender",
+        "invasion",
+        "contamination",
+        "victimhood"
+      ],
+      "source": "model",
+      "use": [
+        "mobilization analysis",
+        "explain borderline not_hate"
+      ],
+      "evidence": "Jesse 2026-12-17: 'surrender' in a quoted political line evokes war; not hate, but conflict language"
+    },
+    {
+      "name": "mobilization_intent",
+      "type": "ordinal",
+      "values": [
+        "none",
+        "rallies_base",
+        "calls_to_action"
+      ],
+      "source": "model, informed by speaker_audience",
+      "use": [
+        "severity context",
+        "social cues"
+      ]
+    },
+    {
+      "name": "voices",
+      "type": "structure",
+      "means": "who said it (quoted speaker) vs who shared it (the account), each with history and audience; a retweet is an amplification edge",
+      "source": "model",
+      "use": [
+        "edges",
+        "speaker_audience"
+      ]
     }
   ],
   "expectations": [
