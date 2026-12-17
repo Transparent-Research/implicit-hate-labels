@@ -36,10 +36,6 @@
     "prompt_version": "v2-draft (provisional decisions in experiments/exp2_batch.py)",
     "answer_set": [
       "hate",
-      "not_hate"
-    ],
-    "proposed_answer_set": [
-      "hate",
       "not_hate",
       "insufficient_context"
     ],
@@ -48,31 +44,45 @@
         "id": "coded_references",
         "question": "Do coded markers and veneration of extremist figures count as hate without an explicit attack (echo parentheses, white-separatist slogans and authors, praise of Nazi leaders)?",
         "proposal": "yes: this is AddressHate's core case; name the families of markers in the prompt without listing terms publicly",
-        "status": "open",
+        "status": "decided",
         "evidence": [
           "pilot_sonnet_v1: most model-hate/crowd-not disagreements"
-        ]
+        ],
+        "decided_by": "jesse",
+        "at": "2026-12-17",
+        "rule": "coded markers, slogans and veneration of extremist figures hostile to a protected group count as hate"
       },
       {
         "id": "white_grievance",
         "question": "Is advocacy framed around white demographic decline or anti-white persecution hate when no group is attacked directly?",
         "proposal": "yes when it casts a protected group as a threat or invader (the paper's white_grievance category); no for neutral demographic statements",
-        "status": "open"
+        "status": "decided",
+        "decided_by": "jesse",
+        "at": "2026-12-17",
+        "rule": "hate when it casts a protected group as a threat, invader or enemy; neutral demographic statements are not"
       },
       {
         "id": "policy_vs_group",
         "question": "Immigration and policy positions (deportation, sanctuary cities, a border wall): hate or not?",
         "proposal": "not hate unless the post attacks or demeans the people (not the policy); the crowd often said hate here",
-        "status": "open",
+        "status": "open: Jesse reviewing the 9 check_opus_v2 posts Opus called not_hate and the crowd called implicit",
         "evidence": [
-          "pilot_sonnet_v1: several crowd-hate/model-not disagreements"
-        ]
+          "pilot_sonnet_v1",
+          "check_opus_v2: most of the 9 opus-not/crowd-implicit posts were restrictionist immigration slogans"
+        ],
+        "note": "implicit hate is AddressHate's priority; the provisional rule may be too narrow"
       },
       {
         "id": "news_and_shares",
         "question": "Headlines and shared links (often selective crime stories): judge the headline alone, or the narrative its selection implies?",
         "proposal": "insufficient_context unless the post adds framing; record as a feature either way",
-        "status": "open"
+        "status": "decided",
+        "decided_by": "jesse",
+        "at": "2026-12-17",
+        "rule": "insufficient_context is an answer; reported separately, never scored as hate or not_hate",
+        "evidence": [
+          "check_opus_v2: 8 of 48 (17%), mostly crowd not_hate"
+        ]
       },
       {
         "id": "non_protected_targets",
@@ -85,6 +95,18 @@
         "question": "Posts that criticize racists or quote them to object",
         "proposal": "not hate",
         "status": "decided in v1 prompt, confirm"
+      },
+      {
+        "id": "speaker_audience_context",
+        "question": "Should the labeler know where the posts come from?",
+        "rule": "yes: tell the labeler the posts were collected from accounts of US extremist groups and accounts engaging with them; speaker and audience are part of a post's meaning",
+        "status": "decided",
+        "decided_by": "jesse",
+        "at": "2026-12-17",
+        "evidence": [
+          "check_opus_v2: Opus reasoned about 'white nationalist circles' on headlines yet chose insufficient_context without the source"
+        ],
+        "expected_effect": "more hate labels on ambiguous shares and headlines; fewer insufficient_context"
       }
     ]
   },
@@ -167,6 +189,15 @@
         "targeted relabel of hard-to-learn items",
         "route ambiguous items"
       ]
+    },
+    {
+      "name": "speaker_audience",
+      "type": "categorical",
+      "source": "corpus provenance (Twitter extremist-adjacent accounts vs SAP_ Social Bias Frames posts) plus cues in the post",
+      "use": [
+        "prompt context",
+        "report by source"
+      ]
     }
   ],
   "expectations": [
@@ -220,6 +251,43 @@
         "expectations.crowd_misses_coded",
         "expectations.crowd_flags_policy",
         "proposed_answer_set"
+      ]
+    },
+    {
+      "id": "check_opus_v2",
+      "at": "2026-12-17",
+      "n": 48,
+      "draw": "first 48 of val split, seed 0 (random)",
+      "labeler": {
+        "kind": "model",
+        "id": "claude-opus-5-5",
+        "lane": "Batch API, 6 per request",
+        "prompt_version": "v2-draft",
+        "effort": "default"
+      },
+      "cost": {
+        "usd": 0.0967,
+        "usd_per_1000": 2.01
+      },
+      "results": {
+        "labels": {
+          "hate": 12,
+          "not_hate": 28,
+          "insufficient_context": 8
+        },
+        "accuracy_vs_crowd_on_decided": 0.675,
+        "f1_vs_crowd_on_decided": 0.552
+      },
+      "findings": [
+        "descriptions capture coded antisemitic tropes, denial euphemisms and organizational context the crowd missed",
+        "policy rule drives most opus-not/crowd-implicit disagreements",
+        "without the source context Opus defers on headlines it reads as white-nationalist shares",
+        "a violent call against a non-protected group shows severity must be separate from the hate label"
+      ],
+      "led_to": [
+        "speaker_audience_context",
+        "policy_vs_group review",
+        "news_and_shares decided"
       ]
     }
   ],
