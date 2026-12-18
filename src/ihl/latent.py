@@ -42,6 +42,12 @@ def load_binary() -> pd.DataFrame:
     return df.drop(columns="cls")
 
 
+def load_stage2() -> pd.Series:
+    """Stage-2 implicit class (white_grievance, incitement, ..., irony, other) by post ID, for implicit posts."""
+    s2 = pd.read_csv(corpus_dir() / "implicit_hate_v1_stg2.tsv", sep="\t", dtype=str)
+    return s2.set_index("ID").implicit_class
+
+
 def split(y: np.ndarray, seed: int, frac=(0.6, 0.2, 0.2)) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Stratified train/val/test indices."""
     rng = np.random.default_rng(seed)
