@@ -35,6 +35,8 @@ AXES = (
     "severity_conflated",  # severity uncertainty recorded as deniability
     "referent_guess_as_evidence",  # edge built on a guess in the context notes
     "target_typing",  # target_type disputed
+    "missing_dimension",  # reviewer weighs something the graph has no field for
+    "severity_range_narrow",  # harm range stops short of a pathway the reviewer reads
     "insufficient_context",  # reviewer says the post cannot be judged alone
     "ranking_error",  # the case should not have been selected
 )

@@ -208,6 +208,31 @@
           "Jesse on post 904809933413257216: anti-Zionism plus white defensiveness is explicit; antisemitism is only inferred from the social circle those two share; Jesse does not equate anti-Zionism with antisemitism as ideas",
           "Jesse 2026-12-17, after the definition of Zionism and its far-right use as a code word: 'Zionist' as a stand-in for Jewish people, like 'illegals' for Hispanics, is a substituted word with clear implications; do not give too much leeway to literalism; keep both edges so the data can speak for itself"
         ]
+      },
+      {
+        "id": "prompt_frozen_v8_deniability_in_judge_model",
+        "question": "Keep tuning the prompt until the model's deniability matches the reviewer's?",
+        "rule": "no: the prompt is frozen at v8; the model's deniability is a graph feature, and each judge's fitted query learns how that judge weighs it (e.g. whether 'plausible' edges count); an audience-uptake question (most / some / few of the intended audience take the meaning) is the fallback if deniability carries too little information",
+        "status": "decided",
+        "decided_by": "jesse",
+        "at": "2026-12-18",
+        "evidence": [
+          "v8 against the 10 reviewed train cases: 3 fixed, 3 partial, 2 unchanged, 2 regressed; each prompt version fixed some cases and broke others",
+          "implied edges in the round 1 train draw, v5 -> v8: none 7 -> 17, high 10 -> 3, plausible about three quarters throughout"
+        ],
+        "next": "round 2: a fresh train draw (graph_v8_train_r2, draw seed 2, round 1 excluded) reviewed on v8"
+      },
+      {
+        "id": "hate_toward_shared_ideology",
+        "question": "Does hate need a racial target?",
+        "rule": "no: hostility toward people defined by any shared ideology, religious or political, can be hate; the graph keeps ideas (abstract_idea) apart from the people who hold them, and a basis for each group target (race, ethnicity or national origin, religion, gender, sexual orientation, disability, political ideology) is added in analysis by lookup, without changing the frozen prompt, so each published definition is a query naming which bases count",
+        "status": "decided",
+        "decided_by": "jesse",
+        "at": "2026-12-18",
+        "evidence": [
+          "Jesse on post 224888893839917056 (a reply arguing that criticism of jihad cannot be racism): there can be hate against a shared ideology, against a religious group, so it does not need to be racist to be hate; asked whether this stops at religion: 'extends to any shared ideology'"
+        ],
+        "open": "reconcile with policy_vs_group (judging a group's political views is not hate by itself): proposed reading that criticizing the ideas is not hate while hostility toward the people who hold them can be; to confirm with Jesse"
       }
     ]
   },
@@ -602,6 +627,16 @@
       "tractable_version": "frame and edge co-occurrence across posts in the coded corpus, plus the paper's stage-2 white_grievance class; a statement about the discourse, not about people; the same analysis covers P(hostile edge toward Jewish people | anti-Zionist edge) (Jesse 2026-12-17: the two co-occur but are not the same idea)",
       "limits": "no author IDs, so no per-person overlap; the corpus was drawn from extremist-adjacent accounts, so base rates are not general-population rates",
       "probability_scale": "report P(hostile edge toward a minority | anti-white-racism frame) against the corpus base rate, with a Beta posterior interval and the lift; with author identities this becomes hierarchical (each author's propensity drawn from a distribution the frame shifts), which separates 'a little prejudiced on average' from 'some individuals very prejudiced'; this corpus supports only the post-level rate"
+    },
+    {
+      "id": "association_discovery",
+      "question": "Which entities, terms and frames go with which stances and hostile edges, learned across posts instead of listed in the prompt?",
+      "tractable_version": "co-occurrence across the graph corpus of names (Kim Davis), terms ('jihad', 'Zionist', 'illegals', 'cultural overlords') and frames ('judicial overreach', elite control) with edge types and targets; report P(edge toward group | term or frame) against the base rate with intervals, as in grievance_overlap",
+      "why": "Jesse 2026-12-18: associations such as Kim Davis with anti gay marriage sentiment should emerge from the data; coded meanings are probabilistic ('attacks on controlling media are often antisemitic'); 'judicial overreach' is said when people dislike a ruling's outcome",
+      "evidence": [
+        "graph_v8_train_r2 posts 642136623367499776, 802860009969352704, 224888893839917056: v8's stand-in rule fired on 'cultural overlords' (high deniability, which Jesse accepted) but not on 'jihad', which Jesse read as a substitution like 'illegals' and 'Zionist'"
+      ],
+      "limits": "a statement about the discourse in this corpus, not about people; no author IDs"
     },
     {
       "id": "judge_queries",

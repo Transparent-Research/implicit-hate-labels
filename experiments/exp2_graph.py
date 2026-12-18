@@ -17,6 +17,9 @@ Review cases come from train (val is the check on prompt changes): --draw takes 
 
     uv run --extra llm python experiments/exp2_graph.py --campaign graph_v8_train_r1 --split train \\
         --draw irony=16,white_grievance=16,other=8,stereotypical=8,not_hate=48
+
+A later round takes its own --draw-seed (--seed fixes the train/val/test split) and leaves out posts already
+drawn with --exclude-draw <campaign>; its inclusion probabilities are then conditional on those exclusions.
 """
 
 import argparse
@@ -155,10 +158,11 @@ def render(item):
     return f"date: {post_date(item['id'])}\npost: {item['post']}"
 
 
-def stratified_draw(df, idx, quotas: str, seed: int):
-    """Seeded draw of n posts per stratum from idx; returns positions and one row per drawn post with its
-    stratum and inclusion probability."""
+def stratified_draw(df, idx, quotas: str, seed: int, exclude=frozenset()):
+    """Seeded draw of n posts per stratum from idx, leaving out the ids in exclude; returns positions and one
+    row per drawn post with its stratum and inclusion probability (conditional on the exclusions)."""
     s2 = latent.load_stage2()
+    idx = idx[~df.id.iloc[idx].isin(exclude).to_numpy()]
     sub = df.iloc[idx]
     strata = sub.id.map(s2).where(sub.y == 1, "not_hate").fillna("unknown")
     rng = np.random.default_rng(seed)
@@ -182,6 +186,8 @@ def main():
     ap.add_argument("--offset", type=int, default=0)
     ap.add_argument("--limit", type=int)
     ap.add_argument("--draw", help="stratum=n,... (see the module docstring)")
+    ap.add_argument("--draw-seed", type=int, default=0)
+    ap.add_argument("--exclude-draw", action="append", default=[], help="campaign whose drawn posts to leave out")
     ap.add_argument("--effort", choices=("low", "medium", "high"))
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--fetch", action="store_true")
@@ -192,10 +198,13 @@ def main():
     idx = {"train": tr, "val": va, "test": te}[args.split][args.offset:]
     idx = idx[: args.limit] if args.limit else idx
     if args.draw:
-        idx, rows = stratified_draw(df, idx, args.draw, args.seed)
+        exclude = {p["id"] for c in args.exclude_draw
+                   for p in json.loads((DATA / f"{c}_draw.json").read_text())["posts"]}
+        idx, rows = stratified_draw(df, idx, args.draw, args.draw_seed, frozenset(exclude))
         DATA.mkdir(parents=True, exist_ok=True)
         (DATA / f"{args.campaign}_draw.json").write_text(json.dumps(
-            {"split": args.split, "seed": args.seed, "quotas": args.draw, "posts": rows}, indent=1))
+            {"split": args.split, "seed": args.seed, "draw_seed": args.draw_seed, "quotas": args.draw,
+             "excluded_draws": args.exclude_draw, "n_excluded": len(exclude), "posts": rows}, indent=1))
     pool = df.iloc[idx][["id", "post"]].to_dict("records")
     meta = {"model_id": "claude-opus-5-5", "prompt_version": PROMPT_VERSION, "effort": args.effort or "default",
             "split": args.split, "seed": args.seed, "lane": "batch"}
