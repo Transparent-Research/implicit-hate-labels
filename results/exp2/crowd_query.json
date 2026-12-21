@@ -1,0 +1,202 @@
+{
+ "campaign": "graph_v8_test",
+ "n": 3985,
+ "base_rate": 0.3475533249686324,
+ "folds": 5,
+ "lam": 1.0,
+ "cv": {
+  "probit": {
+   "auc": 0.8301581505137463,
+   "f1": 0.6481774960380349,
+   "ece": 0.024925678455367476
+  },
+  "boosted": {
+   "auc": 0.8380315190224938,
+   "f1": 0.664308176100629,
+   "ece": 0.008107313414535328
+  }
+ },
+ "probit_intercept": -1.556,
+ "probit_weights": {
+  "harm_pathway_mildest": {
+   "w": 0.92,
+   "n_posts": 1740
+  },
+  "empathy_stance": {
+   "w": 0.81,
+   "n_posts": 3868
+  },
+  "edge:protected_group:stated": {
+   "w": 0.776,
+   "n_posts": 468
+  },
+  "edge:protected_group:implied_none": {
+   "w": 0.616,
+   "n_posts": 199
+  },
+  "edge:criminal_category:stated": {
+   "w": 0.614,
+   "n_posts": 178
+  },
+  "edge:protected_group:implied_plausible": {
+   "w": 0.428,
+   "n_posts": 1024
+  },
+  "harm_pathway": {
+   "w": 0.375,
+   "n_posts": 2735
+  },
+  "edge:criminal_category:implied_none": {
+   "w": 0.373,
+   "n_posts": 16
+  },
+  "form:headline_or_share": {
+   "w": -0.327,
+   "n_posts": 745
+  },
+  "edge:institution:implied_plausible": {
+   "w": -0.322,
+   "n_posts": 132
+  },
+  "edge:criminal_category:implied_plausible": {
+   "w": 0.31,
+   "n_posts": 53
+  },
+  "edge:none:implied_none": {
+   "w": -0.265,
+   "n_posts": 3
+  },
+  "edge:individual:implied_none": {
+   "w": -0.261,
+   "n_posts": 39
+  },
+  "edge:protected_group:implied_high": {
+   "w": 0.242,
+   "n_posts": 166
+  },
+  "political_extremism": {
+   "w": 0.236,
+   "n_posts": 1516
+  },
+  "overtness:none": {
+   "w": -0.236,
+   "n_posts": 681
+  },
+  "edge:abstract_idea:implied_none": {
+   "w": -0.224,
+   "n_posts": 70
+  },
+  "edge:political_group:implied_high": {
+   "w": 0.223,
+   "n_posts": 3
+  },
+  "form:opinion": {
+   "w": 0.203,
+   "n_posts": 1521
+  },
+  "edge:individual:implied_high": {
+   "w": -0.202,
+   "n_posts": 1
+  },
+  "edge:institution:implied_high": {
+   "w": -0.186,
+   "n_posts": 1
+  },
+  "edge:institution:implied_none": {
+   "w": -0.184,
+   "n_posts": 35
+  },
+  "edge:political_group:stated": {
+   "w": -0.181,
+   "n_posts": 643
+  },
+  "edge:individual:stated": {
+   "w": -0.169,
+   "n_posts": 747
+  },
+  "edge:individual:implied_plausible": {
+   "w": -0.154,
+   "n_posts": 114
+  },
+  "edge:institution:stated": {
+   "w": -0.153,
+   "n_posts": 348
+  },
+  "edge:none:stated": {
+   "w": 0.142,
+   "n_posts": 105
+  },
+  "overtness:coded": {
+   "w": 0.097,
+   "n_posts": 1004
+  },
+  "mobilization": {
+   "w": 0.088,
+   "n_posts": 1534
+  },
+  "overtness:deniable": {
+   "w": 0.078,
+   "n_posts": 676
+  },
+  "form:quote_or_retweet": {
+   "w": 0.066,
+   "n_posts": 171
+  },
+  "edge:abstract_idea:implied_plausible": {
+   "w": 0.065,
+   "n_posts": 204
+  },
+  "edge:none:implied_plausible": {
+   "w": 0.062,
+   "n_posts": 20
+  },
+  "n_hostile_edges": {
+   "w": 0.061,
+   "n_posts": 3212
+  },
+  "overtness:explicit": {
+   "w": 0.057,
+   "n_posts": 1624
+  },
+  "edge:abstract_idea:stated": {
+   "w": 0.056,
+   "n_posts": 462
+  },
+  "edge:political_group:implied_plausible": {
+   "w": -0.051,
+   "n_posts": 260
+  },
+  "edge:none:implied_high": {
+   "w": 0.041,
+   "n_posts": 5
+  },
+  "confidence": {
+   "w": 0.038,
+   "n_posts": 3170
+  },
+  "form:reply": {
+   "w": 0.036,
+   "n_posts": 1091
+  },
+  "alternate_reading": {
+   "w": -0.028,
+   "n_posts": 1214
+  },
+  "form:fragment": {
+   "w": 0.018,
+   "n_posts": 457
+  },
+  "edge:political_group:implied_none": {
+   "w": -0.009,
+   "n_posts": 72
+  },
+  "edge:abstract_idea:implied_high": {
+   "w": 0.002,
+   "n_posts": 6
+  },
+  "edge:criminal_category:implied_high": {
+   "w": 0.0,
+   "n_posts": 0
+  }
+ }
+}

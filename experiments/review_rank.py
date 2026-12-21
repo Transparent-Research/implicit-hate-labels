@@ -16,14 +16,7 @@ import json
 from exp2_batch import DATA
 
 from ihl import latent
-
-OWN = ("author", "sharer", "poster", "posting", "account", "retweet")
-
-
-def own_edges(g):
-    """Edges whose source is the author or sharer, by speaker role or by name."""
-    mine = {s["who"].lower() for s in g["speakers"] if s["role"] in ("author", "sharer")}
-    return [e for e in g["edges"] if e["source"].lower() in mine or any(w in e["source"].lower() for w in OWN)]
+from ihl.graph_features import own_edges
 
 
 def score(g, crowd_y):

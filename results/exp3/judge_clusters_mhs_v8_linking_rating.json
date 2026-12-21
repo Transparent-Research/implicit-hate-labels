@@ -1,0 +1,277 @@
+{
+ "campaigns": [
+  "mhs_v8_linking"
+ ],
+ "n_comments": 70,
+ "n_ratings": 43227,
+ "n_raters": 7912,
+ "holdout": "rating",
+ "held_out": 7883,
+ "lam": 1.0,
+ "features": [
+  "protected:stated",
+  "protected:implied_clear",
+  "protected:implied_deniable",
+  "political_group",
+  "criminal_category",
+  "individual",
+  "institution",
+  "abstract_idea",
+  "harm_pathway",
+  "harm_pathway_mildest",
+  "empathy_stance",
+  "political_extremism",
+  "mobilization"
+ ],
+ "models": [
+  {
+   "model": "comment yes rate (no graph)",
+   "K": null,
+   "nll": 0.30570595514221816,
+   "auc": 0.9366214396265388
+  },
+  {
+   "model": "edge-weight types",
+   "K": 1,
+   "nll": 0.3763968627843872,
+   "auc": 0.8916329975763407,
+   "train_loglik": -13030.527075457872,
+   "n_params": 14
+  },
+  {
+   "model": "threshold types",
+   "K": 2,
+   "nll": 0.3680992581794083,
+   "auc": 0.9016062941715601,
+   "train_loglik": -12931.573666913853,
+   "n_params": 16
+  },
+  {
+   "model": "edge-weight types",
+   "K": 2,
+   "nll": 0.36075624128782896,
+   "auc": 0.9086292058989662,
+   "train_loglik": -12347.34245347562,
+   "n_params": 29
+  },
+  {
+   "model": "threshold types",
+   "K": 3,
+   "nll": 0.36754809580085224,
+   "auc": 0.9018679179781673,
+   "train_loglik": -12924.033071084494,
+   "n_params": 18
+  },
+  {
+   "model": "edge-weight types",
+   "K": 3,
+   "nll": 0.35686078446491126,
+   "auc": 0.9123948303857181,
+   "train_loglik": -11803.427008842935,
+   "n_params": 44
+  },
+  {
+   "model": "threshold types",
+   "K": 4,
+   "nll": 0.36658721767616953,
+   "auc": 0.9025438760900187,
+   "train_loglik": -12891.710207267985,
+   "n_params": 20
+  },
+  {
+   "model": "edge-weight types",
+   "K": 4,
+   "nll": 0.35315604147538293,
+   "auc": 0.9152314069654279,
+   "train_loglik": -11618.23893984467,
+   "n_params": 59
+  }
+ ],
+ "chosen_K": 4,
+ "types": [
+  {
+   "type": 0,
+   "pi": 0.428,
+   "n_raters_hard": 5003,
+   "b": -7.254,
+   "weights": {
+    "protected:stated": 0.883,
+    "protected:implied_clear": 2.304,
+    "protected:implied_deniable": 2.631,
+    "political_group": -0.583,
+    "criminal_category": -1.726,
+    "individual": -1.204,
+    "institution": 3.097,
+    "abstract_idea": -3.871,
+    "harm_pathway": 6.664,
+    "harm_pathway_mildest": 2.292,
+    "empathy_stance": 5.063,
+    "political_extremism": 0.099,
+    "mobilization": -1.552
+   },
+   "share_by_group": {
+    "ideology": {
+     "liberal": 0.437,
+     "neutral": 0.431,
+     "slightly_liberal": 0.429,
+     "extremely_liberal": 0.407,
+     "conservative": 0.419,
+     "slightly_conservative": 0.427,
+     "extremely_conservative": 0.443,
+     "no_opinion": 0.434
+    },
+    "white": {
+     "True": 0.429,
+     "False": 0.42
+    },
+    "black": {
+     "False": 0.429,
+     "True": 0.418
+    },
+    "gender": {
+     "female": 0.43,
+     "male": 0.424,
+     "non-binary": 0.426
+    }
+   }
+  },
+  {
+   "type": 1,
+   "pi": 0.201,
+   "n_raters_hard": 1246,
+   "b": -5.698,
+   "weights": {
+    "protected:stated": 1.315,
+    "protected:implied_clear": 3.148,
+    "protected:implied_deniable": -0.275,
+    "political_group": -1.53,
+    "criminal_category": -3.258,
+    "individual": 3.008,
+    "institution": 1.841,
+    "abstract_idea": -0.684,
+    "harm_pathway": -4.698,
+    "harm_pathway_mildest": 1.76,
+    "empathy_stance": 6.25,
+    "political_extremism": 0.263,
+    "mobilization": 2.683
+   },
+   "share_by_group": {
+    "ideology": {
+     "liberal": 0.207,
+     "neutral": 0.195,
+     "slightly_liberal": 0.21,
+     "extremely_liberal": 0.215,
+     "conservative": 0.187,
+     "slightly_conservative": 0.193,
+     "extremely_conservative": 0.178,
+     "no_opinion": 0.187
+    },
+    "white": {
+     "True": 0.2,
+     "False": 0.205
+    },
+    "black": {
+     "False": 0.199,
+     "True": 0.217
+    },
+    "gender": {
+     "female": 0.203,
+     "male": 0.199,
+     "non-binary": 0.174
+    }
+   }
+  },
+  {
+   "type": 2,
+   "pi": 0.183,
+   "n_raters_hard": 1048,
+   "b": -4.385,
+   "weights": {
+    "protected:stated": 0.425,
+    "protected:implied_clear": 1.053,
+    "protected:implied_deniable": 0.212,
+    "political_group": -1.07,
+    "criminal_category": -1.614,
+    "individual": 0.216,
+    "institution": 2.431,
+    "abstract_idea": -0.545,
+    "harm_pathway": 0.147,
+    "harm_pathway_mildest": 1.007,
+    "empathy_stance": 3.299,
+    "political_extremism": 0.342,
+    "mobilization": 0.149
+   },
+   "share_by_group": {
+    "ideology": {
+     "liberal": 0.174,
+     "neutral": 0.187,
+     "slightly_liberal": 0.176,
+     "extremely_liberal": 0.201,
+     "conservative": 0.185,
+     "slightly_conservative": 0.187,
+     "extremely_conservative": 0.17,
+     "no_opinion": 0.181
+    },
+    "white": {
+     "True": 0.185,
+     "False": 0.174
+    },
+    "black": {
+     "False": 0.184,
+     "True": 0.174
+    },
+    "gender": {
+     "female": 0.177,
+     "male": 0.19,
+     "non-binary": 0.23
+    }
+   }
+  },
+  {
+   "type": 3,
+   "pi": 0.188,
+   "n_raters_hard": 615,
+   "b": -2.157,
+   "weights": {
+    "protected:stated": 0.724,
+    "protected:implied_clear": 2.264,
+    "protected:implied_deniable": 1.166,
+    "political_group": 1.714,
+    "criminal_category": -1.511,
+    "individual": 0.232,
+    "institution": -0.039,
+    "abstract_idea": 0.45,
+    "harm_pathway": 1.048,
+    "harm_pathway_mildest": 5.537,
+    "empathy_stance": 0.035,
+    "political_extremism": -0.663,
+    "mobilization": 0.571
+   },
+   "share_by_group": {
+    "ideology": {
+     "liberal": 0.182,
+     "neutral": 0.188,
+     "slightly_liberal": 0.185,
+     "extremely_liberal": 0.177,
+     "conservative": 0.209,
+     "slightly_conservative": 0.193,
+     "extremely_conservative": 0.208,
+     "no_opinion": 0.198
+    },
+    "white": {
+     "True": 0.185,
+     "False": 0.201
+    },
+    "black": {
+     "False": 0.188,
+     "True": 0.191
+    },
+    "gender": {
+     "female": 0.19,
+     "male": 0.187,
+     "non-binary": 0.17
+    }
+   }
+  }
+ ]
+}
