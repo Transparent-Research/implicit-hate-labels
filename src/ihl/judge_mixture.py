@@ -40,15 +40,19 @@ def _m_step(X, s, R, K, lam, shared, theta0):
     return minimize(loss, theta0, jac=True, method="L-BFGS-B").x
 
 
-def fit(X, y, rater, K, *, lam=1.0, shared_slopes=False, iters=100, tol=1e-5, seed=0, n_raters=None):
+def fit(X, y, rater, K, *, lam=1.0, shared_slopes=False, iters=100, tol=1e-5, seed=0, n_raters=None,
+        weight=None):
     """X: rows' comment features; y: 0/1 answers; rater: 0..J-1 per row (J = n_raters, so raters with no
-    rows here keep the prior over types). Returns a dict of the fit."""
+    rows here keep the prior over types). weight: per-row weights for the types' queries (for example so
+    that each comment counts equally however many raters it has); raters' posteriors use every rating
+    unweighted. Returns a dict of the fit."""
     rng = np.random.default_rng(seed)
     J, d = n_raters or rater.max() + 1, X.shape[1]
     s = 2 * y - 1.0
     # start from one query fitted to everyone, then spread the types' thresholds (and jitter their weights);
     # equal starting types sit on a saddle that EM does not leave
-    one = _m_step(X, s, np.ones((len(y), 1)), 1, lam, False, np.zeros(d + 1))
+    w_row = np.ones(len(y)) if weight is None else weight
+    one = _m_step(X, s, w_row[:, None], 1, lam, False, np.zeros(d + 1))
     b = one[d] + np.linspace(-1, 1, K) * (K > 1) + rng.normal(0, 0.1, K)
     w = one[:d] if shared_slopes else (one[:d] + rng.normal(0, 0.1, (K, d))).ravel()
     theta = np.concatenate([w, b])
@@ -67,7 +71,7 @@ def fit(X, y, rater, K, *, lam=1.0, shared_slopes=False, iters=100, tol=1e-5, se
         if ll - prev < tol * abs(ll):
             break
         prev = ll
-        theta = _m_step(X, s, Q[rater], K, lam, shared_slopes, theta)
+        theta = _m_step(X, s, Q[rater] * w_row[:, None], K, lam, shared_slopes, theta)
     return {"W": W, "b": b, "pi": pi, "Q": Q, "loglik": float(ll), "iters": it + 1, "K": K,
             "shared_slopes": shared_slopes}
 
