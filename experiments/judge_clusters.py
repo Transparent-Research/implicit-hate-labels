@@ -4,8 +4,10 @@ Every MHS rating of a graphed comment is a row: rater j, comment i, yes (hatespe
 per rater (raters with 3 or more) is held out, or with --holdout comment, every rating of a fifth of the
 comments, which tests whether the types carry over to comments they were not fitted on. For K = 1..max_k, two mixtures are fitted (ihl.judge_mixture):
 types with their own edge weights, and types that share weights and differ only in threshold. Held-out
-negative log-likelihood per rating compares them; the per-comment yes rate from training ratings is a
-reference that needs no graph. For the chosen fit, each type's weights and its share by rater ideology,
+negative log-likelihood per rating compares them; with --holdout rating, the per-comment yes rate from
+training ratings is a reference that needs no graph (a ceiling: it uses ratings of the same comment). K is
+chosen on the held-out ratings, so the chosen fit's score is slightly optimistic; the comparison between
+the two kinds of types at each K is not affected. For the chosen fit, each type's weights and its share by rater ideology,
 race and gender are written. Aggregates only, no comment text:
 
     uv run python experiments/judge_clusters.py --campaign mhs_v8_linking
@@ -63,16 +65,18 @@ def main():
     tr = ~test
     print(f"{len(X)} comments, {len(r)} ratings, {len(raters)} raters, {test.sum()} held out")
 
-    comment_rate = pd.Series(y[tr]).groupby(r.comment_id[tr].to_numpy()).mean()
-    ref = r.comment_id[test].map(comment_rate).fillna(y[tr].mean()).to_numpy()
-    rows = [{"model": "comment yes rate (no graph)", "K": None, "nll": nll(ref, y[test]),
-             "auc": roc_auc_score(y[test], ref)}]
+    if args.holdout == "rating":
+        comment_rate = pd.Series(y[tr]).groupby(r.comment_id[tr].to_numpy()).mean()
+        ref, ref_name = r.comment_id[test].map(comment_rate).to_numpy(), "comment yes rate (no graph)"
+    else:  # held-out comments have no ratings to take a rate from
+        ref, ref_name = np.full(test.sum(), y[tr].mean()), "base rate"
+    rows = [{"model": ref_name, "K": None, "nll": nll(ref, y[test]), "auc": roc_auc_score(y[test], ref)}]
     fits = {}
     for K in range(1, args.max_k + 1):
         for shared in (True, False) if K > 1 else (False,):
             m = judge_mixture.best_of(A[tr], y[tr], rater[tr], K, restarts=args.restarts, lam=args.lam,
                                       shared_slopes=shared, n_raters=len(raters))
-            # raters' posteriors come from training rows; every test rater has some
+            # raters' posteriors come from their training rows; a rater with none keeps the prior
             p = judge_mixture.predict(m, A[test], rater[test])
             name = "threshold types" if shared else "edge-weight types"
             n_par = (X.shape[1] if shared else K * X.shape[1]) + K + (K - 1)
@@ -84,7 +88,8 @@ def main():
     edge_rows = [x for x in rows if x["model"] == "edge-weight types"]
     best = min(edge_rows, key=lambda x: x["nll"])
     m = fits[("edge-weight types", best["K"])]
-    order = np.argsort(m["b"])  # strictest (lowest threshold term) last
+    # ordered by b, least ready to say yes first; b is not a pure strictness when types' weights differ
+    order = np.argsort(m["b"])
     types = []
     hard = m["Q"].argmax(1)
     people = r.groupby(rater).first()
@@ -98,7 +103,8 @@ def main():
                       "b": round(float(m["b"][k]), 3),
                       "weights": dict(zip(X.columns, m["W"][k].round(3).tolist())), "share_by_group": share})
     out = {"campaigns": args.campaign, "n_comments": len(X), "n_ratings": len(r), "n_raters": len(raters),
-           "holdout": args.holdout, "held_out": int(test.sum()), "lam": args.lam, "features": list(X.columns), "models": rows,
+           "holdout": args.holdout, "held_out": int(test.sum()), "lam": args.lam, "features": list(X.columns),
+           "models": rows,
            "chosen_K": best["K"], "types": types}
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / f"judge_clusters_{'+'.join(args.campaign)}_{args.holdout}.json").write_text(json.dumps(out, indent=1))
