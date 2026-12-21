@@ -40,7 +40,7 @@ def _m_step(X, s, R, K, lam, shared, theta0):
     return minimize(loss, theta0, jac=True, method="L-BFGS-B").x
 
 
-def fit(X, y, rater, K, *, lam=1.0, shared_slopes=False, iters=100, tol=1e-5, seed=0, n_raters=None):
+def fit(X, y, rater, K, *, lam=1.0, shared_slopes=False, iters=100, tol=1e-6, seed=0, n_raters=None):
     """X: rows' comment features; y: 0/1 answers; rater: 0..J-1 per row (J = n_raters, so raters with no
     rows here keep the prior over types). Returns a dict of the fit."""
     rng = np.random.default_rng(seed)
@@ -64,7 +64,7 @@ def fit(X, y, rater, K, *, lam=1.0, shared_slopes=False, iters=100, tol=1e-5, se
         Q = np.exp(L - total[:, None])
         pi = Q.mean(0).clip(1e-6)
         ll = total.sum()
-        if ll - prev < tol * abs(ll):
+        if ll - prev < tol * abs(ll):  # EM raises ll each step; stop when the gain is negligible
             break
         prev = ll
         theta = _m_step(X, s, Q[rater], K, lam, shared_slopes, theta)
