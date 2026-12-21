@@ -24,6 +24,9 @@ FOCUS_GROUPS = {
 
 CODINGS = ("unclear_is_no", "unclear_dropped")
 
+# The linking comments were rated by every rater cohort (243-815 raters each); the rest have 1 to 3 or so.
+LINKING_MIN_RATERS = 10
+
 
 def load_ratings() -> pd.DataFrame:
     from datasets import load_dataset

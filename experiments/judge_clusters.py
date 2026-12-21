@@ -4,15 +4,20 @@ Every MHS rating of a graphed comment is a row: rater j, comment i, yes (hatespe
 split into train, validation and test, either by rating (--holdout rating: one validation and one test
 rating per rater with 4 or more) or by comment (--holdout comment: every rating of a fifth of the comments
 each, drawn separately from the linking comments and the rest), which tests whether the types carry over
-to comments they were not fitted on. The 70 linking comments hold most of the ratings, so the types'
-queries are fitted with each comment weighted equally (raters' posteriors still use every rating), and
-test scores are also given for linking and other comments apart.
+to comments they were not fitted on. Test scores are also given for linking and other comments apart.
+
+By default only the raters of the campaign's draw are used (--raters drawn): every comment they rated is
+graphed, each has about 17 ratings, and the 70 linking comments are about a third of their ratings. With
+--raters all, every rating of a graphed comment counts, and the linking comments, rated by thousands of
+raters outside the draw, hold most of the rows.
 
 The L2 penalty is chosen on validation with one type, then for K = 1..max_k two mixtures are fitted
 (ihl.judge_mixture): types with their own edge weights, and types that share weights and differ only in
 threshold. Validation picks K for each kind; test negative log-likelihood per rating compares them. With
---holdout rating, the per-comment yes rate from training ratings is a reference that needs no graph (a
-ceiling: it uses other ratings of the same comment); with --holdout comment the reference is the base rate.
+--holdout rating, the per-comment yes rate from training ratings, shrunk toward the base rate, is a
+reference that needs no graph (near a ceiling on linking comments, which have hundreds of other ratings);
+with --holdout comment the reference is the base rate. Under --holdout comment only 14 linking comments
+fall in test, so its linking score is noisy; the score on other comments is the steadier one.
 For each kind's chosen fit, each type's weights and its share by rater ideology, race and gender are
 written, with how sharply raters are assigned. Aggregates only, no comment text:
 
@@ -34,8 +39,7 @@ DATA = ROOT / "data" / "mhs"
 OUT = ROOT / "results" / "exp3"
 GROUPS = {"ideology": "annotator_ideology", "white": "annotator_race_white", "black": "annotator_race_black",
           "gender": "annotator_gender"}
-LAMS = (0.1, 1, 10, 100, 1000)
-LINKING_MIN_RATERS = 10
+LAMS = (0.01, 0.1, 1, 10, 100, 1000)
 
 
 def nll(p, y):
@@ -67,31 +71,35 @@ def main():
     ap.add_argument("--restarts", type=int, default=3)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--holdout", choices=("rating", "comment"), default="comment")
+    ap.add_argument("--raters", choices=("drawn", "all"), default="drawn")
     args = ap.parse_args()
 
     X = pd.concat([graph_features.load(DATA / c) for c in args.campaign])
     X = graph_features.compact(X[~X.index.duplicated()])
     r = mhs.load_ratings()
-    r = r[r.comment_id.astype(str).isin(X.index)].reset_index(drop=True)
+    n_all = r.groupby("comment_id").size()
+    linking = set(n_all[n_all >= mhs.LINKING_MIN_RATERS].index.astype(str))
+    r = r[r.comment_id.astype(str).isin(X.index)]
+    if args.raters == "drawn":
+        drawn = {a for c in args.campaign for a in json.loads((DATA / f"{c}_draw.json").read_text()).get("raters", [])}
+        if not drawn:
+            raise SystemExit("--raters drawn needs a campaign drawn by raters (mhs_graph.py --select raters)")
+        r = r[r.annotator_id.isin(drawn)]
+    r = r.reset_index(drop=True)
     raters, rater = np.unique(r.annotator_id, return_inverse=True)
     y = (r.hatespeech == 2).to_numpy(float)
     A = X.loc[r.comment_id.astype(str)].to_numpy(float)
-    per_comment = r.groupby("comment_id").comment_id.transform("size").to_numpy()
-    linking = set(r.comment_id[per_comment >= LINKING_MIN_RATERS].astype(str))
     is_link = r.comment_id.astype(str).isin(linking).to_numpy()
     part = split_rows(r, rater, X, linking, args.holdout, np.random.default_rng(args.seed))
     tr, va, te = (part == 0), (part == 1), (part == 2)
     print(f"{len(X)} comments, {len(r)} ratings, {len(raters)} raters; "
           f"train {tr.sum()}, validation {va.sum()}, test {te.sum()} ({(te & ~is_link).sum()} on other comments)",
           flush=True)
-    n_tr = pd.Series(r.comment_id[tr]).value_counts()
-    weight = (1 / r.comment_id[tr].map(n_tr)).to_numpy(float, copy=True)
-    weight *= len(weight) / weight.sum()
 
     def fit(K, shared, lam, restarts=args.restarts):
         # raters' posteriors come from their training rows; a rater with none keeps the prior
         return judge_mixture.best_of(A[tr], y[tr], rater[tr], K, restarts=restarts, lam=lam,
-                                     shared_slopes=shared, n_raters=len(raters), weight=weight)
+                                     shared_slopes=shared, n_raters=len(raters))
 
     def evaluate(m, rows):
         p = judge_mixture.predict(m, A[rows], rater[rows])
@@ -109,9 +117,13 @@ def main():
           flush=True)
 
     if args.holdout == "rating":
-        comment_rate = pd.Series(y[tr]).groupby(r.comment_id[tr].to_numpy()).mean()
-        ref = r.comment_id[te].map(comment_rate).fillna(y[tr].mean()).to_numpy()
-        ref_name = "comment yes rate (no graph; base rate for comments with no training rating)"
+        # shrunk toward the base rate by one pseudo-rating, so a comment with one or two training ratings
+        # does not predict 0 or 1
+        base = y[tr].mean()
+        g = pd.Series(y[tr]).groupby(r.comment_id[tr].to_numpy())
+        comment_rate = (g.sum() + base) / (g.size() + 1)
+        ref = r.comment_id[te].map(comment_rate).fillna(base).to_numpy()
+        ref_name = "comment yes rate (no graph; shrunk toward the base rate by one rating)"
     else:  # held-out comments have no ratings to take a rate from
         ref, ref_name = np.full(te.sum(), y[tr].mean()), "base rate"
     rows = [{"model": ref_name, "K": None, **test_scores(ref)}]
@@ -156,11 +168,11 @@ def main():
     described = {name: {"K": c["K"], "test_nll": c["test_nll"],
                         **describe(fits[(c["model"], c["K"])])} for name, c in chosen.items()}
     out = {"campaigns": args.campaign, "n_comments": len(X), "n_ratings": len(r), "n_raters": len(raters),
-           "holdout": args.holdout, "rows": {"train": int(tr.sum()), "val": int(va.sum()), "test": int(te.sum())},
+           "raters": args.raters, "holdout": args.holdout, "rows": {"train": int(tr.sum()), "val": int(va.sum()), "test": int(te.sum())},
            "lam_val_nll": lam_val, "lam": lam, "features": list(X.columns), "models": rows,
            "chosen": described}
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / f"judge_clusters_{'+'.join(args.campaign)}_{args.holdout}.json").write_text(json.dumps(out, indent=1))
+    (OUT / f"judge_clusters_{'+'.join(args.campaign)}_{args.raters}_{args.holdout}.json").write_text(json.dumps(out, indent=1))
     for name, d in described.items():
         print(f"{name}: chosen K={d['K']}, test {d['test_nll']:.4f}, assignment sharpness {d['assignment_sharpness']}")
         for t in d["types"]:

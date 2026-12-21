@@ -27,7 +27,6 @@ from ihl import mhs
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "mhs"
 PROMPT_VERSION = "v8-graph-mhs"
-LINKING_MIN_RATERS = 10
 
 SPEAKER_LH = """Speaker and audience: these posts were collected from Twitter accounts of US extremist groups and from
 accounts engaging with them, mostly in 2015-2018 (a few come from other platforms). Treat that as the
@@ -51,9 +50,9 @@ def render(item):
 def select(ratings, how: str, n_raters: int, seed: int):
     """Comment ids to graph, and the draw record."""
     per_comment = ratings.groupby("comment_id").size()
-    linking = per_comment[per_comment >= LINKING_MIN_RATERS].index
+    linking = per_comment[per_comment >= mhs.LINKING_MIN_RATERS].index
     if how == "linking":
-        return list(linking), {"select": "linking", "min_raters": LINKING_MIN_RATERS}
+        return list(linking), {"select": "linking", "min_raters": mhs.LINKING_MIN_RATERS}
     raters = np.sort(ratings.annotator_id.unique())
     drawn = np.random.default_rng(seed).choice(raters, size=n_raters, replace=False)
     ids = ratings[ratings.annotator_id.isin(drawn)].comment_id.unique()

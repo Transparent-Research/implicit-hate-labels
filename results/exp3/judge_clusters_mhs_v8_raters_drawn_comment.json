@@ -1,0 +1,455 @@
+{
+ "campaigns": [
+  "mhs_v8_raters"
+ ],
+ "n_comments": 3417,
+ "n_ratings": 5069,
+ "n_raters": 300,
+ "raters": "drawn",
+ "holdout": "comment",
+ "rows": {
+  "train": 3052,
+  "val": 995,
+  "test": 1022
+ },
+ "lam_val_nll": {
+  "0.01": 0.46181663991147415,
+  "0.1": 0.46182465358969677,
+  "1": 0.4619089610653148,
+  "10": 0.46293791026128567,
+  "100": 0.473308670351092,
+  "1000": 0.5315280533631933
+ },
+ "lam": 0.01,
+ "features": [
+  "protected:stated",
+  "protected:implied_clear",
+  "protected:implied_deniable",
+  "political_group",
+  "criminal_category",
+  "individual",
+  "institution",
+  "abstract_idea",
+  "harm_pathway",
+  "harm_pathway_mildest",
+  "empathy_stance",
+  "political_extremism",
+  "mobilization"
+ ],
+ "models": [
+  {
+   "model": "base rate",
+   "K": null,
+   "test_nll": 0.6629082799881573,
+   "test_auc": 0.5,
+   "test_nll_linking": 0.8574029136283654,
+   "test_nll_other": 0.5676456022868309
+  },
+  {
+   "model": "edge-weight types",
+   "K": 1,
+   "val_nll": 0.46181663991147415,
+   "test_nll": 0.5147256108542143,
+   "test_auc": 0.812323359295409,
+   "test_nll_linking": 0.5500850256237341,
+   "test_nll_other": 0.49740671382424545,
+   "n_params": 14
+  },
+  {
+   "model": "threshold types",
+   "K": 2,
+   "val_nll": 0.4507816594311563,
+   "test_nll": 0.501222607384513,
+   "test_auc": 0.8261629531039468,
+   "test_nll_linking": 0.5325125454452581,
+   "test_nll_other": 0.4858969234363928,
+   "n_params": 16
+  },
+  {
+   "model": "edge-weight types",
+   "K": 2,
+   "val_nll": 0.4557158669165199,
+   "test_nll": 0.5069227265493802,
+   "test_auc": 0.8226054914719511,
+   "test_nll_linking": 0.551020081137772,
+   "test_nll_other": 0.48532402226118826,
+   "n_params": 29
+  },
+  {
+   "model": "threshold types",
+   "K": 3,
+   "val_nll": 0.4518913673612338,
+   "test_nll": 0.4996715690178671,
+   "test_auc": 0.826446399815965,
+   "test_nll_linking": 0.5292922925856612,
+   "test_nll_other": 0.4851634595152741,
+   "n_params": 18
+  },
+  {
+   "model": "edge-weight types",
+   "K": 3,
+   "val_nll": 0.47578207931229044,
+   "test_nll": 0.5300547868659587,
+   "test_auc": 0.8131819152781885,
+   "test_nll_linking": 0.5712261792549513,
+   "test_nll_other": 0.5098892069203297,
+   "n_params": 44
+  },
+  {
+   "model": "threshold types",
+   "K": 4,
+   "val_nll": 0.4519380768889993,
+   "test_nll": 0.49901546022318444,
+   "test_auc": 0.8271118834007033,
+   "test_nll_linking": 0.5284431159371119,
+   "test_nll_other": 0.4846019145673833,
+   "n_params": 20
+  },
+  {
+   "model": "edge-weight types",
+   "K": 4,
+   "val_nll": 0.4867052380166483,
+   "test_nll": 0.5479049225152105,
+   "test_auc": 0.8069419796904269,
+   "test_nll_linking": 0.5939996995926716,
+   "test_nll_other": 0.5253278888446172,
+   "n_params": 59
+  },
+  {
+   "model": "threshold types",
+   "K": 5,
+   "val_nll": 0.45190714365231693,
+   "test_nll": 0.49899682753128083,
+   "test_auc": 0.8270584803969896,
+   "test_nll_linking": 0.5284441148843302,
+   "test_nll_other": 0.4845736663787668,
+   "n_params": 22
+  },
+  {
+   "model": "edge-weight types",
+   "K": 5,
+   "val_nll": 0.5003038353164266,
+   "test_nll": 0.5604183103343267,
+   "test_auc": 0.807373311643498,
+   "test_nll_linking": 0.6068834188840824,
+   "test_nll_other": 0.5376598898201606,
+   "n_params": 74
+  }
+ ],
+ "chosen": {
+  "threshold types": {
+   "K": 2,
+   "test_nll": 0.501222607384513,
+   "assignment_sharpness": 0.893,
+   "types": [
+    {
+     "type": 0,
+     "pi": 0.823,
+     "n_raters_hard": 264,
+     "b": -2.105,
+     "weights": {
+      "protected:stated": 0.195,
+      "protected:implied_clear": 0.439,
+      "protected:implied_deniable": 0.094,
+      "political_group": -0.214,
+      "criminal_category": -0.442,
+      "individual": 0.371,
+      "institution": -0.25,
+      "abstract_idea": -0.247,
+      "harm_pathway": 0.858,
+      "harm_pathway_mildest": 0.286,
+      "empathy_stance": 1.376,
+      "political_extremism": 0.162,
+      "mobilization": 0.245
+     },
+     "share_by_group": {
+      "ideology": {
+       "neutral": {
+        "share": 0.83,
+        "n": 53
+       },
+       "slightly_liberal": {
+        "share": 0.82,
+        "n": 55
+       },
+       "liberal": {
+        "share": 0.836,
+        "n": 69
+       },
+       "extremely_liberal": {
+        "share": 0.816,
+        "n": 42
+       },
+       "slightly_conservative": {
+        "share": 0.832,
+        "n": 33
+       },
+       "conservative": {
+        "share": 0.815,
+        "n": 33
+       }
+      },
+      "white": {
+       "True": {
+        "share": 0.825,
+        "n": 245
+       },
+       "False": {
+        "share": 0.812,
+        "n": 55
+       }
+      },
+      "black": {
+       "False": {
+        "share": 0.817,
+        "n": 279
+       }
+      },
+      "gender": {
+       "male": {
+        "share": 0.849,
+        "n": 141
+       },
+       "female": {
+        "share": 0.8,
+        "n": 152
+       }
+      }
+     }
+    },
+    {
+     "type": 1,
+     "pi": 0.177,
+     "n_raters_hard": 36,
+     "b": -1.221,
+     "weights": {
+      "protected:stated": 0.195,
+      "protected:implied_clear": 0.439,
+      "protected:implied_deniable": 0.094,
+      "political_group": -0.214,
+      "criminal_category": -0.442,
+      "individual": 0.371,
+      "institution": -0.25,
+      "abstract_idea": -0.247,
+      "harm_pathway": 0.858,
+      "harm_pathway_mildest": 0.286,
+      "empathy_stance": 1.376,
+      "political_extremism": 0.162,
+      "mobilization": 0.245
+     },
+     "share_by_group": {
+      "ideology": {
+       "neutral": {
+        "share": 0.17,
+        "n": 53
+       },
+       "slightly_liberal": {
+        "share": 0.18,
+        "n": 55
+       },
+       "liberal": {
+        "share": 0.164,
+        "n": 69
+       },
+       "extremely_liberal": {
+        "share": 0.184,
+        "n": 42
+       },
+       "slightly_conservative": {
+        "share": 0.168,
+        "n": 33
+       },
+       "conservative": {
+        "share": 0.185,
+        "n": 33
+       }
+      },
+      "white": {
+       "True": {
+        "share": 0.175,
+        "n": 245
+       },
+       "False": {
+        "share": 0.188,
+        "n": 55
+       }
+      },
+      "black": {
+       "False": {
+        "share": 0.183,
+        "n": 279
+       }
+      },
+      "gender": {
+       "male": {
+        "share": 0.151,
+        "n": 141
+       },
+       "female": {
+        "share": 0.2,
+        "n": 152
+       }
+      }
+     }
+    }
+   ]
+  },
+  "edge-weight types": {
+   "K": 2,
+   "test_nll": 0.5069227265493802,
+   "assignment_sharpness": 0.865,
+   "types": [
+    {
+     "type": 0,
+     "pi": 0.735,
+     "n_raters_hard": 238,
+     "b": -2.231,
+     "weights": {
+      "protected:stated": 0.211,
+      "protected:implied_clear": 0.701,
+      "protected:implied_deniable": 0.227,
+      "political_group": -0.07,
+      "criminal_category": -1.103,
+      "individual": 0.355,
+      "institution": -0.449,
+      "abstract_idea": -0.643,
+      "harm_pathway": 0.921,
+      "harm_pathway_mildest": 0.158,
+      "empathy_stance": 1.423,
+      "political_extremism": 0.075,
+      "mobilization": 0.676
+     },
+     "share_by_group": {
+      "ideology": {
+       "neutral": {
+        "share": 0.723,
+        "n": 53
+       },
+       "slightly_liberal": {
+        "share": 0.738,
+        "n": 55
+       },
+       "liberal": {
+        "share": 0.775,
+        "n": 69
+       },
+       "extremely_liberal": {
+        "share": 0.767,
+        "n": 42
+       },
+       "slightly_conservative": {
+        "share": 0.747,
+        "n": 33
+       },
+       "conservative": {
+        "share": 0.676,
+        "n": 33
+       }
+      },
+      "white": {
+       "True": {
+        "share": 0.741,
+        "n": 245
+       },
+       "False": {
+        "share": 0.709,
+        "n": 55
+       }
+      },
+      "black": {
+       "False": {
+        "share": 0.728,
+        "n": 279
+       }
+      },
+      "gender": {
+       "male": {
+        "share": 0.76,
+        "n": 141
+       },
+       "female": {
+        "share": 0.712,
+        "n": 152
+       }
+      }
+     }
+    },
+    {
+     "type": 1,
+     "pi": 0.265,
+     "n_raters_hard": 62,
+     "b": -1.352,
+     "weights": {
+      "protected:stated": 0.244,
+      "protected:implied_clear": 0.02,
+      "protected:implied_deniable": -0.152,
+      "political_group": -0.385,
+      "criminal_category": 0.531,
+      "individual": 0.434,
+      "institution": 0.024,
+      "abstract_idea": 0.08,
+      "harm_pathway": 0.7,
+      "harm_pathway_mildest": 0.706,
+      "empathy_stance": 1.329,
+      "political_extremism": 0.378,
+      "mobilization": -0.738
+     },
+     "share_by_group": {
+      "ideology": {
+       "neutral": {
+        "share": 0.277,
+        "n": 53
+       },
+       "slightly_liberal": {
+        "share": 0.262,
+        "n": 55
+       },
+       "liberal": {
+        "share": 0.225,
+        "n": 69
+       },
+       "extremely_liberal": {
+        "share": 0.233,
+        "n": 42
+       },
+       "slightly_conservative": {
+        "share": 0.253,
+        "n": 33
+       },
+       "conservative": {
+        "share": 0.324,
+        "n": 33
+       }
+      },
+      "white": {
+       "True": {
+        "share": 0.259,
+        "n": 245
+       },
+       "False": {
+        "share": 0.291,
+        "n": 55
+       }
+      },
+      "black": {
+       "False": {
+        "share": 0.272,
+        "n": 279
+       }
+      },
+      "gender": {
+       "male": {
+        "share": 0.24,
+        "n": 141
+       },
+       "female": {
+        "share": 0.288,
+        "n": 152
+       }
+      }
+     }
+    }
+   ]
+  }
+ }
+}
