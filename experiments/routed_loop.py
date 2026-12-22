@@ -5,8 +5,8 @@ lane (graph_campaign.py), audited against the predictions that drew them (round_
 refitted with every graph of record (graph_predict_model.py, fixed holdout), recalibrated (dqp_calibrate.py), and
 the next round is drawn from its new predictions. Sources alternate (default lh, mhs: Latent Hatred binary posts for
 the benchmark, MHS comments with 3+ raters for the rater-bias question). Every step is resumable: a round whose
-draw exists is not redrawn, a campaign resumes from its files, and a restart of this script continues where it
-stopped. `touch data/exp2/LOOP_STOP` ends the loop after the current step; `touch <campaign>_packs/PAUSE` pauses a
+draw exists is not redrawn, a campaign resumes from its files, a round graphed but not yet audited, refitted or
+recorded resumes at the missing step, and a restart of this script continues where it stopped. `touch data/exp2/LOOP_STOP` ends the loop after the current step; `touch <campaign>_packs/PAUSE` pauses a
 campaign. Aggregates per round go to results/exp2/routed_rounds.json; the model of each round is kept under
 outputs/models/graph_predict_<round>/.
 
@@ -68,15 +68,31 @@ def accepted(source, rnd):
     return (ROOT / "results" / "exp2" / f"{rnd}_{source}_audit.json").exists()
 
 
+def recorded(source, rnd):
+    rows = json.loads(RECORD.read_text()) if RECORD.exists() else []
+    return any(r["source"] == source and r["round"] == rnd for r in rows)
+
+
+def refitted(source, rnd):
+    """The refit after this round finished: its tagged results and the model snapshot (copied last) both exist."""
+    return ((ROOT / "results" / "exp2" / f"graph_predict_model_{source}_{rnd}.json").exists()
+            and (ROOT / "outputs" / "models" / f"graph_predict_{source}_{rnd}" / "model.pt").exists())
+
+
+def complete(source, i):
+    """A round is complete when its record was written (the last step), or when it was accepted and the next round
+    of this source was drawn, which only happens after the refit (rounds run before this script kept records)."""
+    rnd = f"round{i}"
+    return recorded(source, rnd) or (accepted(source, rnd) and n_drawn(source, f"round{i + 1}") > 0)
+
+
 def next_round(source):
-    """The first round of this source that is not complete: its draw may exist (resume) or not (draw it)."""
+    """The first round of this source that is not complete. Its draw may not exist (draw it), its campaign may be
+    partial (resume it), or its campaign may be done and the audit, refit or record missing (resume those)."""
     i = 1
-    while True:
-        rnd = f"round{i}"
-        drawn = n_drawn(source, rnd)
-        if not drawn or (n_done(source, rnd) < drawn and not accepted(source, rnd)):
-            return rnd
+    while complete(source, i):
         i += 1
+    return f"round{i}"
 
 
 def record(entry):
@@ -112,7 +128,12 @@ def main():
             run("route_round.py", "--round", rnd, "--source", source, "--min-raters", args.min_raters, "--n", args.per_round)
         drawn = n_drawn(source, rnd)
         campaign = campaign_of(source, rnd)
-        for attempt in range(4):
+        if n_done(source, rnd) >= drawn or accepted(source, rnd):
+            log(f"{campaign}: already graphed ({n_done(source, rnd)}/{drawn}); resuming after the campaign")
+            attempts = ()
+        else:
+            attempts = range(4)
+        for attempt in attempts:
             code = run("graph_campaign.py", "--campaign", campaign, "--source", source, "--ids",
                        data_dir(source) / f"{rnd}_draw.json", "--workers", args.workers,
                        *(("--effort", args.effort) if args.effort else ()), check=False)
@@ -129,16 +150,20 @@ def main():
                 log("accepting the round with a few refused posts")
                 break
         else:
-            raise SystemExit(f"{campaign}: {done}/{drawn} graphed after 4 attempts; not auditing an incomplete round")
-        audit = run("round_audit.py", "--round", rnd, "--source", source, check=False)
+            if attempts:
+                raise SystemExit(f"{campaign}: {done}/{drawn} graphed after 4 attempts; not auditing an incomplete round")
+        audit = 0 if accepted(source, rnd) else run("round_audit.py", "--round", rnd, "--source", source, check=False)
         entry = {"k": k + 1, "source": source, "round": rnd, "campaign": campaign, "drawn": drawn, "graphed": n_done(source, rnd),
                  "audit_ok": audit == 0, "minutes_campaign": round((time.time() - t0) / 60, 1),
                  "finished_utc": datetime.now(UTC).isoformat(timespec="seconds")}
         if not args.no_refit:
             t1 = time.time()
-            run("graph_predict_model.py", "--exclude-campaign", PILOT_REFERENCE, "--tag", f"{source}_{rnd}")
-            shutil.copytree(ROOT / "outputs" / "models" / "graph_predict", ROOT / "outputs" / "models" / f"graph_predict_{source}_{rnd}",
-                            dirs_exist_ok=True)
+            if refitted(source, rnd):
+                log(f"refit after {source} {rnd} already done; recalibrating only")
+            else:
+                run("graph_predict_model.py", "--exclude-campaign", PILOT_REFERENCE, "--tag", f"{source}_{rnd}")
+                shutil.copytree(ROOT / "outputs" / "models" / "graph_predict", ROOT / "outputs" / "models" / f"graph_predict_{source}_{rnd}",
+                                dirs_exist_ok=True)
             run("dqp_calibrate.py")
             m = json.loads((ROOT / "results" / "exp2" / f"graph_predict_model_{source}_{rnd}.json").read_text())
             c = json.loads((ROOT / "results" / "exp2" / "dqp_calibration.json").read_text())
