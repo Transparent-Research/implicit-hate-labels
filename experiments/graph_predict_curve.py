@@ -111,7 +111,8 @@ class MultiHead(torch.nn.Module):
         return self.head(self.drop((h * m).sum(1) / m.sum(1)))
 
 
-def finetune(texts, Y, feats, binary, ordinal, tr, te, device, encoder, epochs=4, bs=32, lr=2e-5, seed=0):
+def finetune(texts, Y, feats, binary, ordinal, tr, te, device, encoder, epochs=4, bs=32, lr=2e-5, seed=0,
+             return_model=False):
     from transformers import AutoTokenizer, get_linear_schedule_with_warmup
     seed_everything(seed)
     rng = np.random.default_rng(seed)
@@ -177,6 +178,14 @@ def finetune(texts, Y, feats, binary, ordinal, tr, te, device, encoder, epochs=4
             best, best_state = v, {n: t.detach().clone() for n, t in model.state_dict().items()}
     model.load_state_dict(best_state)
     _, out = evaluate(te)
+    P = split_heads(out, specs)
+    if return_model:
+        return P, model, tok, specs
+    return P
+
+
+def split_heads(out, specs):
+    """Logits (n, sum of widths) -> feature -> probabilities: (n,) P(1) for binary, (n, levels) for ordinal."""
     P, at = {}, 0
     for f, w in specs:
         if w == 1:

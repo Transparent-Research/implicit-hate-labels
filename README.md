@@ -10,8 +10,8 @@ intercept in the model, per step toward liberal on the seven-step ideology scale
 
 - Deniable implied hostility toward a protected group counts more for liberal raters (+0.05 to +0.06 probit, z 3.0 to 3.4).
 - Political extremism counts more for liberal raters (+0.08 to +0.10).
-- Hostility toward institutions and abstract ideas counts more *against* hate for liberal raters (−0.08 to −0.12 and −0.05 to −0.07).
-- The mildest harm pathway counts more for conservative raters (−0.14 to −0.17).
+- Hostility toward institutions and abstract ideas counts more *against* hate for liberal raters (-0.08 to -0.12 and -0.05 to -0.07).
+- The mildest harm pathway counts more for conservative raters (-0.14 to -0.17).
 - Hostility toward criminal categories ("illegals") has no ideological gradient (+0.01, z 0.3).
 
 The effect is real (two training splits agree; no rater-shuffled permutation matches it) and small (0.0003
@@ -38,11 +38,25 @@ ModernBERT-large embeddings with one logistic regression per feature get 6.5 of 
 and do not improve from 500 to 6,000 training graphs; implied edges stay near chance, and the predicted
 graph predicts the crowd label worse than the text alone (AUC 0.727 against 0.828 for the LLM's graph). A
 fine-tuned ModernBERT-large with one head per feature gets 4.5 wrong at 6,114 graphs and loses about 0.55
-per doubling (implied-edge AUC 0.52 → 0.76 from 1,000 to 6,000). The hardest feature is the method's core,
+per doubling (implied-edge AUC 0.52 -> 0.76 from 1,000 to 6,000). The hardest feature is the method's core,
 deniable implied hostility toward protected groups (AUC 0.63 with 228 positives). Perplexity, n-gram
 uniqueness and near-duplicate similarity route no better than random, and only 2.3% of ungraphed posts
 are near duplicates of a graphed one. Graphing the rest costs about $405 on Opus 5.5 Batch or 14 hours on
 the subscription lane.
+
+**The LLM's noise floor is 3.3 of 45 features, low effort is free, and drafts do not anchor it**
+([report/pilot-floor.md](report/pilot-floor.md)). Re-graphing 96 posts on the subscription lane through llm-labeling's
+`LocalCampaign`: Opus 5.5 disagrees with its own earlier graphs on 3.28 of 45 features [2.79, 3.77]; at `effort low` 3.46
+with 39% fewer output tokens; Sonnet 5.5 4.21; the local predictor 5.51 on the same posts. Patch mode (Opus corrects a
+draft) saves 15% of output tokens and keeps only 6 to 8% of errors injected into the draft, while a 90%-right draft
+raises agreement to 2.41. `dqp calibrate` on 68,760 predictor feature verdicts against the LLM's graphs: agreement
+0.893, calibrated by confidence decile; routing by predicted error leaves 1.82 wrong at a 50% LLM budget against 2.41
+random. Twelve routed rounds of 1,000 posts, drawn by `dqp draw` by predicted-error quintile and alternating Latent
+Hatred with MHS comments of three or more raters, replaced the graph-everything pass ([report/routed-rounds.md](report/routed-rounds.md)):
+19,712 graphs of record, the predictor at 4.17 wrong of 45 on a fixed holdout (from 4.86), implied-edge AUC 0.82 (from
+0.735), routing at a 50% budget leaving 1.54 wrong against 2.09 random. In all twelve rounds the predictor's ranking of
+the ungraphed posts was right and its level was overconfident by 0.2 to 0.7 features, a gap the holdout calibration
+cannot see and the routed audits measure.
 
 Three experiments on implicit hate speech:
 

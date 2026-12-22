@@ -19,6 +19,23 @@ Use the loop from `data-quality-pipeline` (the `dqp` crate and CLI) on these lab
 Experiment 1 bears on step 2. A comment's split is partly the comment and partly who rated it, so a
 review queue should rank by the text-driven part (the severity-adjusted models in `exp1b_severity.py`).
 
+## Latent Hatred through a mixture of reviewer types (Jesse, 2026-12-21)
+
+Latent Hatred has no rater identities, only a majority label per post, but MHS gives us rater types: the mixture
+fitted in experiment 3 (`ihl.judge_mixture`, PR #3) puts each MHS rater in a type with its own query over the graph,
+P_t(yes | graph). The idea: treat each Latent Hatred label as a vote from an unknown mixture of those types, estimate
+the type proportions pi_t of the Latent Hatred annotator pool from the training split (maximize the likelihood of the
+majority labels under sum over t of pi_t P_t(yes | graph), with a Latent Hatred threshold since "implicit hate" is not MHS's
+"hate speech"), then predict a test post's label as sum over t of pi_t P_t(yes | graph_i). Compare with the direct crowd query
+fitted on Latent Hatred (report/graph-vs-text.md): if the mixture matches or beats it with far fewer free
+parameters, the MHS types transfer across corpora and the Latent Hatred crowd's leanings are readable from its labels.
+
+This is aleatoric in a different sense from experiment 1's heads: there the irreducible spread is over raters of a
+comment; here it is over which type the unseen annotator was, a probability we can never resolve for a given label.
+The two could meet: a beta-binomial or probit split head whose spread is explained by the type mixture. Needs the
+routed MHS rounds first (types are identified by many raters per comment, and the type mixture rests on the 300
+drawn raters today) and graphs on a Latent Hatred train split, which the routed Latent Hatred rounds supply.
+
 ## Curriculum learning by perplexity
 
 Order or reject training samples by a language model's perplexity (or the classifier's own loss),

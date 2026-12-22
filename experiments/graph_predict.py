@@ -39,8 +39,9 @@ from ihl.embed import embed
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "results" / "exp2"
-LH = ("graph_v8_test", "graph_v8_train_r1", "graph_v8_train_r2", "graph_v8_check")
-MHS = ("mhs_v8_raters", "mhs_v8_linking")
+# every v8 Latent Hatred campaign of record (routed rounds included); the pilot re-graphs of train_r1 posts are not
+LH = tuple(sorted(d.name for d in (ROOT / "data" / "exp2").glob("graph_v8_*") if d.is_dir() and not d.name.endswith("_packs")))
+MHS = tuple(sorted(d.name for d in (ROOT / "data" / "mhs").glob("mhs_v8_*") if d.is_dir() and not d.name.endswith("_packs")))
 
 # ordinal features and their number of levels (ihl.graph_features scales each to [0, 1])
 ORDINAL = {k: len(v) for k, v in graph_features.ORDINAL.items()} | {"confidence": 3}

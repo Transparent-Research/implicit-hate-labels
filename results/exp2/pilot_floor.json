@@ -1,0 +1,217 @@
+{
+ "reference": "graph_v8_train_r1",
+ "n_reference": 96,
+ "arms": [
+  {
+   "arm": "local predictor (fine-tuned ModernBERT-large), no LLM",
+   "n": 96,
+   "wrong_of_45": 5.510416666666667,
+   "ci95": [
+    4.989583333333333,
+    6.010416666666667
+   ],
+   "output_tokens_per_post": 0.0,
+   "cost_usd_notional_per_1000": 0.0
+  },
+  {
+   "arm": "Opus 5.5 from scratch (noise floor)",
+   "campaign": "pilot_floor_opus",
+   "n": 96,
+   "wrong_of_45": 3.28125,
+   "ci95": [
+    2.7916666666666665,
+    3.7708333333333335
+   ],
+   "wrong_by_kind": {
+    "form / overtness / other": 1.125,
+    "implied edge": 0.46875,
+    "ordinal dimension": 1.3229166666666667,
+    "stated edge": 0.3645833333333333
+   },
+   "worst_features": {
+    "n_hostile_edges": 0.344,
+    "confidence": 0.25,
+    "overtness:deniable": 0.208,
+    "mobilization": 0.177,
+    "harm_pathway_mildest": 0.167,
+    "harm_pathway": 0.167,
+    "overtness:explicit": 0.146,
+    "alternate_reading": 0.146
+   },
+   "output_tokens_per_post": 733.9270833333334,
+   "cost_usd_notional_per_1000": 16.269072916666666,
+   "thinking_tokens_per_post": 143.76041666666666,
+   "seconds_per_post": 6.051302083333334
+  },
+  {
+   "arm": "Sonnet 5.5 from scratch",
+   "campaign": "pilot_floor_sonnet",
+   "n": 96,
+   "wrong_of_45": 4.208333333333333,
+   "ci95": [
+    3.7395833333333335,
+    4.677083333333333
+   ],
+   "wrong_by_kind": {
+    "form / overtness / other": 0.9895833333333334,
+    "implied edge": 0.7083333333333334,
+    "ordinal dimension": 1.8854166666666667,
+    "stated edge": 0.625
+   },
+   "worst_features": {
+    "n_hostile_edges": 0.385,
+    "confidence": 0.354,
+    "edge:protected_group:implied_plausible": 0.281,
+    "harm_pathway_mildest": 0.26,
+    "empathy_stance": 0.24,
+    "harm_pathway": 0.24,
+    "alternate_reading": 0.219,
+    "political_extremism": 0.208
+   },
+   "output_tokens_per_post": 559.78125,
+   "cost_usd_notional_per_1000": 6.986090625,
+   "thinking_tokens_per_post": 0.0,
+   "seconds_per_post": 3.4026979166666678
+  },
+  {
+   "arm": "Opus 5.5, effort low, from scratch",
+   "campaign": "pilot_floor_opus_low",
+   "n": 96,
+   "wrong_of_45": 3.4583333333333335,
+   "ci95": [
+    2.9479166666666665,
+    3.9794270833333316
+   ],
+   "wrong_by_kind": {
+    "form / overtness / other": 1.1770833333333333,
+    "implied edge": 0.4583333333333333,
+    "ordinal dimension": 1.3541666666666667,
+    "stated edge": 0.46875
+   },
+   "worst_features": {
+    "n_hostile_edges": 0.458,
+    "confidence": 0.229,
+    "alternate_reading": 0.219,
+    "overtness:coded": 0.188,
+    "mobilization": 0.177,
+    "harm_pathway": 0.177,
+    "overtness:deniable": 0.177,
+    "overtness:explicit": 0.167
+   },
+   "output_tokens_per_post": 446.3958333333333,
+   "cost_usd_notional_per_1000": 9.596989583333334,
+   "thinking_tokens_per_post": 0.0,
+   "seconds_per_post": 3.4160000000000004
+  },
+  {
+   "arm": "Opus patch mode, local model's draft",
+   "campaign": "pilot_patch_local",
+   "n": 96,
+   "wrong_of_45": 3.6458333333333335,
+   "ci95": [
+    3.1768229166666666,
+    4.1252604166666655
+   ],
+   "wrong_by_kind": {
+    "form / overtness / other": 1.2395833333333333,
+    "implied edge": 0.4270833333333333,
+    "ordinal dimension": 1.5416666666666667,
+    "stated edge": 0.4375
+   },
+   "worst_features": {
+    "n_hostile_edges": 0.354,
+    "confidence": 0.292,
+    "empathy_stance": 0.219,
+    "form:opinion": 0.198,
+    "overtness:deniable": 0.198,
+    "overtness:explicit": 0.177,
+    "mobilization": 0.177,
+    "harm_pathway_mildest": 0.177
+   },
+   "output_tokens_per_post": 623.6770833333334,
+   "cost_usd_notional_per_1000": 14.835941666666665,
+   "thinking_tokens_per_post": 219.58333333333334,
+   "seconds_per_post": 5.249291666666667
+  },
+  {
+   "arm": "Opus patch mode, reference with 10% injected errors",
+   "campaign": "pilot_patch_inj10",
+   "n": 96,
+   "wrong_of_45": 2.40625,
+   "ci95": [
+    2.0416666666666665,
+    2.78125
+   ],
+   "wrong_by_kind": {
+    "form / overtness / other": 0.5625,
+    "implied edge": 0.4479166666666667,
+    "ordinal dimension": 1.0416666666666667,
+    "stated edge": 0.3541666666666667
+   },
+   "worst_features": {
+    "n_hostile_edges": 0.427,
+    "confidence": 0.188,
+    "empathy_stance": 0.135,
+    "alternate_reading": 0.104,
+    "edge:protected_group:implied_plausible": 0.104,
+    "harm_pathway": 0.104,
+    "overtness:coded": 0.104,
+    "overtness:explicit": 0.094
+   },
+   "output_tokens_per_post": 697.9166666666666,
+   "cost_usd_notional_per_1000": 18.203720833333332,
+   "thinking_tokens_per_post": 231.05208333333334,
+   "seconds_per_post": 5.825093750000001,
+   "injected": {
+    "n_flips": 384,
+    "survival": 0.078125,
+    "survival_by_kind": {
+     "edge": 0.05474452554744526,
+     "dimension": 0.1044776119402985,
+     "other": 0.18604651162790697
+    },
+    "wrong_on_untouched_features": 1.8333333333333333
+   }
+  },
+  {
+   "arm": "Opus patch mode, reference with 25% injected errors",
+   "campaign": "pilot_patch_inj25",
+   "n": 96,
+   "wrong_of_45": 2.8645833333333335,
+   "ci95": [
+    2.4375,
+    3.3020833333333335
+   ],
+   "wrong_by_kind": {
+    "form / overtness / other": 0.9375,
+    "implied edge": 0.4583333333333333,
+    "ordinal dimension": 1.0520833333333333,
+    "stated edge": 0.4166666666666667
+   },
+   "worst_features": {
+    "n_hostile_edges": 0.333,
+    "confidence": 0.208,
+    "alternate_reading": 0.208,
+    "empathy_stance": 0.146,
+    "overtness:coded": 0.135,
+    "overtness:explicit": 0.125,
+    "overtness:deniable": 0.125,
+    "form:opinion": 0.104
+   },
+   "output_tokens_per_post": 696.6875,
+   "cost_usd_notional_per_1000": 17.08615,
+   "thinking_tokens_per_post": 251.11458333333334,
+   "seconds_per_post": 5.858093749999999,
+   "injected": {
+    "n_flips": 1056,
+    "survival": 0.0625,
+    "survival_by_kind": {
+     "edge": 0.03080872913992298,
+     "dimension": 0.05389221556886228,
+     "other": 0.3
+    },
+    "wrong_on_untouched_features": 1.7395833333333333
+   }
+  }
+ ]
+}

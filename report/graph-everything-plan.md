@@ -76,17 +76,17 @@ Three answers to the three questions:
 What the curve cannot say yet is where "good enough" is, because the LLM's own repeatability is unmeasured:
 two Opus graphs of the same post will not agree on all 45 features either. The noise floor (from-scratch
 graphs of ~96 already-graphed posts) is the first thing the pilot should buy; the predictor is "done" when
-its error reaches that floor, and dqp's `accept` cost for a post is (1 − p) × C relative to it.
+its error reaches that floor, and dqp's `accept` cost for a post is (1 - p) x C relative to it.
 
 ## 4. Perplexity and uniqueness do not say which posts can skip the LLM
 
 Label-free scores on all 23,808 Latent Hatred and graphed MHS posts (experiments/post_perplexity.py):
 perplexity under gemma-3-1b-it, the share of a post's word trigrams unique in the corpus, nearest-neighbour
 cosine on character n-grams, and length. Against the local predictor's per-post errors (Spearman):
-perplexity +0.12, uniqueness 0.00, near-duplicate similarity +0.04, length −0.07; against the local model's
+perplexity +0.12, uniqueness 0.00, near-duplicate similarity +0.04, length -0.07; against the local model's
 own predicted error, +0.41. Low-perplexity posts have slightly fewer errors (5.6 in the lowest quintile
 against 6.5 to 6.8 above), but they are also the longest posts (35 words against 10), and graph size, the cost
-proxy, follows length (ρ +0.27), not perplexity (−0.02).
+proxy, follows length (rho +0.27), not perplexity (-0.02).
 
 Routing by any label-free score is random routing:
 
@@ -128,6 +128,8 @@ survival rate of injected errors. About 600 graph calls; $3 to $4 on Batch. Need
 schema (a variant of exp2_graph.py's), not written yet.
 
 ## 6. Order of work
+
+*Status 2026-12-21 evening: step 1 is done and step 2 reshaped into dqp-drawn rounds; see report/pilot-floor.md.*
 
 1. **Pilot (small, when approved):** the 96-post test above, ~$4 or ten subscription-lane minutes. It gives
    the noise floor, the anchoring answer and the Sonnet / low-effort agreement in one batch.
