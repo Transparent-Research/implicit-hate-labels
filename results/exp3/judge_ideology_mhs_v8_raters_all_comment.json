@@ -1,0 +1,1088 @@
+{
+ "campaigns": [
+  "mhs_v8_raters"
+ ],
+ "group": "ideology",
+ "levels": [
+  "extremely_conservative",
+  "conservative",
+  "slightly_conservative",
+  "neutral",
+  "slightly_liberal",
+  "liberal",
+  "extremely_liberal",
+  "no_opinion"
+ ],
+ "holdout": "comment",
+ "raters": "all",
+ "n_comments": 3417,
+ "n_ratings": 52577,
+ "n_raters": 7912,
+ "n_raters_by_level": {
+  "extremely_conservative": 264,
+  "conservative": 895,
+  "slightly_conservative": 860,
+  "neutral": 1367,
+  "slightly_liberal": 1242,
+  "liberal": 1968,
+  "extremely_liberal": 1065,
+  "no_opinion": 251
+ },
+ "rows": {
+  "train": 31307,
+  "val": 10549,
+  "test": 10721
+ },
+ "features": [
+  "protected:stated",
+  "protected:implied_clear",
+  "protected:implied_deniable",
+  "political_group",
+  "criminal_category",
+  "individual",
+  "institution",
+  "abstract_idea",
+  "harm_pathway",
+  "harm_pathway_mildest",
+  "empathy_stance",
+  "political_extremism",
+  "mobilization"
+ ],
+ "lam_w": 0.01,
+ "lams": {
+  "comment": 10,
+  "rater": 3
+ },
+ "group_main_effect": {
+  "extremely_conservative": 0.144,
+  "conservative": -0.023,
+  "slightly_conservative": -0.07,
+  "neutral": -0.04,
+  "slightly_liberal": -0.02,
+  "liberal": -0.035,
+  "extremely_liberal": -0.073,
+  "no_opinion": 0.145
+ },
+ "models": [
+  {
+   "model": "base rate",
+   "val_nll": 0.6785487858306865,
+   "test_nll": 0.7116674113900746,
+   "test_auc": 0.5,
+   "test_nll_linking": 0.7249763549245588,
+   "test_nll_other": 0.6491203296012168,
+   "lams": {},
+   "n_params": 1
+  },
+  {
+   "model": "query",
+   "val_nll": 0.4024587811502965,
+   "test_nll": 0.5957689397535073,
+   "test_auc": 0.7560071941935571,
+   "test_nll_linking": 0.6027873976594816,
+   "test_nll_other": 0.5627847994617406,
+   "lams": {},
+   "n_params": 14
+  },
+  {
+   "model": "+comment",
+   "val_nll": 0.3925593385131543,
+   "test_nll": 0.5024794107571956,
+   "test_auc": 0.8250403382881665,
+   "test_nll_linking": 0.5059325562789507,
+   "test_nll_other": 0.4862509118670752,
+   "lams": {
+    "comment": 10
+   },
+   "n_params": 3431
+  },
+  {
+   "model": "+comment +rater",
+   "val_nll": 0.3786164218134949,
+   "test_nll": 0.49157499077748834,
+   "test_auc": 0.8345699661754407,
+   "test_nll_linking": 0.4930918931979099,
+   "test_nll_other": 0.48444611390533165,
+   "lams": {
+    "comment": 10,
+    "rater": 3
+   },
+   "n_params": 11343
+  },
+  {
+   "model": "+group main effect",
+   "val_nll": 0.378941853277555,
+   "test_nll": 0.4916121451777493,
+   "test_auc": 0.8345508258883115,
+   "test_nll_linking": 0.49315345774267016,
+   "test_nll_other": 0.484368549710497,
+   "lams": {
+    "comment": 10,
+    "rater": 3
+   },
+   "n_params": 11351
+  },
+  {
+   "model": "+spectrum x feature",
+   "val_nll": 0.37874573423173674,
+   "test_nll": 0.49557796962426315,
+   "test_auc": 0.8320143387181578,
+   "test_nll_linking": 0.49731164168377306,
+   "test_nll_other": 0.48743035611758195,
+   "lams": {
+    "comment": 10,
+    "rater": 3,
+    "spectrum": 0.1
+   },
+   "n_params": 11364
+  },
+  {
+   "model": "+spectrum x feature",
+   "val_nll": 0.3787465164109195,
+   "test_nll": 0.4955886366279893,
+   "test_auc": 0.8320080946207811,
+   "test_nll_linking": 0.4973246818475334,
+   "test_nll_other": 0.4874298701523009,
+   "lams": {
+    "comment": 10,
+    "rater": 3,
+    "spectrum": 1
+   },
+   "n_params": 11364
+  },
+  {
+   "model": "+spectrum x feature",
+   "val_nll": 0.3787608960618055,
+   "test_nll": 0.4954790113822829,
+   "test_auc": 0.8320851169810357,
+   "test_nll_linking": 0.49720583421612263,
+   "test_nll_other": 0.4873635866873637,
+   "lams": {
+    "comment": 10,
+    "rater": 3,
+    "spectrum": 10
+   },
+   "n_params": 11364
+  },
+  {
+   "model": "+spectrum x feature",
+   "val_nll": 0.3787454192405693,
+   "test_nll": 0.494992506583565,
+   "test_auc": 0.8324246042980676,
+   "test_nll_linking": 0.49670433424377314,
+   "test_nll_other": 0.4869475536243727,
+   "lams": {
+    "comment": 10,
+    "rater": 3,
+    "spectrum": 100
+   },
+   "n_params": 11364,
+   "chosen": true
+  },
+  {
+   "model": "+spectrum x feature",
+   "val_nll": 0.37883094260970784,
+   "test_nll": 0.4933745098148826,
+   "test_auc": 0.8333632056628287,
+   "test_nll_linking": 0.4950422954975547,
+   "test_nll_other": 0.4855365377602196,
+   "lams": {
+    "comment": 10,
+    "rater": 3,
+    "spectrum": 1000
+   },
+   "n_params": 11364
+  },
+  {
+   "model": "+group_x x feature",
+   "val_nll": 0.38073903684359595,
+   "test_nll": 0.4986554051794554,
+   "test_auc": 0.8296472936449989,
+   "test_nll_linking": 0.5009269230449495,
+   "test_nll_other": 0.48798011653991913,
+   "lams": {
+    "comment": 10,
+    "rater": 3,
+    "group_x": 0.1
+   },
+   "n_params": 11455
+  },
+  {
+   "model": "+group_x x feature",
+   "val_nll": 0.3806447199392239,
+   "test_nll": 0.4981937745095327,
+   "test_auc": 0.8299536091947173,
+   "test_nll_linking": 0.5004129195287222,
+   "test_nll_other": 0.48776461875746696,
+   "lams": {
+    "comment": 10,
+    "rater": 3,
+    "group_x": 1
+   },
+   "n_params": 11455
+  },
+  {
+   "model": "+group_x x feature",
+   "val_nll": 0.38015624194552283,
+   "test_nll": 0.496255687215541,
+   "test_auc": 0.8312000516557146,
+   "test_nll_linking": 0.4982595544672656,
+   "test_nll_other": 0.4868382568565588,
+   "lams": {
+    "comment": 10,
+    "rater": 3,
+    "group_x": 10
+   },
+   "n_params": 11455
+  },
+  {
+   "model": "+group_x x feature",
+   "val_nll": 0.3793419395549967,
+   "test_nll": 0.4931547944902182,
+   "test_auc": 0.8331655586941605,
+   "test_nll_linking": 0.4949140785069427,
+   "test_nll_other": 0.48488681431592545,
+   "lams": {
+    "comment": 10,
+    "rater": 3,
+    "group_x": 100
+   },
+   "n_params": 11455
+  },
+  {
+   "model": "+group_x x feature",
+   "val_nll": 0.37894116973990144,
+   "test_nll": 0.4916928704502107,
+   "test_auc": 0.8343737560587258,
+   "test_nll_linking": 0.4933101147721517,
+   "test_nll_other": 0.48409242398239644,
+   "lams": {
+    "comment": 10,
+    "rater": 3,
+    "group_x": 1000
+   },
+   "n_params": 11455,
+   "chosen": true
+  },
+  {
+   "model": "+comment x spectrum",
+   "val_nll": 0.3792569206061424,
+   "test_nll": 0.5003579004257078,
+   "test_auc": 0.8305494592824539,
+   "test_nll_linking": 0.5027021405101089,
+   "test_nll_other": 0.489340844420335,
+   "lams": {
+    "comment": 10,
+    "rater": 3,
+    "comment_x": 1
+   },
+   "n_params": 14768
+  },
+  {
+   "model": "+comment x spectrum",
+   "val_nll": 0.37913466739812574,
+   "test_nll": 0.4933725281525656,
+   "test_auc": 0.8338148383878592,
+   "test_nll_linking": 0.4954976996982769,
+   "test_nll_other": 0.48338501275432677,
+   "lams": {
+    "comment": 10,
+    "rater": 3,
+    "comment_x": 10
+   },
+   "n_params": 14768
+  },
+  {
+   "model": "+comment x spectrum",
+   "val_nll": 0.3795441265776151,
+   "test_nll": 0.49181720835714565,
+   "test_auc": 0.8345716513721758,
+   "test_nll_linking": 0.49364970093858174,
+   "test_nll_other": 0.4832051751727247,
+   "lams": {
+    "comment": 10,
+    "rater": 3,
+    "comment_x": 100
+   },
+   "n_params": 14768
+  },
+  {
+   "model": "+comment x spectrum",
+   "val_nll": 0.3790240748954,
+   "test_nll": 0.49155526625633855,
+   "test_auc": 0.8346271032142201,
+   "test_nll_linking": 0.4931476341885833,
+   "test_nll_other": 0.4840717295625353,
+   "lams": {
+    "comment": 10,
+    "rater": 3,
+    "comment_x": 1000
+   },
+   "n_params": 14768
+  },
+  {
+   "model": "+spectrum x feature +comment x spectrum",
+   "val_nll": 0.37872537627221015,
+   "test_nll": 0.4947677863194074,
+   "test_auc": 0.8325894697555081,
+   "test_nll_linking": 0.49643582778424766,
+   "test_nll_other": 0.48692861218374156,
+   "lams": {
+    "comment": 10,
+    "rater": 3,
+    "spectrum": 1.0,
+    "comment_x": 1000
+   },
+   "n_params": 14781
+  }
+ ],
+ "terms": {
+  "spectrum": {
+   "lam": 1.0,
+   "test_nll": 0.4955886366279893,
+   "per_step_toward_liberal": {
+    "protected:stated": {
+     "w": 0.044,
+     "gamma": 0.046,
+     "se": 0.018,
+     "z": 2.59
+    },
+    "protected:implied_clear": {
+     "w": 0.434,
+     "gamma": -0.02,
+     "se": 0.039,
+     "z": -0.52
+    },
+    "protected:implied_deniable": {
+     "w": 0.006,
+     "gamma": 0.062,
+     "se": 0.018,
+     "z": 3.38
+    },
+    "political_group": {
+     "w": -0.183,
+     "gamma": -0.027,
+     "se": 0.023,
+     "z": -1.17
+    },
+    "criminal_category": {
+     "w": -0.415,
+     "gamma": 0.01,
+     "se": 0.044,
+     "z": 0.24
+    },
+    "individual": {
+     "w": 0.386,
+     "gamma": 0.029,
+     "se": 0.017,
+     "z": 1.71
+    },
+    "institution": {
+     "w": -0.287,
+     "gamma": -0.121,
+     "se": 0.029,
+     "z": -4.23
+    },
+    "abstract_idea": {
+     "w": -0.209,
+     "gamma": -0.07,
+     "se": 0.025,
+     "z": -2.75
+    },
+    "harm_pathway": {
+     "w": 0.933,
+     "gamma": -0.018,
+     "se": 0.033,
+     "z": -0.54
+    },
+    "harm_pathway_mildest": {
+     "w": 0.491,
+     "gamma": -0.169,
+     "se": 0.072,
+     "z": -2.36
+    },
+    "empathy_stance": {
+     "w": 1.359,
+     "gamma": 0.028,
+     "se": 0.031,
+     "z": 0.89
+    },
+    "political_extremism": {
+     "w": 0.144,
+     "gamma": 0.096,
+     "se": 0.032,
+     "z": 3.0
+    },
+    "mobilization": {
+     "w": -0.047,
+     "gamma": 0.041,
+     "se": 0.031,
+     "z": 1.33
+    }
+   },
+   "permutation": {
+    "n": 20,
+    "observed_max_abs_z": 4.23,
+    "observed_val_gain": 0.000195336866635476,
+    "n_null_max_abs_z_at_least_observed": 0,
+    "n_null_val_gain_at_least_observed": 2,
+    "null": [
+     {
+      "max_abs_z": 1.74,
+      "val_gain": 4.880537386825479e-05
+     },
+     {
+      "max_abs_z": 1.34,
+      "val_gain": 0.0002420572955360023
+     },
+     {
+      "max_abs_z": 1.65,
+      "val_gain": -0.0003496179634563945
+     },
+     {
+      "max_abs_z": 1.98,
+      "val_gain": -0.00029072511746480734
+     },
+     {
+      "max_abs_z": 1.52,
+      "val_gain": 0.00024061471089892317
+     },
+     {
+      "max_abs_z": 0.96,
+      "val_gain": -0.0006139053330228017
+     },
+     {
+      "max_abs_z": 2.16,
+      "val_gain": 2.0599649438346468e-05
+     },
+     {
+      "max_abs_z": 1.08,
+      "val_gain": 7.061191628016106e-05
+     },
+     {
+      "max_abs_z": 1.4,
+      "val_gain": -3.9913340158292954e-05
+     },
+     {
+      "max_abs_z": 1.97,
+      "val_gain": -9.841415508959894e-05
+     },
+     {
+      "max_abs_z": 2.11,
+      "val_gain": -0.00012098827250911492
+     },
+     {
+      "max_abs_z": 2.91,
+      "val_gain": -0.0010426104183060558
+     },
+     {
+      "max_abs_z": 1.75,
+      "val_gain": -0.0001719947427974433
+     },
+     {
+      "max_abs_z": 1.99,
+      "val_gain": 0.00015950656609431402
+     },
+     {
+      "max_abs_z": 1.68,
+      "val_gain": -5.6463422991204215e-05
+     },
+     {
+      "max_abs_z": 2.5,
+      "val_gain": 0.00013512423319822497
+     },
+     {
+      "max_abs_z": 2.38,
+      "val_gain": -1.4611705856204527e-05
+     },
+     {
+      "max_abs_z": 1.96,
+      "val_gain": -0.00032957963636770504
+     },
+     {
+      "max_abs_z": 2.15,
+      "val_gain": -0.00020561285639875138
+     },
+     {
+      "max_abs_z": 2.35,
+      "val_gain": -6.616201207165773e-05
+     }
+    ]
+   },
+   "comment_slopes": {
+    "lam": 1000,
+    "val_nll_free": 0.3790240748954,
+    "val_nll_both": 0.37872537627221015,
+    "linking_sd": 0.019,
+    "corr_with_feature_slopes_linking": 0.594,
+    "n_linking": 70
+   }
+  },
+  "group_x": {
+   "lam": 1.0,
+   "shared_w": {
+    "protected:stated": 0.034,
+    "protected:implied_clear": 0.466,
+    "protected:implied_deniable": 0.03,
+    "political_group": -0.15,
+    "criminal_category": -0.446,
+    "individual": 0.404,
+    "institution": -0.304,
+    "abstract_idea": -0.184,
+    "harm_pathway": 0.961,
+    "harm_pathway_mildest": 0.481,
+    "empathy_stance": 1.349,
+    "political_extremism": 0.153,
+    "mobilization": -0.072
+   },
+   "deviation_by_level": {
+    "protected:stated": {
+     "extremely_conservative": {
+      "gamma": -0.17,
+      "se": 0.385,
+      "n_raters": 264
+     },
+     "conservative": {
+      "gamma": -0.085,
+      "se": 0.363,
+      "n_raters": 895
+     },
+     "slightly_conservative": {
+      "gamma": 0.025,
+      "se": 0.363,
+      "n_raters": 860
+     },
+     "neutral": {
+      "gamma": -0.022,
+      "se": 0.361,
+      "n_raters": 1367
+     },
+     "slightly_liberal": {
+      "gamma": 0.011,
+      "se": 0.361,
+      "n_raters": 1242
+     },
+     "liberal": {
+      "gamma": 0.192,
+      "se": 0.36,
+      "n_raters": 1968
+     },
+     "extremely_liberal": {
+      "gamma": 0.094,
+      "se": 0.362,
+      "n_raters": 1065
+     },
+     "no_opinion": {
+      "gamma": -0.055,
+      "se": 0.382,
+      "n_raters": 251
+     }
+    },
+    "protected:implied_clear": {
+     "extremely_conservative": {
+      "gamma": 0.212,
+      "se": 0.478,
+      "n_raters": 264
+     },
+     "conservative": {
+      "gamma": -0.044,
+      "se": 0.396,
+      "n_raters": 895
+     },
+     "slightly_conservative": {
+      "gamma": -0.004,
+      "se": 0.4,
+      "n_raters": 860
+     },
+     "neutral": {
+      "gamma": -0.089,
+      "se": 0.385,
+      "n_raters": 1367
+     },
+     "slightly_liberal": {
+      "gamma": 0.016,
+      "se": 0.389,
+      "n_raters": 1242
+     },
+     "liberal": {
+      "gamma": -0.029,
+      "se": 0.381,
+      "n_raters": 1968
+     },
+     "extremely_liberal": {
+      "gamma": -0.182,
+      "se": 0.396,
+      "n_raters": 1065
+     },
+     "no_opinion": {
+      "gamma": 0.14,
+      "se": 0.495,
+      "n_raters": 251
+     }
+    },
+    "protected:implied_deniable": {
+     "extremely_conservative": {
+      "gamma": -0.111,
+      "se": 0.386,
+      "n_raters": 264
+     },
+     "conservative": {
+      "gamma": -0.076,
+      "se": 0.364,
+      "n_raters": 895
+     },
+     "slightly_conservative": {
+      "gamma": -0.187,
+      "se": 0.364,
+      "n_raters": 860
+     },
+     "neutral": {
+      "gamma": -0.093,
+      "se": 0.361,
+      "n_raters": 1367
+     },
+     "slightly_liberal": {
+      "gamma": 0.015,
+      "se": 0.362,
+      "n_raters": 1242
+     },
+     "liberal": {
+      "gamma": 0.187,
+      "se": 0.36,
+      "n_raters": 1968
+     },
+     "extremely_liberal": {
+      "gamma": 0.114,
+      "se": 0.363,
+      "n_raters": 1065
+     },
+     "no_opinion": {
+      "gamma": 0.148,
+      "se": 0.385,
+      "n_raters": 251
+     }
+    },
+    "political_group": {
+     "extremely_conservative": {
+      "gamma": 0.022,
+      "se": 0.401,
+      "n_raters": 264
+     },
+     "conservative": {
+      "gamma": 0.045,
+      "se": 0.369,
+      "n_raters": 895
+     },
+     "slightly_conservative": {
+      "gamma": -0.04,
+      "se": 0.37,
+      "n_raters": 860
+     },
+     "neutral": {
+      "gamma": -0.089,
+      "se": 0.365,
+      "n_raters": 1367
+     },
+     "slightly_liberal": {
+      "gamma": -0.021,
+      "se": 0.367,
+      "n_raters": 1242
+     },
+     "liberal": {
+      "gamma": -0.058,
+      "se": 0.364,
+      "n_raters": 1968
+     },
+     "extremely_liberal": {
+      "gamma": -0.176,
+      "se": 0.37,
+      "n_raters": 1065
+     },
+     "no_opinion": {
+      "gamma": 0.332,
+      "se": 0.403,
+      "n_raters": 251
+     }
+    },
+    "criminal_category": {
+     "extremely_conservative": {
+      "gamma": 0.092,
+      "se": 0.496,
+      "n_raters": 264
+     },
+     "conservative": {
+      "gamma": -0.088,
+      "se": 0.408,
+      "n_raters": 895
+     },
+     "slightly_conservative": {
+      "gamma": -0.019,
+      "se": 0.412,
+      "n_raters": 860
+     },
+     "neutral": {
+      "gamma": 0.174,
+      "se": 0.39,
+      "n_raters": 1367
+     },
+     "slightly_liberal": {
+      "gamma": 0.05,
+      "se": 0.394,
+      "n_raters": 1242
+     },
+     "liberal": {
+      "gamma": -0.014,
+      "se": 0.386,
+      "n_raters": 1968
+     },
+     "extremely_liberal": {
+      "gamma": 0.106,
+      "se": 0.403,
+      "n_raters": 1065
+     },
+     "no_opinion": {
+      "gamma": -0.321,
+      "se": 0.505,
+      "n_raters": 251
+     }
+    },
+    "individual": {
+     "extremely_conservative": {
+      "gamma": 0.255,
+      "se": 0.377,
+      "n_raters": 264
+     },
+     "conservative": {
+      "gamma": -0.169,
+      "se": 0.362,
+      "n_raters": 895
+     },
+     "slightly_conservative": {
+      "gamma": 0.011,
+      "se": 0.362,
+      "n_raters": 860
+     },
+     "neutral": {
+      "gamma": -0.012,
+      "se": 0.36,
+      "n_raters": 1367
+     },
+     "slightly_liberal": {
+      "gamma": -0.04,
+      "se": 0.36,
+      "n_raters": 1242
+     },
+     "liberal": {
+      "gamma": 0.044,
+      "se": 0.359,
+      "n_raters": 1968
+     },
+     "extremely_liberal": {
+      "gamma": 0.15,
+      "se": 0.362,
+      "n_raters": 1065
+     },
+     "no_opinion": {
+      "gamma": -0.237,
+      "se": 0.378,
+      "n_raters": 251
+     }
+    },
+    "institution": {
+     "extremely_conservative": {
+      "gamma": 0.037,
+      "se": 0.414,
+      "n_raters": 264
+     },
+     "conservative": {
+      "gamma": 0.274,
+      "se": 0.376,
+      "n_raters": 895
+     },
+     "slightly_conservative": {
+      "gamma": 0.237,
+      "se": 0.376,
+      "n_raters": 860
+     },
+     "neutral": {
+      "gamma": 0.029,
+      "se": 0.37,
+      "n_raters": 1367
+     },
+     "slightly_liberal": {
+      "gamma": -0.09,
+      "se": 0.373,
+      "n_raters": 1242
+     },
+     "liberal": {
+      "gamma": -0.251,
+      "se": 0.37,
+      "n_raters": 1968
+     },
+     "extremely_liberal": {
+      "gamma": -0.397,
+      "se": 0.38,
+      "n_raters": 1065
+     },
+     "no_opinion": {
+      "gamma": 0.171,
+      "se": 0.411,
+      "n_raters": 251
+     }
+    },
+    "abstract_idea": {
+     "extremely_conservative": {
+      "gamma": 0.419,
+      "se": 0.406,
+      "n_raters": 264
+     },
+     "conservative": {
+      "gamma": -0.064,
+      "se": 0.372,
+      "n_raters": 895
+     },
+     "slightly_conservative": {
+      "gamma": 0.235,
+      "se": 0.372,
+      "n_raters": 860
+     },
+     "neutral": {
+      "gamma": -0.098,
+      "se": 0.368,
+      "n_raters": 1367
+     },
+     "slightly_liberal": {
+      "gamma": -0.063,
+      "se": 0.369,
+      "n_raters": 1242
+     },
+     "liberal": {
+      "gamma": -0.293,
+      "se": 0.366,
+      "n_raters": 1968
+     },
+     "extremely_liberal": {
+      "gamma": -0.069,
+      "se": 0.372,
+      "n_raters": 1065
+     },
+     "no_opinion": {
+      "gamma": -0.046,
+      "se": 0.408,
+      "n_raters": 251
+     }
+    },
+    "harm_pathway": {
+     "extremely_conservative": {
+      "gamma": 0.197,
+      "se": 0.466,
+      "n_raters": 264
+     },
+     "conservative": {
+      "gamma": -0.049,
+      "se": 0.385,
+      "n_raters": 895
+     },
+     "slightly_conservative": {
+      "gamma": -0.003,
+      "se": 0.388,
+      "n_raters": 860
+     },
+     "neutral": {
+      "gamma": -0.055,
+      "se": 0.379,
+      "n_raters": 1367
+     },
+     "slightly_liberal": {
+      "gamma": -0.029,
+      "se": 0.38,
+      "n_raters": 1242
+     },
+     "liberal": {
+      "gamma": 0.019,
+      "se": 0.374,
+      "n_raters": 1968
+     },
+     "extremely_liberal": {
+      "gamma": -0.206,
+      "se": 0.383,
+      "n_raters": 1065
+     },
+     "no_opinion": {
+      "gamma": 0.15,
+      "se": 0.457,
+      "n_raters": 251
+     }
+    },
+    "harm_pathway_mildest": {
+     "extremely_conservative": {
+      "gamma": 0.376,
+      "se": 0.625,
+      "n_raters": 264
+     },
+     "conservative": {
+      "gamma": 0.217,
+      "se": 0.474,
+      "n_raters": 895
+     },
+     "slightly_conservative": {
+      "gamma": 0.428,
+      "se": 0.476,
+      "n_raters": 860
+     },
+     "neutral": {
+      "gamma": -0.069,
+      "se": 0.447,
+      "n_raters": 1367
+     },
+     "slightly_liberal": {
+      "gamma": -0.39,
+      "se": 0.455,
+      "n_raters": 1242
+     },
+     "liberal": {
+      "gamma": -0.31,
+      "se": 0.434,
+      "n_raters": 1968
+     },
+     "extremely_liberal": {
+      "gamma": -0.289,
+      "se": 0.467,
+      "n_raters": 1065
+     },
+     "no_opinion": {
+      "gamma": 0.084,
+      "se": 0.62,
+      "n_raters": 251
+     }
+    },
+    "empathy_stance": {
+     "extremely_conservative": {
+      "gamma": -0.107,
+      "se": 0.421,
+      "n_raters": 264
+     },
+     "conservative": {
+      "gamma": 0.146,
+      "se": 0.381,
+      "n_raters": 895
+     },
+     "slightly_conservative": {
+      "gamma": -0.189,
+      "se": 0.38,
+      "n_raters": 860
+     },
+     "neutral": {
+      "gamma": -0.018,
+      "se": 0.374,
+      "n_raters": 1367
+     },
+     "slightly_liberal": {
+      "gamma": 0.117,
+      "se": 0.377,
+      "n_raters": 1242
+     },
+     "liberal": {
+      "gamma": 0.067,
+      "se": 0.373,
+      "n_raters": 1968
+     },
+     "extremely_liberal": {
+      "gamma": 0.108,
+      "se": 0.384,
+      "n_raters": 1065
+     },
+     "no_opinion": {
+      "gamma": -0.124,
+      "se": 0.426,
+      "n_raters": 251
+     }
+    },
+    "political_extremism": {
+     "extremely_conservative": {
+      "gamma": -0.385,
+      "se": 0.439,
+      "n_raters": 264
+     },
+     "conservative": {
+      "gamma": -0.185,
+      "se": 0.383,
+      "n_raters": 895
+     },
+     "slightly_conservative": {
+      "gamma": -0.167,
+      "se": 0.382,
+      "n_raters": 860
+     },
+     "neutral": {
+      "gamma": 0.044,
+      "se": 0.376,
+      "n_raters": 1367
+     },
+     "slightly_liberal": {
+      "gamma": 0.127,
+      "se": 0.377,
+      "n_raters": 1242
+     },
+     "liberal": {
+      "gamma": 0.136,
+      "se": 0.371,
+      "n_raters": 1968
+     },
+     "extremely_liberal": {
+      "gamma": 0.223,
+      "se": 0.38,
+      "n_raters": 1065
+     },
+     "no_opinion": {
+      "gamma": 0.184,
+      "se": 0.438,
+      "n_raters": 251
+     }
+    },
+    "mobilization": {
+     "extremely_conservative": {
+      "gamma": -0.082,
+      "se": 0.427,
+      "n_raters": 264
+     },
+     "conservative": {
+      "gamma": 0.053,
+      "se": 0.381,
+      "n_raters": 895
+     },
+     "slightly_conservative": {
+      "gamma": 0.082,
+      "se": 0.382,
+      "n_raters": 860
+     },
+     "neutral": {
+      "gamma": -0.144,
+      "se": 0.373,
+      "n_raters": 1367
+     },
+     "slightly_liberal": {
+      "gamma": 0.107,
+      "se": 0.376,
+      "n_raters": 1242
+     },
+     "liberal": {
+      "gamma": 0.14,
+      "se": 0.371,
+      "n_raters": 1968
+     },
+     "extremely_liberal": {
+      "gamma": 0.217,
+      "se": 0.381,
+      "n_raters": 1065
+     },
+     "no_opinion": {
+      "gamma": -0.391,
+      "se": 0.427,
+      "n_raters": 251
+     }
+    }
+   }
+  }
+ }
+}

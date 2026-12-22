@@ -1,0 +1,357 @@
+{
+ "campaigns": [
+  "mhs_v8_raters"
+ ],
+ "group": "black",
+ "levels": [
+  "not_black",
+  "black"
+ ],
+ "holdout": "rating",
+ "raters": "all",
+ "n_comments": 3417,
+ "n_ratings": 52577,
+ "n_raters": 7912,
+ "n_raters_by_level": {
+  "not_black": 7121,
+  "black": 791
+ },
+ "rows": {
+  "train": 37029,
+  "val": 7774,
+  "test": 7774
+ },
+ "features": [
+  "protected:stated",
+  "protected:implied_clear",
+  "protected:implied_deniable",
+  "political_group",
+  "criminal_category",
+  "individual",
+  "institution",
+  "abstract_idea",
+  "harm_pathway",
+  "harm_pathway_mildest",
+  "empathy_stance",
+  "political_extremism",
+  "mobilization"
+ ],
+ "lam_w": 0.01,
+ "lams": {
+  "comment": 1,
+  "rater": 3
+ },
+ "group_main_effect": {
+  "not_black": -0.006,
+  "black": 0.011
+ },
+ "models": [
+  {
+   "model": "base rate",
+   "val_nll": 0.6951343983181186,
+   "test_nll": 0.6955312759524261,
+   "test_auc": 0.5,
+   "test_nll_linking": 0.6997149012811562,
+   "test_nll_other": 0.6543543666848537,
+   "lams": {},
+   "n_params": 1
+  },
+  {
+   "model": "query",
+   "val_nll": 0.3816030153169636,
+   "test_nll": 0.390170753046289,
+   "test_auc": 0.892183479457096,
+   "test_nll_linking": 0.374871161375344,
+   "test_nll_other": 0.5407554370377247,
+   "lams": {},
+   "n_params": 14
+  },
+  {
+   "model": "+comment",
+   "val_nll": 0.30617694710900406,
+   "test_nll": 0.3112404399170796,
+   "test_auc": 0.9372411367507735,
+   "test_nll_linking": 0.2980792651264474,
+   "test_nll_other": 0.4407779719916846,
+   "lams": {
+    "comment": 1
+   },
+   "n_params": 3431
+  },
+  {
+   "model": "+comment +rater",
+   "val_nll": 0.2913266639367344,
+   "test_nll": 0.2981113547127366,
+   "test_auc": 0.9438063606393653,
+   "test_nll_linking": 0.28714371230246744,
+   "test_nll_other": 0.40605926613431187,
+   "lams": {
+    "comment": 1,
+    "rater": 3
+   },
+   "n_params": 11343
+  },
+  {
+   "model": "+group main effect",
+   "val_nll": 0.2913245952946662,
+   "test_nll": 0.29809374444352027,
+   "test_auc": 0.9438162260375933,
+   "test_nll_linking": 0.2871185437363112,
+   "test_nll_other": 0.4061160476384637,
+   "lams": {
+    "comment": 1,
+    "rater": 3
+   },
+   "n_params": 11345
+  },
+  {
+   "model": "+group_x x feature",
+   "val_nll": 0.2912710924993652,
+   "test_nll": 0.2983251261661687,
+   "test_auc": 0.9438280777576123,
+   "test_nll_linking": 0.28727909414220065,
+   "test_nll_other": 0.40704457943414973,
+   "lams": {
+    "comment": 1,
+    "rater": 3,
+    "group_x": 0.1
+   },
+   "n_params": 11371
+  },
+  {
+   "model": "+group_x x feature",
+   "val_nll": 0.2912649911207873,
+   "test_nll": 0.2983141662536774,
+   "test_auc": 0.9438283426005176,
+   "test_nll_linking": 0.28726867165226627,
+   "test_nll_other": 0.4070283299944849,
+   "lams": {
+    "comment": 1,
+    "rater": 3,
+    "group_x": 1
+   },
+   "n_params": 11371
+  },
+  {
+   "model": "+group_x x feature",
+   "val_nll": 0.2912501868029202,
+   "test_nll": 0.29824020201095475,
+   "test_auc": 0.9438511190903862,
+   "test_nll_linking": 0.28720426567791485,
+   "test_nll_other": 0.40686028946180947,
+   "lams": {
+    "comment": 1,
+    "rater": 3,
+    "group_x": 10
+   },
+   "n_params": 11371
+  },
+  {
+   "model": "+group_x x feature",
+   "val_nll": 0.2912384612265112,
+   "test_nll": 0.2980495905571179,
+   "test_auc": 0.9438830326604932,
+   "test_nll_linking": 0.2870477208646061,
+   "test_nll_other": 0.40633438054324783,
+   "lams": {
+    "comment": 1,
+    "rater": 3,
+    "group_x": 100
+   },
+   "n_params": 11371,
+   "chosen": true
+  },
+  {
+   "model": "+group_x x feature",
+   "val_nll": 0.2912898594226866,
+   "test_nll": 0.2980291841185995,
+   "test_auc": 0.9438500597187647,
+   "test_nll_linking": 0.287051120095279,
+   "test_nll_other": 0.40607966921284405,
+   "lams": {
+    "comment": 1,
+    "rater": 3,
+    "group_x": 1000
+   },
+   "n_params": 11371
+  }
+ ],
+ "terms": {
+  "group_x": {
+   "lam": 1.0,
+   "shared_w": {
+    "protected:stated": 0.061,
+    "protected:implied_clear": 0.536,
+    "protected:implied_deniable": 0.049,
+    "political_group": -0.243,
+    "criminal_category": -0.092,
+    "individual": 0.449,
+    "institution": -0.249,
+    "abstract_idea": -0.269,
+    "harm_pathway": 0.556,
+    "harm_pathway_mildest": 0.618,
+    "empathy_stance": 1.432,
+    "political_extremism": 0.081,
+    "mobilization": -0.339
+   },
+   "deviation_by_level": {
+    "protected:stated": {
+     "not_black": {
+      "gamma": -0.004,
+      "se": 0.707,
+      "n_raters": 7121
+     },
+     "black": {
+      "gamma": 0.006,
+      "se": 0.707,
+      "n_raters": 791
+     }
+    },
+    "protected:implied_clear": {
+     "not_black": {
+      "gamma": 0.09,
+      "se": 0.71,
+      "n_raters": 7121
+     },
+     "black": {
+      "gamma": -0.105,
+      "se": 0.71,
+      "n_raters": 791
+     }
+    },
+    "protected:implied_deniable": {
+     "not_black": {
+      "gamma": 0.001,
+      "se": 0.707,
+      "n_raters": 7121
+     },
+     "black": {
+      "gamma": -0.0,
+      "se": 0.707,
+      "n_raters": 791
+     }
+    },
+    "political_group": {
+     "not_black": {
+      "gamma": 0.107,
+      "se": 0.708,
+      "n_raters": 7121
+     },
+     "black": {
+      "gamma": -0.133,
+      "se": 0.708,
+      "n_raters": 791
+     }
+    },
+    "criminal_category": {
+     "not_black": {
+      "gamma": -0.121,
+      "se": 0.711,
+      "n_raters": 7121
+     },
+     "black": {
+      "gamma": 0.147,
+      "se": 0.711,
+      "n_raters": 791
+     }
+    },
+    "individual": {
+     "not_black": {
+      "gamma": -0.058,
+      "se": 0.707,
+      "n_raters": 7121
+     },
+     "black": {
+      "gamma": 0.074,
+      "se": 0.707,
+      "n_raters": 791
+     }
+    },
+    "institution": {
+     "not_black": {
+      "gamma": 0.019,
+      "se": 0.71,
+      "n_raters": 7121
+     },
+     "black": {
+      "gamma": -0.025,
+      "se": 0.711,
+      "n_raters": 791
+     }
+    },
+    "abstract_idea": {
+     "not_black": {
+      "gamma": 0.014,
+      "se": 0.707,
+      "n_raters": 7121
+     },
+     "black": {
+      "gamma": -0.018,
+      "se": 0.708,
+      "n_raters": 791
+     }
+    },
+    "harm_pathway": {
+     "not_black": {
+      "gamma": 0.2,
+      "se": 0.711,
+      "n_raters": 7121
+     },
+     "black": {
+      "gamma": -0.243,
+      "se": 0.711,
+      "n_raters": 791
+     }
+    },
+    "harm_pathway_mildest": {
+     "not_black": {
+      "gamma": -0.084,
+      "se": 0.726,
+      "n_raters": 7121
+     },
+     "black": {
+      "gamma": 0.111,
+      "se": 0.727,
+      "n_raters": 791
+     }
+    },
+    "empathy_stance": {
+     "not_black": {
+      "gamma": -0.064,
+      "se": 0.711,
+      "n_raters": 7121
+     },
+     "black": {
+      "gamma": 0.088,
+      "se": 0.711,
+      "n_raters": 791
+     }
+    },
+    "political_extremism": {
+     "not_black": {
+      "gamma": -0.028,
+      "se": 0.711,
+      "n_raters": 7121
+     },
+     "black": {
+      "gamma": 0.033,
+      "se": 0.711,
+      "n_raters": 791
+     }
+    },
+    "mobilization": {
+     "not_black": {
+      "gamma": -0.058,
+      "se": 0.709,
+      "n_raters": 7121
+     },
+     "black": {
+      "gamma": 0.07,
+      "se": 0.709,
+      "n_raters": 791
+     }
+    }
+   }
+  }
+ }
+}

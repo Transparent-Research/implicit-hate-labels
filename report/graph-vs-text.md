@@ -1,0 +1,82 @@
+# The graph against text-only models on Latent Hatred
+
+*experiments/graph_vs_text.py; numbers in results/exp2/graph_vs_text.json. Written 2026-12-21.*
+
+## The question
+
+Does the v8 graph (an LLM's description of a post as speakers, typed edges and dimensions, with no hate
+verdict) predict the crowd's implicit-hate label better than the best text-only models, and by how much?
+The next best default models are a fine-tuned ModernBERT-large and XGBoost on its frozen embeddings.
+
+## Results
+
+All models scored on the same 3,985 graphed test posts (implicit hate 34.8%). F1 is for the implicit
+class at 0.5; macro-F1 is what the literature reports; NLL is per post, lower is better.
+
+| Model | Trained on | AUC | F1 | macro-F1 | NLL |
+|---|---|---|---|---|---|
+| ModernBERT-large fine-tuned | train split, 12,234 posts | 0.880 | 0.716 | 0.786 | 0.425 |
+| XGBoost on frozen ModernBERT-large embeddings | train split | 0.826 | 0.625 | 0.731 | 0.474 |
+| Logistic regression on the embeddings | train split | 0.811 | 0.632 | 0.727 | 0.505 |
+| **Graph only**, probit on 45 features | 5-fold CV in test, ~3,200 posts | 0.829 | 0.646 | 0.741 | 0.476 |
+| **Graph only**, XGBoost | same | 0.840 | 0.663 | 0.751 | 0.463 |
+| ModernBERT-large fine-tuned | same CV, ~2,900 posts + early-stop slice | 0.834 | 0.643 | 0.739 | 0.478 |
+| XGBoost on the embeddings | same CV | 0.793 | 0.559 | 0.691 | 0.516 |
+| Embeddings + graph, XGBoost | same CV | 0.861 | 0.685 | 0.769 | 0.438 |
+| Fine-tuned logit, recalibrated (probit) | same CV | 0.879 | 0.708 | 0.787 | 0.398 |
+| **Fine-tuned logit + graph** (probit) | same CV | **0.897** | **0.737** | **0.806** | **0.376** |
+
+Paired bootstrap over test posts, 95% intervals:
+
+| Difference | AUC | NLL |
+|---|---|---|
+| Fine-tuned + graph, against fine-tuned recalibrated | +0.017 [+0.012, +0.023] | −0.022 [−0.030, −0.014] |
+| Graph XGBoost, against fine-tuned on the same ~3,000 posts | +0.005 [−0.010, +0.020] | −0.015 [−0.036, +0.007] |
+| Graph XGBoost, against XGBoost on embeddings, same posts | +0.047 [+0.031, +0.063] | −0.053 [−0.071, −0.035] |
+| Graph XGBoost, against fine-tuned on the full train split | −0.040 [−0.053, −0.027] | +0.038 [+0.016, +0.058] |
+
+Three readings:
+
+1. **With equal training data the graph matches a fine-tuned ModernBERT-large** (0.840 against 0.834
+   AUC, interval covers zero) and beats XGBoost on embeddings by 0.05 AUC. Forty-five graph features, fitted
+   by a probit with 46 parameters, do what a 395M-parameter encoder does on three thousand posts.
+2. **The graph adds to the best text model.** Stacked on the fine-tuned model's logit, the graph raises
+   AUC by 0.017 and macro-F1 from 0.787 to 0.806, and lowers NLL by 0.022, on posts the text model was
+   trained to label with four times the graph's data. That stack is the best model in this repository.
+3. **Graph alone does not beat a text model with four times the data** (0.840 against 0.880). The graph
+   was built on the test posts only; a graph query trained on the full train split has not been measured.
+   That is the case for graphing the train split, or for predicting the graph from text.
+
+## How the comparison is set up
+
+The graphed posts are the seed-0 test split of the binary task (3,985 of its 4,079 posts have a graph;
+the rest failed or were refused). Every model is scored on exactly those posts.
+
+Text models get the full train split (12,234 posts) with validation for early stopping, as in the
+published baseline. Graph models cannot: only test posts are graphed, so they are fitted by stratified
+5-fold cross-validation inside the test set, with out-of-fold predictions. Text models are also fitted
+that way, so graph and text can be compared on equal training data. The cleanest number for "what the
+graph adds" stacks the fine-tuned model's logit (it never saw the test posts) with the graph features in a
+probit, against the same stack without the graph. Paired bootstrap over test posts gives the intervals.
+
+## What the literature reports on this corpus
+
+The corpus is the Implicit Hate Corpus (IHC) of ElSherief et al. (EMNLP 2021), binary implicit hate
+against not hate. Three protocols are in use, and numbers across them are not directly comparable:
+
+| Paper | Split | Seeds | Metric | Best text model |
+|---|---|---|---|---|
+| ElSherief et al. 2021 | 60/20/20 | 5 | F1 (type unstated; P 72.1, R 66.0 for BERT) | BERT 68.9, BERT + augmentation 70.4 |
+| ImpCon, Kim, Park and Han (COLING 2022) | 80/10/10 (14,932 / 1,867 / 1,867, corpus "refined" so every implicit post has an implication) | 5 | macro-F1 | BERT 0.777, BERT + ImpCon 0.780 |
+| AmpleHate, Lee, Hahn, Ahn and Han (EMNLP 2025) | same 80/10/10 | 3 | macro-F1 | BERT 77.70, SharedCon 78.50, LAHN 78.40, AmpleHate 81.46 (bert-base-ner), 81.94 (bert-large-ner) |
+
+Our fine-tuned ModernBERT-large on the paper's 60/20/20 split, five seeds: positive-class F1 0.687, AUC
+0.872 (results/exp2/baseline.json), in line with the 2021 BERT numbers. On the literature's 80/10/10
+split, three seeds: macro-F1 0.784 (0.776, 0.783, 0.792), AUC 0.880 (results/exp2/baseline_80_10_10.json),
+so our text baseline sits where ImpCon and AmpleHate put BERT (0.777 and 0.777) and about 3.5 points below
+AmpleHate's 81.9. Our stack of the fine-tuned model and the graph reaches 0.806 macro-F1, but on the seed-0
+test posts of the 60/20/20 split with the graph part trained on three thousand posts, so it is not the same
+protocol; a like-for-like number needs graphs for a train split.
+
+Sources: [ElSherief et al. 2021](https://arxiv.org/abs/2109.05322), [AmpleHate](https://arxiv.org/abs/2505.19528)
+([EMNLP 2025](https://aclanthology.org/2025.emnlp-main.1469.pdf)), [ImpCon](https://aclanthology.org/2022.coling-1.579.pdf).
