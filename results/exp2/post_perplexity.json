@@ -114,7 +114,7 @@
   "ungraphed": 16166,
   "exact_duplicate_of_another_lh_post": 25,
   "near_duplicate_any": 1028,
-  "near_duplicate_of_graphed_post": 216,
+  "near_duplicate_of_graphed_post": 364,
   "near_threshold": 0.8,
   "distinct_after_exact_dedupe": 16157,
   "sim_quantiles": {

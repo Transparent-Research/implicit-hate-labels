@@ -128,7 +128,7 @@ def main():
     # text models on the train split
     t0 = time.time()
     PREDS.mkdir(parents=True, exist_ok=True)
-    ft_path = PREDS / f"finetune_seed{args.seed}_test.npy"
+    ft_path = PREDS / f"finetune_{args.encoder.replace('/', '__')}_seed{args.seed}_test.npy"  # keyed on the encoder too
     cached = ft_path.exists()
     if cached:
         p_ft_all = np.load(ft_path)

@@ -70,15 +70,24 @@ def trigram_uniqueness(norm_texts):
     return np.array([np.mean([df[g] == 1 for g in s]) if s else 1.0 for s in grams])
 
 
-def nearest(norm_texts, k=3):
-    """Cosine similarity to the nearest other post on char 3-5gram TF-IDF, and that post's index."""
-    V = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), min_df=2, sublinear_tf=True).fit_transform(norm_texts)
+def tfidf(norm_texts):
+    return TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), min_df=2, sublinear_tf=True).fit_transform(norm_texts)
+
+
+def nearest(V, k=3):
+    """Cosine similarity of each row of V to its nearest other row, and that row's index."""
     nn = NearestNeighbors(n_neighbors=k, metric="cosine").fit(V)
     d, i = nn.kneighbors(V)
-    # among exact duplicates the tie order is arbitrary, so the post itself need not be in column 0
-    other = np.argmax(i != np.arange(len(norm_texts))[:, None], axis=1)
-    rows = np.arange(len(norm_texts))
+    # among exact duplicates the tie order is arbitrary, so the row itself need not be in column 0
+    other = np.argmax(i != np.arange(V.shape[0])[:, None], axis=1)
+    rows = np.arange(V.shape[0])
     return 1 - d[rows, other], i[rows, other]
+
+
+def nearest_in(V_query, V_ref):
+    """Cosine similarity of each query row to its nearest reference row (disjoint sets, so no self match)."""
+    d, _ = NearestNeighbors(n_neighbors=1, metric="cosine").fit(V_ref).kneighbors(V_query)
+    return 1 - d[:, 0]
 
 
 def routing_curves(err, scores, shares=(0.1, 0.2, 0.3, 0.5, 0.7)):
@@ -112,9 +121,9 @@ def main():
     ppl = pd.Series(perplexity(texts.tolist(), device), index=texts.index)
     norm = texts.map(normalize)
     uniq = pd.Series(trigram_uniqueness(norm.tolist()), index=texts.index)
-    sim, nbr = nearest(norm.tolist())
+    V = tfidf(norm.tolist())
+    sim, _ = nearest(V)
     sim = pd.Series(sim, index=texts.index)
-    nbr = pd.Series(texts.index[nbr], index=texts.index)
     length = texts.str.split().str.len()
 
     # (a)-(c) on graphed posts
@@ -157,7 +166,9 @@ def main():
     exact_groups = norm.loc[lh.index].groupby(norm.loc[lh.index]).size()
     exact_dupe = norm.loc[un.index].map(exact_groups) > 1
     near = sim.loc[un.index] >= args.near
-    near_of_graphed = near & nbr.loc[un.index].isin(graphed)
+    # against the graphed posts alone: the single nearest neighbour above may be another ungraphed post
+    pos = pd.Series(np.arange(len(texts)), index=texts.index)
+    near_of_graphed = nearest_in(V[pos.loc[un.index].to_numpy()], V[pos.loc[sorted(graphed)].to_numpy()]) >= args.near
     census = {"ungraphed": int(len(un)), "exact_duplicate_of_another_lh_post": int(exact_dupe.sum()),
               "near_duplicate_any": int(near.sum()), "near_duplicate_of_graphed_post": int(near_of_graphed.sum()),
               "near_threshold": args.near,

@@ -37,7 +37,7 @@ failed calls recorded; whether it holds that rate for 14 hours against plan limi
 
 **Duplicates do not shrink the bill.** Of the 16,166 ungraphed Latent Hatred posts, 25 are exact duplicates
 of another post after normalizing case, URLs and handles; 1,028 (6%) have a near duplicate at cosine 0.8 or
-above on character n-grams, and 216 (1.3%) are near duplicates of a post that already has a graph. At most
+above on character n-grams, and 364 (2.3%) are near duplicates of a post that already has a graph. At most
 a few percent could inherit a graph.
 
 ## 3. How many graphs does a local predictor need? A curve, not a number

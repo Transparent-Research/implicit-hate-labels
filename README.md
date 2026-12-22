@@ -40,7 +40,7 @@ graph predicts the crowd label worse than the text alone (AUC 0.727 against 0.82
 fine-tuned ModernBERT-large with one head per feature gets 4.5 wrong at 6,114 graphs and loses about 0.55
 per doubling (implied-edge AUC 0.52 → 0.76 from 1,000 to 6,000). The hardest feature is the method's core,
 deniable implied hostility toward protected groups (AUC 0.63 with 228 positives). Perplexity, n-gram
-uniqueness and near-duplicate similarity route no better than random, and only 1.3% of ungraphed posts
+uniqueness and near-duplicate similarity route no better than random, and only 2.3% of ungraphed posts
 are near duplicates of a graphed one. Graphing the rest costs about $405 on Opus 5.5 Batch or 14 hours on
 the subscription lane.
 
