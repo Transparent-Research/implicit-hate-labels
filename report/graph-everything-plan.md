@@ -37,7 +37,7 @@ failed calls recorded; whether it holds that rate for 14 hours against plan limi
 
 **Duplicates do not shrink the bill.** Of the 16,166 ungraphed Latent Hatred posts, 25 are exact duplicates
 of another post after normalizing case, URLs and handles; 1,028 (6%) have a near duplicate at cosine 0.8 or
-above on character n-grams, and 214 (1.3%) are near duplicates of a post that already has a graph. At most
+above on character n-grams, and 216 (1.3%) are near duplicates of a post that already has a graph. At most
 a few percent could inherit a graph.
 
 ## 3. How many graphs does a local predictor need? A curve, not a number
@@ -84,17 +84,17 @@ Label-free scores on all 23,808 Latent Hatred and graphed MHS posts (experiments
 perplexity under gemma-3-1b-it, the share of a post's word trigrams unique in the corpus, nearest-neighbour
 cosine on character n-grams, and length. Against the local predictor's per-post errors (Spearman):
 perplexity +0.12, uniqueness 0.00, near-duplicate similarity +0.04, length −0.07; against the local model's
-own predicted error, +0.41. Low-perplexity posts have slightly fewer errors (5.65 in the lowest quintile
-against 6.7 above), but they are also the longest posts (37 words against 10), and graph size, the cost
-proxy, follows length (ρ +0.27), not perplexity (−0.05).
+own predicted error, +0.41. Low-perplexity posts have slightly fewer errors (5.6 in the lowest quintile
+against 6.5 to 6.8 above), but they are also the longest posts (35 words against 10), and graph size, the cost
+proxy, follows length (ρ +0.27), not perplexity (−0.02).
 
 Routing by any label-free score is random routing:
 
 | LLM share | 10% | 20% | 30% | 50% | 70% |
 |---|---|---|---|---|---|
 | Local model's predicted error | 5.62 | 4.85 | 4.13 | 2.76 | 1.50 |
-| Perplexity, high first | 5.79 | 5.11 | 4.44 | 3.09 | 1.76 |
-| Perplexity, low first | 5.93 | 5.32 | 4.69 | 3.36 | 2.01 |
+| Perplexity, high first | 5.79 | 5.10 | 4.42 | 3.08 | 1.77 |
+| Perplexity, low first | 5.93 | 5.32 | 4.68 | 3.37 | 2.03 |
 | Trigram uniqueness, high first | 5.79 | 5.13 | 4.48 | 3.23 | 1.96 |
 | Random | 5.82 | 5.20 | 4.55 | 3.25 | 1.94 |
 

@@ -10,6 +10,8 @@ Standard errors come from the penalized Hessian at the fit (a Laplace approximat
 fine for ten or twenty thousand parameters, not beyond.
 """
 
+import warnings
+
 import numpy as np
 import scipy.sparse as sp
 from scipy.linalg import cho_factor, cho_solve
@@ -66,6 +68,9 @@ def fit(design: Design, y, theta0=None, maxiter=5000):
 
     theta0 = np.zeros(design.n_params) if theta0 is None else theta0
     res = minimize(loss, theta0, jac=True, method="L-BFGS-B", options={"maxiter": maxiter, "maxfun": 2 * maxiter})
+    if not res.success:
+        # the Laplace standard errors assume a mode; a fit that stopped early is still returned, but say so
+        warnings.warn(f"judge_pooled.fit did not converge after {res.nit} iterations: {res.message}", stacklevel=2)
     return res.x
 
 

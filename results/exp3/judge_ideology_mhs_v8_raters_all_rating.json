@@ -322,11 +322,11 @@
   },
   {
    "model": "+spectrum x feature +comment x spectrum",
-   "val_nll": 0.2914012319090446,
-   "test_nll": 0.2977382925240148,
-   "test_auc": 0.944002675443031,
-   "test_nll_linking": 0.28652704445166594,
-   "test_nll_other": 0.40808386804223745,
+   "val_nll": 0.29116625566727194,
+   "test_nll": 0.2972486294846487,
+   "test_auc": 0.9442010427792137,
+   "test_nll_linking": 0.2861339912061722,
+   "test_nll_other": 0.40664333287545507,
    "lams": {
     "comment": 1,
     "rater": 3,
@@ -512,7 +512,7 @@
    "comment_slopes": {
     "lam": 100,
     "val_nll_free": 0.29105195461844896,
-    "val_nll_both": 0.2914012319090446,
+    "val_nll_both": 0.29116625566727194,
     "linking_sd": 0.062,
     "corr_with_feature_slopes_linking": 0.607,
     "n_linking": 70

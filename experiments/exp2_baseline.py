@@ -118,6 +118,9 @@ def main():
                     "ImpCon (Kim et al., 2022) uses 0.8,0.1,0.1")
     args = ap.parse_args()
     frac = tuple(float(x) for x in args.frac.split(","))
+    if len(frac) != 3 or abs(sum(frac) - 1) > 1e-9:
+        ap.error(f"--frac needs three fractions summing to 1, got {args.frac}")
+    frac_name = "_".join(str(round(100 * f)) for f in frac)
 
     device = pick_device()
     df = latent.load_binary()
@@ -126,7 +129,7 @@ def main():
     ids, mask = enc["input_ids"].to(device), enc["attention_mask"].to(device)
     y = torch.tensor(df.y.to_numpy(), dtype=torch.float32, device=device)
 
-    out_path = OUT / ("baseline.json" if frac == (0.6, 0.2, 0.2) else f"baseline_{'_'.join(str(int(100 * f)) for f in frac)}.json")
+    out_path = OUT / ("baseline.json" if frac == (0.6, 0.2, 0.2) else f"baseline_{frac_name}.json")
     runs = json.loads(out_path.read_text())["runs"] if out_path.exists() else []
     for seed in range(args.seeds):
         tr, va, te = latent.split(df.y.to_numpy(), seed, frac)
@@ -139,7 +142,7 @@ def main():
         print(f"seed {seed}  f1 {t['f1']:.3f}  p {t['precision']:.3f}  r {t['recall']:.3f}  auc {t['auc']:.3f}  "
               f"ece {t['ece']:.3f}  ({row['minutes']} min)", flush=True)
         meta = {"encoder": args.encoder, "epochs": args.epochs, "batch_size": args.batch_size, "lr": args.lr,
-                "max_length": 128, "task": f"latent hatred implicit_hate vs not_hate, {'/'.join(str(int(100 * f)) for f in frac)} by seed",
+                "max_length": 128, "task": f"latent hatred implicit_hate vs not_hate, {frac_name.replace('_', '/')} by seed",
                 **describe(device)}
         OUT.mkdir(parents=True, exist_ok=True)
         out_path.write_text(json.dumps({"meta": meta, "runs": runs}, indent=1))

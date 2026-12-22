@@ -195,6 +195,7 @@ def main():
             obs_z = float(np.abs(gam / se).max())
             obs_gain = base_val - row_of("+spectrum x feature", "spectrum")["val_nll"]
             null = []
+            spectrum_block = blocks_all["spectrum"]
             for _ in range(args.permutations):
                 sc = rng.permutation(by_rater)[rater]
                 blocks_all["spectrum"] = (sp.csr_matrix(sc[:, None] * A), None)
@@ -203,6 +204,7 @@ def main():
                 d, theta, _ = fits["permuted spectrum"]
                 z = d.block(theta, "spectrum") / judge_pooled.standard_errors(d.rows(tr), y[tr], theta, ["spectrum"])["spectrum"]
                 null.append({"max_abs_z": round(float(np.abs(z).max()), 2), "val_gain": base_val - row["val_nll"]})
+            blocks_all["spectrum"] = spectrum_block  # the combined fit below needs the real scores, not the last shuffle
             tables["spectrum"]["permutation"] = {
                 "n": args.permutations, "observed_max_abs_z": round(obs_z, 2), "observed_val_gain": obs_gain,
                 "n_null_max_abs_z_at_least_observed": sum(x["max_abs_z"] >= obs_z for x in null),

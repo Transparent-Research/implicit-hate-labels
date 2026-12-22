@@ -40,6 +40,7 @@ LM = "google/gemma-3-1b-it"
 def perplexity(texts, device, model_name=LM, bs=32, max_len=128):
     from transformers import AutoModelForCausalLM, AutoTokenizer
     tok = AutoTokenizer.from_pretrained(model_name)
+    tok.padding_side = "right"  # Gemma pads on the left by default; then the first real token is predicted from a pad
     model = AutoModelForCausalLM.from_pretrained(model_name, dtype=torch.bfloat16).to(device).eval()
     out = np.empty(len(texts))
     order = np.argsort([-len(t) for t in texts])
@@ -49,7 +50,8 @@ def perplexity(texts, device, model_name=LM, bs=32, max_len=128):
             enc = tok([texts[j] for j in idx], return_tensors="pt", padding=True, truncation=True, max_length=max_len).to(device)
             logits = model(**enc).logits[:, :-1].float()
             tgt = enc["input_ids"][:, 1:]
-            m = enc["attention_mask"][:, 1:].float()
+            mask = enc["attention_mask"]
+            m = (mask[:, 1:] * mask[:, :-1]).float()  # target and its context both real
             nll = torch.nn.functional.cross_entropy(logits.transpose(1, 2), tgt, reduction="none")
             out[idx] = ((nll * m).sum(1) / m.sum(1).clamp(min=1)).cpu().numpy()
     return out
@@ -68,12 +70,15 @@ def trigram_uniqueness(norm_texts):
     return np.array([np.mean([df[g] == 1 for g in s]) if s else 1.0 for s in grams])
 
 
-def nearest(norm_texts, k=2):
+def nearest(norm_texts, k=3):
     """Cosine similarity to the nearest other post on char 3-5gram TF-IDF, and that post's index."""
     V = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), min_df=2, sublinear_tf=True).fit_transform(norm_texts)
     nn = NearestNeighbors(n_neighbors=k, metric="cosine").fit(V)
     d, i = nn.kneighbors(V)
-    return 1 - d[:, 1], i[:, 1]
+    # among exact duplicates the tie order is arbitrary, so the post itself need not be in column 0
+    other = np.argmax(i != np.arange(len(norm_texts))[:, None], axis=1)
+    rows = np.arange(len(norm_texts))
+    return 1 - d[rows, other], i[rows, other]
 
 
 def routing_curves(err, scores, shares=(0.1, 0.2, 0.3, 0.5, 0.7)):

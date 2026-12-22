@@ -129,7 +129,8 @@ def main():
     t0 = time.time()
     PREDS.mkdir(parents=True, exist_ok=True)
     ft_path = PREDS / f"finetune_seed{args.seed}_test.npy"
-    if ft_path.exists():
+    cached = ft_path.exists()
+    if cached:
         p_ft_all = np.load(ft_path)
     else:
         from transformers import AutoTokenizer
@@ -142,7 +143,7 @@ def main():
         p_ft_all = p_full
         np.save(ft_path, p_ft_all)
     preds["finetune"] = p_ft_all[te]
-    minutes["finetune"] = round((time.time() - t0) / 60, 1)
+    minutes["finetune"] = None if cached else round((time.time() - t0) / 60, 1)  # a cached fit has no timing
 
     t0 = time.time()
     preds["xgb_text"] = xgb_fit(E[tr], y_all[tr], E[va], y_all[va], args.seed, xdev).predict_proba(E[te])[:, 1]
