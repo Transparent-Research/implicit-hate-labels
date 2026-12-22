@@ -68,7 +68,7 @@ def run(items: list[dict], out_dir: Path, *, system: str, schema: dict, render, 
             got = 0
             for parsed in obj.get("items", []):
                 pid = str(parsed.get("id"))
-                if pid in lookup and all(k in parsed for k in keep) and pid not in answered(out_dir):
+                if pid in lookup and all(k in parsed for k in keep) and not (out_dir / f"{pid}.json").exists():
                     body = finish(parsed, lookup[pid]) if finish else {k: parsed[k] for k in keep}
                     rec = {**body, **meta_for(lookup[pid]), "_pack": key}
                     tmp = out_dir / f"{pid}.json.{os.getpid()}.tmp"
@@ -83,11 +83,12 @@ def run(items: list[dict], out_dir: Path, *, system: str, schema: dict, render, 
         return camp.label(item, prompt, shape=shape)
 
     cwd = os.getcwd()
-    os.chdir(tempfile.mkdtemp(prefix="graph_local_"))
-    try:
-        stats["exit"] = camp.run(pool, work, concurrency=workers, dry_run=dry_run, verb="packs", strict_exit=True)
-    finally:
-        os.chdir(cwd)
+    with tempfile.TemporaryDirectory(prefix="graph_local_") as empty:
+        os.chdir(empty)
+        try:
+            stats["exit"] = camp.run(pool, work, concurrency=workers, dry_run=dry_run, verb="packs", strict_exit=True)
+        finally:
+            os.chdir(cwd)
     return stats
 
 

@@ -14,7 +14,7 @@ Four things per round, because together they say whether a calibrated local mode
    LLM graph.
 2. **How calibration guided us.** The predictor's confidence per feature is calibrated against the LLM's graphs with
    `dqp calibrate` (agreement by confidence decile, never accuracy, because the reference is a model). Its per-post
-   sum of 1 − p is the predicted number of wrong features, and that number is the only thing the batch selection sees.
+   sum of 1 - p is the predicted number of wrong features, and that number is the only thing the batch selection sees.
 3. **How each batch was chosen.** `dqp draw` over the ungraphed posts, strata = quintiles of predicted wrong, 500 from
    the least confident fifth down to 50 from the most confident, with every post's inclusion probability recorded. The
    predictions that drew the batch are kept beside the draw (`<round>_predictions.parquet`).
@@ -26,22 +26,24 @@ Four things per round, because together they say whether a calibrated local mode
 
 ## Checkpoints
 
-**2026-12-21, after round 1 on both sources.** The ranking transfers: on Latent Hatred, actual wrong runs 3.8 → 6.9
-across the five strata against 3.5 → 6.3 predicted; on MHS 1.9 → 5.7 against 2.3 → 5.2. The level is overconfident by
+**2026-12-21, after round 1 on both sources.** The ranking transfers: on Latent Hatred, actual wrong runs 3.8 -> 6.9
+across the five strata against 3.5 -> 6.3 predicted; on MHS 1.9 -> 5.7 against 2.3 -> 5.2. The level is overconfident by
 about 0.4 features on ungraphed Latent Hatred posts (5.38 actual against 4.97 predicted over the population), and the
 population is harder than the holdout (4.84), because the graphed posts over-represent the test split and the MHS
 comments. One refit with the 1,000 round-1 Latent Hatred graphs took the holdout error from 4.86 to 4.56, against the
 0.12 a random-subset learning curve predicted for that many graphs; the next refits will say whether routed graphs
 really teach more per graph than random ones. (The MHS round-1 audit used the round-1 model on 868 comments, since the
-refit landed mid-round; from round 2 every draw keeps its own predictions.)
+refit landed mid-round; from round 2 every draw keeps its own predictions. Its population estimate was also
+computed with the population size in the denominator rather than the graphed posts' weights, so 3.43 / 3.23 reads
+about 13% low; the estimator is now the Hajek form, which is identical for the fully graphed rounds.)
 
-**2026-12-22, after six rounds (three per source) and six refits.** The holdout error has gone 4.86 → 4.56 → 4.50 →
-4.49 → 4.39 → 4.27 as the training graphs went 6,041 → 12,041. That is one doubling for a drop of 0.59, against the
+**2026-12-22, after six rounds (three per source) and six refits.** The holdout error has gone 4.86 -> 4.56 -> 4.50 ->
+4.49 -> 4.39 -> 4.27 as the training graphs went 6,041 -> 12,041. That is one doubling for a drop of 0.59, against the
 0.55 per doubling the random-subset learning curve measured: so far the routed graphs teach about what random graphs
 would on this holdout, no more. Two caveats keep that from being the last word: the holdout is drawn from the graphed
 posts, which are not the population the routing is meant to serve, and the routed audits are where the routing shows
-its value (below). Implied-edge AUC, the method's core, moved most: 0.735 → 0.79 to 0.80. By domain, each round moved
-the half it was drawn from (Latent Hatred 5.00 → 4.84 after a Latent Hatred round, MHS 3.81 → 3.66 after an MHS round)
+its value (below). Implied-edge AUC, the method's core, moved most: 0.735 -> 0.79 to 0.80. By domain, each round moved
+the half it was drawn from (Latent Hatred 5.00 -> 4.84 after a Latent Hatred round, MHS 3.81 -> 3.66 after an MHS round)
 and some of the other half too.
 
 On the batches themselves the ranking has held in all six rounds: actual wrong rises across the five strata every
@@ -49,7 +51,7 @@ time, from about 3.3 to 6.5 on Latent Hatred and 1.2 to 5.9 on MHS, and the per-
 confident fifth is 0.93 to 0.97 against 0.85 to 0.87 in the least. The level is consistently overconfident on unseen
 posts: population actual minus predicted is +0.41, +0.20, +0.33, +0.67, +0.43, +0.23 across the six rounds, with the
 worst gap on MHS round 2 where the most confident stratum came in at 2.4 against 1.5 predicted. Each round's Latent
-Hatred population estimate falls (5.38 → 4.93 → 4.87) as the predictor improves and the hardest posts leave the
+Hatred population estimate falls (5.38 -> 4.93 -> 4.87) as the predictor improves and the hardest posts leave the
 pool; on MHS it is flat around 3.4 to 4.2. The most confident fifth of Latent Hatred (3.3 actual) is now at the noise
 floor; on MHS the two most confident fifths are below it.
 
@@ -58,13 +60,13 @@ The loop ran from 03:23 to 10:15 UTC without a failed call or a wall, 1,000 post
 per post, about 28 minutes of graphing and 16 to 20 of refit per round.
 
 *Local model performance.* On the fixed holdout the predictor went from 4.86 wrong of 45 at 6,041 graphs to 4.17 at
-18,041, with the Latent Hatred half 5.00 → 4.60 and the MHS half 3.83 → 3.62. That is 1.6 doublings for a drop of
+18,041, with the Latent Hatred half 5.00 -> 4.60 and the MHS half 3.83 -> 3.62. That is 1.6 doublings for a drop of
 0.69, against the 0.87 the random-subset curve would predict: on this holdout routed graphs taught slightly less per
 graph than random ones, not more. The holdout is the wrong place to look for routing's value, though, because it is
 drawn from the posts that were graphed first (the test split and the MHS raters' comments), while the routing spends
 graphs on the posts the predictor finds hardest in the ungraphed population. Implied-edge AUC, the method's core,
 rose from 0.735 to 0.82; stated-edge AUC from 0.884 to 0.922. dqp agreement over the holdout's feature questions
-rose from 0.893 to 0.907 (kappa 0.61 → 0.67), and the confidence bins stayed calibrated throughout (the 0.9 to 1.0
+rose from 0.893 to 0.907 (kappa 0.61 -> 0.67), and the confidence bins stayed calibrated throughout (the 0.9 to 1.0
 bin agrees 0.981; the 0.5 to 0.6 bin 0.544). Routing by predicted error now leaves 1.54 wrong at a 50% LLM budget
 against 2.09 random, 0.76 against 1.25 at 70%.
 
@@ -78,7 +80,7 @@ remove this, because the holdout is not the population; the routed audits are th
 obvious next step is to use them: scale the next draw's predicted errors by the audited actual-to-predicted ratio
 per stratum, which is a second calibration layer dqp could own (a calibration keyed by draw stratum, applied to the
 next draw). The predictor's view of the remaining population fell as the hardest posts left it and the model
-improved: Latent Hatred 5.38 → 4.44 actual wrong over the ungraphed pool, MHS 3.43 → 3.26. Against the noise floor
+improved: Latent Hatred 5.38 -> 4.44 actual wrong over the ungraphed pool, MHS 3.43 -> 3.26. Against the noise floor
 of 3.3: the two most confident fifths of what is left on Latent Hatred and the three most confident on MHS are now at
 or below it, which is where a local graph can stand in for an LLM graph.
 

@@ -62,8 +62,7 @@ def main():
     for share in (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9):
         k = int(round(share * len(C)))
         routed = actual.copy(); routed[order[:k]] = 0
-        rand = np.mean([np.sort(actual)[::-1].mean() * 0 + np.delete(actual, rng.choice(len(C), k, replace=False)).sum() / len(C)
-                        for _ in range(50)])
+        rand = np.mean([np.delete(actual, rng.choice(len(C), k, replace=False)).sum() / len(C) for _ in range(50)])
         routing.append({"llm_share": share, "wrong_left_routed": float(routed.mean()), "wrong_left_random": float(rand)})
     out = {"family": FAMILY, "predictor": PREDICTOR, "reference": REFERENCE, "n_posts": int(len(C)),
            "n_questions": int(len(C) * len(feats)), "note": "the reference is a model: agreement, not accuracy",

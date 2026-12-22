@@ -85,7 +85,7 @@ Opus 5.5's graph, so `dqp calibrate` reports agreement, never accuracy.
 | 0.9 to 1.0 | 49,302 | 0.980 | [0.978, 0.981] |
 | all | 68,760 | 0.893 | kappa 0.61 |
 
-The confidence is calibrated bin by bin. Per post, the predicted number of wrong features (sum of 1 − p) runs 4.45
+The confidence is calibrated bin by bin. Per post, the predicted number of wrong features (sum of 1 - p) runs 4.45
 against 4.84 actual, Spearman 0.54, and is monotone by decile (1.8 actual wrong in the most confident decile, 7.1 in
 the least). Routing by it, wrong features left per post on the holdout:
 

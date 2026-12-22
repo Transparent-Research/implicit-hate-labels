@@ -60,13 +60,21 @@ def n_drawn(source, rnd):
     return len(json.loads(f.read_text())["rows"]) if f.exists() else 0
 
 
+ACCEPT = 0.98   # a round whose campaign graphed at least this share of its draw is accepted after a retry
+
+
+def accepted(source, rnd):
+    """Audited after reaching acceptance (the audit file is written only then)."""
+    return (ROOT / "results" / "exp2" / f"{rnd}_{source}_audit.json").exists()
+
+
 def next_round(source):
     """The first round of this source that is not complete: its draw may exist (resume) or not (draw it)."""
     i = 1
     while True:
         rnd = f"round{i}"
         drawn = n_drawn(source, rnd)
-        if not drawn or n_done(source, rnd) < drawn:
+        if not drawn or (n_done(source, rnd) < drawn and not accepted(source, rnd)):
             return rnd
         i += 1
 
@@ -117,9 +125,11 @@ def main():
                 raise SystemExit("campaign hit a wall; ending the loop")
             if done >= drawn:
                 break
-            if done >= 0.98 * drawn and attempt >= 1:
+            if done >= ACCEPT * drawn and attempt >= 1:
                 log("accepting the round with a few refused posts")
                 break
+        else:
+            raise SystemExit(f"{campaign}: {done}/{drawn} graphed after 4 attempts; not auditing an incomplete round")
         audit = run("round_audit.py", "--round", rnd, "--source", source, check=False)
         entry = {"k": k + 1, "source": source, "round": rnd, "campaign": campaign, "drawn": drawn, "graphed": n_done(source, rnd),
                  "audit_ok": audit == 0, "minutes_campaign": round((time.time() - t0) / 60, 1),

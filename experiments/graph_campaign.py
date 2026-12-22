@@ -51,7 +51,8 @@ def lh_pool(ids=None, split=None):
         idx = {"train": tr, "val": va, "test": te}[split]
         df = df.iloc[idx]
     if ids is not None:
-        df = df.set_index("id").loc[[i for i in ids if i in set(df.id)]].reset_index()
+        have = set(df.id)
+        df = df.set_index("id").loc[[i for i in ids if i in have]].reset_index()
     return df[["id", "post", "split"]].to_dict("records")
 
 
@@ -90,6 +91,8 @@ def main():
         ids = read_ids(args.ids)
     elif not args.split:
         raise SystemExit("one of --from-campaign, --ids, --split")
+    elif args.source == "mhs":
+        raise SystemExit("--split selects Latent Hatred posts; MHS takes --from-campaign or --ids")
     if args.source == "lh":
         items = lh_pool(ids, args.split)
         base = {"model_id": args.model, "prompt_version": PROMPT_VERSION, "effort": args.effort or "default",

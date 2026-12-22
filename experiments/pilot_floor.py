@@ -17,7 +17,7 @@ from pathlib import Path
 import graph_local
 import numpy as np
 import pandas as pd
-from graph_patch import levels_from_features
+from graph_patch import CATEGORICAL, levels_from_features
 from graph_predict_curve import kinds
 
 from ihl import graph_features as gf
@@ -86,7 +86,9 @@ def main():
         inj = {pid: r["_patch"]["injected"] for pid, r in recs.items() if r.get("_patch", {}).get("injected")}
         if inj:
             surv, by = [], {"edge": [], "dimension": [], "other": []}
-            touched = {pid: set(fl) for pid, fl in inj.items()}
+            def columns_of(unit):   # a flipped unit's feature columns: form/overtness are one-hot groups
+                return [c for c in W.columns if c == unit or c.startswith(unit + ":")] if unit in CATEGORICAL else [unit]
+            touched = {pid: {c for u_ in fl for c in columns_of(u_)} for pid, fl in inj.items()}
             for pid, flips in inj.items():
                 out = levels_from_features(X.loc[pid].to_dict())
                 for u_, fl in flips.items():
@@ -94,12 +96,10 @@ def main():
                     surv.append(s)
                     by["edge" if u_.startswith("edge:") else "dimension" if u_ in gf.ORDINAL or u_ == "overtness" else "other"].append(s)
             # wrong on units the injection did not touch, against the from-scratch arm's wrong on the same units
-            units = [f for f in R.columns if f in inj[next(iter(inj))] or True]
             untouched = np.mean([W.loc[pid, [f for f in W.columns if f not in touched[pid]]].sum() for pid in inj])
             row["injected"] = {"n_flips": len(surv), "survival": float(np.mean(surv)),
                                "survival_by_kind": {k: (float(np.mean(v)) if v else None) for k, v in by.items()},
                                "wrong_on_untouched_features": float(untouched)}
-            del units
         rows.append(row)
     out = {"reference": REFERENCE, "n_reference": int(len(R)), "arms": rows}
     (ROOT / "results" / "exp2" / "pilot_floor.json").write_text(json.dumps(out, indent=1))

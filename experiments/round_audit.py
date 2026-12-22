@@ -2,8 +2,9 @@
 
 The LLM's graphs of the round's posts are the reference; the predictor's wrong features of 45 per post are
 scored as graph_predict_model.py and dqp_calibrate.py score them (one question per feature, 45 per post). Per stratum: mean actual wrong against the
-mean the predictor predicted. For the population: the Horvitz-Thompson estimate, each drawn post weighted by
-1 / inclusion probability, which is what the recorded draw buys. dqp's own view: `dqp calibrate --strata`
+mean the predictor predicted. For the population: each drawn post weighted by
+1 / inclusion probability (Hajek form, normalized by the graphed posts' weights so drawn-but-ungraphed posts do not
+bias it), which is what the recorded draw buys. dqp's own view: `dqp calibrate --strata`
 over the predictor's feature verdicts, binned by the stratum each post was drawn from. Writes
 results/exp2/<round>_audit.json.
 
@@ -67,8 +68,11 @@ def main():
                                      actual=("actual_wrong", "mean"), inclusion_p=("inclusion_p", "first"),
                                      stratum_size=("stratum_size", "first"))
     N = draw["population"]
-    ht = float((rows.actual_wrong / rows.inclusion_p).sum() / N)
-    ht_pred = float((rows.predicted_wrong / rows.inclusion_p).sum() / N)
+    # Hajek form: the weights of the graphed posts, not N, in the denominator, so drawn posts the campaign did not
+    # graph (refusals, a mid-round audit) leave the estimate unbiased instead of scaling it by graphed / drawn
+    w = 1 / rows.inclusion_p
+    ht = float((rows.actual_wrong * w).sum() / w.sum())
+    ht_pred = float((rows.predicted_wrong * w).sum() / w.sum())
     # dqp: agreement per feature question, binned by the stratum each post was drawn from
     d = PREDS / "dqp"
     d.mkdir(parents=True, exist_ok=True)
@@ -81,18 +85,21 @@ def main():
             for u in UNITS:
                 f.write(json.dumps({"key": f"{pid}:{u}", "stratum": rows.loc[pid, "stratum"], "draw": args.round}) + "\n")
     cal = d / f"{stem}_calibration.json"
+    cal.unlink(missing_ok=True)   # a stale file from an earlier run must not pass for this run's result
     r = subprocess.run([DQP, "calibrate", "--verdicts", str(d / f"{stem}_predictor.jsonl"), "--model", "modernbert-large-graph-predictor",
                         "--ref-verdicts", str(d / f"{stem}_reference.jsonl"), "--ref-model", "claude-opus-5-5",
                         "--family", "addresshate.graph.feature", "--strata", str(strata), "--strata-where", f"draw={args.round}",
                         "--out", str(cal)], capture_output=True, text=True, check=False)
     print(r.stdout[-1500:], r.stderr[-500:])
+    if r.returncode:
+        print(f"dqp calibrate failed ({r.returncode}); the audit is written without its view")
     out = {"round": args.round, "source": args.source, "campaign": campaign, "n_drawn": len(draw["rows"]), "n_graphed": len(ids),
            "population": N, "by_stratum": {s: {k: float(v) for k, v in rr.items()} for s, rr in by.iterrows()},
            "population_estimate": {"actual_wrong": ht, "predicted_wrong": ht_pred},
            "dqp": json.loads(cal.read_text()) if cal.exists() else None}
     (ROOT / "results" / "exp2" / f"{args.round}_{args.source}_audit.json").write_text(json.dumps(out, indent=1))
     print(by.round(2).to_string())
-    print(f"population estimate (Horvitz-Thompson): actual wrong {ht:.2f}, predicted {ht_pred:.2f}; drawn {len(ids)} of {N}")
+    print(f"population estimate (Hajek-weighted): actual wrong {ht:.2f}, predicted {ht_pred:.2f}; drawn {len(ids)} of {N}")
 
 
 if __name__ == "__main__":

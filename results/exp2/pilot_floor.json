@@ -170,7 +170,7 @@
      "dimension": 0.1044776119402985,
      "other": 0.18604651162790697
     },
-    "wrong_on_untouched_features": 1.9791666666666667
+    "wrong_on_untouched_features": 1.8333333333333333
    }
   },
   {
@@ -210,7 +210,7 @@
      "dimension": 0.05389221556886228,
      "other": 0.3
     },
-    "wrong_on_untouched_features": 2.03125
+    "wrong_on_untouched_features": 1.7395833333333333
    }
   }
  ]
