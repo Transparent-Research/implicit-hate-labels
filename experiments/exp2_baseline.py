@@ -4,6 +4,7 @@ not hate), the published baseline with a newer encoder. Same binary task and 60/
 Writes results/exp2/baseline.json (aggregates only).
 
     uv run python experiments/exp2_baseline.py --seeds 5
+    uv run python experiments/exp2_baseline.py --seeds 3 --frac 0.8,0.1,0.1   # the split the later literature uses
 """
 
 import argparse
@@ -45,8 +46,9 @@ def ece(p, y, bins=10):
 
 def score(p, y):
     yhat = (p >= 0.5).astype(int)
-    return {"n": len(y), "f1": f1_score(y, yhat), "precision": precision_score(y, yhat),
-            "recall": recall_score(y, yhat), "auc": roc_auc_score(y, p), "ece": ece(p, y)}
+    return {"n": len(y), "f1": f1_score(y, yhat), "macro_f1": f1_score(y, yhat, average="macro"),
+            "precision": precision_score(y, yhat), "recall": recall_score(y, yhat), "auc": roc_auc_score(y, p),
+            "ece": ece(p, y)}
 
 
 def run(name, ids, mask, y, tr, va, te, device, args, seed):
@@ -112,7 +114,10 @@ def main():
     ap.add_argument("--epochs", type=int, default=3)
     ap.add_argument("--batch-size", type=int, default=32)
     ap.add_argument("--lr", type=float, default=2e-5)
+    ap.add_argument("--frac", default="0.6,0.2,0.2", help="train,val,test fractions; the literature since "
+                    "ImpCon (Kim et al., 2022) uses 0.8,0.1,0.1")
     args = ap.parse_args()
+    frac = tuple(float(x) for x in args.frac.split(","))
 
     device = pick_device()
     df = latent.load_binary()
@@ -121,10 +126,10 @@ def main():
     ids, mask = enc["input_ids"].to(device), enc["attention_mask"].to(device)
     y = torch.tensor(df.y.to_numpy(), dtype=torch.float32, device=device)
 
-    out_path = OUT / "baseline.json"
+    out_path = OUT / ("baseline.json" if frac == (0.6, 0.2, 0.2) else f"baseline_{'_'.join(str(int(100 * f)) for f in frac)}.json")
     runs = json.loads(out_path.read_text())["runs"] if out_path.exists() else []
     for seed in range(args.seeds):
-        tr, va, te = latent.split(df.y.to_numpy(), seed)
+        tr, va, te = latent.split(df.y.to_numpy(), seed, frac)
         t1 = time.time()
         p, best_epoch = run(args.encoder, ids, mask, y, tr, va, te, device, args, seed)
         row = {"seed": seed, "best_epoch": best_epoch, "minutes": round((time.time() - t1) / 60, 1),
@@ -134,7 +139,7 @@ def main():
         print(f"seed {seed}  f1 {t['f1']:.3f}  p {t['precision']:.3f}  r {t['recall']:.3f}  auc {t['auc']:.3f}  "
               f"ece {t['ece']:.3f}  ({row['minutes']} min)", flush=True)
         meta = {"encoder": args.encoder, "epochs": args.epochs, "batch_size": args.batch_size, "lr": args.lr,
-                "max_length": 128, "task": "latent hatred implicit_hate vs not_hate, 60/20/20 by seed",
+                "max_length": 128, "task": f"latent hatred implicit_hate vs not_hate, {'/'.join(str(int(100 * f)) for f in frac)} by seed",
                 **describe(device)}
         OUT.mkdir(parents=True, exist_ok=True)
         out_path.write_text(json.dumps({"meta": meta, "runs": runs}, indent=1))

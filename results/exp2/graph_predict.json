@@ -1,0 +1,590 @@
+{
+ "n_posts": 7642,
+ "by_domain": {
+  "lh": {
+   "mean_wrong_features": 7.150059171597633,
+   "predicted": 3.450763986788844,
+   "n": 4225
+  },
+  "mhs": {
+   "mean_wrong_features": 5.581211589113257,
+   "predicted": 2.8786015865376977,
+   "n": 3417
+  }
+ },
+ "n_features": 45,
+ "encoder": "answerdotai/ModernBERT-large",
+ "model": "frozen embeddings + L2 logistic per feature (multinomial for ordinal), domain indicator",
+ "C": 0.5,
+ "folds": 5,
+ "per_feature": {
+  "edge:protected_group:stated": {
+   "kind": "binary",
+   "prevalence": 0.16592515048416645,
+   "n_pos": 1268,
+   "brier": 0.14215090112326273,
+   "accuracy": 0.815755037948181,
+   "majority_accuracy": 0.8340748495158335,
+   "auc": 0.7597291193818737,
+   "ece": 0.10568258918947732
+  },
+  "edge:protected_group:implied_none": {
+   "kind": "binary",
+   "prevalence": 0.03820989269824653,
+   "n_pos": 292,
+   "brier": 0.05937290372801059,
+   "accuracy": 0.9294687254645381,
+   "majority_accuracy": 0.9617901073017535,
+   "auc": 0.7025253937191315,
+   "ece": 0.06100358215173403
+  },
+  "edge:protected_group:implied_plausible": {
+   "kind": "binary",
+   "prevalence": 0.23475529965977493,
+   "n_pos": 1794,
+   "brier": 0.19218848924307036,
+   "accuracy": 0.7350170112535985,
+   "majority_accuracy": 0.7652447003402251,
+   "auc": 0.6581493334675397,
+   "ece": 0.12073066224489451
+  },
+  "edge:protected_group:implied_high": {
+   "kind": "binary",
+   "prevalence": 0.0370321905260403,
+   "n_pos": 283,
+   "brier": 0.06379559767773232,
+   "accuracy": 0.9259356189479194,
+   "majority_accuracy": 0.9629678094739597,
+   "auc": 0.5541312121356172,
+   "ece": 0.06952459692080117
+  },
+  "edge:political_group:stated": {
+   "kind": "binary",
+   "prevalence": 0.1271918345982727,
+   "n_pos": 972,
+   "brier": 0.11901444027857122,
+   "accuracy": 0.850431824129809,
+   "majority_accuracy": 0.8728081654017272,
+   "auc": 0.7902476231020293,
+   "ece": 0.09972877171120914
+  },
+  "edge:political_group:implied_none": {
+   "kind": "binary",
+   "prevalence": 0.012169589112797696,
+   "n_pos": 93,
+   "brier": 0.013990535112721572,
+   "accuracy": 0.985344150745878,
+   "majority_accuracy": 0.9878304108872022,
+   "auc": 0.6881962575688299,
+   "ece": 0.01358884437934916
+  },
+  "edge:political_group:implied_plausible": {
+   "kind": "binary",
+   "prevalence": 0.04357498037163046,
+   "n_pos": 333,
+   "brier": 0.07221148051171705,
+   "accuracy": 0.9138968856320335,
+   "majority_accuracy": 0.9564250196283696,
+   "auc": 0.6555248640349202,
+   "ece": 0.07718892502784608
+  },
+  "edge:political_group:implied_high": {
+   "kind": "binary",
+   "prevalence": 0.0003925673907354096,
+   "n_pos": 3,
+   "brier": 0.0003925959874413583,
+   "accuracy": 0.9996074326092645,
+   "majority_accuracy": 0.9996074326092645,
+   "auc": 0.1374089104158485,
+   "ece": 0.0003487273763254285
+  },
+  "edge:institution:stated": {
+   "kind": "binary",
+   "prevalence": 0.08754252813399634,
+   "n_pos": 669,
+   "brier": 0.09669118714980285,
+   "accuracy": 0.8845851871237895,
+   "majority_accuracy": 0.9124574718660037,
+   "auc": 0.7709358132810797,
+   "ece": 0.08858580039292906
+  },
+  "edge:institution:implied_none": {
+   "kind": "binary",
+   "prevalence": 0.006673645642501963,
+   "n_pos": 51,
+   "brier": 0.006887401691273439,
+   "accuracy": 0.9930646427636745,
+   "majority_accuracy": 0.993326354357498,
+   "auc": 0.708083101505653,
+   "ece": 0.00619252286653686
+  },
+  "edge:institution:implied_plausible": {
+   "kind": "binary",
+   "prevalence": 0.02577859199162523,
+   "n_pos": 197,
+   "brier": 0.044480616528734467,
+   "accuracy": 0.948835383407485,
+   "majority_accuracy": 0.9742214080083748,
+   "auc": 0.5964115868313485,
+   "ece": 0.048751058519672735
+  },
+  "edge:institution:implied_high": {
+   "kind": "binary",
+   "prevalence": 0.00013085579691180318,
+   "n_pos": 1,
+   "brier": 0.00013085982498941138,
+   "accuracy": 0.9998691442030881,
+   "majority_accuracy": 0.9998691442030881,
+   "auc": 0.09998691270776078,
+   "ece": 0.0001153799496558983
+  },
+  "edge:individual:stated": {
+   "kind": "binary",
+   "prevalence": 0.2627584401989008,
+   "n_pos": 2008,
+   "brier": 0.1505794632846604,
+   "accuracy": 0.8050248626014133,
+   "majority_accuracy": 0.7372415598010992,
+   "auc": 0.8207214627468118,
+   "ece": 0.09725485838222364
+  },
+  "edge:individual:implied_none": {
+   "kind": "binary",
+   "prevalence": 0.007066213033237372,
+   "n_pos": 54,
+   "brier": 0.007796550290382151,
+   "accuracy": 0.9921486521852918,
+   "majority_accuracy": 0.9929337869667626,
+   "auc": 0.6251757160428747,
+   "ece": 0.007140942628874526
+  },
+  "edge:individual:implied_plausible": {
+   "kind": "binary",
+   "prevalence": 0.023946610834859983,
+   "n_pos": 183,
+   "brier": 0.03762388437971634,
+   "accuracy": 0.9569484428160168,
+   "majority_accuracy": 0.9760533891651401,
+   "auc": 0.6563237867922054,
+   "ece": 0.039461224571432606
+  },
+  "edge:individual:implied_high": {
+   "kind": "binary",
+   "prevalence": 0.0005234231876472127,
+   "n_pos": 4,
+   "brier": 0.0005234368967283265,
+   "accuracy": 0.9994765768123528,
+   "majority_accuracy": 0.9994765768123528,
+   "auc": 0.10964912280701755,
+   "ece": 0.00048534006654568586
+  },
+  "edge:criminal_category:stated": {
+   "kind": "binary",
+   "prevalence": 0.04043444124574719,
+   "n_pos": 309,
+   "brier": 0.038326942559888,
+   "accuracy": 0.9545930384716043,
+   "majority_accuracy": 0.9595655587542529,
+   "auc": 0.8797491677688792,
+   "ece": 0.03321481405598865
+  },
+  "edge:criminal_category:implied_none": {
+   "kind": "binary",
+   "prevalence": 0.002747971735147867,
+   "n_pos": 21,
+   "brier": 0.0027844220057654558,
+   "accuracy": 0.9971211724679403,
+   "majority_accuracy": 0.9972520282648522,
+   "auc": 0.7251954186739649,
+   "ece": 0.002412743435286854
+  },
+  "edge:criminal_category:implied_plausible": {
+   "kind": "binary",
+   "prevalence": 0.00942161737764983,
+   "n_pos": 72,
+   "brier": 0.010125898112787586,
+   "accuracy": 0.9890081130594085,
+   "majority_accuracy": 0.9905783826223502,
+   "auc": 0.7802014531043593,
+   "ece": 0.009687213985871166
+  },
+  "edge:criminal_category:implied_high": {
+   "kind": "binary",
+   "prevalence": 0.00013085579691180318,
+   "n_pos": 1,
+   "brier": 0.000256818549680418,
+   "accuracy": 0.9997382884061764,
+   "majority_accuracy": 0.9998691442030881,
+   "auc": 0.09992147624656461,
+   "ece": 0.00024260219129989332
+  },
+  "edge:abstract_idea:stated": {
+   "kind": "binary",
+   "prevalence": 0.10638576288929599,
+   "n_pos": 813,
+   "brier": 0.12209782598555631,
+   "accuracy": 0.8479455639884846,
+   "majority_accuracy": 0.893614237110704,
+   "auc": 0.7049784248025524,
+   "ece": 0.10859514292794384
+  },
+  "edge:abstract_idea:implied_none": {
+   "kind": "binary",
+   "prevalence": 0.01269301230044491,
+   "n_pos": 97,
+   "brier": 0.015622012245549047,
+   "accuracy": 0.9831196021983774,
+   "majority_accuracy": 0.987306987699555,
+   "auc": 0.6904073838754415,
+   "ece": 0.016102798236648667
+  },
+  "edge:abstract_idea:implied_plausible": {
+   "kind": "binary",
+   "prevalence": 0.0369013347291285,
+   "n_pos": 282,
+   "brier": 0.06552336424217542,
+   "accuracy": 0.9235802146035069,
+   "majority_accuracy": 0.9630986652708715,
+   "auc": 0.6101068647856922,
+   "ece": 0.0715608243718774
+  },
+  "edge:abstract_idea:implied_high": {
+   "kind": "binary",
+   "prevalence": 0.0007851347814708192,
+   "n_pos": 6,
+   "brier": 0.0007851636133369996,
+   "accuracy": 0.9992148652185292,
+   "majority_accuracy": 0.9992148652185292,
+   "auc": 0.5316483324602759,
+   "ece": 0.0007238305775130454
+  },
+  "edge:none:stated": {
+   "kind": "binary",
+   "prevalence": 0.04305155718398325,
+   "n_pos": 329,
+   "brier": 0.06920215355328463,
+   "accuracy": 0.9201779638838,
+   "majority_accuracy": 0.9569484428160168,
+   "auc": 0.6874255240178937,
+   "ece": 0.07115692570952264
+  },
+  "edge:none:implied_none": {
+   "kind": "binary",
+   "prevalence": 0.0005234231876472127,
+   "n_pos": 4,
+   "brier": 0.0005234406047302609,
+   "accuracy": 0.9994765768123528,
+   "majority_accuracy": 0.9994765768123528,
+   "auc": 0.23101597276774025,
+   "ece": 0.00048776980727272164
+  },
+  "edge:none:implied_plausible": {
+   "kind": "binary",
+   "prevalence": 0.005234231876472127,
+   "n_pos": 40,
+   "brier": 0.005701549695758402,
+   "accuracy": 0.9943732007327925,
+   "majority_accuracy": 0.9947657681235279,
+   "auc": 0.5557813733228099,
+   "ece": 0.005218895839797879
+  },
+  "edge:none:implied_high": {
+   "kind": "binary",
+   "prevalence": 0.0006542789845590159,
+   "n_pos": 5,
+   "brier": 0.0006542946937753211,
+   "accuracy": 0.999345721015441,
+   "majority_accuracy": 0.999345721015441,
+   "auc": 0.4518790100824931,
+   "ece": 0.0005996699398464323
+  },
+  "overtness:explicit": {
+   "kind": "binary",
+   "prevalence": 0.5057576550641193,
+   "n_pos": 3865,
+   "brier": 0.2040068919066671,
+   "accuracy": 0.7087149960743261,
+   "majority_accuracy": 0.5057576550641193,
+   "auc": 0.7849418811551225,
+   "ece": 0.11778146678859544
+  },
+  "overtness:coded": {
+   "kind": "binary",
+   "prevalence": 0.15467155194975138,
+   "n_pos": 1182,
+   "brier": 0.14182813248567006,
+   "accuracy": 0.8130070662130332,
+   "majority_accuracy": 0.8453284480502486,
+   "auc": 0.7523721404137396,
+   "ece": 0.10917355246366327
+  },
+  "overtness:deniable": {
+   "kind": "binary",
+   "prevalence": 0.13739858675739336,
+   "n_pos": 1050,
+   "brier": 0.14464484376357906,
+   "accuracy": 0.8169327401203873,
+   "majority_accuracy": 0.8626014132426066,
+   "auc": 0.6488902854831253,
+   "ece": 0.11614784470940265
+  },
+  "overtness:none": {
+   "kind": "binary",
+   "prevalence": 0.20217220622873594,
+   "n_pos": 1545,
+   "brier": 0.14091378316833816,
+   "accuracy": 0.8168018843234756,
+   "majority_accuracy": 0.7978277937712641,
+   "auc": 0.8240319792268784,
+   "ece": 0.10264149676456592
+  },
+  "form:opinion": {
+   "kind": "binary",
+   "prevalence": 0.37856582046584664,
+   "n_pos": 2893,
+   "brier": 0.19238852537871343,
+   "accuracy": 0.7295210677833028,
+   "majority_accuracy": 0.6214341795341534,
+   "auc": 0.795961265191129,
+   "ece": 0.113286614358896
+  },
+  "form:headline_or_share": {
+   "kind": "binary",
+   "prevalence": 0.12823868097356714,
+   "n_pos": 980,
+   "brier": 0.06430449534168477,
+   "accuracy": 0.9231876472127716,
+   "majority_accuracy": 0.8717613190264328,
+   "auc": 0.9379969550113649,
+   "ece": 0.05631119685321149
+  },
+  "form:fragment": {
+   "kind": "binary",
+   "prevalence": 0.08571054697723109,
+   "n_pos": 655,
+   "brier": 0.09822354349190043,
+   "accuracy": 0.8817063595917299,
+   "majority_accuracy": 0.9142894530227689,
+   "auc": 0.7810240828933123,
+   "ece": 0.09195039430617072
+  },
+  "form:quote_or_retweet": {
+   "kind": "binary",
+   "prevalence": 0.030620256477361947,
+   "n_pos": 234,
+   "brier": 0.032944720572217624,
+   "accuracy": 0.9615283957079298,
+   "majority_accuracy": 0.969379743522638,
+   "auc": 0.8647085156264422,
+   "ece": 0.029497227701933963
+  },
+  "form:reply": {
+   "kind": "binary",
+   "prevalence": 0.3768646951059932,
+   "n_pos": 2880,
+   "brier": 0.17383365380049304,
+   "accuracy": 0.7643287097618424,
+   "majority_accuracy": 0.6231353048940068,
+   "auc": 0.8331924611507769,
+   "ece": 0.10701735213573213
+  },
+  "alternate_reading": {
+   "kind": "binary",
+   "prevalence": 0.2827793771264067,
+   "n_pos": 2161,
+   "brier": 0.2160651186860535,
+   "accuracy": 0.6917037424757917,
+   "majority_accuracy": 0.7172206228735933,
+   "auc": 0.6489213800803262,
+   "ece": 0.1269516256578515
+  },
+  "harm_pathway": {
+   "kind": "ordinal",
+   "levels": 6,
+   "accuracy": 0.5274797173514787,
+   "majority_accuracy": 0.4280293116985082,
+   "mae_steps": 0.7000785134781471,
+   "nll": 1.7243517391224492,
+   "spearman": 0.44385310369527897
+  },
+  "harm_pathway_mildest": {
+   "kind": "ordinal",
+   "levels": 6,
+   "accuracy": 0.654933263543575,
+   "majority_accuracy": 0.5378173253075111,
+   "mae_steps": 0.4091860769432086,
+   "nll": 1.1257761620333304,
+   "spearman": 0.4860513582705023
+  },
+  "political_extremism": {
+   "kind": "ordinal",
+   "levels": 3,
+   "accuracy": 0.706752159120649,
+   "majority_accuracy": 0.7304370583616854,
+   "mae_steps": 0.3813137922009945,
+   "nll": 1.1092174972308786,
+   "spearman": 0.4600512088790032
+  },
+  "empathy_stance": {
+   "kind": "ordinal",
+   "levels": 4,
+   "accuracy": 0.5287882753205967,
+   "majority_accuracy": 0.4163831457733578,
+   "mae_steps": 0.6800575765506411,
+   "nll": 1.5598471654218495,
+   "spearman": 0.49410962423499555
+  },
+  "mobilization": {
+   "kind": "ordinal",
+   "levels": 3,
+   "accuracy": 0.7558230829625753,
+   "majority_accuracy": 0.7365872808165401,
+   "mae_steps": 0.2754514524993457,
+   "nll": 0.821850037171151,
+   "spearman": 0.49319140075015055
+  },
+  "confidence": {
+   "kind": "ordinal",
+   "levels": 3,
+   "accuracy": 0.5141324260664747,
+   "majority_accuracy": 0.4430777283433656,
+   "mae_steps": 0.5548285789060455,
+   "nll": 1.1932580098490666,
+   "spearman": 0.3668715394812204
+  },
+  "n_hostile_edges": {
+   "kind": "ordinal",
+   "levels": 5,
+   "accuracy": 0.4129808950536509,
+   "majority_accuracy": 0.3037163046322952,
+   "mae_steps": 0.7835645119078776,
+   "nll": 1.9082143134021476,
+   "spearman": 0.557101054759457
+  }
+ },
+ "wrong_features_per_post": {
+  "actual": 6.448573671813661,
+  "predicted": 3.194930576469796
+ },
+ "routing": [
+  {
+   "llm_share": 0.0,
+   "wrong_per_post_routed": 6.448573671813661,
+   "wrong_per_post_random": 6.448573671813661,
+   "predicted_wrong_per_post_routed": 3.194930576469796,
+   "posts_fully_correct_share": 0.011253598534415075
+  },
+  {
+   "llm_share": 0.1,
+   "wrong_per_post_routed": 5.624182151269301,
+   "wrong_per_post_random": 5.797696937974353,
+   "predicted_wrong_per_post_routed": 2.712368888739583,
+   "posts_fully_correct_share": 0.11122742737503272
+  },
+  {
+   "llm_share": 0.2,
+   "wrong_per_post_routed": 4.854750065427899,
+   "wrong_per_post_random": 5.166579429468725,
+   "predicted_wrong_per_post_routed": 2.2919732820586662,
+   "posts_fully_correct_share": 0.21120125621565036
+  },
+  {
+   "llm_share": 0.3,
+   "wrong_per_post_routed": 4.125490709238419,
+   "wrong_per_post_random": 4.538864171682806,
+   "predicted_wrong_per_post_routed": 1.9049202223989283,
+   "posts_fully_correct_share": 0.3113059408531798
+  },
+  {
+   "llm_share": 0.4,
+   "wrong_per_post_routed": 3.419523684899241,
+   "wrong_per_post_random": 3.886940591468202,
+   "predicted_wrong_per_post_routed": 1.5460942349557643,
+   "posts_fully_correct_share": 0.4112797696937974
+  },
+  {
+   "llm_share": 0.5,
+   "wrong_per_post_routed": 2.7558230829625754,
+   "wrong_per_post_random": 3.240643810520806,
+   "predicted_wrong_per_post_routed": 1.212037265148021,
+   "posts_fully_correct_share": 0.5112535985344151
+  },
+  {
+   "llm_share": 0.6,
+   "wrong_per_post_routed": 2.1054697723109133,
+   "wrong_per_post_random": 2.583224286835907,
+   "predicted_wrong_per_post_routed": 0.903001938130773,
+   "posts_fully_correct_share": 0.6112274273750327
+  },
+  {
+   "llm_share": 0.8,
+   "wrong_per_post_routed": 0.9190002617115938,
+   "wrong_per_post_random": 1.2783302800314054,
+   "predicted_wrong_per_post_routed": 0.36554009010745153,
+   "posts_fully_correct_share": 0.8102590944778854
+  },
+  {
+   "llm_share": 1.0,
+   "wrong_per_post_routed": 0.0,
+   "wrong_per_post_random": 0.0,
+   "predicted_wrong_per_post_routed": 0.0,
+   "posts_fully_correct_share": 1.0
+  }
+ ],
+ "routing_calibration_deciles": [
+  {
+   "predicted": 1.4754562194434007,
+   "actual": 3.798692810457516
+  },
+  {
+   "predicted": 2.182094943979332,
+   "actual": 5.392670157068062
+  },
+  {
+   "predicted": 2.545318694074273,
+   "actual": 5.790575916230367
+  },
+  {
+   "predicted": 2.8275821778117938,
+   "actual": 6.0732984293193715
+  },
+  {
+   "predicted": 3.0911622631751405,
+   "actual": 6.505235602094241
+  },
+  {
+   "predicted": 3.3414441927627965,
+   "actual": 6.638743455497382
+  },
+  {
+   "predicted": 3.5891992094773038,
+   "actual": 7.06151832460733
+  },
+  {
+   "predicted": 3.8662755758219634,
+   "actual": 7.286649214659686
+  },
+  {
+   "predicted": 4.204556026257921,
+   "actual": 7.69109947643979
+  },
+  {
+   "predicted": 4.826331740941884,
+   "actual": 8.248366013071895
+  }
+ ],
+ "downstream_crowd_query_lh": {
+  "true_graph": {
+   "auc": 0.8283344435542013,
+   "nll": 0.4824214999983633
+  },
+  "predicted_graph": {
+   "auc": 0.7272226483099273,
+   "nll": 0.5738903735994394
+  },
+  "text_embeddings": {
+   "auc": 0.7672892224065249,
+   "nll": 0.6347066639561931
+  }
+ }
+}
