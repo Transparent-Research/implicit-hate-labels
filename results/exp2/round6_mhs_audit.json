@@ -1,0 +1,140 @@
+{
+ "round": "round6",
+ "source": "mhs",
+ "campaign": "mhs_v8_round6",
+ "n_drawn": 1000,
+ "n_graphed": 1000,
+ "population": 10184,
+ "by_stratum": {
+  "q1": {
+   "n": 50.0,
+   "predicted": 1.1508625555038452,
+   "actual": 1.24,
+   "inclusion_p": 0.024545900834560628,
+   "stratum_size": 2037.0
+  },
+  "q2": {
+   "n": 75.0,
+   "predicted": 2.1403976551691692,
+   "actual": 2.1066666666666665,
+   "inclusion_p": 0.036818851251840944,
+   "stratum_size": 2037.0
+  },
+  "q3": {
+   "n": 125.0,
+   "predicted": 2.830814580440521,
+   "actual": 3.384,
+   "inclusion_p": 0.061394891944990176,
+   "stratum_size": 2036.0
+  },
+  "q4": {
+   "n": 250.0,
+   "predicted": 3.451732731342316,
+   "actual": 4.164,
+   "inclusion_p": 0.12272950417280314,
+   "stratum_size": 2037.0
+  },
+  "q5": {
+   "n": 500.0,
+   "predicted": 4.486307130932808,
+   "actual": 5.404,
+   "inclusion_p": 0.24545900834560627,
+   "stratum_size": 2037.0
+  }
+ },
+ "population_estimate": {
+  "actual_wrong": 3.2597211311861742,
+  "predicted_wrong": 2.8120210854646754
+ },
+ "dqp": {
+  "schema": "dqp-calibration/1",
+  "family": "addresshate.graph.feature",
+  "measure": "agreement",
+  "method": "binned",
+  "by": [
+   "stratum"
+  ],
+  "model": {
+   "modernbert-large-graph-predictor": 45000
+  },
+  "reference": {
+   "claude-opus-5-5": 45000
+  },
+  "joined": 45000,
+  "model_only": 0,
+  "reference_only": 0,
+  "reference_abstained": 0,
+  "bins": [
+   {
+    "key": "q1",
+    "n": 2250,
+    "agree": 2188,
+    "abstained": 0,
+    "p": 0.9724444444444444,
+    "ci": [
+     0.9648333231190191,
+     0.9784450923515673
+    ]
+   },
+   {
+    "key": "q2",
+    "n": 3375,
+    "agree": 3217,
+    "abstained": 0,
+    "p": 0.9531851851851851,
+    "ci": [
+     0.9455286436624211,
+     0.959811259757031
+    ]
+   },
+   {
+    "key": "q3",
+    "n": 5625,
+    "agree": 5202,
+    "abstained": 0,
+    "p": 0.9248,
+    "ci": [
+     0.917614752251903,
+     0.9314054297803197
+    ]
+   },
+   {
+    "key": "q4",
+    "n": 11250,
+    "agree": 10209,
+    "abstained": 0,
+    "p": 0.9074666666666666,
+    "ci": [
+     0.9019719730385828,
+     0.912683185695034
+    ]
+   },
+   {
+    "key": "q5",
+    "n": 22500,
+    "agree": 19798,
+    "abstained": 0,
+    "p": 0.8799111111111111,
+    "ci": [
+     0.8755986829739667,
+     0.8840938358025382
+    ]
+   }
+  ],
+  "overall": {
+   "key": "all",
+   "n": 45000,
+   "agree": 40614,
+   "abstained": 0,
+   "p": 0.9025333333333333,
+   "ci": [
+    0.8997585537637032,
+    0.9052393936481371
+   ]
+  },
+  "kappa": 0.66322867743172,
+  "brier": null,
+  "ece": null,
+  "crate_version": "dqp-0.4.1"
+ }
+}

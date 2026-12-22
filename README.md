@@ -44,6 +44,20 @@ uniqueness and near-duplicate similarity route no better than random, and only 2
 are near duplicates of a graphed one. Graphing the rest costs about $405 on Opus 5.5 Batch or 14 hours on
 the subscription lane.
 
+**The LLM's noise floor is 3.3 of 45 features, low effort is free, and drafts do not anchor it**
+([report/pilot-floor.md](report/pilot-floor.md)). Re-graphing 96 posts on the subscription lane through llm-labeling's
+`LocalCampaign`: Opus 5.5 disagrees with its own earlier graphs on 3.28 of 45 features [2.79, 3.77]; at `effort low` 3.46
+with 39% fewer output tokens; Sonnet 5.5 4.21; the local predictor 5.51 on the same posts. Patch mode (Opus corrects a
+draft) saves 15% of output tokens and keeps only 6 to 8% of errors injected into the draft, while a 90%-right draft
+raises agreement to 2.41. `dqp calibrate` on 68,760 predictor feature verdicts against the LLM's graphs: agreement
+0.893, calibrated by confidence decile; routing by predicted error leaves 1.82 wrong at a 50% LLM budget against 2.41
+random. Twelve routed rounds of 1,000 posts, drawn by `dqp draw` by predicted-error quintile and alternating Latent
+Hatred with MHS comments of three or more raters, replaced the graph-everything pass ([report/routed-rounds.md](report/routed-rounds.md)):
+19,712 graphs of record, the predictor at 4.17 wrong of 45 on a fixed holdout (from 4.86), implied-edge AUC 0.82 (from
+0.735), routing at a 50% budget leaving 1.54 wrong against 2.09 random. In all twelve rounds the predictor's ranking of
+the ungraphed posts was right and its level was overconfident by 0.2 to 0.7 features, a gap the holdout calibration
+cannot see and the routed audits measure.
+
 Three experiments on implicit hate speech:
 
 1. **Predicting disagreement.** Can a classifier predict when human raters will split? Point-mass,

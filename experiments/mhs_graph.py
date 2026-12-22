@@ -2,7 +2,7 @@
 
 The v8 system prompt is reused word for word except its speaker-and-audience paragraph: MHS comments come
 from YouTube, Reddit and Twitter with no speaker community and no date. Output goes to data/mhs/<campaign>/
-(git-ignored), one JSON per comment, through the subscription lane (cli_lane.py); --dry-run prints the
+(git-ignored), one JSON per comment, through the subscription lane (graph_local.py); --dry-run prints the
 selection only.
 
 Selections:
@@ -18,7 +18,7 @@ import argparse
 import json
 from pathlib import Path
 
-import cli_lane
+import graph_local
 import numpy as np
 from exp2_graph import KEEP, SCHEMA, SYSTEM
 
@@ -84,9 +84,9 @@ def main():
     DATA.mkdir(parents=True, exist_ok=True)
     (DATA / f"{args.campaign}_draw.json").write_text(json.dumps(
         {**record, "prompt_version": PROMPT_VERSION, "comments": [it["id"] for it in items]}, indent=1))
-    meta = {"model_id": cli_lane.MODEL, "prompt_version": PROMPT_VERSION, "effort": "default",
+    meta = {"model_id": graph_local.MODEL, "prompt_version": PROMPT_VERSION, "effort": "default",
             "dataset": "measuring-hate-speech", "lane": "cli"}
-    stats = cli_lane.run(items, DATA / args.campaign, system=SYSTEM_MHS, schema=SCHEMA, render=render, keep=KEEP,
+    stats = graph_local.run(items, DATA / args.campaign, system=SYSTEM_MHS, schema=SCHEMA, render=render, keep=KEEP,
                          meta=meta, workers=args.workers)
     print(json.dumps(stats))
 

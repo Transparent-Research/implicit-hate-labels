@@ -129,6 +129,8 @@ schema (a variant of exp2_graph.py's), not written yet.
 
 ## 6. Order of work
 
+*Status 2026-12-21 evening: step 1 is done and step 2 reshaped into dqp-drawn rounds; see report/pilot-floor.md.*
+
 1. **Pilot (small, when approved):** the 96-post test above, ~$4 or ten subscription-lane minutes. It gives
    the noise floor, the anchoring answer and the Sonnet / low-effort agreement in one batch.
 2. Graph the 16,166 Latent Hatred binary posts on whichever lane the pilot favours ($66 to $123, or an

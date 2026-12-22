@@ -1,0 +1,252 @@
+[
+ {
+  "k": 1,
+  "source": "lh",
+  "round": "round2",
+  "campaign": "graph_v8_round2",
+  "drawn": 1000,
+  "graphed": 1000,
+  "audit_ok": true,
+  "minutes_campaign": 28.2,
+  "finished_utc": "2026-12-22T03:52:07+00:00",
+  "n_train": 9041,
+  "holdout_wrong_of_45": 4.5009369144284825,
+  "holdout_routing_50": {
+   "routed": 1.6564647095565272,
+   "random": 2.2504684572142413
+  },
+  "holdout_auc_by_kind": {
+   "stated edge": 0.9046920778821029,
+   "implied edge": 0.7919503707979784,
+   "form / overtness / other": 0.8845375537139646
+  },
+  "dqp_agreement": null,
+  "dqp_kappa": 0.6503739362001214,
+  "minutes_refit": 15.8
+ },
+ {
+  "k": 2,
+  "source": "mhs",
+  "round": "round2",
+  "campaign": "mhs_v8_round2",
+  "drawn": 1000,
+  "graphed": 1000,
+  "audit_ok": true,
+  "minutes_campaign": 27.7,
+  "finished_utc": "2026-12-22T04:35:39+00:00",
+  "n_train": 10041,
+  "holdout_wrong_of_45": 4.485946283572767,
+  "holdout_routing_50": {
+   "routed": 1.6851967520299813,
+   "random": 2.2429731417863836
+  },
+  "holdout_auc_by_kind": {
+   "form / overtness / other": 0.8795458730774841,
+   "implied edge": 0.7564700029617901,
+   "stated edge": 0.9048792343440345
+  },
+  "dqp_agreement": null,
+  "dqp_kappa": 0.6443507487514527,
+  "minutes_refit": 10.3
+ },
+ {
+  "k": 3,
+  "source": "lh",
+  "round": "round3",
+  "campaign": "graph_v8_round3",
+  "drawn": 1000,
+  "graphed": 1000,
+  "audit_ok": true,
+  "minutes_campaign": 28.8,
+  "finished_utc": "2026-12-22T05:14:46+00:00",
+  "n_train": 11041,
+  "holdout_wrong_of_45": 4.389131792629606,
+  "holdout_routing_50": {
+   "routed": 1.6308557151780136,
+   "random": 2.194565896314803
+  },
+  "holdout_auc_by_kind": {
+   "form / overtness / other": 0.8847449865368986,
+   "stated edge": 0.9051487333569886,
+   "implied edge": 0.8000767022840258
+  },
+  "dqp_agreement": null,
+  "dqp_kappa": 0.6541086128269573,
+  "minutes_refit": 11.3
+ },
+ {
+  "k": 4,
+  "source": "mhs",
+  "round": "round3",
+  "campaign": "mhs_v8_round3",
+  "drawn": 1000,
+  "graphed": 1000,
+  "audit_ok": true,
+  "minutes_campaign": 27.3,
+  "finished_utc": "2026-12-22T05:53:23+00:00",
+  "n_train": 12041,
+  "holdout_wrong_of_45": 4.266708307307932,
+  "holdout_routing_50": {
+   "routed": 1.5827607745159276,
+   "random": 2.133354153653966
+  },
+  "holdout_auc_by_kind": {
+   "form / overtness / other": 0.8906079455813737,
+   "stated edge": 0.9133584752420582,
+   "implied edge": 0.7913984747637897
+  },
+  "dqp_agreement": null,
+  "dqp_kappa": 0.6622115972589979,
+  "minutes_refit": 11.9
+ },
+ {
+  "k": 5,
+  "source": "lh",
+  "round": "round4",
+  "campaign": "graph_v8_round4",
+  "drawn": 1000,
+  "graphed": 1000,
+  "audit_ok": true,
+  "minutes_campaign": 28.0,
+  "finished_utc": "2026-12-22T06:33:17+00:00",
+  "n_train": 13041,
+  "holdout_wrong_of_45": 4.3210493441599,
+  "holdout_routing_50": {
+   "routed": 1.580262336039975,
+   "random": 2.16052467207995
+  },
+  "holdout_auc_by_kind": {
+   "implied edge": 0.7795468036050196,
+   "form / overtness / other": 0.8892739166039941,
+   "stated edge": 0.9155093269584255
+  },
+  "dqp_agreement": null,
+  "dqp_kappa": 0.6625687709574412,
+  "minutes_refit": 12.5
+ },
+ {
+  "k": 6,
+  "source": "mhs",
+  "round": "round4",
+  "campaign": "mhs_v8_round4",
+  "drawn": 1000,
+  "graphed": 1000,
+  "audit_ok": true,
+  "minutes_campaign": 26.7,
+  "finished_utc": "2026-12-22T07:12:30+00:00",
+  "n_train": 14041,
+  "holdout_wrong_of_45": 4.284821986258589,
+  "holdout_routing_50": {
+   "routed": 1.5840099937539038,
+   "random": 2.1424109931292943
+  },
+  "holdout_auc_by_kind": {
+   "implied edge": 0.79521874079597,
+   "stated edge": 0.9153537580136895,
+   "form / overtness / other": 0.8915937248073782
+  },
+  "dqp_agreement": null,
+  "dqp_kappa": 0.6656690355433791,
+  "minutes_refit": 13.4
+ },
+ {
+  "k": 7,
+  "source": "lh",
+  "round": "round5",
+  "campaign": "graph_v8_round5",
+  "drawn": 1000,
+  "graphed": 1000,
+  "audit_ok": true,
+  "minutes_campaign": 28.8,
+  "finished_utc": "2026-12-22T07:54:44+00:00",
+  "n_train": 15041,
+  "holdout_wrong_of_45": 4.269831355402873,
+  "holdout_routing_50": {
+   "routed": 1.6033728919425358,
+   "random": 2.1349156777014366
+  },
+  "holdout_auc_by_kind": {
+   "stated edge": 0.9114661672730523,
+   "implied edge": 0.7779586157057484,
+   "form / overtness / other": 0.8907780315967443
+  },
+  "dqp_agreement": null,
+  "dqp_kappa": 0.6583311978322977,
+  "minutes_refit": 14.1
+ },
+ {
+  "k": 8,
+  "source": "mhs",
+  "round": "round5",
+  "campaign": "mhs_v8_round5",
+  "drawn": 1000,
+  "graphed": 1000,
+  "audit_ok": true,
+  "minutes_campaign": 26.7,
+  "finished_utc": "2026-12-22T08:35:35+00:00",
+  "n_train": 16041,
+  "holdout_wrong_of_45": 4.212991880074953,
+  "holdout_routing_50": {
+   "routed": 1.5771392879450343,
+   "random": 2.1064959400374765
+  },
+  "holdout_auc_by_kind": {
+   "form / overtness / other": 0.8956285138512042,
+   "implied edge": 0.8143683759367969,
+   "stated edge": 0.9167530179938287
+  },
+  "dqp_agreement": null,
+  "dqp_kappa": 0.6623240511664088,
+  "minutes_refit": 14.8
+ },
+ {
+  "k": 9,
+  "source": "lh",
+  "round": "round6",
+  "campaign": "graph_v8_round6",
+  "drawn": 1000,
+  "graphed": 1000,
+  "audit_ok": true,
+  "minutes_campaign": 27.8,
+  "finished_utc": "2026-12-22T09:18:11+00:00",
+  "n_train": 17041,
+  "holdout_wrong_of_45": 4.146158650843223,
+  "holdout_routing_50": {
+   "routed": 1.5290443472829482,
+   "random": 2.0730793254216113
+  },
+  "holdout_auc_by_kind": {
+   "implied edge": 0.7997970894220213,
+   "stated edge": 0.9219665125087214,
+   "form / overtness / other": 0.8975339293396534
+  },
+  "dqp_agreement": null,
+  "dqp_kappa": 0.6744329495166871,
+  "minutes_refit": 15.5
+ },
+ {
+  "k": 10,
+  "source": "mhs",
+  "round": "round6",
+  "campaign": "mhs_v8_round6",
+  "drawn": 1000,
+  "graphed": 1000,
+  "audit_ok": true,
+  "minutes_campaign": 25.2,
+  "finished_utc": "2026-12-22T09:58:54+00:00",
+  "n_train": 18041,
+  "holdout_wrong_of_45": 4.17051842598376,
+  "holdout_routing_50": {
+   "routed": 1.542161149281699,
+   "random": 2.08525921299188
+  },
+  "holdout_auc_by_kind": {
+   "stated edge": 0.9220273008118564,
+   "form / overtness / other": 0.8976868811713793,
+   "implied edge": 0.8213343488467081
+  },
+  "dqp_agreement": null,
+  "dqp_kappa": 0.6704405116270392,
+  "minutes_refit": 16.3
+ }
+]
