@@ -42,3 +42,11 @@ Order or reject training samples by a language model's perplexity (or the classi
 easy first or outliers dropped, and compare against training on everything. The risk on hate speech
 is that rejection removes exactly the coded, unusual posts the task is about; report recall on
 implicit hate by target group before and after.
+
+## Paired estimator into dqp (after the red-team run)
+
+`ihl.paired.paired_rates` is the one text-agnostic piece of experiments/red_team.py: two verdict sets on
+the same items (original and variant), weights from a dqp draw, strata for the bootstrap, out come the miss
+and flag rates before and after with the paired change and interval. Once the red-team report has fixed its
+shape, it belongs in data-quality-pipeline as `dqp pair` beside `draw` and `calibrate`, with the design doc
+gaining a robustness stage. The perturbers, the lexicon and the scoring stay in the producer repos.

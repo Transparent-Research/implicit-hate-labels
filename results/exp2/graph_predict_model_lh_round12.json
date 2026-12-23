@@ -1,0 +1,133 @@
+{
+ "encoder": "answerdotai/ModernBERT-large",
+ "tag": "lh_round12",
+ "n_train": 30207,
+ "n_holdout": 1601,
+ "n_curve_holdout": 1601,
+ "excluded_campaigns": [
+  "graph_v8_train_r1"
+ ],
+ "curve_holdout": {
+  "wrong_per_post": 4.232354778263585,
+  "predicted_wrong_per_post": 4.111540672538377,
+  "auc_by_kind": {
+   "implied edge": 0.8205377444014728,
+   "stated edge": 0.9208333445932781,
+   "form / overtness / other": 0.90002875704613
+  },
+  "auc": {
+   "edge:protected_group:stated": 0.9074277830670033,
+   "edge:protected_group:implied_none": 0.8851270460503231,
+   "edge:protected_group:implied_plausible": 0.8040328887573714,
+   "edge:protected_group:implied_high": 0.7320214979195562,
+   "edge:political_group:stated": 0.9403992920300434,
+   "edge:political_group:implied_none": 0.8150537634408601,
+   "edge:political_group:implied_plausible": 0.8107834788162657,
+   "edge:political_group:implied_high": 0.4871875,
+   "edge:institution:stated": 0.9448881340706846,
+   "edge:institution:implied_none": 0.8810748999428245,
+   "edge:institution:implied_plausible": 0.8245971273427922,
+   "edge:individual:stated": 0.9316849816849816,
+   "edge:individual:implied_none": 0.8209302325581396,
+   "edge:individual:implied_plausible": 0.7419996351030833,
+   "edge:individual:implied_high": 0.83125,
+   "edge:criminal_category:stated": 0.9837923206001382,
+   "edge:criminal_category:implied_none": 0.9975,
+   "edge:criminal_category:implied_plausible": 0.8466466131907308,
+   "edge:abstract_idea:stated": 0.8600503657607115,
+   "edge:abstract_idea:implied_none": 0.823997461928934,
+   "edge:abstract_idea:implied_plausible": 0.7466734085586544,
+   "edge:none:stated": 0.877590534939384,
+   "edge:none:implied_none": 0.98625,
+   "edge:none:implied_plausible": 0.7579913456169737,
+   "edge:none:implied_high": 0.9765625,
+   "overtness:explicit": 0.8921652261407029,
+   "overtness:coded": 0.8941779330956499,
+   "overtness:deniable": 0.7693356941438783,
+   "overtness:none": 0.9277304275088735,
+   "form:opinion": 0.9289648575998946,
+   "form:headline_or_share": 0.9888966551876982,
+   "form:fragment": 0.91723529106299,
+   "form:quote_or_retweet": 0.9890996672791378,
+   "form:reply": 0.9465444445932552,
+   "alternate_reading": 0.7461373738492201
+  },
+  "routing_50": {
+   "routed": 1.5771392879450343,
+   "random": 2.1161773891317925
+  }
+ },
+ "holdout": {
+  "wrong_per_post": 4.232354778263585,
+  "predicted_wrong_per_post": 4.111540672538377,
+  "auc_by_kind": {
+   "implied edge": 0.8205377444014728,
+   "stated edge": 0.9208333445932781,
+   "form / overtness / other": 0.90002875704613
+  },
+  "auc": {
+   "edge:protected_group:stated": 0.9074277830670033,
+   "edge:protected_group:implied_none": 0.8851270460503231,
+   "edge:protected_group:implied_plausible": 0.8040328887573714,
+   "edge:protected_group:implied_high": 0.7320214979195562,
+   "edge:political_group:stated": 0.9403992920300434,
+   "edge:political_group:implied_none": 0.8150537634408601,
+   "edge:political_group:implied_plausible": 0.8107834788162657,
+   "edge:political_group:implied_high": 0.4871875,
+   "edge:institution:stated": 0.9448881340706846,
+   "edge:institution:implied_none": 0.8810748999428245,
+   "edge:institution:implied_plausible": 0.8245971273427922,
+   "edge:individual:stated": 0.9316849816849816,
+   "edge:individual:implied_none": 0.8209302325581396,
+   "edge:individual:implied_plausible": 0.7419996351030833,
+   "edge:individual:implied_high": 0.83125,
+   "edge:criminal_category:stated": 0.9837923206001382,
+   "edge:criminal_category:implied_none": 0.9975,
+   "edge:criminal_category:implied_plausible": 0.8466466131907308,
+   "edge:abstract_idea:stated": 0.8600503657607115,
+   "edge:abstract_idea:implied_none": 0.823997461928934,
+   "edge:abstract_idea:implied_plausible": 0.7466734085586544,
+   "edge:none:stated": 0.877590534939384,
+   "edge:none:implied_none": 0.98625,
+   "edge:none:implied_plausible": 0.7579913456169737,
+   "edge:none:implied_high": 0.9765625,
+   "overtness:explicit": 0.8921652261407029,
+   "overtness:coded": 0.8941779330956499,
+   "overtness:deniable": 0.7693356941438783,
+   "overtness:none": 0.9277304275088735,
+   "form:opinion": 0.9289648575998946,
+   "form:headline_or_share": 0.9888966551876982,
+   "form:fragment": 0.91723529106299,
+   "form:quote_or_retweet": 0.9890996672791378,
+   "form:reply": 0.9465444445932552,
+   "alternate_reading": 0.7461373738492201
+  },
+  "routing_50": {
+   "routed": 1.5771392879450343,
+   "random": 2.1161773891317925
+  }
+ },
+ "curve_holdout_by_domain": {
+  "lh": {
+   "wrong_per_post": 4.5553072625698325,
+   "n": 895
+  },
+  "mhs": {
+   "wrong_per_post": 3.822946175637394,
+   "n": 706
+  }
+ },
+ "predicted_wrong_mean": {
+  "holdout": 4.111540654835888,
+  "lh_ungraphed": NaN,
+  "mhs_ungraphed": 3.654991339217182
+ },
+ "n_scored": {
+  "lh": 0,
+  "mhs": 28148
+ },
+ "device": "cuda",
+ "torch": "2.14.1+cu130",
+ "gpu": "NVIDIA GB10",
+ "cuda": "13.0"
+}

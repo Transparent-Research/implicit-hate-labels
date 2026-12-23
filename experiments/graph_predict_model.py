@@ -34,6 +34,12 @@ MODEL_DIR = ROOT / "outputs" / "models" / "graph_predict"
 PREDS = ROOT / "outputs" / "preds"
 
 
+def empty_like(path):
+    """An empty prediction table with the columns of the previous one, so readers of the file keep working."""
+    cols = pd.read_parquet(path).columns if path.exists() else []
+    return pd.DataFrame(columns=cols, index=pd.Index([], name="id"))
+
+
 def predict(model, tok, texts, specs, device, bs=128):
     """Probabilities per feature for texts the model has not seen."""
     model.eval()
@@ -146,9 +152,12 @@ def main():
     split.iloc[val], split.iloc[tst] = "val", "test"
     graphed = set(G.index)
     lh_todo = lh[~lh.id.isin(graphed)]
-    out_lh = table(predict(model, tok, lh_todo.post.tolist(), specs, device), lh_todo.id, specs)
-    out_lh["split"] = split[lh_todo.index].to_numpy()
-    out_lh["y_crowd"] = lh_todo.y.to_numpy()
+    if len(lh_todo):   # once every post is graphed there is nothing to score; keep an empty table with the same columns
+        out_lh = table(predict(model, tok, lh_todo.post.tolist(), specs, device), lh_todo.id, specs)
+        out_lh["split"] = split[lh_todo.index].to_numpy()
+        out_lh["y_crowd"] = lh_todo.y.to_numpy()
+    else:
+        out_lh = empty_like(PREDS / "graph_predict_lh.parquet")
     out_lh.to_parquet(PREDS / "graph_predict_lh.parquet")
     print(f"  scored {len(out_lh)} ungraphed Latent Hatred posts", flush=True)
 
@@ -158,8 +167,11 @@ def main():
     n_raters = r.groupby("comment_id").size()
     cid = text.index.astype(str)
     keep = ~cid.isin(graphed)
-    out_m = table(predict(model, tok, text[keep].tolist(), specs, device), cid[keep], specs)
-    out_m["n_raters"] = n_raters[keep].to_numpy()
+    if keep.any():
+        out_m = table(predict(model, tok, text[keep].tolist(), specs, device), cid[keep], specs)
+        out_m["n_raters"] = n_raters[keep].to_numpy()
+    else:
+        out_m = empty_like(PREDS / "graph_predict_mhs.parquet")
     out_m.to_parquet(PREDS / "graph_predict_mhs.parquet")
     print(f"  scored {len(out_m)} ungraphed MHS comments", flush=True)
 

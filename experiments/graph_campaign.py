@@ -3,7 +3,8 @@
 Selections (one of):
   --from-campaign C     the posts of an existing campaign (re-graphs: the noise floor, a cheaper model or effort)
   --ids FILE            a JSON list of ids, a dqp draw (rows with "key"), or an exp2 draw record ("posts")
-  --split S             every ungraphed post of a Latent Hatred split (seed 0), in order
+  --split S             every ungraphed post of a Latent Hatred split (seed 0), in order; 'explicit' is the
+                        explicit_hate class the binary task leaves out
 Source: --source lh (data/exp2/<campaign>/, Latent Hatred binary posts) or mhs (data/mhs/<campaign>/).
 Arms differ by --model and --effort; each arm is its own campaign.
 
@@ -42,6 +43,10 @@ def read_ids(path: Path) -> list[str]:
 
 
 def lh_pool(ids=None, split=None):
+    if split == "explicit":   # the explicit_hate posts, outside the binary task
+        df = latent.load_explicit()
+        df["split"] = "explicit"
+        return df[["id", "post", "split"]].to_dict("records")
     df = latent.load_binary()
     tr, va, te = latent.split(df.y.to_numpy(), 0)
     split_of = pd.Series("train", index=df.index)
@@ -69,7 +74,7 @@ def main():
     ap.add_argument("--source", choices=("lh", "mhs"), default="lh")
     ap.add_argument("--from-campaign")
     ap.add_argument("--ids", type=Path)
-    ap.add_argument("--split", choices=("train", "val", "test"))
+    ap.add_argument("--split", choices=("train", "val", "test", "explicit"))
     ap.add_argument("--model", default=graph_local.MODEL)
     ap.add_argument("--effort", choices=("low", "medium", "high"))
     ap.add_argument("--pack", type=int, default=6)

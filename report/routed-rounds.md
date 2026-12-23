@@ -24,6 +24,62 @@ Four things per round, because together they say whether a calibrated local mode
    calibration cannot show the second, because the holdout is drawn from graphed posts, which are not a random sample
    of the corpus; the routed batches are the only unbiased check on the predictor's calibration in the wild.
 
+## The second calibration layer: what the audits say the predictor's level should be
+
+*experiments/audit_calibration.py; numbers in results/exp2/audit_calibration.json. Written 2026-12-22 after fourteen
+audits.*
+
+The holdout calibration (dqp_calibrate.py) is fitted on graphed posts, which are the test split, the MHS raters'
+comments and the routed batches, not the ungraphed population. The audits are the population's own view. Pooling
+the seven audits per source, each with five (stratum, predicted, actual) cells:
+
+| Source | Gap by round (actual - predicted, population) | Ratio actual / predicted by stratum q1..q5 | Leave-one-round-out RMSE: none / ratio / linear |
+|---|---|---|---|
+| Latent Hatred | +0.50, +0.48, +0.48, +0.43, +0.38, +0.65, +0.33 | 1.08, 1.05, 1.10, 1.09, 1.10 | 0.50 / **0.17** / 0.18 |
+| MHS | +0.46, +0.67, +0.47, +0.50, +0.15, +0.71, +0.45 | 1.10, 1.07, 1.12, 1.14, 1.12 | 0.56 / 0.29 / **0.28** |
+
+Three readings. The predictor is low by a near-uniform tenth in every stratum on both corpora, so the correction is
+a scale, not a reranking: the draw is unchanged, the price changes. The gap has no trend across the rounds, so
+refitting on the routed graphs does not close it; it is a property of scoring posts the model has not seen, and
+it has to be measured on them. And the correction is worth having: predicting a new round's stratum means from the
+other rounds' fit is three times more accurate with it than without.
+
+Applied to the pools as they stand after fourteen rounds (9,166 ungraphed Latent Hatred posts, 29,148 MHS comments):
+
+| Pool | Mean predicted wrong, raw | Corrected | 50% routed to the LLM, wrong left per post, raw | Corrected |
+|---|---|---|---|---|
+| Latent Hatred | 3.67 | 3.99 | 1.39 | 1.49 |
+| MHS | 2.99 | 3.37 | 0.99 | 1.13 |
+
+route_round.py now writes the corrected value beside the raw one in each draw's population file, so a budget
+decision (how many posts the LLM must read before the rest can be accepted at a given error) is priced on the
+population. For dqp the design is a calibration keyed by the draw stratum, fitted on the audits of earlier draws
+and applied to the next one: the piece that closes the loop between `draw` and `calibrate`.
+
+### Which map, tested forward (2026-12-23)
+
+*experiments/calibration_test.py; results/exp2/calibration_test.json. Fit on all earlier audited rounds, score the next,
+for every round from the third audited one; Latent Hatred rounds 4 to 10 and MHS rounds 4 to 8 as test rounds.*
+
+| Map (fitted on earlier rounds, inclusion-weighted) | LH: mean abs bias of the population estimate | LH: per-post RMSE | LH: Spearman with actual | MHS: mean abs bias | MHS: RMSE | MHS: Spearman |
+|---|---|---|---|---|---|---|
+| None (raw sum of 1 - p) | 0.44 | 2.26 | 0.40 | 0.35 | 2.06 | 0.48 |
+| Per-stratum ratio | 0.22 | 2.23 | 0.40 | 0.10 | 2.03 | 0.48 |
+| **Per-feature Platt on the audits** | **0.20** | **2.23** | 0.40 | **0.09** | **2.03** | 0.49 |
+| Isotonic map, raw to actual | 0.22 | 2.24 | 0.40 | 0.09 | 2.04 | 0.48 |
+| Direct boosted model, 45 probabilities to count | 0.23 | 2.30 | 0.35 | 0.11 | 2.12 | 0.44 |
+
+Three readings. Any map fitted on the weighted draws halves the bias; per-feature Platt recalibration is the best
+of them by a little, and the per-stratum ratio is nearly as good, so the agreed dqp design (weights into
+`calibrate`, map into the next `draw`) is the right shape and the simplest version of it already does most of the
+work. The per-post error barely moves (RMSE 2.2 against an actual mean of about 4) and the ranking does not move
+at all: calibration fixes the price, not the order, and the per-post spread is mostly irreducible (the LLM's own
+3.3 of 45 is in it). The direct model costs rank correlation and gains nothing, so the per-feature probabilities
+should be kept and recalibrated rather than replaced. What no map fixes is drift between audits on Latent Hatred:
+the pool's mean falls 4.43 to 3.59 across the test rounds and the maps fitted on earlier, harder pools still
+under-predict the later ones by 0.1 to 0.3 (round 10: raw -0.67, Platt -0.31). The map has to follow the pool,
+which argues for weighting the most recent audit most, or for a map whose argument includes the pool's state.
+
 ## Checkpoints
 
 **2026-12-21, after round 1 on both sources.** The ranking transfers: on Latent Hatred, actual wrong runs 3.8 -> 6.9
@@ -89,6 +145,16 @@ graphs (8,487 of the 19,500 multi-rater comments). The Latent Hatred train split
 to fit the graph query on train and report the like-for-like macro-F1 against AmpleHate. The MHS judge models can be
 refitted on about 2.5 times the comments they had.
 
+**2026-12-22, two more rounds (seven per source, 21,712 graphs of record).** Jesse chose two more rounds before the
+fitting work, for the graphs rather than the predictor: the holdout curve is flat (4.17 -> 4.14 -> 4.13; Latent Hatred
+4.56, MHS 3.60), while the Latent Hatred train split and the multi-rater MHS pool each gained another 1,000 graphs.
+The audits kept their shape, ranking right and level low, but the gap narrowed: Latent Hatred round 7 came in at
+4.08 actual against 3.89 predicted (+0.19, the smallest Latent Hatred gap yet) and MHS round 7 at 3.14 against 2.79
+(+0.35). The ungraphed Latent Hatred pool, as the predictor sees it, is now at 4.08 wrong of 45, with its two most
+confident fifths (2.4 and 3.5 actual) at or below the noise floor. Next: the graph query on the Latent Hatred train
+split for the like-for-like AmpleHate macro-F1, the MHS judge and ideology refits on about 9,500 multi-rater
+comments, and the stratum-keyed calibration from these fourteen audits before any further rounds.
+
 <!-- rounds:begin -->
 
 *Generated by experiments/rounds_report.py. Noise floor (Opus against itself on 96 posts): 3.28 wrong of 45.*
@@ -97,18 +163,33 @@ refitted on about 2.5 times the comments they had.
 
 | Refit | Training graphs | Wrong of 45 on the holdout | LH posts / MHS comments | Routed 50% to LLM, wrong left | Random 50% | AUC stated edges | AUC implied edges |
 |---|---|---|---|---|---|---|---|
-| round0 | 6,041 | 4.84 |  | 1.82 | 2.42 | 0.884 | 0.735 |
-| round1 | 7,041 | 4.56 |  | 1.70 | 2.28 | 0.896 | 0.748 |
-| lh_round2 | 9,041 | 4.50 |  | 1.66 | 2.25 | 0.905 | 0.792 |
-| mhs_round2 | 10,041 | 4.49 |  | 1.69 | 2.24 | 0.905 | 0.756 |
-| lh_round3 | 11,041 | 4.39 | 4.84 / 3.81 | 1.63 | 2.19 | 0.905 | 0.800 |
-| mhs_round3 | 12,041 | 4.27 | 4.75 / 3.66 | 1.58 | 2.13 | 0.913 | 0.791 |
-| lh_round4 | 13,041 | 4.32 | 4.82 / 3.69 | 1.58 | 2.16 | 0.916 | 0.780 |
-| mhs_round4 | 14,041 | 4.28 | 4.77 / 3.67 | 1.58 | 2.14 | 0.915 | 0.795 |
 | lh_round5 | 15,041 | 4.27 | 4.75 / 3.66 | 1.60 | 2.13 | 0.911 | 0.778 |
+| lh_round4 | 13,041 | 4.32 | 4.82 / 3.69 | 1.58 | 2.16 | 0.916 | 0.780 |
+| mhs_round2 | 10,041 | 4.49 |  | 1.69 | 2.24 | 0.905 | 0.756 |
+| mhs_round4 | 14,041 | 4.28 | 4.77 / 3.67 | 1.58 | 2.14 | 0.915 | 0.795 |
 | mhs_round5 | 16,041 | 4.21 | 4.64 / 3.67 | 1.58 | 2.11 | 0.917 | 0.814 |
+| mhs_round3 | 12,041 | 4.27 | 4.75 / 3.66 | 1.58 | 2.13 | 0.913 | 0.791 |
+| lh_round2 | 9,041 | 4.50 |  | 1.66 | 2.25 | 0.905 | 0.792 |
 | lh_round6 | 17,041 | 4.15 | 4.61 / 3.56 | 1.53 | 2.07 | 0.922 | 0.800 |
+| lh_round3 | 11,041 | 4.39 | 4.84 / 3.81 | 1.63 | 2.19 | 0.905 | 0.800 |
+| round0 | 6,041 | 4.84 |  | 1.82 | 2.42 | 0.884 | 0.735 |
 | mhs_round6 | 18,041 | 4.17 | 4.60 / 3.62 | 1.54 | 2.09 | 0.922 | 0.821 |
+| round1 | 7,041 | 4.56 |  | 1.70 | 2.28 | 0.896 | 0.748 |
+| lh_round7 | 19,041 | 4.14 | 4.56 / 3.61 | 1.51 | 2.07 | 0.919 | 0.771 |
+| mhs_round7 | 20,041 | 4.13 | 4.56 / 3.60 | 1.55 | 2.07 | 0.923 | 0.820 |
+| lh_round8 | 23,041 | 4.16 | 4.63 / 3.57 | 1.54 | 2.08 | 0.925 | 0.840 |
+| lh_round9 | 25,041 | 4.02 | 4.37 / 3.58 | 1.49 | 2.01 | 0.924 | 0.827 |
+| lh_round10 | 27,041 | 4.03 | 4.37 / 3.58 | 1.46 | 2.01 | 0.925 | 0.848 |
+| lh_round11 | 28,674 | 3.97 | 4.35 / 3.49 | 1.44 | 1.98 | 0.927 | 0.844 |
+| lh_round12 | 30,207 | 4.23 | 4.56 / 3.82 | 1.58 | 2.12 | 0.921 | 0.821 |
+| mhs_round9 | 32,207 | 3.95 | 4.29 / 3.50 | 1.43 | 1.97 | 0.927 | 0.858 |
+| mhs_round11 | 35,844 | 3.92 | 4.29 / 3.46 | 1.45 | 1.96 | 0.928 | 0.835 |
+| mhs_round12 | 37,391 | 4.02 | 4.43 / 3.51 | 1.46 | 2.01 | 0.927 | 0.852 |
+| mhs_round14 | 41,391 | 3.94 | 4.25 / 3.54 | 1.44 | 1.97 | 0.930 | 0.847 |
+| mhs_round16 | 45,207 | 3.86 | 4.23 / 3.39 | 1.39 | 1.93 | 0.930 | 0.852 |
+| mhs_round18 | 48,659 | 3.93 | 4.36 / 3.38 | 1.40 | 1.97 | 0.932 | 0.866 |
+| mhs_round20 | 52,659 | 3.88 | 4.27 / 3.40 | 1.40 | 1.94 | 0.934 | 0.871 |
+| mhs_round22 | 56,398 | 3.82 | 4.25 / 3.28 | 1.36 | 1.91 | 0.934 | 0.858 |
 
 The round-0 row scored its own 1,528-post holdout; every later refit keeps the 1,601 posts the round-0 model held out (the 1,528 plus the pilot posts), so the rows are comparable from the first refit on.
 
@@ -128,6 +209,28 @@ The round-0 row scored its own 1,528-post holdout; every later refit keeps the 1
 | 10 | mhs | round5 | 1,000 | 761 | 1.2 / 2.6 / 3.5 / 4.2 / 5.2 | 1.5 / 2.8 / 3.6 / 4.3 / 5.3 | 3.32 / **3.51** | 0.967 / 0.882 |
 | 11 | lh | round6 | 1,000 | 793 | 2.2 / 3.1 / 3.8 / 4.4 / 5.3 | 2.9 / 3.8 / 4.4 / 5.2 / 5.9 | 3.77 / **4.44** | 0.936 / 0.868 |
 | 12 | mhs | round6 | 1,000 | 723 | 1.2 / 2.1 / 2.8 / 3.5 / 4.5 | 1.2 / 2.1 / 3.4 / 4.2 / 5.4 | 2.81 / **3.26** | 0.972 / 0.880 |
+| 13 | lh | round7 | 1,000 | 796 | 2.5 / 3.3 / 3.9 / 4.4 / 5.3 | 2.4 / 3.5 / 4.0 / 4.6 / 5.8 | 3.89 / **4.08** | 0.947 / 0.870 |
+| 14 | mhs | round7 | 1,000 | 725 | 1.0 / 2.2 / 2.8 / 3.5 / 4.4 | 1.3 / 2.5 / 3.0 / 3.9 / 5.0 | 2.79 / **3.14** | 0.972 / 0.889 |
+| 15 | mhs | round8 | 1,000 | 683 | 0.8 / 1.9 / 2.6 / 3.2 / 4.2 | 0.8 / 2.1 / 3.0 / 3.8 / 4.8 | 2.55 / **2.93** | 0.981 / 0.892 |
+| 16 | lh | round8 | 2,000 | 775 | 2.1 / 3.1 / 3.7 / 4.3 / 5.2 | 2.7 / 3.5 / 4.1 / 4.8 / 5.7 | 3.68 / **4.16** | 0.940 / 0.872 |
+| 17 | lh | round9 | 2,000 | 758 | 1.8 / 2.7 / 3.3 / 3.8 / 4.8 | 2.3 / 3.0 / 4.2 / 4.3 / 5.4 | 3.30 / **3.84** | 0.949 / 0.879 |
+| 18 | lh | round10 | 2,000 | 728 | 1.6 / 2.4 / 2.9 / 3.4 / 4.3 | 2.1 / 2.9 / 3.7 / 4.2 / 5.0 | 2.91 / **3.59** | 0.953 / 0.889 |
+| 19 | lh | round11 | 1,633 | 669 | 1.4 / 2.3 / 2.7 / 3.2 / 3.9 | 1.5 / 2.6 / 2.8 / 3.6 / 4.1 | 2.70 / **2.93** | 0.967 / 0.909 |
+| 20 | lh | round12 | 1,533 | 587 | 1.2 / 1.8 / 2.2 / 2.7 / 3.3 | 1.2 / 2.1 / 2.4 / 2.8 / 3.4 | 2.24 / **2.37** | 0.974 / 0.925 |
+| 21 | mhs | round9 | 2,000 | 700 | 1.4 / 2.5 / 3.2 / 3.9 / 4.8 | 1.2 / 2.5 / 3.1 / 3.8 / 5.0 | 3.15 / **3.13** | 0.972 / 0.888 |
+| 22 | mhs | round10 | 2,000 | 687 | 0.5 / 1.3 / 2.0 / 2.6 / 3.6 | 0.7 / 1.8 / 2.2 / 3.0 / 4.3 | 2.02 / **2.39** | 0.986 / 0.905 |
+| 23 | mhs | round11 | 1,637 | 575 | 0.4 / 1.0 / 1.5 / 2.0 / 2.7 | 0.6 / 1.3 / 1.8 / 2.4 / 3.2 | 1.51 / **1.85** | 0.988 / 0.930 |
+| 24 | mhs | round12 | 1,547 | 483 | 0.2 / 0.5 / 0.8 / 1.3 / 2.1 | 0.3 / 0.8 / 1.6 / 1.9 / 2.4 | 0.99 / **1.39** | 0.993 / 0.946 |
+| 25 | mhs | round13 | 2,000 | 797 | 1.3 / 2.6 / 3.3 / 4.0 / 5.1 | 1.6 / 2.7 / 3.7 / 4.4 / 5.5 | 3.25 / **3.59** | 0.965 / 0.877 |
+| 26 | mhs | round14 | 2,000 | 766 | 1.1 / 2.4 / 3.1 / 3.7 / 4.8 | 1.2 / 2.7 / 3.3 / 4.1 / 5.3 | 3.03 / **3.32** | 0.974 / 0.882 |
+| 27 | mhs | round15 | 2,000 | 723 | 1.0 / 2.1 / 2.7 / 3.4 / 4.4 | 1.0 / 2.3 / 3.0 / 3.8 / 5.0 | 2.71 / **3.04** | 0.977 / 0.888 |
+| 28 | mhs | round16 | 1,816 | 676 | 0.9 / 1.8 / 2.4 / 3.0 / 3.9 | 1.1 / 2.1 / 2.5 / 3.4 / 4.3 | 2.39 / **2.66** | 0.976 / 0.905 |
+| 29 | mhs | round17 | 1,691 | 631 | 0.5 / 1.2 / 1.8 / 2.5 / 3.4 | 0.8 / 1.4 / 2.2 / 2.8 / 3.7 | 1.87 / **2.20** | 0.983 / 0.917 |
+| 30 | mhs | round18 | 1,761 | 521 | 0.3 / 0.8 / 1.2 / 1.7 / 2.3 | 0.5 / 1.0 / 1.6 / 2.0 / 2.7 | 1.27 / **1.56** | 0.988 / 0.939 |
+| 31 | mhs | round19 | 2,000 | 734 | 1.2 / 2.3 / 3.0 / 3.7 / 4.8 | 1.1 / 2.5 / 3.3 / 4.1 / 5.5 | 3.00 / **3.30** | 0.975 / 0.878 |
+| 32 | mhs | round20 | 2,000 | 719 | 1.2 / 2.0 / 2.7 / 3.4 / 4.5 | 1.0 / 2.3 / 3.0 / 3.8 / 4.9 | 2.75 / **3.03** | 0.977 / 0.890 |
+| 33 | mhs | round21 | 2,000 | 669 | 0.8 / 1.7 / 2.4 / 3.0 / 4.1 | 1.0 / 1.8 / 2.9 / 3.1 / 4.4 | 2.41 / **2.62** | 0.978 / 0.903 |
+| 34 | mhs | round22 | 1,739 | 618 | 0.7 / 1.4 / 1.9 / 2.5 / 3.3 | 0.8 / 1.2 / 2.2 / 2.8 / 3.5 | 1.94 / **2.09** | 0.983 / 0.922 |
 
 Reading the table: the batch is the least confident fifth of the ungraphed posts at 500, then 250, 125, 75 and 50 from the more confident fifths, so every fifth is sampled and the round audits the predictor on each. 'Predicted' is the predictor's own expected number of wrong features when it drew the batch; 'actual' is what the LLM's graphs showed; the population estimate weights each drawn post by 1 / inclusion probability. A predicted column that rises with the actual column means the ranking that chose the batch was right; a gap between the two population numbers is the predictor's miscalibration on posts it has never seen, which the holdout calibration (dqp_calibration.json, on graphed posts) cannot show.
 

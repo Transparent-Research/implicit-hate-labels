@@ -15,8 +15,18 @@ intercept in the model, per step toward liberal on the seven-step ideology scale
 - Hostility toward criminal categories ("illegals") has no ideological gradient (+0.01, z 0.3).
 
 The effect is real (two training splits agree; no rater-shuffled permutation matches it) and small (0.0003
-nats per held-out rating), and it does not yet carry over to new comments: it rests on the 70 linking
-comments that every rater cohort rated.
+nats per held-out rating), and it does not yet carry over to new comments. Refitted on 75,948 ratings of the
+10,417 graphed comments after the routed rounds, every sign holds with standard errors a quarter smaller (deniable
+implied hostility +0.04, z 3.1 to 3.2; institutions -0.05 to -0.06, z 2.6 to 3.6), no permutation null reaches the
+observed effect on either holdout, and the gain on held-out ratings is 0.0011 nats.
+
+**Rater types over the graph are real but mostly not ideological** ([report/rater-types.md](report/rater-types.md)).
+On all 7,912 MHS raters and 75,948 ratings of 10,417 graphed comments, types with their own edge weights predict
+held-out ratings and held-out comments better than types that differ only in threshold (0.5170 against 0.5180 and
+0.4351 against 0.4378 nats per rating; one query 0.5287 and 0.4485). Three types carry to new comments: a mainstream
+query (72%), one weighting empathy stance less and mobilization and extremism more (13%), and the readiest to call
+hate (15%), each nearly flat across ideology. Gender adds nothing. With only the 300 drawn raters (5,069 ratings),
+edge-weight types had overfitted past two types.
 
 **The graph adds to the best text model on Latent Hatred** ([report/graph-vs-text.md](report/graph-vs-text.md)).
 On the 3,985 graphed test posts (implicit hate against not hate), AUC / macro-F1:
@@ -29,8 +39,10 @@ On the 3,985 graphed test posts (implicit hate against not hate), AUC / macro-F1
 | Fine-tuned logit + graph, probit | **0.897** | **0.806** |
 
 With equal training data the graph matches a fine-tuned encoder; stacked on the fine-tuned model it adds
-0.017 AUC [0.012, 0.023] and 0.02 macro-F1. The literature's best on this corpus is 81.9 macro-F1
-(AmpleHate, 2025) on a different split; that comparison is in the report.
+0.017 AUC [0.012, 0.023] and 0.02 macro-F1. On the literature's 80/10/10 protocol (three seeds, graph models
+trained on 7,200 to 9,000 train-split graphs from the routed rounds), text + graph reaches 80.0 macro-F1 (sd 0.3)
+against 78.3 for the text model, above every published system on that protocol except AmpleHate's 81.9; the graph
+alone with that many graphs stays 0.04 AUC below the text model.
 
 **Predicting the graph from text needs fine-tuning, and follows a curve, not a threshold**
 ([report/graph-everything-plan.md](report/graph-everything-plan.md)). On the 7,712 graphed posts, frozen
@@ -56,7 +68,9 @@ Hatred with MHS comments of three or more raters, replaced the graph-everything 
 19,712 graphs of record, the predictor at 4.17 wrong of 45 on a fixed holdout (from 4.86), implied-edge AUC 0.82 (from
 0.735), routing at a 50% budget leaving 1.54 wrong against 2.09 random. In all twelve rounds the predictor's ranking of
 the ungraphed posts was right and its level was overconfident by 0.2 to 0.7 features, a gap the holdout calibration
-cannot see and the routed audits measure.
+cannot see and the routed audits measure. Pooling fourteen audits, that gap is a near-uniform tenth in every stratum
+on both corpora with no trend across rounds; a per-stratum ratio fitted on the other rounds predicts a held-out round
+three times more accurately than no correction, and the draw now carries the corrected cost (`audit_calibration.py`).
 
 Three experiments on implicit hate speech:
 
@@ -65,7 +79,11 @@ Three experiments on implicit hate speech:
 2. **LLM labels in place of human ones.** ModernBERT-large trained on human labels, on an LLM's labels,
    and on LLM labels after relabeling rounds, all scored against human labels on Latent Hatred.
 3. **Robustness.** Recall and false-positive changes under misspelling, paraphrase and coded
-   substitution.
+   substitution ([report/red-team.md](report/red-team.md)). Fine-tuned ModernBERT-large misses 36% of
+   implicit hate; look-alike letters and split words add 14 to 18 points, and an attacker trying nine
+   versions per post adds 24 to 37 on every character attack. A rule normalizer takes nearly all of that
+   back at no clean-text cost. Naming the group as "people" instead triples its misses on posts that name
+   a group (19% to 62%), which no normalizer touches. Graph arms pending.
 
 ## Setup
 
