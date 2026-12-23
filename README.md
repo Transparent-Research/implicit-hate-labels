@@ -4,6 +4,16 @@
 
 ## Results so far
 
+**Both corpora are fully graphed** ([report/labeling-progress.md](report/labeling-progress.md)). Every Latent
+Hatred post (20,391 in the binary task plus 1,089 explicit) and every one of Measuring Hate Speech's 39,565
+comments has an Opus 5.5 graph, with 35 audited rounds (12 Latent Hatred, 23 MHS) drawn by dqp, finished 2026-12-23
+with no failed call. In every routed round the predictor's ranking found the hardest fifth of the pool, and its
+level ran low by 0.2 to 0.5 wrong features until the last census, where predicted and actual met (1.48 / 1.47);
+one linear map fitted on the audits corrects it to about 0.2 per round. Refitting on a census of a pool's easiest
+residue made the holdout worse in three of four stages and helped only the census's own domain in the fourth.
+The predictor ends at 3.82 wrong of 45 on its holdout (MHS 3.24, Latent Hatred 4.28, against the LLM's own repeat
+disagreement of 3.3).
+
 **Rater ideology changes which edges count** ([report/rater-ideology.md](report/rater-ideology.md)). On all
 52,577 Measuring Hate Speech ratings of the 3,417 graphed comments, with a comment effect and a rater
 intercept in the model, per step toward liberal on the seven-step ideology scale:

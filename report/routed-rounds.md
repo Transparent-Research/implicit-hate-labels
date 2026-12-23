@@ -190,6 +190,7 @@ comments, and the stratum-keyed calibration from these fourteen audits before an
 | mhs_round18 | 48,659 | 3.93 | 4.36 / 3.38 | 1.40 | 1.97 | 0.932 | 0.866 |
 | mhs_round20 | 52,659 | 3.88 | 4.27 / 3.40 | 1.40 | 1.94 | 0.934 | 0.871 |
 | mhs_round22 | 56,398 | 3.82 | 4.25 / 3.28 | 1.36 | 1.91 | 0.934 | 0.858 |
+| mhs_round23 | 58,355 | 3.82 | 4.28 / 3.24 | 1.35 | 1.91 | 0.934 | 0.876 |
 
 The round-0 row scored its own 1,528-post holdout; every later refit keeps the 1,601 posts the round-0 model held out (the 1,528 plus the pilot posts), so the rows are comparable from the first refit on.
 
@@ -231,6 +232,7 @@ The round-0 row scored its own 1,528-post holdout; every later refit keeps the 1
 | 32 | mhs | round20 | 2,000 | 719 | 1.2 / 2.0 / 2.7 / 3.4 / 4.5 | 1.0 / 2.3 / 3.0 / 3.8 / 4.9 | 2.75 / **3.03** | 0.977 / 0.890 |
 | 33 | mhs | round21 | 2,000 | 669 | 0.8 / 1.7 / 2.4 / 3.0 / 4.1 | 1.0 / 1.8 / 2.9 / 3.1 / 4.4 | 2.41 / **2.62** | 0.978 / 0.903 |
 | 34 | mhs | round22 | 1,739 | 618 | 0.7 / 1.4 / 1.9 / 2.5 / 3.3 | 0.8 / 1.2 / 2.2 / 2.8 / 3.5 | 1.94 / **2.09** | 0.983 / 0.922 |
+| 35 | mhs | round23 | 1,957 | 490 | 0.5 / 1.0 / 1.4 / 1.9 / 2.6 | 0.5 / 0.9 / 1.4 / 1.9 / 2.7 | 1.48 / **1.47** | 0.989 / 0.941 |
 
 Reading the table: the batch is the least confident fifth of the ungraphed posts at 500, then 250, 125, 75 and 50 from the more confident fifths, so every fifth is sampled and the round audits the predictor on each. 'Predicted' is the predictor's own expected number of wrong features when it drew the batch; 'actual' is what the LLM's graphs showed; the population estimate weights each drawn post by 1 / inclusion probability. A predicted column that rises with the actual column means the ranking that chose the batch was right; a gap between the two population numbers is the predictor's miscalibration on posts it has never seen, which the holdout calibration (dqp_calibration.json, on graphed posts) cannot show.
 

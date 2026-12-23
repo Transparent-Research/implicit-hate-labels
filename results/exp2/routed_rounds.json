@@ -850,5 +850,41 @@
   "dqp_agreement": null,
   "dqp_kappa": 0.7005093234550157,
   "minutes_refit": 44.8
+ },
+ {
+  "k": 22,
+  "stage": "mhs_1",
+  "source": "mhs",
+  "round": "round23",
+  "campaign": "mhs_v8_round23",
+  "drawn": 1957,
+  "graphed": 1957,
+  "audit_ok": true,
+  "minutes_campaign": 32.8,
+  "finished_utc": "2026-12-23T19:15:58+00:00",
+  "n_train": 58355,
+  "holdout_wrong_of_45": 3.821986258588382,
+  "holdout_routing_50": {
+   "routed": 1.3454091193004372,
+   "random": 1.910993129294191
+  },
+  "holdout_auc_by_kind": {
+   "implied edge": 0.8763513546161943,
+   "form / overtness / other": 0.917356672456149,
+   "stated edge": 0.934145087948734
+  },
+  "holdout_by_domain": {
+   "lh": {
+    "wrong_per_post": 4.279329608938547,
+    "n": 895
+   },
+   "mhs": {
+    "wrong_per_post": 3.2422096317280453,
+    "n": 706
+   }
+  },
+  "dqp_agreement": null,
+  "dqp_kappa": 0.700528238855022,
+  "minutes_refit": 50.1
  }
 ]

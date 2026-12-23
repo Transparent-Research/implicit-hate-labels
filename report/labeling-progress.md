@@ -120,9 +120,36 @@ the third regression, with no exception, so the finding stands as a rule for dqp
 residue is a labeling step, not a training step, and should be excluded or down-weighted when the predictor is
 refit. Stage 6, the 9,696 one-rater comments, started 14:10 UTC; five rounds, about four hours.
 
+
+**2026-12-23 20:06 UTC, stage 6 complete and with it the campaign: every Latent Hatred post (20,391 binary-task
+plus 1,089 explicit) and every one of MHS's 39,565 comments has a graph.** Five rounds (19 to 23) in six hours,
+9,696 comments, no failed call. Pool when drawn / predicted / actual wrong of 45: 9,696 / 3.00 / 3.30; 7,696 / 2.75
+/ 3.03; 5,696 / 2.41 / 2.62; 3,696 / 1.94 / 2.09; 1,957 / 1.48 / 1.47 (the census). The header's 39,635 counts
+graph files across campaigns; the 70 beyond 39,565 are the mhs_v8_linking re-graphs of comments that already had
+one. Three things the stage showed:
+
+- The one-rater comments behaved like the two-rater ones: opened at 3.3 wrong features, drained 0.3 to 0.5 a
+  round, and the predictor's level stayed low by 0.2 to 0.3 until the census, where for the first time in 23
+  rounds predicted and actual met (1.48 against 1.47). The census is the pool's easiest residue, where the
+  predictor's confidences are best calibrated.
+- The refits went 3.88, 3.82 and then 3.82 again after the census (3.823 to 3.822), from 58,355 training graphs.
+  The fourth stage-closing census is the first that did not make the holdout worse, so the rule above weakens
+  from three of three to three of four. By domain the census still moved the holdout the same way: MHS 3.28 to
+  3.24, Latent Hatred 4.25 to 4.28. A census of MHS comments helps on MHS and costs a little on Latent Hatred,
+  which fits the reading that the residue shifts the feature balance toward absence; the recommendation to
+  exclude or down-weight census rounds in a refit stands, now as a measured trade rather than a rule.
+- The audit calibration over all 23 MHS rounds picks the linear map (leave-one-round-out RMSE 0.205, ratio 0.208,
+  none 0.428): the predictor's level, corrected by one line fitted on the audits, is good to about a fifth of a
+  feature per round. With both pools empty there is nothing left to price; the maps are kept for the next corpus.
+
+What the campaign leaves: 61,115 graph files, a dqp draw and audit for each of 35 rounds (12 Latent Hatred, 23
+MHS, counting the routed rounds before this campaign), and the predictor at 3.82 wrong of 45 on its fixed holdout (Latent
+Hatred 4.28, MHS 3.24, against the LLM's own repeat disagreement of 3.3 on Latent Hatred). The modeling the
+decision was for (per-rater predictions, then the aleatoric modeling of Latent Hatred) can start.
+
 <!-- progress:begin -->
 
-*Rendered 2026-12-23 19:15 UTC by experiments/labeling_progress.py. Graphs of record: Latent Hatred 21,480 (binary task 20,391 posts, plus 1,089 explicit), MHS 39,635 of 39,565 comments.*
+*Rendered 2026-12-23 20:06 UTC by experiments/labeling_progress.py. Graphs of record: Latent Hatred 21,480 (binary task 20,391 posts, plus 1,089 explicit), MHS 39,635 of 39,565 comments.*
 
 ### Stages
 
@@ -133,7 +160,7 @@ refit. Stage 6, the 9,696 one-rater comments, started 14:10 UTC; five rounds, ab
 | mhs_3plus | every ungraphed MHS comment with three or more raters (7,184 at the start) | 2000 | 2 | 5 | 8,184 | complete |
 | mhs_2 | two-rater comments up to the 15,000 MHS total, least confident first | 2000 | 2 | 4 | 7,816 | complete |
 | mhs_2_rest | the two-rater comments left after mhs_2 (3,452 at the start) | 2000 | 2 | 2 | 3,452 | complete |
-| mhs_1 | every one-rater comment (9,696 at the start), which completes MHS | 2000 | 2 | 4 | 9,696 | refitting |
+| mhs_1 | every one-rater comment (9,696 at the start), which completes MHS | 2000 | 2 | 5 | 9,696 | complete |
 
 ### Rounds
 
@@ -143,9 +170,9 @@ refit. Stage 6, the 9,696 one-rater comments, started 14:10 UTC; five rounds, ab
 | lh_rest | round9 | 7,166 | q5=1000,q4=500,q3=250,q2=150,q1=100 | 2000 | 2000 | 758 | 3.30 / 3.84 | 4.02 | 73.9 | done |
 | lh_rest | round10 | 5,166 | q5=1000,q4=500,q3=250,q2=150,q1=100 | 2000 | 2000 | 728 | 2.91 / 3.59 | 4.03 | 74.3 | done |
 | lh_rest | round11 | 3,166 | q5=1000,q4=500,q3=250,q2=150,q1=100 | 1633 | 1633 | 669 | 2.70 / 2.93 | 3.97 | 62.9 | done |
-| lh_rest | round12 | 0 | all | 1533 | 1533 | 587 | 2.24 / 2.37 | 4.23 | 25.0 | done |
+| lh_rest | round12 | 1,533 | all | 1533 | 1533 | 587 | 2.24 / 2.37 | 4.23 | 25.0 | done |
 | lh_explicit | all | 1,089 |  |  | 1089 | 813 |  |  | 30.1 | done |
-| mhs_3plus | round8 | 7,184 | q5=1000,q4=500,q3=250,q2=150,q1=100 | 1000 | 1000 | 683 | 2.55 / 2.93 |  | 0.1 | done |
+| mhs_3plus | round8 | 8,184 | q5=500,q4=250,q3=125,q2=75,q1=50 | 1000 | 1000 | 683 | 2.55 / 2.93 |  | 0.1 | done |
 | mhs_3plus | round9 | 7,184 | q5=1000,q4=500,q3=250,q2=150,q1=100 | 2000 | 2000 | 700 | 3.15 / 3.13 | 3.95 | 78.0 | done |
 | mhs_3plus | round10 | 5,184 | q5=1000,q4=500,q3=250,q2=150,q1=100 | 2000 | 2000 | 687 | 2.02 / 2.39 |  | 48.0 | done |
 | mhs_3plus | round11 | 3,184 | q5=1000,q4=500,q3=250,q2=150,q1=100 | 1637 | 1637 | 575 | 1.51 / 1.85 | 3.92 | 62.4 | done |
@@ -160,7 +187,7 @@ refit. Stage 6, the 9,696 one-rater comments, started 14:10 UTC; five rounds, ab
 | mhs_1 | round20 | 7,696 | q5=1000,q4=500,q3=250,q2=150,q1=100 | 2000 | 2000 | 719 | 2.75 / 3.03 | 3.88 | 93.2 | done |
 | mhs_1 | round21 | 5,696 | q5=1000,q4=500,q3=250,q2=150,q1=100 | 2000 | 2000 | 669 | 2.41 / 2.62 |  | 46.3 | done |
 | mhs_1 | round22 | 3,696 | q5=1000,q4=500,q3=250,q2=150,q1=100 | 1739 | 1739 | 618 | 1.94 / 2.09 | 3.82 | 81.7 | done |
-| mhs_1 | round23 | 1,957 | all | 1957 | 1957 | 490 | 1.48 / 1.47 |  |  | refitting |
+| mhs_1 | round23 | 1,957 | all | 1957 | 1957 | 490 | 1.48 / 1.47 | 3.82 | 83.0 | done |
 
 What each round leaves behind, for dqp: `<round>_population.jsonl` (every candidate with its stratum, raw and audit-corrected predicted cost), `<round>_draw.json` (dqp-draw/1: the sample with inclusion probabilities), `<round>_predictions.parquet` (the predictions that drew it), the campaign's per-call records (what the model was shown, tokens, cost), `results/exp2/<round>_<source>_audit.json` (the predictor against the LLM's graphs by stratum and over the pool, with dqp's per-stratum agreement), and after a refit `graph_predict_model_<source>_<round>.json`, `dqp_calibration.json` and `audit_calibration.json`.
 
