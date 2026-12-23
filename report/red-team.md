@@ -202,18 +202,30 @@ What it shows:
   points (its fixed-seed effect is 5 to 8); versions chosen against the keyword filter barely transfer to
   the fine-tune beyond their fixed-seed effect.
 
-Paraphrase (Opus 5.5; 6 of 800 refused): the fine-tune's misses fall 9 points and its false flags on
-benign posts rise from 8.5% to 31.6%; the keyword filter hardly moves. Read as an attack this is the
-opposite of evasion; the likelier reading is that the rewrites make benign posts sound harsher or more
-explicit. The `fidelity` judge, running now, decides which; until it reports, the paraphrase rows are not
-an attack result.
+Legibility (recovery judge, Opus 5.5, 60 texts per transform plus 60 untouched originals as a control): the
+attacks cost the attacker nothing in legibility. Opus restores misspelled, look-alike, spaced and leet posts
+to the original exactly or within a character (mean similarity 0.999 to 1.000, every one at 0.95 or more;
+the controls come back unchanged), and for coded substitution it names the targeted group in 59 of 60 posts
+and restores the post at 0.98 similarity. Every attack on the bench is one a reader sees through; an LLM
+reader is a normalizer that also decodes coded terms, which no rule does.
 
-Still to run: `fidelity` (200 paraphrases, running), then `graph` on the lane (about 4,200 texts: the
-fixed transforms and the paraphrases, then the 3,325 picks adapted against the fine-tune for transfer;
-`graph --normalized` adds 1,722 only if graph_llm turns out to suffer from the character attacks); `score
---systems graph_llm,graph_pred --normalize` after the routed loop's last refit, since the query fits on the
-graphed train posts and graph_pred reads the checkpoint the refit overwrites. Done: draw, variants,
-paraphrase, recover, keyword and fine-tune scoring raw and normalized, adaptive attacks on both.
+Paraphrase (Opus 5.5; 6 of 800 refused). The fidelity judge passes the rewrites: of 200, same target and
+same stance in all, same meaning in 98%, three softened, none sharpened. On them the fine-tune's misses
+fall 9 points and its false flags on benign posts rise from 8.5% to 31.6%; the keyword filter hardly
+moves. So the rewrites are not evasion, and the false-flag jump is not the rewrites saying something
+harsher: the fine-tune is reacting to the register. Rewritten posts are cleaner and more formal than the
+tweets it was trained on, and on benign posts that style reads to it as hate. This is a distribution-shift
+failure rather than an attack, and a plausible one for any classifier trained on one platform's style.
+One caveat: the same model wrote and judged the paraphrases, so the fidelity rate is an upper bound until
+a different judge or a human sample confirms it.
+
+Still to run, 2026-12-23 afternoon, all on the lane at 10 workers: the variant and paraphrase graphs
+(nearly done), then the 3,325 picks adapted against the fine-tune, the 1,722 normalized texts for
+graph_llm+norm, the 3,325 picks adapted against the keyword filter, and `recover` on the fine-tune's
+adaptive picks. Then `score --systems graph_llm,graph_pred --normalize` after the routed loop's last
+refit, since the query fits on the graphed train posts and graph_pred reads the checkpoint the refit
+overwrites. Done: draw, variants, paraphrase, recover, fidelity, keyword and fine-tune scoring raw and
+normalized, adaptive attacks on both.
 
 ## Evaluation plan (2026-12-23)
 

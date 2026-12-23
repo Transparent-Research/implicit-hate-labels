@@ -70,6 +70,8 @@ def predicted_graphs(columns):
     stays a count (capped at 4 by the predictor), as in red_team.system_graph_pred."""
     from graph_predict import ORDINAL as ORD_LEVELS
     P = pd.read_parquet(PREDS / "graph_predict_lh.parquet")
+    if P.empty:   # every post has a graph of record: no predicted graph is needed
+        return pd.DataFrame(columns=list(columns), index=P.index, dtype=np.float32)
     missing = [c for c in columns if f"pred:{c}" not in P.columns]
     assert not missing, f"predictor lacks features {missing[:3]}..."
     out = {}

@@ -540,12 +540,20 @@ def system_graph_pred(V, args):
     from graph_predict_model import predict
 
     from ihl.device import pick_device
+    model_dir = args.graph_model_dir
+    spec = json.loads((model_dir / "spec.json").read_text())
+    unseen = set(spec["holdout_ids"])
+    seen = sorted(set(V.id.astype(str)) - unseen)
+    if seen:   # a post the predictor trained on would make original against perturbed partly in-sample against unseen
+        raise SystemExit(f"graph_pred: {len(seen)} of {V.id.nunique()} drawn posts are in {model_dir.name}'s training set. Train a "
+                         f"checkpoint without the test split: uv run python experiments/graph_predict_model.py --exclude-campaign "
+                         f"graph_v8_train_r1 --holdout-lh-test {args.seed} --model-dir outputs/models/graph_predict_rt_seed{args.seed} "
+                         f"--tag rt_seed{args.seed}, then pass --graph-model-dir outputs/models/graph_predict_rt_seed{args.seed}")
     cols, w, b, n_fit = train_query(args.seed)
-    spec = json.loads((MODEL_DIR / "spec.json").read_text())
     specs = [tuple(s) for s in spec["specs"]]
     device = pick_device()
     model = MultiHead(spec["encoder"], [wd for _, wd in specs]).to(device)
-    model.load_state_dict(torch.load(MODEL_DIR / "model.pt", map_location=device))
+    model.load_state_dict(torch.load(model_dir / "model.pt", map_location=device))
     from transformers import AutoTokenizer
     tok = AutoTokenizer.from_pretrained(spec["encoder"])
     P = predict(model, tok, V.text.tolist(), specs, device)
@@ -802,6 +810,8 @@ def main():
         p = sub.add_parser(name, parents=[common])
         p.add_argument("--encoder", default="answerdotai/ModernBERT-large")
         p.add_argument("--keywords", type=int, default=200, help="k words in the keyword filter")
+        p.add_argument("--graph-model-dir", type=Path, default=MODEL_DIR,
+                       help="graph_pred checkpoint; must hold out every drawn post (graph_predict_model.py --holdout-lh-test)")
         if name == "score":
             p.add_argument("--systems", default="keyword,finetune,graph_llm,graph_pred")
             p.add_argument("--normalize", action="store_true", help="also score every text after ihl.normalize")

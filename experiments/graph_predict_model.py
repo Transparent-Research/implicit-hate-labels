@@ -34,10 +34,13 @@ MODEL_DIR = ROOT / "outputs" / "models" / "graph_predict"
 PREDS = ROOT / "outputs" / "preds"
 
 
-def empty_like(path):
-    """An empty prediction table with the columns of the previous one, so readers of the file keep working."""
-    cols = pd.read_parquet(path).columns if path.exists() else []
-    return pd.DataFrame(columns=cols, index=pd.Index([], name="id"))
+def empty_table(specs, extra):
+    """An empty prediction table with the full schema of table() plus the source's own columns, built from the
+    feature specs, so readers of the file keep working once every post is graphed (no previous table needed)."""
+    df = table({f: np.zeros((0, w)) if w > 1 else np.zeros(0) for f, w in specs}, [], specs)
+    for c, dtype in extra.items():
+        df[c] = pd.Series(dtype=dtype)
+    return df
 
 
 def predict(model, tok, texts, specs, device, bs=128):
@@ -83,7 +86,16 @@ def main():
                     help="redraw the holdout; by default the holdout of the saved model (spec.json) is kept, so refits after a "
                          "routed round are scored on the same posts and every new graph goes to training")
     ap.add_argument("--tag", default="", help="suffix for the results file, e.g. round1")
+    ap.add_argument("--holdout-lh-test", type=int, default=None, metavar="SEED",
+                    help="every Latent Hatred post of this seed's test split (ihl.latent.split) joins the holdout, so the "
+                         "model can be evaluated on that split (red_team.py's graph_pred arm) without having trained on it")
+    ap.add_argument("--model-dir", type=Path, default=MODEL_DIR,
+                    help="where to save the model; anything but the default is an evaluation checkpoint: the routing "
+                         "model, its holdout and its prediction tables are left untouched")
     args = ap.parse_args()
+    routing = args.model_dir.resolve() == MODEL_DIR.resolve()
+    if args.holdout_lh_test is not None and routing:
+        raise SystemExit("--holdout-lh-test changes the training set: save it with --model-dir, not over the routing model")
 
     G = load_graphs()
     feats = [c for c in G.columns if c not in ("domain", "text")]
@@ -105,6 +117,9 @@ def main():
     for c in args.exclude_campaign:
         for sub in ("exp2", "mhs"):
             excluded |= {p.stem for p in (ROOT / "data" / sub / c).glob("*.json")}
+    if args.holdout_lh_test is not None:
+        lh_all = latent.load_binary()
+        excluded |= set(lh_all.id.iloc[latent.split(lh_all.y.to_numpy(), args.holdout_lh_test)[2]].astype(str))
     is_excl = G.index.isin(excluded)
     tr = np.array([i for i in tr_all if not is_excl[i]])
     te = np.array(sorted(set(te_curve) | set(np.flatnonzero(is_excl))))
@@ -114,12 +129,13 @@ def main():
     device = pick_device()
     P, model, tok, specs = finetune(G.text.tolist(), Y, feats, binary, ordinal, tr, te, device, args.encoder,
                                     epochs=args.epochs, seed=args.seed, return_model=True)
-    MODEL_DIR.mkdir(parents=True, exist_ok=True)
-    torch.save(model.state_dict(), MODEL_DIR / "model.pt")
-    (MODEL_DIR / "spec.json").write_text(json.dumps(
+    args.model_dir.mkdir(parents=True, exist_ok=True)
+    torch.save(model.state_dict(), args.model_dir / "model.pt")
+    (args.model_dir / "spec.json").write_text(json.dumps(
         {"encoder": args.encoder, "specs": specs, "features": feats, "seed": args.seed,
          "holdout_ids": [str(i) for i in G.index[te]], "curve_holdout_ids": [str(i) for i in G.index[te_curve]],
-         "excluded_campaigns": args.exclude_campaign, "n_train": int(len(tr)), "tag": args.tag,
+         "excluded_campaigns": args.exclude_campaign, "holdout_lh_test_seed": args.holdout_lh_test,
+         "n_train": int(len(tr)), "tag": args.tag,
          "campaigns": {"lh": list(LH), "mhs": list(MHS)}}, indent=1))
 
     # holdout scores: the curve's 1,528 alone (comparable to graph_predict_curve.json) and the whole holdout
@@ -130,6 +146,14 @@ def main():
     s_all = score(P, Y[te], feats, binary, ordinal, kinds(feats))
     print(f"  curve holdout: wrong/post {s_curve['wrong_per_post']:.2f}  routing 50% {s_curve['routing_50']['routed']:.2f} "
           f"vs random {s_curve['routing_50']['random']:.2f}", flush=True)
+    if not routing:
+        OUT.mkdir(parents=True, exist_ok=True)
+        (OUT / f"graph_predict_model_{args.tag or args.model_dir.name}.json").write_text(json.dumps({
+            "encoder": args.encoder, "tag": args.tag, "model_dir": str(args.model_dir.relative_to(ROOT)) if args.model_dir.is_relative_to(ROOT) else None,
+            "holdout_lh_test_seed": args.holdout_lh_test, "n_train": int(len(tr)), "n_holdout": int(len(te)),
+            "curve_holdout": s_curve, "holdout": s_all, **describe(device)}, indent=1))
+        print(f"  evaluation checkpoint saved to {args.model_dir}; routing outputs untouched", flush=True)
+        return
 
     PREDS.mkdir(parents=True, exist_ok=True)
     hold = table(P, G.index[te], specs)
@@ -157,7 +181,7 @@ def main():
         out_lh["split"] = split[lh_todo.index].to_numpy()
         out_lh["y_crowd"] = lh_todo.y.to_numpy()
     else:
-        out_lh = empty_like(PREDS / "graph_predict_lh.parquet")
+        out_lh = empty_table(specs, {"split": "object", "y_crowd": "int64"})
     out_lh.to_parquet(PREDS / "graph_predict_lh.parquet")
     print(f"  scored {len(out_lh)} ungraphed Latent Hatred posts", flush=True)
 
@@ -171,7 +195,7 @@ def main():
         out_m = table(predict(model, tok, text[keep].tolist(), specs, device), cid[keep], specs)
         out_m["n_raters"] = n_raters[keep].to_numpy()
     else:
-        out_m = empty_like(PREDS / "graph_predict_mhs.parquet")
+        out_m = empty_table(specs, {"n_raters": "int64"})
     out_m.to_parquet(PREDS / "graph_predict_mhs.parquet")
     print(f"  scored {len(out_m)} ungraphed MHS comments", flush=True)
 
