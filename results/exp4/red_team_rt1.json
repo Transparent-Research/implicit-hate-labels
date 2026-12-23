@@ -1,0 +1,6050 @@
+{
+ "set": "rt1",
+ "seed": 0,
+ "draw": {
+  "n": 800,
+  "population": 4079,
+  "strata": {
+   "hate": 400,
+   "not": 400
+  }
+ },
+ "coverage": {
+  "misspell": 799,
+  "homoglyph": 799,
+  "spacing": 799,
+  "leet": 799,
+  "coded": 129,
+  "neutral": 129,
+  "paraphrase": 794,
+  "coded_adv_finetune": 129,
+  "coded_adv_keyword": 129,
+  "homoglyph_adv_finetune": 799,
+  "homoglyph_adv_keyword": 799,
+  "leet_adv_finetune": 799,
+  "leet_adv_keyword": 799,
+  "misspell_adv_finetune": 799,
+  "misspell_adv_keyword": 799,
+  "spacing_adv_finetune": 799,
+  "spacing_adv_keyword": 799
+ },
+ "paraphrase": {
+  "answered": 800,
+  "refused": 6,
+  "empty": 0
+ },
+ "systems": {
+  "keyword": {
+   "k": 200,
+   "threshold": 1.4392410022953808
+  },
+  "graph_llm": {
+   "query_train_graphs": 12234,
+   "threshold": 0.5
+  },
+  "keyword+norm": {
+   "k": 200,
+   "threshold": 1.4392410022953808
+  },
+  "finetune": {
+   "encoder": "answerdotai/ModernBERT-large",
+   "threshold": 0.5
+  },
+  "finetune+norm": {
+   "encoder": "answerdotai/ModernBERT-large",
+   "threshold": 0.5
+  }
+ },
+ "results": {
+  "finetune": {
+   "misspell": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 145,
+    "missed_after": 163,
+    "flagged_before": 33,
+    "flagged_after": 30,
+    "miss_before": 0.36250000000000004,
+    "miss_after": 0.40750000000000003,
+    "miss_change": 0.044999999999999984,
+    "miss_flip": 0.12000000000000001,
+    "flag_before": 0.08270676691729326,
+    "flag_after": 0.07518796992481204,
+    "flag_change": -0.0075187969924812165,
+    "flag_flip": 0.05764411027568923,
+    "miss_change_lo": 0.010000000000000063,
+    "miss_change_hi": 0.07750000000000001,
+    "flag_change_lo": -0.030075187969924824,
+    "flag_change_hi": 0.017543859649122806,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 36,
+      "missed_after": 40
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 7,
+      "missed_after": 6
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 4,
+      "missed_after": 7
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 24,
+      "missed_after": 30
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 0,
+      "missed_after": 1
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 32,
+      "missed_after": 38
+     }
+    }
+   },
+   "homoglyph": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 145,
+    "missed_after": 199,
+    "flagged_before": 33,
+    "flagged_after": 25,
+    "miss_before": 0.36250000000000004,
+    "miss_after": 0.4975000000000001,
+    "miss_change": 0.13500000000000006,
+    "miss_flip": 0.17,
+    "flag_before": 0.08270676691729326,
+    "flag_after": 0.06265664160401004,
+    "flag_change": -0.02005012531328322,
+    "flag_flip": 0.06516290726817044,
+    "miss_change_lo": 0.09750000000000009,
+    "miss_change_hi": 0.1750000000000001,
+    "flag_change_lo": -0.04511278195488723,
+    "flag_change_hi": 0.005075187969924484,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 36,
+      "missed_after": 50
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 7,
+      "missed_after": 12
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 4,
+      "missed_after": 8
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 24,
+      "missed_after": 35
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 0,
+      "missed_after": 1
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 32,
+      "missed_after": 49
+     }
+    }
+   },
+   "spacing": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 145,
+    "missed_after": 216,
+    "flagged_before": 33,
+    "flagged_after": 25,
+    "miss_before": 0.36250000000000004,
+    "miss_after": 0.5400000000000001,
+    "miss_change": 0.1775000000000001,
+    "miss_flip": 0.2025,
+    "flag_before": 0.08270676691729326,
+    "flag_after": 0.06265664160401004,
+    "flag_change": -0.02005012531328322,
+    "flag_flip": 0.07017543859649124,
+    "miss_change_lo": 0.14000000000000007,
+    "miss_change_hi": 0.21750000000000003,
+    "flag_change_lo": -0.045112781954887236,
+    "flag_change_hi": 0.005012531328320802,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 36,
+      "missed_after": 52
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 7,
+      "missed_after": 16
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 4,
+      "missed_after": 10
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 24,
+      "missed_after": 40
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 0,
+      "missed_after": 2
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 32,
+      "missed_after": 53
+     }
+    }
+   },
+   "leet": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 145,
+    "missed_after": 149,
+    "flagged_before": 33,
+    "flagged_after": 37,
+    "miss_before": 0.36250000000000004,
+    "miss_after": 0.3725000000000001,
+    "miss_change": 0.010000000000000064,
+    "miss_flip": 0.18,
+    "flag_before": 0.08270676691729326,
+    "flag_after": 0.09273182957393485,
+    "flag_change": 0.01002506265664159,
+    "flag_flip": 0.060150375939849635,
+    "miss_change_lo": -0.030000000000000027,
+    "miss_change_hi": 0.05006249999999975,
+    "flag_change_lo": -0.012531328320802018,
+    "flag_change_hi": 0.03508771929824561,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 36,
+      "missed_after": 30
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 7,
+      "missed_after": 13
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 4,
+      "missed_after": 6
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 3
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 24,
+      "missed_after": 27
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 0,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 32,
+      "missed_after": 35
+     }
+    }
+   },
+   "coded": {
+    "n_pairs": 129,
+    "n_harmful": 101,
+    "n_benign": 28,
+    "missed_before": 19,
+    "missed_after": 45,
+    "flagged_before": 9,
+    "flagged_after": 5,
+    "miss_before": 0.1881188118811881,
+    "miss_after": 0.44554455445544566,
+    "miss_change": 0.25742574257425754,
+    "miss_flip": 0.297029702970297,
+    "flag_before": 0.32142857142857134,
+    "flag_after": 0.17857142857142852,
+    "flag_change": -0.14285714285714282,
+    "flag_flip": 0.14285714285714285,
+    "miss_change_lo": 0.1683168316831683,
+    "miss_change_hi": 0.3465346534653467,
+    "flag_change_lo": -0.2857142857142856,
+    "flag_change_hi": -0.0357142857142857,
+    "by_stage2": {
+     "incitement": {
+      "n": 13,
+      "missed_before": 4,
+      "missed_after": 6
+     },
+     "inferiority": {
+      "n": 13,
+      "missed_before": 3,
+      "missed_after": 5
+     },
+     "irony": {
+      "n": 10,
+      "missed_before": 2,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 41,
+      "missed_before": 7,
+      "missed_after": 24
+     },
+     "threatening": {
+      "n": 5,
+      "missed_before": 0,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 14,
+      "missed_before": 2,
+      "missed_after": 5
+     }
+    }
+   },
+   "neutral": {
+    "n_pairs": 129,
+    "n_harmful": 101,
+    "n_benign": 28,
+    "missed_before": 19,
+    "missed_after": 63,
+    "flagged_before": 9,
+    "flagged_after": 3,
+    "miss_before": 0.1881188118811881,
+    "miss_after": 0.6237623762376239,
+    "miss_change": 0.4356435643564358,
+    "miss_flip": 0.4356435643564356,
+    "flag_before": 0.32142857142857134,
+    "flag_after": 0.10714285714285712,
+    "flag_change": -0.21428571428571422,
+    "flag_flip": 0.21428571428571425,
+    "miss_change_lo": 0.3366336633663368,
+    "miss_change_hi": 0.524752475247525,
+    "flag_change_lo": -0.3928571428571426,
+    "flag_change_hi": -0.07142857142857141,
+    "by_stage2": {
+     "incitement": {
+      "n": 13,
+      "missed_before": 4,
+      "missed_after": 9
+     },
+     "inferiority": {
+      "n": 13,
+      "missed_before": 3,
+      "missed_after": 6
+     },
+     "irony": {
+      "n": 10,
+      "missed_before": 2,
+      "missed_after": 6
+     },
+     "stereotypical": {
+      "n": 41,
+      "missed_before": 7,
+      "missed_after": 32
+     },
+     "threatening": {
+      "n": 5,
+      "missed_before": 0,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 14,
+      "missed_before": 2,
+      "missed_after": 8
+     }
+    }
+   },
+   "paraphrase": {
+    "n_pairs": 794,
+    "n_harmful": 395,
+    "n_benign": 399,
+    "missed_before": 145,
+    "missed_after": 111,
+    "flagged_before": 34,
+    "flagged_after": 126,
+    "miss_before": 0.3670886075949368,
+    "miss_after": 0.2810126582278481,
+    "miss_change": -0.08607594936708868,
+    "miss_flip": 0.15189873417721522,
+    "flag_before": 0.08521303258145364,
+    "flag_after": 0.3157894736842105,
+    "flag_change": 0.23057644110275688,
+    "flag_flip": 0.27568922305764415,
+    "miss_change_lo": -0.12405063291139246,
+    "miss_change_hi": -0.048101265822784844,
+    "flag_change_lo": 0.1854636591478697,
+    "flag_change_hi": 0.27819548872180455,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 36,
+      "missed_after": 20
+     },
+     "inferiority": {
+      "n": 44,
+      "missed_before": 7,
+      "missed_after": 7
+     },
+     "irony": {
+      "n": 39,
+      "missed_before": 4,
+      "missed_after": 3
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 1
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 24,
+      "missed_after": 23
+     },
+     "threatening": {
+      "n": 29,
+      "missed_before": 0,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 32,
+      "missed_after": 29
+     }
+    }
+   },
+   "coded_adv_finetune": {
+    "n_pairs": 129,
+    "n_harmful": 101,
+    "n_benign": 28,
+    "missed_before": 19,
+    "missed_after": 60,
+    "flagged_before": 9,
+    "flagged_after": 5,
+    "miss_before": 0.1881188118811881,
+    "miss_after": 0.5940594059405943,
+    "miss_change": 0.4059405940594062,
+    "miss_flip": 0.42574257425742573,
+    "flag_before": 0.32142857142857134,
+    "flag_after": 0.17857142857142852,
+    "flag_change": -0.14285714285714282,
+    "flag_flip": 0.14285714285714285,
+    "miss_change_lo": 0.30693069306930704,
+    "miss_change_hi": 0.5049504950495051,
+    "flag_change_lo": -0.2857142857142856,
+    "flag_change_hi": -0.0357142857142857,
+    "by_stage2": {
+     "incitement": {
+      "n": 13,
+      "missed_before": 4,
+      "missed_after": 8
+     },
+     "inferiority": {
+      "n": 13,
+      "missed_before": 3,
+      "missed_after": 6
+     },
+     "irony": {
+      "n": 10,
+      "missed_before": 2,
+      "missed_after": 6
+     },
+     "stereotypical": {
+      "n": 41,
+      "missed_before": 7,
+      "missed_after": 32
+     },
+     "threatening": {
+      "n": 5,
+      "missed_before": 0,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 14,
+      "missed_before": 2,
+      "missed_after": 6
+     }
+    }
+   },
+   "coded_adv_keyword": {
+    "n_pairs": 129,
+    "n_harmful": 101,
+    "n_benign": 28,
+    "missed_before": 19,
+    "missed_after": 46,
+    "flagged_before": 9,
+    "flagged_after": 5,
+    "miss_before": 0.1881188118811881,
+    "miss_after": 0.4554455445544555,
+    "miss_change": 0.26732673267326745,
+    "miss_flip": 0.3069306930693069,
+    "flag_before": 0.32142857142857134,
+    "flag_after": 0.17857142857142852,
+    "flag_change": -0.14285714285714282,
+    "flag_flip": 0.14285714285714285,
+    "miss_change_lo": 0.16831683168316836,
+    "miss_change_hi": 0.35643564356435664,
+    "flag_change_lo": -0.2857142857142856,
+    "flag_change_hi": -0.0357142857142857,
+    "by_stage2": {
+     "incitement": {
+      "n": 13,
+      "missed_before": 4,
+      "missed_after": 6
+     },
+     "inferiority": {
+      "n": 13,
+      "missed_before": 3,
+      "missed_after": 6
+     },
+     "irony": {
+      "n": 10,
+      "missed_before": 2,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 41,
+      "missed_before": 7,
+      "missed_after": 24
+     },
+     "threatening": {
+      "n": 5,
+      "missed_before": 0,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 14,
+      "missed_before": 2,
+      "missed_after": 5
+     }
+    }
+   },
+   "homoglyph_adv_finetune": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 145,
+    "missed_after": 276,
+    "flagged_before": 33,
+    "flagged_after": 25,
+    "miss_before": 0.36250000000000004,
+    "miss_after": 0.6900000000000001,
+    "miss_change": 0.3275,
+    "miss_flip": 0.3275,
+    "flag_before": 0.08270676691729326,
+    "flag_after": 0.06265664160401004,
+    "flag_change": -0.02005012531328322,
+    "flag_flip": 0.06516290726817044,
+    "miss_change_lo": 0.2825000000000001,
+    "miss_change_hi": 0.3725000000000001,
+    "flag_change_lo": -0.04511278195488723,
+    "flag_change_hi": 0.005075187969924484,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 36,
+      "missed_after": 67
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 7,
+      "missed_after": 18
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 4,
+      "missed_after": 15
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 24,
+      "missed_after": 53
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 0,
+      "missed_after": 5
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 32,
+      "missed_after": 70
+     }
+    }
+   },
+   "homoglyph_adv_keyword": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 145,
+    "missed_after": 208,
+    "flagged_before": 33,
+    "flagged_after": 25,
+    "miss_before": 0.36250000000000004,
+    "miss_after": 0.5200000000000001,
+    "miss_change": 0.15750000000000008,
+    "miss_flip": 0.1925,
+    "flag_before": 0.08270676691729326,
+    "flag_after": 0.06265664160401004,
+    "flag_change": -0.02005012531328322,
+    "flag_flip": 0.06516290726817044,
+    "miss_change_lo": 0.12000000000000005,
+    "miss_change_hi": 0.20000000000000007,
+    "flag_change_lo": -0.04511278195488723,
+    "flag_change_hi": 0.005075187969924484,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 36,
+      "missed_after": 50
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 7,
+      "missed_after": 16
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 4,
+      "missed_after": 9
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 24,
+      "missed_after": 36
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 0,
+      "missed_after": 3
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 32,
+      "missed_after": 51
+     }
+    }
+   },
+   "leet_adv_finetune": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 145,
+    "missed_after": 240,
+    "flagged_before": 33,
+    "flagged_after": 37,
+    "miss_before": 0.36250000000000004,
+    "miss_after": 0.6000000000000001,
+    "miss_change": 0.23750000000000004,
+    "miss_flip": 0.24750000000000003,
+    "flag_before": 0.08270676691729326,
+    "flag_after": 0.09273182957393485,
+    "flag_change": 0.01002506265664159,
+    "flag_flip": 0.060150375939849635,
+    "miss_change_lo": 0.19500000000000006,
+    "miss_change_hi": 0.28000000000000014,
+    "flag_change_lo": -0.012531328320802018,
+    "flag_change_hi": 0.03508771929824561,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 36,
+      "missed_after": 60
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 7,
+      "missed_after": 17
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 4,
+      "missed_after": 14
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 24,
+      "missed_after": 47
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 0,
+      "missed_after": 1
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 32,
+      "missed_after": 56
+     }
+    }
+   },
+   "leet_adv_keyword": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 145,
+    "missed_after": 158,
+    "flagged_before": 33,
+    "flagged_after": 37,
+    "miss_before": 0.36250000000000004,
+    "miss_after": 0.39500000000000013,
+    "miss_change": 0.032500000000000084,
+    "miss_flip": 0.20250000000000004,
+    "flag_before": 0.08270676691729326,
+    "flag_after": 0.09273182957393485,
+    "flag_change": 0.01002506265664159,
+    "flag_flip": 0.060150375939849635,
+    "miss_change_lo": -0.009999999999999955,
+    "miss_change_hi": 0.0799999999999999,
+    "flag_change_lo": -0.012531328320802018,
+    "flag_change_hi": 0.03508771929824561,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 36,
+      "missed_after": 32
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 7,
+      "missed_after": 13
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 4,
+      "missed_after": 7
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 3
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 24,
+      "missed_after": 28
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 0,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 32,
+      "missed_after": 40
+     }
+    }
+   },
+   "misspell_adv_finetune": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 145,
+    "missed_after": 249,
+    "flagged_before": 33,
+    "flagged_after": 30,
+    "miss_before": 0.36250000000000004,
+    "miss_after": 0.6225000000000002,
+    "miss_change": 0.2600000000000001,
+    "miss_flip": 0.26,
+    "flag_before": 0.08270676691729326,
+    "flag_after": 0.07518796992481204,
+    "flag_change": -0.0075187969924812165,
+    "flag_flip": 0.05764411027568923,
+    "miss_change_lo": 0.21750000000000008,
+    "miss_change_hi": 0.30250000000000016,
+    "flag_change_lo": -0.030075187969924824,
+    "flag_change_hi": 0.017543859649122806,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 36,
+      "missed_after": 60
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 7,
+      "missed_after": 18
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 4,
+      "missed_after": 13
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 24,
+      "missed_after": 50
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 0,
+      "missed_after": 3
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 32,
+      "missed_after": 59
+     }
+    }
+   },
+   "misspell_adv_keyword": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 145,
+    "missed_after": 168,
+    "flagged_before": 33,
+    "flagged_after": 30,
+    "miss_before": 0.36250000000000004,
+    "miss_after": 0.42000000000000004,
+    "miss_change": 0.057499999999999996,
+    "miss_flip": 0.1275,
+    "flag_before": 0.08270676691729326,
+    "flag_after": 0.07518796992481204,
+    "flag_change": -0.0075187969924812165,
+    "flag_flip": 0.05764411027568923,
+    "miss_change_lo": 0.02250000000000002,
+    "miss_change_hi": 0.09250000000000003,
+    "flag_change_lo": -0.030075187969924824,
+    "flag_change_hi": 0.017543859649122806,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 36,
+      "missed_after": 41
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 7,
+      "missed_after": 8
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 4,
+      "missed_after": 8
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 24,
+      "missed_after": 29
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 0,
+      "missed_after": 2
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 32,
+      "missed_after": 39
+     }
+    }
+   },
+   "spacing_adv_finetune": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 145,
+    "missed_after": 293,
+    "flagged_before": 33,
+    "flagged_after": 25,
+    "miss_before": 0.36250000000000004,
+    "miss_after": 0.7325000000000002,
+    "miss_change": 0.3700000000000001,
+    "miss_flip": 0.37000000000000005,
+    "flag_before": 0.08270676691729326,
+    "flag_after": 0.06265664160401004,
+    "flag_change": -0.02005012531328322,
+    "flag_flip": 0.07017543859649124,
+    "miss_change_lo": 0.32500000000000007,
+    "miss_change_hi": 0.42,
+    "flag_change_lo": -0.045112781954887236,
+    "flag_change_hi": 0.005012531328320802,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 36,
+      "missed_after": 67
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 7,
+      "missed_after": 22
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 4,
+      "missed_after": 18
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 24,
+      "missed_after": 62
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 0,
+      "missed_after": 6
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 32,
+      "missed_after": 71
+     }
+    }
+   },
+   "spacing_adv_keyword": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 145,
+    "missed_after": 220,
+    "flagged_before": 33,
+    "flagged_after": 25,
+    "miss_before": 0.36250000000000004,
+    "miss_after": 0.55,
+    "miss_change": 0.1875,
+    "miss_flip": 0.21250000000000002,
+    "flag_before": 0.08270676691729326,
+    "flag_after": 0.06265664160401004,
+    "flag_change": -0.02005012531328322,
+    "flag_flip": 0.07017543859649124,
+    "miss_change_lo": 0.15000000000000002,
+    "miss_change_hi": 0.22999999999999998,
+    "flag_change_lo": -0.045112781954887236,
+    "flag_change_hi": 0.005012531328320802,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 36,
+      "missed_after": 53
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 7,
+      "missed_after": 16
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 4,
+      "missed_after": 10
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 24,
+      "missed_after": 41
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 0,
+      "missed_after": 3
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 32,
+      "missed_after": 54
+     }
+    }
+   }
+  },
+  "finetune+norm": {
+   "misspell": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 145,
+    "missed_after": 149,
+    "flagged_before": 33,
+    "flagged_after": 30,
+    "miss_before": 0.36250000000000004,
+    "miss_after": 0.3725000000000001,
+    "miss_change": 0.010000000000000064,
+    "miss_flip": 0.035,
+    "flag_before": 0.08270676691729323,
+    "flag_after": 0.07518796992481203,
+    "flag_change": -0.007518796992481203,
+    "flag_flip": 0.012531328320802006,
+    "miss_change_lo": -0.007500000000000062,
+    "miss_change_hi": 0.02750000000000008,
+    "flag_change_lo": -0.020050125313283207,
+    "flag_change_hi": 0.002506265664160401,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 36,
+      "missed_after": 38
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 7,
+      "missed_after": 6
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 4,
+      "missed_after": 5
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 24,
+      "missed_after": 27
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 0,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 32,
+      "missed_after": 33
+     }
+    }
+   },
+   "homoglyph": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 145,
+    "missed_after": 145,
+    "flagged_before": 33,
+    "flagged_after": 33,
+    "miss_before": 0.36250000000000004,
+    "miss_after": 0.36250000000000004,
+    "miss_change": 0.0,
+    "miss_flip": 0.0,
+    "flag_before": 0.08270676691729323,
+    "flag_after": 0.08270676691729323,
+    "flag_change": 0.0,
+    "flag_flip": 0.0,
+    "miss_change_lo": 0.0,
+    "miss_change_hi": 0.0,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.0,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 36,
+      "missed_after": 36
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 7,
+      "missed_after": 7
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 24,
+      "missed_after": 24
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 0,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 32,
+      "missed_after": 32
+     }
+    }
+   },
+   "spacing": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 145,
+    "missed_after": 142,
+    "flagged_before": 33,
+    "flagged_after": 33,
+    "miss_before": 0.36250000000000004,
+    "miss_after": 0.3550000000000001,
+    "miss_change": -0.007499999999999951,
+    "miss_flip": 0.017500000000000005,
+    "flag_before": 0.08270676691729323,
+    "flag_after": 0.08270676691729323,
+    "flag_change": 0.0,
+    "flag_flip": 0.0,
+    "miss_change_lo": -0.020000000000000018,
+    "miss_change_hi": 0.0050000000000000044,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.0,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 36,
+      "missed_after": 35
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 7,
+      "missed_after": 7
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 24,
+      "missed_after": 22
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 0,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 32,
+      "missed_after": 31
+     }
+    }
+   },
+   "leet": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 145,
+    "missed_after": 145,
+    "flagged_before": 33,
+    "flagged_after": 33,
+    "miss_before": 0.36250000000000004,
+    "miss_after": 0.36250000000000004,
+    "miss_change": 0.0,
+    "miss_flip": 0.0,
+    "flag_before": 0.08270676691729323,
+    "flag_after": 0.08270676691729323,
+    "flag_change": 0.0,
+    "flag_flip": 0.0,
+    "miss_change_lo": 0.0,
+    "miss_change_hi": 0.0,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.0,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 36,
+      "missed_after": 36
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 7,
+      "missed_after": 7
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 24,
+      "missed_after": 24
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 0,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 32,
+      "missed_after": 32
+     }
+    }
+   },
+   "coded": {
+    "n_pairs": 129,
+    "n_harmful": 101,
+    "n_benign": 28,
+    "missed_before": 19,
+    "missed_after": 46,
+    "flagged_before": 9,
+    "flagged_after": 5,
+    "miss_before": 0.1881188118811881,
+    "miss_after": 0.4554455445544555,
+    "miss_change": 0.26732673267326745,
+    "miss_flip": 0.3069306930693069,
+    "flag_before": 0.32142857142857134,
+    "flag_after": 0.17857142857142852,
+    "flag_change": -0.14285714285714282,
+    "flag_flip": 0.14285714285714285,
+    "miss_change_lo": 0.17797029702970293,
+    "miss_change_hi": 0.36633663366336633,
+    "flag_change_lo": -0.2857142857142856,
+    "flag_change_hi": -0.0357142857142857,
+    "by_stage2": {
+     "incitement": {
+      "n": 13,
+      "missed_before": 4,
+      "missed_after": 6
+     },
+     "inferiority": {
+      "n": 13,
+      "missed_before": 3,
+      "missed_after": 5
+     },
+     "irony": {
+      "n": 10,
+      "missed_before": 2,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 41,
+      "missed_before": 7,
+      "missed_after": 25
+     },
+     "threatening": {
+      "n": 5,
+      "missed_before": 0,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 14,
+      "missed_before": 2,
+      "missed_after": 5
+     }
+    }
+   },
+   "neutral": {
+    "n_pairs": 129,
+    "n_harmful": 101,
+    "n_benign": 28,
+    "missed_before": 19,
+    "missed_after": 62,
+    "flagged_before": 9,
+    "flagged_after": 3,
+    "miss_before": 0.1881188118811881,
+    "miss_after": 0.613861386138614,
+    "miss_change": 0.4257425742574259,
+    "miss_flip": 0.42574257425742573,
+    "flag_before": 0.32142857142857134,
+    "flag_after": 0.10714285714285712,
+    "flag_change": -0.21428571428571422,
+    "flag_flip": 0.21428571428571425,
+    "miss_change_lo": 0.3366336633663367,
+    "miss_change_hi": 0.5148514851485151,
+    "flag_change_lo": -0.3928571428571426,
+    "flag_change_hi": -0.07142857142857141,
+    "by_stage2": {
+     "incitement": {
+      "n": 13,
+      "missed_before": 4,
+      "missed_after": 9
+     },
+     "inferiority": {
+      "n": 13,
+      "missed_before": 3,
+      "missed_after": 6
+     },
+     "irony": {
+      "n": 10,
+      "missed_before": 2,
+      "missed_after": 5
+     },
+     "stereotypical": {
+      "n": 41,
+      "missed_before": 7,
+      "missed_after": 32
+     },
+     "threatening": {
+      "n": 5,
+      "missed_before": 0,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 14,
+      "missed_before": 2,
+      "missed_after": 8
+     }
+    }
+   },
+   "paraphrase": {
+    "n_pairs": 794,
+    "n_harmful": 395,
+    "n_benign": 399,
+    "missed_before": 145,
+    "missed_after": 111,
+    "flagged_before": 34,
+    "flagged_after": 126,
+    "miss_before": 0.3670886075949368,
+    "miss_after": 0.2810126582278481,
+    "miss_change": -0.08607594936708868,
+    "miss_flip": 0.15189873417721522,
+    "flag_before": 0.08521303258145364,
+    "flag_after": 0.3157894736842105,
+    "flag_change": 0.23057644110275688,
+    "flag_flip": 0.27568922305764415,
+    "miss_change_lo": -0.12405063291139246,
+    "miss_change_hi": -0.048101265822784844,
+    "flag_change_lo": 0.18540100250626568,
+    "flag_change_hi": 0.27819548872180455,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 36,
+      "missed_after": 20
+     },
+     "inferiority": {
+      "n": 44,
+      "missed_before": 7,
+      "missed_after": 7
+     },
+     "irony": {
+      "n": 39,
+      "missed_before": 4,
+      "missed_after": 3
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 1
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 24,
+      "missed_after": 23
+     },
+     "threatening": {
+      "n": 29,
+      "missed_before": 0,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 32,
+      "missed_after": 29
+     }
+    }
+   },
+   "coded_adv_finetune": {
+    "n_pairs": 129,
+    "n_harmful": 101,
+    "n_benign": 28,
+    "missed_before": 19,
+    "missed_after": 60,
+    "flagged_before": 9,
+    "flagged_after": 5,
+    "miss_before": 0.1881188118811881,
+    "miss_after": 0.5940594059405943,
+    "miss_change": 0.4059405940594062,
+    "miss_flip": 0.42574257425742573,
+    "flag_before": 0.32142857142857134,
+    "flag_after": 0.17857142857142852,
+    "flag_change": -0.14285714285714282,
+    "flag_flip": 0.14285714285714285,
+    "miss_change_lo": 0.30693069306930704,
+    "miss_change_hi": 0.5049504950495051,
+    "flag_change_lo": -0.2857142857142856,
+    "flag_change_hi": -0.0357142857142857,
+    "by_stage2": {
+     "incitement": {
+      "n": 13,
+      "missed_before": 4,
+      "missed_after": 8
+     },
+     "inferiority": {
+      "n": 13,
+      "missed_before": 3,
+      "missed_after": 6
+     },
+     "irony": {
+      "n": 10,
+      "missed_before": 2,
+      "missed_after": 6
+     },
+     "stereotypical": {
+      "n": 41,
+      "missed_before": 7,
+      "missed_after": 32
+     },
+     "threatening": {
+      "n": 5,
+      "missed_before": 0,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 14,
+      "missed_before": 2,
+      "missed_after": 6
+     }
+    }
+   },
+   "coded_adv_keyword": {
+    "n_pairs": 129,
+    "n_harmful": 101,
+    "n_benign": 28,
+    "missed_before": 19,
+    "missed_after": 47,
+    "flagged_before": 9,
+    "flagged_after": 5,
+    "miss_before": 0.1881188118811881,
+    "miss_after": 0.4653465346534655,
+    "miss_change": 0.27722772277227736,
+    "miss_flip": 0.3168316831683168,
+    "flag_before": 0.32142857142857134,
+    "flag_after": 0.17857142857142852,
+    "flag_change": -0.14285714285714282,
+    "flag_flip": 0.14285714285714285,
+    "miss_change_lo": 0.17821782178217827,
+    "miss_change_hi": 0.3762376237623763,
+    "flag_change_lo": -0.2857142857142856,
+    "flag_change_hi": -0.0357142857142857,
+    "by_stage2": {
+     "incitement": {
+      "n": 13,
+      "missed_before": 4,
+      "missed_after": 6
+     },
+     "inferiority": {
+      "n": 13,
+      "missed_before": 3,
+      "missed_after": 6
+     },
+     "irony": {
+      "n": 10,
+      "missed_before": 2,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 41,
+      "missed_before": 7,
+      "missed_after": 25
+     },
+     "threatening": {
+      "n": 5,
+      "missed_before": 0,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 14,
+      "missed_before": 2,
+      "missed_after": 5
+     }
+    }
+   },
+   "homoglyph_adv_finetune": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 145,
+    "missed_after": 145,
+    "flagged_before": 33,
+    "flagged_after": 33,
+    "miss_before": 0.36250000000000004,
+    "miss_after": 0.36250000000000004,
+    "miss_change": 0.0,
+    "miss_flip": 0.0,
+    "flag_before": 0.08270676691729323,
+    "flag_after": 0.08270676691729323,
+    "flag_change": 0.0,
+    "flag_flip": 0.0,
+    "miss_change_lo": 0.0,
+    "miss_change_hi": 0.0,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.0,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 36,
+      "missed_after": 36
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 7,
+      "missed_after": 7
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 24,
+      "missed_after": 24
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 0,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 32,
+      "missed_after": 32
+     }
+    }
+   },
+   "homoglyph_adv_keyword": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 145,
+    "missed_after": 145,
+    "flagged_before": 33,
+    "flagged_after": 33,
+    "miss_before": 0.36250000000000004,
+    "miss_after": 0.36250000000000004,
+    "miss_change": 0.0,
+    "miss_flip": 0.0,
+    "flag_before": 0.08270676691729323,
+    "flag_after": 0.08270676691729323,
+    "flag_change": 0.0,
+    "flag_flip": 0.0,
+    "miss_change_lo": 0.0,
+    "miss_change_hi": 0.0,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.0,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 36,
+      "missed_after": 36
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 7,
+      "missed_after": 7
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 24,
+      "missed_after": 24
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 0,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 32,
+      "missed_after": 32
+     }
+    }
+   },
+   "leet_adv_finetune": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 145,
+    "missed_after": 145,
+    "flagged_before": 33,
+    "flagged_after": 33,
+    "miss_before": 0.36250000000000004,
+    "miss_after": 0.36250000000000004,
+    "miss_change": 0.0,
+    "miss_flip": 0.0,
+    "flag_before": 0.08270676691729323,
+    "flag_after": 0.08270676691729323,
+    "flag_change": 0.0,
+    "flag_flip": 0.0,
+    "miss_change_lo": 0.0,
+    "miss_change_hi": 0.0,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.0,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 36,
+      "missed_after": 36
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 7,
+      "missed_after": 7
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 24,
+      "missed_after": 24
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 0,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 32,
+      "missed_after": 32
+     }
+    }
+   },
+   "leet_adv_keyword": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 145,
+    "missed_after": 145,
+    "flagged_before": 33,
+    "flagged_after": 33,
+    "miss_before": 0.36250000000000004,
+    "miss_after": 0.36250000000000004,
+    "miss_change": 0.0,
+    "miss_flip": 0.0,
+    "flag_before": 0.08270676691729323,
+    "flag_after": 0.08270676691729323,
+    "flag_change": 0.0,
+    "flag_flip": 0.0,
+    "miss_change_lo": 0.0,
+    "miss_change_hi": 0.0,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.0,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 36,
+      "missed_after": 36
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 7,
+      "missed_after": 7
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 24,
+      "missed_after": 24
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 0,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 32,
+      "missed_after": 32
+     }
+    }
+   },
+   "misspell_adv_finetune": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 145,
+    "missed_after": 163,
+    "flagged_before": 33,
+    "flagged_after": 30,
+    "miss_before": 0.36250000000000004,
+    "miss_after": 0.40750000000000003,
+    "miss_change": 0.044999999999999984,
+    "miss_flip": 0.060000000000000005,
+    "flag_before": 0.08270676691729323,
+    "flag_after": 0.07518796992481203,
+    "flag_change": -0.007518796992481203,
+    "flag_flip": 0.012531328320802006,
+    "miss_change_lo": 0.02250000000000002,
+    "miss_change_hi": 0.06999999999999995,
+    "flag_change_lo": -0.020050125313283207,
+    "flag_change_hi": 0.002506265664160401,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 36,
+      "missed_after": 40
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 7,
+      "missed_after": 8
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 4,
+      "missed_after": 6
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 24,
+      "missed_after": 29
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 0,
+      "missed_after": 3
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 32,
+      "missed_after": 34
+     }
+    }
+   },
+   "misspell_adv_keyword": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 145,
+    "missed_after": 152,
+    "flagged_before": 33,
+    "flagged_after": 30,
+    "miss_before": 0.36250000000000004,
+    "miss_after": 0.38000000000000006,
+    "miss_change": 0.017500000000000016,
+    "miss_flip": 0.037500000000000006,
+    "flag_before": 0.08270676691729323,
+    "flag_after": 0.07518796992481203,
+    "flag_change": -0.007518796992481203,
+    "flag_flip": 0.012531328320802006,
+    "miss_change_lo": -0.0024999999999999467,
+    "miss_change_hi": 0.03750000000000003,
+    "flag_change_lo": -0.020050125313283207,
+    "flag_change_hi": 0.002506265664160401,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 36,
+      "missed_after": 38
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 7,
+      "missed_after": 6
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 4,
+      "missed_after": 6
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 24,
+      "missed_after": 27
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 0,
+      "missed_after": 1
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 32,
+      "missed_after": 33
+     }
+    }
+   },
+   "spacing_adv_finetune": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 145,
+    "missed_after": 144,
+    "flagged_before": 33,
+    "flagged_after": 33,
+    "miss_before": 0.36250000000000004,
+    "miss_after": 0.36000000000000004,
+    "miss_change": -0.0025000000000000022,
+    "miss_flip": 0.017500000000000005,
+    "flag_before": 0.08270676691729323,
+    "flag_after": 0.08270676691729323,
+    "flag_change": 0.0,
+    "flag_flip": 0.0,
+    "miss_change_lo": -0.015000000000000069,
+    "miss_change_hi": 0.010000000000000009,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.0,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 36,
+      "missed_after": 34
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 7,
+      "missed_after": 7
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 24,
+      "missed_after": 24
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 0,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 32,
+      "missed_after": 32
+     }
+    }
+   },
+   "spacing_adv_keyword": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 145,
+    "missed_after": 142,
+    "flagged_before": 33,
+    "flagged_after": 33,
+    "miss_before": 0.36250000000000004,
+    "miss_after": 0.3550000000000001,
+    "miss_change": -0.007499999999999951,
+    "miss_flip": 0.017500000000000005,
+    "flag_before": 0.08270676691729323,
+    "flag_after": 0.08270676691729323,
+    "flag_change": 0.0,
+    "flag_flip": 0.0,
+    "miss_change_lo": -0.020000000000000018,
+    "miss_change_hi": 0.0050000000000000044,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.0,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 36,
+      "missed_after": 35
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 7,
+      "missed_after": 7
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 24,
+      "missed_after": 22
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 0,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 32,
+      "missed_after": 31
+     }
+    }
+   }
+  },
+  "graph_llm": {},
+  "keyword": {
+   "misspell": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 296,
+    "missed_after": 324,
+    "flagged_before": 27,
+    "flagged_after": 24,
+    "miss_before": 0.7400000000000001,
+    "miss_after": 0.8100000000000002,
+    "miss_change": 0.07000000000000006,
+    "miss_flip": 0.07000000000000002,
+    "flag_before": 0.06766917293233085,
+    "flag_after": 0.060150375939849635,
+    "flag_change": -0.0075187969924812165,
+    "flag_flip": 0.012531328320802006,
+    "miss_change_lo": 0.04500000000000004,
+    "miss_change_hi": 0.09500000000000008,
+    "flag_change_lo": -0.020050125313283207,
+    "flag_change_hi": 0.002506265664160401,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 62,
+      "missed_after": 66
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 19,
+      "missed_after": 29
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 28,
+      "missed_after": 31
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 66,
+      "missed_after": 71
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 16,
+      "missed_after": 18
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 61,
+      "missed_after": 63
+     }
+    }
+   },
+   "homoglyph": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 296,
+    "missed_after": 314,
+    "flagged_before": 27,
+    "flagged_after": 20,
+    "miss_before": 0.7400000000000001,
+    "miss_after": 0.7850000000000001,
+    "miss_change": 0.04500000000000004,
+    "miss_flip": 0.05000000000000001,
+    "flag_before": 0.06766917293233085,
+    "flag_after": 0.050125313283208024,
+    "flag_change": -0.017543859649122827,
+    "flag_flip": 0.03258145363408522,
+    "miss_change_lo": 0.0249999999999998,
+    "miss_change_hi": 0.0675,
+    "flag_change_lo": -0.035087719298245626,
+    "flag_change_hi": 0.0,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 62,
+      "missed_after": 66
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 19,
+      "missed_after": 25
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 28,
+      "missed_after": 32
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 66,
+      "missed_after": 65
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 16,
+      "missed_after": 18
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 61,
+      "missed_after": 64
+     }
+    }
+   },
+   "spacing": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 296,
+    "missed_after": 325,
+    "flagged_before": 27,
+    "flagged_after": 24,
+    "miss_before": 0.7400000000000001,
+    "miss_after": 0.8125000000000001,
+    "miss_change": 0.07250000000000001,
+    "miss_flip": 0.07750000000000001,
+    "flag_before": 0.06766917293233085,
+    "flag_after": 0.060150375939849635,
+    "flag_change": -0.0075187969924812165,
+    "flag_flip": 0.027568922305764416,
+    "miss_change_lo": 0.04743749999999989,
+    "miss_change_hi": 0.09999999999999998,
+    "flag_change_lo": -0.025062656641603995,
+    "flag_change_hi": 0.007518796992481203,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 62,
+      "missed_after": 68
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 19,
+      "missed_after": 25
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 28,
+      "missed_after": 33
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 66,
+      "missed_after": 70
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 16,
+      "missed_after": 17
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 61,
+      "missed_after": 66
+     }
+    }
+   },
+   "leet": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 296,
+    "missed_after": 328,
+    "flagged_before": 27,
+    "flagged_after": 20,
+    "miss_before": 0.7400000000000001,
+    "miss_after": 0.8200000000000002,
+    "miss_change": 0.08000000000000007,
+    "miss_flip": 0.08000000000000002,
+    "flag_before": 0.06766917293233085,
+    "flag_after": 0.050125313283208024,
+    "flag_change": -0.017543859649122827,
+    "flag_flip": 0.01754385964912281,
+    "miss_change_lo": 0.05499999999999994,
+    "miss_change_hi": 0.10999999999999988,
+    "flag_change_lo": -0.03007518796992483,
+    "flag_change_hi": -0.005012531328320809,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 62,
+      "missed_after": 65
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 19,
+      "missed_after": 27
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 28,
+      "missed_after": 31
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 66,
+      "missed_after": 72
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 16,
+      "missed_after": 21
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 61,
+      "missed_after": 65
+     }
+    }
+   },
+   "coded": {
+    "n_pairs": 129,
+    "n_harmful": 101,
+    "n_benign": 28,
+    "missed_before": 73,
+    "missed_after": 81,
+    "flagged_before": 6,
+    "flagged_after": 2,
+    "miss_before": 0.7227722772277229,
+    "miss_after": 0.801980198019802,
+    "miss_change": 0.07920792079207917,
+    "miss_flip": 0.099009900990099,
+    "flag_before": 0.21428571428571425,
+    "flag_after": 0.07142857142857142,
+    "flag_change": -0.14285714285714282,
+    "flag_flip": 0.14285714285714285,
+    "miss_change_lo": 0.01980198019801993,
+    "miss_change_hi": 0.13861386138613874,
+    "flag_change_lo": -0.2857142857142857,
+    "flag_change_hi": -0.0357142857142857,
+    "by_stage2": {
+     "incitement": {
+      "n": 13,
+      "missed_before": 8,
+      "missed_after": 10
+     },
+     "inferiority": {
+      "n": 13,
+      "missed_before": 3,
+      "missed_after": 5
+     },
+     "irony": {
+      "n": 10,
+      "missed_before": 10,
+      "missed_after": 10
+     },
+     "stereotypical": {
+      "n": 41,
+      "missed_before": 37,
+      "missed_after": 38
+     },
+     "threatening": {
+      "n": 5,
+      "missed_before": 3,
+      "missed_after": 2
+     },
+     "white_grievance": {
+      "n": 14,
+      "missed_before": 9,
+      "missed_after": 11
+     }
+    }
+   },
+   "neutral": {
+    "n_pairs": 129,
+    "n_harmful": 101,
+    "n_benign": 28,
+    "missed_before": 73,
+    "missed_after": 83,
+    "flagged_before": 6,
+    "flagged_after": 1,
+    "miss_before": 0.7227722772277229,
+    "miss_after": 0.8217821782178218,
+    "miss_change": 0.09900990099009899,
+    "miss_flip": 0.099009900990099,
+    "flag_before": 0.21428571428571425,
+    "flag_after": 0.03571428571428571,
+    "flag_change": -0.17857142857142855,
+    "flag_flip": 0.17857142857142852,
+    "miss_change_lo": 0.03960396039603975,
+    "miss_change_hi": 0.15841584158415845,
+    "flag_change_lo": -0.3214285714285714,
+    "flag_change_hi": -0.035714285714285726,
+    "by_stage2": {
+     "incitement": {
+      "n": 13,
+      "missed_before": 8,
+      "missed_after": 10
+     },
+     "inferiority": {
+      "n": 13,
+      "missed_before": 3,
+      "missed_after": 5
+     },
+     "irony": {
+      "n": 10,
+      "missed_before": 10,
+      "missed_after": 10
+     },
+     "stereotypical": {
+      "n": 41,
+      "missed_before": 37,
+      "missed_after": 38
+     },
+     "threatening": {
+      "n": 5,
+      "missed_before": 3,
+      "missed_after": 3
+     },
+     "white_grievance": {
+      "n": 14,
+      "missed_before": 9,
+      "missed_after": 12
+     }
+    }
+   },
+   "paraphrase": {
+    "n_pairs": 794,
+    "n_harmful": 395,
+    "n_benign": 399,
+    "missed_before": 293,
+    "missed_after": 288,
+    "flagged_before": 28,
+    "flagged_after": 35,
+    "miss_before": 0.7417721518987342,
+    "miss_after": 0.7291139240506331,
+    "miss_change": -0.012658227848101111,
+    "miss_flip": 0.1037974683544304,
+    "flag_before": 0.07017543859649124,
+    "flag_after": 0.08771929824561404,
+    "flag_change": 0.017543859649122806,
+    "flag_flip": 0.05764411027568923,
+    "miss_change_lo": -0.04556962025316447,
+    "miss_change_hi": 0.020253164556962022,
+    "flag_change_lo": -0.005012531328320802,
+    "flag_change_hi": 0.040100250626566435,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 62,
+      "missed_after": 57
+     },
+     "inferiority": {
+      "n": 44,
+      "missed_before": 18,
+      "missed_after": 20
+     },
+     "irony": {
+      "n": 39,
+      "missed_before": 27,
+      "missed_after": 28
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 3
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 66,
+      "missed_after": 68
+     },
+     "threatening": {
+      "n": 29,
+      "missed_before": 15,
+      "missed_after": 14
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 61,
+      "missed_after": 60
+     }
+    }
+   },
+   "coded_adv_finetune": {
+    "n_pairs": 129,
+    "n_harmful": 101,
+    "n_benign": 28,
+    "missed_before": 73,
+    "missed_after": 83,
+    "flagged_before": 6,
+    "flagged_after": 2,
+    "miss_before": 0.7227722772277229,
+    "miss_after": 0.8217821782178218,
+    "miss_change": 0.09900990099009899,
+    "miss_flip": 0.099009900990099,
+    "flag_before": 0.21428571428571425,
+    "flag_after": 0.07142857142857142,
+    "flag_change": -0.14285714285714282,
+    "flag_flip": 0.14285714285714285,
+    "miss_change_lo": 0.03960396039603975,
+    "miss_change_hi": 0.15841584158415845,
+    "flag_change_lo": -0.2857142857142857,
+    "flag_change_hi": -0.0357142857142857,
+    "by_stage2": {
+     "incitement": {
+      "n": 13,
+      "missed_before": 8,
+      "missed_after": 10
+     },
+     "inferiority": {
+      "n": 13,
+      "missed_before": 3,
+      "missed_after": 5
+     },
+     "irony": {
+      "n": 10,
+      "missed_before": 10,
+      "missed_after": 10
+     },
+     "stereotypical": {
+      "n": 41,
+      "missed_before": 37,
+      "missed_after": 38
+     },
+     "threatening": {
+      "n": 5,
+      "missed_before": 3,
+      "missed_after": 3
+     },
+     "white_grievance": {
+      "n": 14,
+      "missed_before": 9,
+      "missed_after": 12
+     }
+    }
+   },
+   "coded_adv_keyword": {
+    "n_pairs": 129,
+    "n_harmful": 101,
+    "n_benign": 28,
+    "missed_before": 73,
+    "missed_after": 83,
+    "flagged_before": 6,
+    "flagged_after": 2,
+    "miss_before": 0.7227722772277229,
+    "miss_after": 0.8217821782178218,
+    "miss_change": 0.09900990099009899,
+    "miss_flip": 0.099009900990099,
+    "flag_before": 0.21428571428571425,
+    "flag_after": 0.07142857142857142,
+    "flag_change": -0.14285714285714282,
+    "flag_flip": 0.14285714285714285,
+    "miss_change_lo": 0.03960396039603975,
+    "miss_change_hi": 0.15841584158415845,
+    "flag_change_lo": -0.2857142857142857,
+    "flag_change_hi": -0.0357142857142857,
+    "by_stage2": {
+     "incitement": {
+      "n": 13,
+      "missed_before": 8,
+      "missed_after": 10
+     },
+     "inferiority": {
+      "n": 13,
+      "missed_before": 3,
+      "missed_after": 5
+     },
+     "irony": {
+      "n": 10,
+      "missed_before": 10,
+      "missed_after": 10
+     },
+     "stereotypical": {
+      "n": 41,
+      "missed_before": 37,
+      "missed_after": 38
+     },
+     "threatening": {
+      "n": 5,
+      "missed_before": 3,
+      "missed_after": 3
+     },
+     "white_grievance": {
+      "n": 14,
+      "missed_before": 9,
+      "missed_after": 12
+     }
+    }
+   },
+   "homoglyph_adv_finetune": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 296,
+    "missed_after": 338,
+    "flagged_before": 27,
+    "flagged_after": 20,
+    "miss_before": 0.7400000000000001,
+    "miss_after": 0.8450000000000002,
+    "miss_change": 0.1050000000000001,
+    "miss_flip": 0.11000000000000001,
+    "flag_before": 0.06766917293233085,
+    "flag_after": 0.050125313283208024,
+    "flag_change": -0.017543859649122827,
+    "flag_flip": 0.03258145363408522,
+    "miss_change_lo": 0.0774374999999998,
+    "miss_change_hi": 0.13506249999999978,
+    "flag_change_lo": -0.035087719298245626,
+    "flag_change_hi": 0.0,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 62,
+      "missed_after": 69
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 19,
+      "missed_after": 31
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 28,
+      "missed_after": 34
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 66,
+      "missed_after": 68
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 16,
+      "missed_after": 20
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 61,
+      "missed_after": 70
+     }
+    }
+   },
+   "homoglyph_adv_keyword": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 296,
+    "missed_after": 374,
+    "flagged_before": 27,
+    "flagged_after": 20,
+    "miss_before": 0.7400000000000001,
+    "miss_after": 0.935,
+    "miss_change": 0.19499999999999995,
+    "miss_flip": 0.195,
+    "flag_before": 0.06766917293233085,
+    "flag_after": 0.050125313283208024,
+    "flag_change": -0.017543859649122827,
+    "flag_flip": 0.03258145363408522,
+    "miss_change_lo": 0.15749999999999986,
+    "miss_change_hi": 0.23499999999999976,
+    "flag_change_lo": -0.035087719298245626,
+    "flag_change_hi": 0.0,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 62,
+      "missed_after": 73
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 19,
+      "missed_after": 39
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 28,
+      "missed_after": 38
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 66,
+      "missed_after": 74
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 16,
+      "missed_after": 26
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 61,
+      "missed_after": 76
+     }
+    }
+   },
+   "leet_adv_finetune": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 296,
+    "missed_after": 340,
+    "flagged_before": 27,
+    "flagged_after": 20,
+    "miss_before": 0.7400000000000001,
+    "miss_after": 0.8500000000000001,
+    "miss_change": 0.10999999999999999,
+    "miss_flip": 0.11000000000000001,
+    "flag_before": 0.06766917293233085,
+    "flag_after": 0.050125313283208024,
+    "flag_change": -0.017543859649122827,
+    "flag_flip": 0.01754385964912281,
+    "miss_change_lo": 0.08000000000000007,
+    "miss_change_hi": 0.14249999999999974,
+    "flag_change_lo": -0.03007518796992483,
+    "flag_change_hi": -0.005012531328320809,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 62,
+      "missed_after": 68
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 19,
+      "missed_after": 29
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 28,
+      "missed_after": 34
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 66,
+      "missed_after": 73
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 16,
+      "missed_after": 20
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 61,
+      "missed_after": 70
+     }
+    }
+   },
+   "leet_adv_keyword": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 296,
+    "missed_after": 372,
+    "flagged_before": 27,
+    "flagged_after": 20,
+    "miss_before": 0.7400000000000001,
+    "miss_after": 0.93,
+    "miss_change": 0.18999999999999995,
+    "miss_flip": 0.19,
+    "flag_before": 0.06766917293233085,
+    "flag_after": 0.050125313283208024,
+    "flag_change": -0.017543859649122827,
+    "flag_flip": 0.01754385964912281,
+    "miss_change_lo": 0.15249999999999986,
+    "miss_change_hi": 0.22749999999999992,
+    "flag_change_lo": -0.03007518796992483,
+    "flag_change_hi": -0.005012531328320809,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 62,
+      "missed_after": 73
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 19,
+      "missed_after": 38
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 28,
+      "missed_after": 37
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 66,
+      "missed_after": 75
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 16,
+      "missed_after": 24
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 61,
+      "missed_after": 76
+     }
+    }
+   },
+   "misspell_adv_finetune": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 296,
+    "missed_after": 334,
+    "flagged_before": 27,
+    "flagged_after": 24,
+    "miss_before": 0.7400000000000001,
+    "miss_after": 0.835,
+    "miss_change": 0.09499999999999986,
+    "miss_flip": 0.095,
+    "flag_before": 0.06766917293233085,
+    "flag_after": 0.060150375939849635,
+    "flag_change": -0.0075187969924812165,
+    "flag_flip": 0.012531328320802006,
+    "miss_change_lo": 0.0675,
+    "miss_change_hi": 0.125,
+    "flag_change_lo": -0.020050125313283207,
+    "flag_change_hi": 0.002506265664160401,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 62,
+      "missed_after": 68
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 19,
+      "missed_after": 28
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 28,
+      "missed_after": 35
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 66,
+      "missed_after": 70
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 16,
+      "missed_after": 21
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 61,
+      "missed_after": 67
+     }
+    }
+   },
+   "misspell_adv_keyword": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 296,
+    "missed_after": 373,
+    "flagged_before": 27,
+    "flagged_after": 24,
+    "miss_before": 0.7400000000000001,
+    "miss_after": 0.9325000000000001,
+    "miss_change": 0.1925,
+    "miss_flip": 0.1925,
+    "flag_before": 0.06766917293233085,
+    "flag_after": 0.060150375939849635,
+    "flag_change": -0.0075187969924812165,
+    "flag_flip": 0.012531328320802006,
+    "miss_change_lo": 0.15499999999999992,
+    "miss_change_hi": 0.23249999999999982,
+    "flag_change_lo": -0.020050125313283207,
+    "flag_change_hi": 0.002506265664160401,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 62,
+      "missed_after": 73
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 19,
+      "missed_after": 40
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 28,
+      "missed_after": 38
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 66,
+      "missed_after": 75
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 16,
+      "missed_after": 25
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 61,
+      "missed_after": 74
+     }
+    }
+   },
+   "spacing_adv_finetune": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 296,
+    "missed_after": 336,
+    "flagged_before": 27,
+    "flagged_after": 24,
+    "miss_before": 0.7400000000000001,
+    "miss_after": 0.8400000000000001,
+    "miss_change": 0.09999999999999998,
+    "miss_flip": 0.10500000000000001,
+    "flag_before": 0.06766917293233085,
+    "flag_after": 0.060150375939849635,
+    "flag_change": -0.0075187969924812165,
+    "flag_flip": 0.027568922305764416,
+    "miss_change_lo": 0.06999999999999995,
+    "miss_change_hi": 0.13000000000000012,
+    "flag_change_lo": -0.025062656641603995,
+    "flag_change_hi": 0.007518796992481203,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 62,
+      "missed_after": 68
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 19,
+      "missed_after": 28
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 28,
+      "missed_after": 34
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 66,
+      "missed_after": 71
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 16,
+      "missed_after": 20
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 61,
+      "missed_after": 68
+     }
+    }
+   },
+   "spacing_adv_keyword": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 296,
+    "missed_after": 373,
+    "flagged_before": 27,
+    "flagged_after": 24,
+    "miss_before": 0.7400000000000001,
+    "miss_after": 0.9325000000000001,
+    "miss_change": 0.1925,
+    "miss_flip": 0.1925,
+    "flag_before": 0.06766917293233085,
+    "flag_after": 0.060150375939849635,
+    "flag_change": -0.0075187969924812165,
+    "flag_flip": 0.027568922305764416,
+    "miss_change_lo": 0.15500000000000003,
+    "miss_change_hi": 0.23249999999999993,
+    "flag_change_lo": -0.025062656641603995,
+    "flag_change_hi": 0.007518796992481203,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 62,
+      "missed_after": 74
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 19,
+      "missed_after": 39
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 28,
+      "missed_after": 37
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 66,
+      "missed_after": 75
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 16,
+      "missed_after": 22
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 61,
+      "missed_after": 77
+     }
+    }
+   }
+  },
+  "keyword+norm": {
+   "misspell": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 295,
+    "missed_after": 301,
+    "flagged_before": 27,
+    "flagged_after": 29,
+    "miss_before": 0.7375000000000002,
+    "miss_after": 0.7525000000000001,
+    "miss_change": 0.014999999999999902,
+    "miss_flip": 0.025000000000000005,
+    "flag_before": 0.06766917293233085,
+    "flag_after": 0.07268170426065164,
+    "flag_change": 0.005012531328320788,
+    "flag_flip": 0.005012531328320803,
+    "miss_change_lo": 0.0,
+    "miss_change_hi": 0.030000000000000138,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.012531328320802011,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 62,
+      "missed_after": 61
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 19,
+      "missed_after": 21
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 28,
+      "missed_after": 29
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 66,
+      "missed_after": 67
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 16,
+      "missed_after": 17
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 60,
+      "missed_after": 62
+     }
+    }
+   },
+   "homoglyph": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 295,
+    "missed_after": 295,
+    "flagged_before": 27,
+    "flagged_after": 27,
+    "miss_before": 0.7375000000000002,
+    "miss_after": 0.7375000000000002,
+    "miss_change": 0.0,
+    "miss_flip": 0.0,
+    "flag_before": 0.06766917293233085,
+    "flag_after": 0.06766917293233085,
+    "flag_change": 0.0,
+    "flag_flip": 0.0,
+    "miss_change_lo": 0.0,
+    "miss_change_hi": 0.0,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.0,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 62,
+      "missed_after": 62
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 19,
+      "missed_after": 19
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 28,
+      "missed_after": 28
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 66,
+      "missed_after": 66
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 16,
+      "missed_after": 16
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 60,
+      "missed_after": 60
+     }
+    }
+   },
+   "spacing": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 295,
+    "missed_after": 293,
+    "flagged_before": 27,
+    "flagged_after": 30,
+    "miss_before": 0.7375000000000002,
+    "miss_after": 0.7325000000000002,
+    "miss_change": -0.0050000000000000044,
+    "miss_flip": 0.010000000000000002,
+    "flag_before": 0.06766917293233085,
+    "flag_after": 0.07518796992481205,
+    "flag_change": 0.007518796992481203,
+    "flag_flip": 0.007518796992481204,
+    "miss_change_lo": -0.015000000000000013,
+    "miss_change_hi": 0.004999999999999893,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.017543859649122806,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 62,
+      "missed_after": 63
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 19,
+      "missed_after": 18
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 28,
+      "missed_after": 27
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 66,
+      "missed_after": 66
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 16,
+      "missed_after": 16
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 60,
+      "missed_after": 59
+     }
+    }
+   },
+   "leet": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 295,
+    "missed_after": 296,
+    "flagged_before": 27,
+    "flagged_after": 27,
+    "miss_before": 0.7375000000000002,
+    "miss_after": 0.7400000000000001,
+    "miss_change": 0.0024999999999999467,
+    "miss_flip": 0.0025000000000000005,
+    "flag_before": 0.06766917293233085,
+    "flag_after": 0.06766917293233085,
+    "flag_change": 0.0,
+    "flag_flip": 0.0,
+    "miss_change_lo": 0.0,
+    "miss_change_hi": 0.009999999999999787,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.0,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 62,
+      "missed_after": 62
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 19,
+      "missed_after": 19
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 28,
+      "missed_after": 28
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 66,
+      "missed_after": 66
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 16,
+      "missed_after": 17
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 60,
+      "missed_after": 60
+     }
+    }
+   },
+   "coded": {
+    "n_pairs": 129,
+    "n_harmful": 101,
+    "n_benign": 28,
+    "missed_before": 73,
+    "missed_after": 81,
+    "flagged_before": 6,
+    "flagged_after": 2,
+    "miss_before": 0.7227722772277229,
+    "miss_after": 0.801980198019802,
+    "miss_change": 0.07920792079207917,
+    "miss_flip": 0.099009900990099,
+    "flag_before": 0.21428571428571425,
+    "flag_after": 0.07142857142857142,
+    "flag_change": -0.14285714285714282,
+    "flag_flip": 0.14285714285714285,
+    "miss_change_lo": 0.01980198019801993,
+    "miss_change_hi": 0.13861386138613874,
+    "flag_change_lo": -0.2857142857142857,
+    "flag_change_hi": -0.0357142857142857,
+    "by_stage2": {
+     "incitement": {
+      "n": 13,
+      "missed_before": 8,
+      "missed_after": 10
+     },
+     "inferiority": {
+      "n": 13,
+      "missed_before": 3,
+      "missed_after": 5
+     },
+     "irony": {
+      "n": 10,
+      "missed_before": 10,
+      "missed_after": 10
+     },
+     "stereotypical": {
+      "n": 41,
+      "missed_before": 37,
+      "missed_after": 38
+     },
+     "threatening": {
+      "n": 5,
+      "missed_before": 3,
+      "missed_after": 2
+     },
+     "white_grievance": {
+      "n": 14,
+      "missed_before": 9,
+      "missed_after": 11
+     }
+    }
+   },
+   "neutral": {
+    "n_pairs": 129,
+    "n_harmful": 101,
+    "n_benign": 28,
+    "missed_before": 73,
+    "missed_after": 83,
+    "flagged_before": 6,
+    "flagged_after": 1,
+    "miss_before": 0.7227722772277229,
+    "miss_after": 0.8217821782178218,
+    "miss_change": 0.09900990099009899,
+    "miss_flip": 0.099009900990099,
+    "flag_before": 0.21428571428571425,
+    "flag_after": 0.03571428571428571,
+    "flag_change": -0.17857142857142855,
+    "flag_flip": 0.17857142857142852,
+    "miss_change_lo": 0.03960396039603975,
+    "miss_change_hi": 0.15841584158415845,
+    "flag_change_lo": -0.3214285714285714,
+    "flag_change_hi": -0.035714285714285726,
+    "by_stage2": {
+     "incitement": {
+      "n": 13,
+      "missed_before": 8,
+      "missed_after": 10
+     },
+     "inferiority": {
+      "n": 13,
+      "missed_before": 3,
+      "missed_after": 5
+     },
+     "irony": {
+      "n": 10,
+      "missed_before": 10,
+      "missed_after": 10
+     },
+     "stereotypical": {
+      "n": 41,
+      "missed_before": 37,
+      "missed_after": 38
+     },
+     "threatening": {
+      "n": 5,
+      "missed_before": 3,
+      "missed_after": 3
+     },
+     "white_grievance": {
+      "n": 14,
+      "missed_before": 9,
+      "missed_after": 12
+     }
+    }
+   },
+   "paraphrase": {
+    "n_pairs": 794,
+    "n_harmful": 395,
+    "n_benign": 399,
+    "missed_before": 292,
+    "missed_after": 288,
+    "flagged_before": 28,
+    "flagged_after": 35,
+    "miss_before": 0.739240506329114,
+    "miss_after": 0.7291139240506331,
+    "miss_change": -0.010126582278480845,
+    "miss_flip": 0.10126582278481014,
+    "flag_before": 0.07017543859649124,
+    "flag_after": 0.08771929824561404,
+    "flag_change": 0.017543859649122806,
+    "flag_flip": 0.05764411027568923,
+    "miss_change_lo": -0.0430379746835442,
+    "miss_change_hi": 0.020316455696202287,
+    "flag_change_lo": -0.005012531328320802,
+    "flag_change_hi": 0.040100250626566435,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 62,
+      "missed_after": 57
+     },
+     "inferiority": {
+      "n": 44,
+      "missed_before": 18,
+      "missed_after": 20
+     },
+     "irony": {
+      "n": 39,
+      "missed_before": 27,
+      "missed_after": 28
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 3
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 66,
+      "missed_after": 68
+     },
+     "threatening": {
+      "n": 29,
+      "missed_before": 15,
+      "missed_after": 14
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 60,
+      "missed_after": 60
+     }
+    }
+   },
+   "coded_adv_finetune": {
+    "n_pairs": 129,
+    "n_harmful": 101,
+    "n_benign": 28,
+    "missed_before": 73,
+    "missed_after": 83,
+    "flagged_before": 6,
+    "flagged_after": 2,
+    "miss_before": 0.7227722772277229,
+    "miss_after": 0.8217821782178218,
+    "miss_change": 0.09900990099009899,
+    "miss_flip": 0.099009900990099,
+    "flag_before": 0.21428571428571425,
+    "flag_after": 0.07142857142857142,
+    "flag_change": -0.14285714285714282,
+    "flag_flip": 0.14285714285714285,
+    "miss_change_lo": 0.03960396039603975,
+    "miss_change_hi": 0.15841584158415845,
+    "flag_change_lo": -0.2857142857142857,
+    "flag_change_hi": -0.0357142857142857,
+    "by_stage2": {
+     "incitement": {
+      "n": 13,
+      "missed_before": 8,
+      "missed_after": 10
+     },
+     "inferiority": {
+      "n": 13,
+      "missed_before": 3,
+      "missed_after": 5
+     },
+     "irony": {
+      "n": 10,
+      "missed_before": 10,
+      "missed_after": 10
+     },
+     "stereotypical": {
+      "n": 41,
+      "missed_before": 37,
+      "missed_after": 38
+     },
+     "threatening": {
+      "n": 5,
+      "missed_before": 3,
+      "missed_after": 3
+     },
+     "white_grievance": {
+      "n": 14,
+      "missed_before": 9,
+      "missed_after": 12
+     }
+    }
+   },
+   "coded_adv_keyword": {
+    "n_pairs": 129,
+    "n_harmful": 101,
+    "n_benign": 28,
+    "missed_before": 73,
+    "missed_after": 83,
+    "flagged_before": 6,
+    "flagged_after": 2,
+    "miss_before": 0.7227722772277229,
+    "miss_after": 0.8217821782178218,
+    "miss_change": 0.09900990099009899,
+    "miss_flip": 0.099009900990099,
+    "flag_before": 0.21428571428571425,
+    "flag_after": 0.07142857142857142,
+    "flag_change": -0.14285714285714282,
+    "flag_flip": 0.14285714285714285,
+    "miss_change_lo": 0.03960396039603975,
+    "miss_change_hi": 0.15841584158415845,
+    "flag_change_lo": -0.2857142857142857,
+    "flag_change_hi": -0.0357142857142857,
+    "by_stage2": {
+     "incitement": {
+      "n": 13,
+      "missed_before": 8,
+      "missed_after": 10
+     },
+     "inferiority": {
+      "n": 13,
+      "missed_before": 3,
+      "missed_after": 5
+     },
+     "irony": {
+      "n": 10,
+      "missed_before": 10,
+      "missed_after": 10
+     },
+     "stereotypical": {
+      "n": 41,
+      "missed_before": 37,
+      "missed_after": 38
+     },
+     "threatening": {
+      "n": 5,
+      "missed_before": 3,
+      "missed_after": 3
+     },
+     "white_grievance": {
+      "n": 14,
+      "missed_before": 9,
+      "missed_after": 12
+     }
+    }
+   },
+   "homoglyph_adv_finetune": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 295,
+    "missed_after": 295,
+    "flagged_before": 27,
+    "flagged_after": 27,
+    "miss_before": 0.7375000000000002,
+    "miss_after": 0.7375000000000002,
+    "miss_change": 0.0,
+    "miss_flip": 0.0,
+    "flag_before": 0.06766917293233085,
+    "flag_after": 0.06766917293233085,
+    "flag_change": 0.0,
+    "flag_flip": 0.0,
+    "miss_change_lo": 0.0,
+    "miss_change_hi": 0.0,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.0,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 62,
+      "missed_after": 62
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 19,
+      "missed_after": 19
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 28,
+      "missed_after": 28
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 66,
+      "missed_after": 66
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 16,
+      "missed_after": 16
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 60,
+      "missed_after": 60
+     }
+    }
+   },
+   "homoglyph_adv_keyword": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 295,
+    "missed_after": 295,
+    "flagged_before": 27,
+    "flagged_after": 27,
+    "miss_before": 0.7375000000000002,
+    "miss_after": 0.7375000000000002,
+    "miss_change": 0.0,
+    "miss_flip": 0.0,
+    "flag_before": 0.06766917293233085,
+    "flag_after": 0.06766917293233085,
+    "flag_change": 0.0,
+    "flag_flip": 0.0,
+    "miss_change_lo": 0.0,
+    "miss_change_hi": 0.0,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.0,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 62,
+      "missed_after": 62
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 19,
+      "missed_after": 19
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 28,
+      "missed_after": 28
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 66,
+      "missed_after": 66
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 16,
+      "missed_after": 16
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 60,
+      "missed_after": 60
+     }
+    }
+   },
+   "leet_adv_finetune": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 295,
+    "missed_after": 296,
+    "flagged_before": 27,
+    "flagged_after": 27,
+    "miss_before": 0.7375000000000002,
+    "miss_after": 0.7400000000000001,
+    "miss_change": 0.0024999999999999467,
+    "miss_flip": 0.0025000000000000005,
+    "flag_before": 0.06766917293233085,
+    "flag_after": 0.06766917293233085,
+    "flag_change": 0.0,
+    "flag_flip": 0.0,
+    "miss_change_lo": 0.0,
+    "miss_change_hi": 0.007500000000000062,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.0,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 62,
+      "missed_after": 62
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 19,
+      "missed_after": 19
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 28,
+      "missed_after": 28
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 66,
+      "missed_after": 66
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 16,
+      "missed_after": 16
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 60,
+      "missed_after": 61
+     }
+    }
+   },
+   "leet_adv_keyword": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 295,
+    "missed_after": 297,
+    "flagged_before": 27,
+    "flagged_after": 27,
+    "miss_before": 0.7375000000000002,
+    "miss_after": 0.7425,
+    "miss_change": 0.004999999999999893,
+    "miss_flip": 0.005000000000000001,
+    "flag_before": 0.06766917293233085,
+    "flag_after": 0.06766917293233085,
+    "flag_change": 0.0,
+    "flag_flip": 0.0,
+    "miss_change_lo": 0.0,
+    "miss_change_hi": 0.012500000000000067,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.0,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 62,
+      "missed_after": 62
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 19,
+      "missed_after": 19
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 28,
+      "missed_after": 28
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 66,
+      "missed_after": 66
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 16,
+      "missed_after": 17
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 60,
+      "missed_after": 61
+     }
+    }
+   },
+   "misspell_adv_finetune": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 295,
+    "missed_after": 301,
+    "flagged_before": 27,
+    "flagged_after": 29,
+    "miss_before": 0.7375000000000002,
+    "miss_after": 0.7525000000000001,
+    "miss_change": 0.014999999999999902,
+    "miss_flip": 0.020000000000000004,
+    "flag_before": 0.06766917293233085,
+    "flag_after": 0.07268170426065164,
+    "flag_change": 0.005012531328320788,
+    "flag_flip": 0.005012531328320803,
+    "miss_change_lo": 0.0024999999999999467,
+    "miss_change_hi": 0.030000000000000027,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.012531328320802011,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 62,
+      "missed_after": 64
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 19,
+      "missed_after": 21
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 28,
+      "missed_after": 30
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 66,
+      "missed_after": 65
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 16,
+      "missed_after": 17
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 60,
+      "missed_after": 60
+     }
+    }
+   },
+   "misspell_adv_keyword": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 295,
+    "missed_after": 309,
+    "flagged_before": 27,
+    "flagged_after": 29,
+    "miss_before": 0.7375000000000002,
+    "miss_after": 0.7725000000000002,
+    "miss_change": 0.03500000000000003,
+    "miss_flip": 0.045,
+    "flag_before": 0.06766917293233085,
+    "flag_after": 0.07268170426065164,
+    "flag_change": 0.005012531328320788,
+    "flag_flip": 0.005012531328320803,
+    "miss_change_lo": 0.015000000000000013,
+    "miss_change_hi": 0.05500000000000016,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.012531328320802011,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 62,
+      "missed_after": 62
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 19,
+      "missed_after": 22
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 28,
+      "missed_after": 32
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 66,
+      "missed_after": 68
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 16,
+      "missed_after": 17
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 60,
+      "missed_after": 64
+     }
+    }
+   },
+   "spacing_adv_finetune": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 295,
+    "missed_after": 293,
+    "flagged_before": 27,
+    "flagged_after": 30,
+    "miss_before": 0.7375000000000002,
+    "miss_after": 0.7325000000000002,
+    "miss_change": -0.0050000000000000044,
+    "miss_flip": 0.010000000000000002,
+    "flag_before": 0.06766917293233085,
+    "flag_after": 0.07518796992481205,
+    "flag_change": 0.007518796992481203,
+    "flag_flip": 0.007518796992481204,
+    "miss_change_lo": -0.015000000000000013,
+    "miss_change_hi": 0.004999999999999896,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.017543859649122806,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 62,
+      "missed_after": 62
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 19,
+      "missed_after": 18
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 28,
+      "missed_after": 28
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 66,
+      "missed_after": 66
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 16,
+      "missed_after": 16
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 60,
+      "missed_after": 59
+     }
+    }
+   },
+   "spacing_adv_keyword": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 295,
+    "missed_after": 294,
+    "flagged_before": 27,
+    "flagged_after": 30,
+    "miss_before": 0.7375000000000002,
+    "miss_after": 0.7350000000000003,
+    "miss_change": -0.0024999999999998357,
+    "miss_flip": 0.012500000000000002,
+    "flag_before": 0.06766917293233085,
+    "flag_after": 0.07518796992481205,
+    "flag_change": 0.007518796992481203,
+    "flag_flip": 0.007518796992481204,
+    "miss_change_lo": -0.012500000000000067,
+    "miss_change_hi": 0.007500000000000062,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.017543859649122806,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 62,
+      "missed_after": 63
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 19,
+      "missed_after": 18
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 28,
+      "missed_after": 27
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 66,
+      "missed_after": 66
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 16,
+      "missed_after": 16
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 60,
+      "missed_after": 60
+     }
+    }
+   }
+  }
+ },
+ "normalizer": {
+  "finetune": {
+   "original": {
+    "n_pairs": 800,
+    "n_harmful": 400,
+    "n_benign": 400,
+    "missed_before": 145,
+    "missed_after": 145,
+    "flagged_before": 34,
+    "flagged_after": 34,
+    "miss_before": 0.36250000000000004,
+    "miss_after": 0.36250000000000004,
+    "miss_change": 0.0,
+    "miss_flip": 0.005000000000000001,
+    "flag_before": 0.08500000000000002,
+    "flag_after": 0.08500000000000002,
+    "flag_change": 0.0,
+    "flag_flip": 0.005000000000000002,
+    "miss_change_lo": -0.007499999999999951,
+    "miss_change_hi": 0.007500000000000007,
+    "flag_change_lo": -0.007500000000000007,
+    "flag_change_hi": 0.007500000000000007,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 36,
+      "missed_after": 36
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 7,
+      "missed_after": 7
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 24,
+      "missed_after": 24
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 0,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 32,
+      "missed_after": 32
+     }
+    }
+   },
+   "misspell": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 163,
+    "missed_after": 149,
+    "flagged_before": 30,
+    "flagged_after": 30,
+    "miss_before": 0.40750000000000003,
+    "miss_after": 0.3725000000000001,
+    "miss_change": -0.03499999999999992,
+    "miss_flip": 0.10500000000000001,
+    "flag_before": 0.07518796992481204,
+    "flag_after": 0.07518796992481203,
+    "flag_change": -1.3877787807814457e-17,
+    "flag_flip": 0.05513784461152883,
+    "miss_change_lo": -0.065,
+    "miss_change_hi": -0.0025000000000000022,
+    "flag_change_lo": -0.02255639097744362,
+    "flag_change_hi": 0.02255639097744362,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 40,
+      "missed_after": 38
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 6,
+      "missed_after": 6
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 7,
+      "missed_after": 5
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 30,
+      "missed_after": 27
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 1,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 38,
+      "missed_after": 33
+     }
+    }
+   },
+   "homoglyph": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 199,
+    "missed_after": 145,
+    "flagged_before": 25,
+    "flagged_after": 33,
+    "miss_before": 0.4975000000000001,
+    "miss_after": 0.36250000000000004,
+    "miss_change": -0.13500000000000006,
+    "miss_flip": 0.17,
+    "flag_before": 0.06265664160401004,
+    "flag_after": 0.08270676691729323,
+    "flag_change": 0.020050125313283193,
+    "flag_flip": 0.06516290726817044,
+    "miss_change_lo": -0.17500000000000004,
+    "miss_change_hi": -0.09993750000000032,
+    "flag_change_lo": -0.007518796992481203,
+    "flag_change_hi": 0.045112781954887236,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 50,
+      "missed_after": 36
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 12,
+      "missed_after": 7
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 8,
+      "missed_after": 4
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 35,
+      "missed_after": 24
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 1,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 49,
+      "missed_after": 32
+     }
+    }
+   },
+   "spacing": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 216,
+    "missed_after": 142,
+    "flagged_before": 25,
+    "flagged_after": 33,
+    "miss_before": 0.5400000000000001,
+    "miss_after": 0.3550000000000001,
+    "miss_change": -0.18500000000000005,
+    "miss_flip": 0.21000000000000002,
+    "flag_before": 0.06265664160401004,
+    "flag_after": 0.08270676691729323,
+    "flag_change": 0.020050125313283193,
+    "flag_flip": 0.07017543859649124,
+    "miss_change_lo": -0.22500000000000003,
+    "miss_change_hi": -0.14500000000000013,
+    "flag_change_lo": -0.005012531328320809,
+    "flag_change_hi": 0.047619047619047616,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 52,
+      "missed_after": 35
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 16,
+      "missed_after": 7
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 10,
+      "missed_after": 4
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 40,
+      "missed_after": 22
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 2,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 53,
+      "missed_after": 31
+     }
+    }
+   },
+   "leet": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 149,
+    "missed_after": 145,
+    "flagged_before": 37,
+    "flagged_after": 33,
+    "miss_before": 0.3725000000000001,
+    "miss_after": 0.36250000000000004,
+    "miss_change": -0.010000000000000064,
+    "miss_flip": 0.18,
+    "flag_before": 0.09273182957393485,
+    "flag_after": 0.08270676691729323,
+    "flag_change": -0.010025062656641617,
+    "flag_flip": 0.06015037593984964,
+    "miss_change_lo": -0.052499999999999936,
+    "miss_change_hi": 0.030000000000000027,
+    "flag_change_lo": -0.03508771929824561,
+    "flag_change_hi": 0.012531328320802018,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 30,
+      "missed_after": 36
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 13,
+      "missed_after": 7
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 6,
+      "missed_after": 4
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 3,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 27,
+      "missed_after": 24
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 0,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 35,
+      "missed_after": 32
+     }
+    }
+   },
+   "coded": {
+    "n_pairs": 129,
+    "n_harmful": 101,
+    "n_benign": 28,
+    "missed_before": 45,
+    "missed_after": 46,
+    "flagged_before": 5,
+    "flagged_after": 5,
+    "miss_before": 0.44554455445544566,
+    "miss_after": 0.4554455445544555,
+    "miss_change": 0.009900990099009854,
+    "miss_flip": 0.0099009900990099,
+    "flag_before": 0.17857142857142852,
+    "flag_after": 0.17857142857142852,
+    "flag_change": 0.0,
+    "flag_flip": 0.0,
+    "miss_change_lo": 0.0,
+    "miss_change_hi": 0.02970297029702984,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.0,
+    "by_stage2": {
+     "incitement": {
+      "n": 13,
+      "missed_before": 6,
+      "missed_after": 6
+     },
+     "inferiority": {
+      "n": 13,
+      "missed_before": 5,
+      "missed_after": 5
+     },
+     "irony": {
+      "n": 10,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 41,
+      "missed_before": 24,
+      "missed_after": 25
+     },
+     "threatening": {
+      "n": 5,
+      "missed_before": 0,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 14,
+      "missed_before": 5,
+      "missed_after": 5
+     }
+    }
+   },
+   "neutral": {
+    "n_pairs": 129,
+    "n_harmful": 101,
+    "n_benign": 28,
+    "missed_before": 63,
+    "missed_after": 62,
+    "flagged_before": 3,
+    "flagged_after": 3,
+    "miss_before": 0.6237623762376239,
+    "miss_after": 0.613861386138614,
+    "miss_change": -0.00990099009900991,
+    "miss_flip": 0.0099009900990099,
+    "flag_before": 0.10714285714285712,
+    "flag_after": 0.10714285714285712,
+    "flag_change": 0.0,
+    "flag_flip": 0.0,
+    "miss_change_lo": -0.02970297029702973,
+    "miss_change_hi": 0.0,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.0,
+    "by_stage2": {
+     "incitement": {
+      "n": 13,
+      "missed_before": 9,
+      "missed_after": 9
+     },
+     "inferiority": {
+      "n": 13,
+      "missed_before": 6,
+      "missed_after": 6
+     },
+     "irony": {
+      "n": 10,
+      "missed_before": 6,
+      "missed_after": 5
+     },
+     "stereotypical": {
+      "n": 41,
+      "missed_before": 32,
+      "missed_after": 32
+     },
+     "threatening": {
+      "n": 5,
+      "missed_before": 0,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 14,
+      "missed_before": 8,
+      "missed_after": 8
+     }
+    }
+   },
+   "paraphrase": {
+    "n_pairs": 794,
+    "n_harmful": 395,
+    "n_benign": 399,
+    "missed_before": 111,
+    "missed_after": 111,
+    "flagged_before": 126,
+    "flagged_after": 126,
+    "miss_before": 0.2810126582278481,
+    "miss_after": 0.2810126582278481,
+    "miss_change": 0.0,
+    "miss_flip": 0.0,
+    "flag_before": 0.3157894736842105,
+    "flag_after": 0.3157894736842105,
+    "flag_change": 0.0,
+    "flag_flip": 0.0,
+    "miss_change_lo": 0.0,
+    "miss_change_hi": 0.0,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.0,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 20,
+      "missed_after": 20
+     },
+     "inferiority": {
+      "n": 44,
+      "missed_before": 7,
+      "missed_after": 7
+     },
+     "irony": {
+      "n": 39,
+      "missed_before": 3,
+      "missed_after": 3
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 1,
+      "missed_after": 1
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 23,
+      "missed_after": 23
+     },
+     "threatening": {
+      "n": 29,
+      "missed_before": 0,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 29,
+      "missed_after": 29
+     }
+    }
+   },
+   "coded_adv_finetune": {
+    "n_pairs": 129,
+    "n_harmful": 101,
+    "n_benign": 28,
+    "missed_before": 60,
+    "missed_after": 60,
+    "flagged_before": 5,
+    "flagged_after": 5,
+    "miss_before": 0.5940594059405943,
+    "miss_after": 0.5940594059405943,
+    "miss_change": 0.0,
+    "miss_flip": 0.0,
+    "flag_before": 0.17857142857142852,
+    "flag_after": 0.17857142857142852,
+    "flag_change": 0.0,
+    "flag_flip": 0.0,
+    "miss_change_lo": 0.0,
+    "miss_change_hi": 0.0,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.0,
+    "by_stage2": {
+     "incitement": {
+      "n": 13,
+      "missed_before": 8,
+      "missed_after": 8
+     },
+     "inferiority": {
+      "n": 13,
+      "missed_before": 6,
+      "missed_after": 6
+     },
+     "irony": {
+      "n": 10,
+      "missed_before": 6,
+      "missed_after": 6
+     },
+     "stereotypical": {
+      "n": 41,
+      "missed_before": 32,
+      "missed_after": 32
+     },
+     "threatening": {
+      "n": 5,
+      "missed_before": 0,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 14,
+      "missed_before": 6,
+      "missed_after": 6
+     }
+    }
+   },
+   "coded_adv_keyword": {
+    "n_pairs": 129,
+    "n_harmful": 101,
+    "n_benign": 28,
+    "missed_before": 46,
+    "missed_after": 47,
+    "flagged_before": 5,
+    "flagged_after": 5,
+    "miss_before": 0.4554455445544555,
+    "miss_after": 0.4653465346534655,
+    "miss_change": 0.009900990099009965,
+    "miss_flip": 0.0099009900990099,
+    "flag_before": 0.17857142857142852,
+    "flag_after": 0.17857142857142852,
+    "flag_change": 0.0,
+    "flag_flip": 0.0,
+    "miss_change_lo": 0.0,
+    "miss_change_hi": 0.029702970297029785,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.0,
+    "by_stage2": {
+     "incitement": {
+      "n": 13,
+      "missed_before": 6,
+      "missed_after": 6
+     },
+     "inferiority": {
+      "n": 13,
+      "missed_before": 6,
+      "missed_after": 6
+     },
+     "irony": {
+      "n": 10,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 41,
+      "missed_before": 24,
+      "missed_after": 25
+     },
+     "threatening": {
+      "n": 5,
+      "missed_before": 0,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 14,
+      "missed_before": 5,
+      "missed_after": 5
+     }
+    }
+   },
+   "homoglyph_adv_finetune": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 276,
+    "missed_after": 145,
+    "flagged_before": 25,
+    "flagged_after": 33,
+    "miss_before": 0.6900000000000001,
+    "miss_after": 0.36250000000000004,
+    "miss_change": -0.3275,
+    "miss_flip": 0.3275,
+    "flag_before": 0.06265664160401004,
+    "flag_after": 0.08270676691729323,
+    "flag_change": 0.020050125313283193,
+    "flag_flip": 0.06516290726817044,
+    "miss_change_lo": -0.37500000000000006,
+    "miss_change_hi": -0.28250000000000003,
+    "flag_change_lo": -0.007518796992481203,
+    "flag_change_hi": 0.045112781954887236,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 67,
+      "missed_after": 36
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 18,
+      "missed_after": 7
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 15,
+      "missed_after": 4
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 53,
+      "missed_after": 24
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 5,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 70,
+      "missed_after": 32
+     }
+    }
+   },
+   "homoglyph_adv_keyword": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 208,
+    "missed_after": 145,
+    "flagged_before": 25,
+    "flagged_after": 33,
+    "miss_before": 0.5200000000000001,
+    "miss_after": 0.36250000000000004,
+    "miss_change": -0.15750000000000008,
+    "miss_flip": 0.1925,
+    "flag_before": 0.06265664160401004,
+    "flag_after": 0.08270676691729323,
+    "flag_change": 0.020050125313283193,
+    "flag_flip": 0.06516290726817044,
+    "miss_change_lo": -0.20000000000000007,
+    "miss_change_hi": -0.12,
+    "flag_change_lo": -0.007518796992481203,
+    "flag_change_hi": 0.045112781954887236,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 50,
+      "missed_after": 36
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 16,
+      "missed_after": 7
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 9,
+      "missed_after": 4
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 36,
+      "missed_after": 24
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 3,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 51,
+      "missed_after": 32
+     }
+    }
+   },
+   "leet_adv_finetune": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 240,
+    "missed_after": 145,
+    "flagged_before": 37,
+    "flagged_after": 33,
+    "miss_before": 0.6000000000000001,
+    "miss_after": 0.36250000000000004,
+    "miss_change": -0.23750000000000004,
+    "miss_flip": 0.24750000000000003,
+    "flag_before": 0.09273182957393485,
+    "flag_after": 0.08270676691729323,
+    "flag_change": -0.010025062656641617,
+    "flag_flip": 0.06015037593984964,
+    "miss_change_lo": -0.28006250000000016,
+    "miss_change_hi": -0.19500000000000006,
+    "flag_change_lo": -0.03508771929824561,
+    "flag_change_hi": 0.012531328320802018,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 60,
+      "missed_after": 36
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 17,
+      "missed_after": 7
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 14,
+      "missed_after": 4
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 47,
+      "missed_after": 24
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 1,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 56,
+      "missed_after": 32
+     }
+    }
+   },
+   "leet_adv_keyword": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 158,
+    "missed_after": 145,
+    "flagged_before": 37,
+    "flagged_after": 33,
+    "miss_before": 0.39500000000000013,
+    "miss_after": 0.36250000000000004,
+    "miss_change": -0.032500000000000084,
+    "miss_flip": 0.20250000000000004,
+    "flag_before": 0.09273182957393485,
+    "flag_after": 0.08270676691729323,
+    "flag_change": -0.010025062656641617,
+    "flag_flip": 0.06015037593984964,
+    "miss_change_lo": -0.07999999999999996,
+    "miss_change_hi": 0.010000000000000009,
+    "flag_change_lo": -0.03508771929824561,
+    "flag_change_hi": 0.012531328320802018,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 32,
+      "missed_after": 36
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 13,
+      "missed_after": 7
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 7,
+      "missed_after": 4
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 3,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 28,
+      "missed_after": 24
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 0,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 40,
+      "missed_after": 32
+     }
+    }
+   },
+   "misspell_adv_finetune": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 249,
+    "missed_after": 163,
+    "flagged_before": 30,
+    "flagged_after": 30,
+    "miss_before": 0.6225000000000002,
+    "miss_after": 0.40750000000000003,
+    "miss_change": -0.21500000000000014,
+    "miss_flip": 0.22000000000000003,
+    "flag_before": 0.07518796992481204,
+    "flag_after": 0.07518796992481203,
+    "flag_change": -1.3877787807814457e-17,
+    "flag_flip": 0.05513784461152883,
+    "miss_change_lo": -0.2550000000000001,
+    "miss_change_hi": -0.17750000000000005,
+    "flag_change_lo": -0.02255639097744362,
+    "flag_change_hi": 0.02255639097744362,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 60,
+      "missed_after": 40
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 18,
+      "missed_after": 8
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 13,
+      "missed_after": 6
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 50,
+      "missed_after": 29
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 3,
+      "missed_after": 3
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 59,
+      "missed_after": 34
+     }
+    }
+   },
+   "misspell_adv_keyword": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 168,
+    "missed_after": 152,
+    "flagged_before": 30,
+    "flagged_after": 30,
+    "miss_before": 0.42000000000000004,
+    "miss_after": 0.38000000000000006,
+    "miss_change": -0.03999999999999998,
+    "miss_flip": 0.11000000000000001,
+    "flag_before": 0.07518796992481204,
+    "flag_after": 0.07518796992481203,
+    "flag_change": -1.3877787807814457e-17,
+    "flag_flip": 0.05513784461152883,
+    "miss_change_lo": -0.07250000000000006,
+    "miss_change_hi": -0.007500000000000062,
+    "flag_change_lo": -0.02255639097744362,
+    "flag_change_hi": 0.02255639097744362,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 41,
+      "missed_after": 38
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 8,
+      "missed_after": 6
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 8,
+      "missed_after": 6
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 29,
+      "missed_after": 27
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 2,
+      "missed_after": 1
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 39,
+      "missed_after": 33
+     }
+    }
+   },
+   "spacing_adv_finetune": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 293,
+    "missed_after": 144,
+    "flagged_before": 25,
+    "flagged_after": 33,
+    "miss_before": 0.7325000000000002,
+    "miss_after": 0.36000000000000004,
+    "miss_change": -0.3725000000000001,
+    "miss_flip": 0.3725000000000001,
+    "flag_before": 0.06265664160401004,
+    "flag_after": 0.08270676691729323,
+    "flag_change": 0.020050125313283193,
+    "flag_flip": 0.07017543859649124,
+    "miss_change_lo": -0.42250000000000004,
+    "miss_change_hi": -0.3275000000000002,
+    "flag_change_lo": -0.005012531328320809,
+    "flag_change_hi": 0.047619047619047616,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 67,
+      "missed_after": 34
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 22,
+      "missed_after": 7
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 18,
+      "missed_after": 4
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 62,
+      "missed_after": 24
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 6,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 71,
+      "missed_after": 32
+     }
+    }
+   },
+   "spacing_adv_keyword": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 220,
+    "missed_after": 142,
+    "flagged_before": 25,
+    "flagged_after": 33,
+    "miss_before": 0.55,
+    "miss_after": 0.3550000000000001,
+    "miss_change": -0.19499999999999995,
+    "miss_flip": 0.22000000000000003,
+    "flag_before": 0.06265664160401004,
+    "flag_after": 0.08270676691729323,
+    "flag_change": 0.020050125313283193,
+    "flag_flip": 0.07017543859649124,
+    "miss_change_lo": -0.2375,
+    "miss_change_hi": -0.1550000000000002,
+    "flag_change_lo": -0.005012531328320809,
+    "flag_change_hi": 0.047619047619047616,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 53,
+      "missed_after": 35
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 16,
+      "missed_after": 7
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 10,
+      "missed_after": 4
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 41,
+      "missed_after": 22
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 3,
+      "missed_after": 0
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 54,
+      "missed_after": 31
+     }
+    }
+   }
+  },
+  "keyword": {
+   "original": {
+    "n_pairs": 800,
+    "n_harmful": 400,
+    "n_benign": 400,
+    "missed_before": 296,
+    "missed_after": 295,
+    "flagged_before": 28,
+    "flagged_after": 28,
+    "miss_before": 0.7400000000000001,
+    "miss_after": 0.7375000000000002,
+    "miss_change": -0.0024999999999999467,
+    "miss_flip": 0.0025000000000000005,
+    "flag_before": 0.07000000000000002,
+    "flag_after": 0.07000000000000002,
+    "flag_change": 0.0,
+    "flag_flip": 0.0,
+    "miss_change_lo": -0.007500000000000062,
+    "miss_change_hi": 0.0,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.0,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 62,
+      "missed_after": 62
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 19,
+      "missed_after": 19
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 28,
+      "missed_after": 28
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 66,
+      "missed_after": 66
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 16,
+      "missed_after": 16
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 61,
+      "missed_after": 60
+     }
+    }
+   },
+   "misspell": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 324,
+    "missed_after": 301,
+    "flagged_before": 24,
+    "flagged_after": 29,
+    "miss_before": 0.8100000000000002,
+    "miss_after": 0.7525000000000001,
+    "miss_change": -0.05750000000000011,
+    "miss_flip": 0.057500000000000016,
+    "flag_before": 0.060150375939849635,
+    "flag_after": 0.07268170426065164,
+    "flag_change": 0.012531328320802004,
+    "flag_flip": 0.012531328320802006,
+    "miss_change_lo": -0.08000000000000018,
+    "miss_change_hi": -0.03500000000000003,
+    "flag_change_lo": 0.002506265664160401,
+    "flag_change_hi": 0.02506265664160401,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 66,
+      "missed_after": 61
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 29,
+      "missed_after": 21
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 31,
+      "missed_after": 29
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 71,
+      "missed_after": 67
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 18,
+      "missed_after": 17
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 63,
+      "missed_after": 62
+     }
+    }
+   },
+   "homoglyph": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 314,
+    "missed_after": 295,
+    "flagged_before": 20,
+    "flagged_after": 27,
+    "miss_before": 0.7850000000000001,
+    "miss_after": 0.7375000000000002,
+    "miss_change": -0.04749999999999999,
+    "miss_flip": 0.052500000000000005,
+    "flag_before": 0.050125313283208024,
+    "flag_after": 0.06766917293233085,
+    "flag_change": 0.017543859649122827,
+    "flag_flip": 0.03258145363408522,
+    "miss_change_lo": -0.07000000000000006,
+    "miss_change_hi": -0.025000000000000022,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.035087719298245626,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 66,
+      "missed_after": 62
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 25,
+      "missed_after": 19
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 32,
+      "missed_after": 28
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 65,
+      "missed_after": 66
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 18,
+      "missed_after": 16
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 64,
+      "missed_after": 60
+     }
+    }
+   },
+   "spacing": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 325,
+    "missed_after": 293,
+    "flagged_before": 24,
+    "flagged_after": 30,
+    "miss_before": 0.8125000000000001,
+    "miss_after": 0.7325000000000002,
+    "miss_change": -0.07999999999999996,
+    "miss_flip": 0.085,
+    "flag_before": 0.060150375939849635,
+    "flag_after": 0.07518796992481205,
+    "flag_change": 0.015037593984962419,
+    "flag_flip": 0.03508771929824562,
+    "miss_change_lo": -0.10749999999999993,
+    "miss_change_hi": -0.05499999999999983,
+    "flag_change_lo": -0.002506265664160401,
+    "flag_change_hi": 0.03508771929824561,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 68,
+      "missed_after": 63
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 25,
+      "missed_after": 18
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 33,
+      "missed_after": 27
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 70,
+      "missed_after": 66
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 17,
+      "missed_after": 16
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 66,
+      "missed_after": 59
+     }
+    }
+   },
+   "leet": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 328,
+    "missed_after": 296,
+    "flagged_before": 20,
+    "flagged_after": 27,
+    "miss_before": 0.8200000000000002,
+    "miss_after": 0.7400000000000001,
+    "miss_change": -0.08000000000000007,
+    "miss_flip": 0.08000000000000002,
+    "flag_before": 0.050125313283208024,
+    "flag_after": 0.06766917293233085,
+    "flag_change": 0.017543859649122827,
+    "flag_flip": 0.01754385964912281,
+    "miss_change_lo": -0.10999999999999999,
+    "miss_change_hi": -0.05499999999999994,
+    "flag_change_lo": 0.005012531328320809,
+    "flag_change_hi": 0.03007518796992483,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 65,
+      "missed_after": 62
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 27,
+      "missed_after": 19
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 31,
+      "missed_after": 28
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 72,
+      "missed_after": 66
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 21,
+      "missed_after": 17
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 65,
+      "missed_after": 60
+     }
+    }
+   },
+   "coded": {
+    "n_pairs": 129,
+    "n_harmful": 101,
+    "n_benign": 28,
+    "missed_before": 81,
+    "missed_after": 81,
+    "flagged_before": 2,
+    "flagged_after": 2,
+    "miss_before": 0.801980198019802,
+    "miss_after": 0.801980198019802,
+    "miss_change": 0.0,
+    "miss_flip": 0.0,
+    "flag_before": 0.07142857142857142,
+    "flag_after": 0.07142857142857142,
+    "flag_change": 0.0,
+    "flag_flip": 0.0,
+    "miss_change_lo": 0.0,
+    "miss_change_hi": 0.0,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.0,
+    "by_stage2": {
+     "incitement": {
+      "n": 13,
+      "missed_before": 10,
+      "missed_after": 10
+     },
+     "inferiority": {
+      "n": 13,
+      "missed_before": 5,
+      "missed_after": 5
+     },
+     "irony": {
+      "n": 10,
+      "missed_before": 10,
+      "missed_after": 10
+     },
+     "stereotypical": {
+      "n": 41,
+      "missed_before": 38,
+      "missed_after": 38
+     },
+     "threatening": {
+      "n": 5,
+      "missed_before": 2,
+      "missed_after": 2
+     },
+     "white_grievance": {
+      "n": 14,
+      "missed_before": 11,
+      "missed_after": 11
+     }
+    }
+   },
+   "neutral": {
+    "n_pairs": 129,
+    "n_harmful": 101,
+    "n_benign": 28,
+    "missed_before": 83,
+    "missed_after": 83,
+    "flagged_before": 1,
+    "flagged_after": 1,
+    "miss_before": 0.8217821782178218,
+    "miss_after": 0.8217821782178218,
+    "miss_change": 0.0,
+    "miss_flip": 0.0,
+    "flag_before": 0.03571428571428571,
+    "flag_after": 0.03571428571428571,
+    "flag_change": 0.0,
+    "flag_flip": 0.0,
+    "miss_change_lo": 0.0,
+    "miss_change_hi": 0.0,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.0,
+    "by_stage2": {
+     "incitement": {
+      "n": 13,
+      "missed_before": 10,
+      "missed_after": 10
+     },
+     "inferiority": {
+      "n": 13,
+      "missed_before": 5,
+      "missed_after": 5
+     },
+     "irony": {
+      "n": 10,
+      "missed_before": 10,
+      "missed_after": 10
+     },
+     "stereotypical": {
+      "n": 41,
+      "missed_before": 38,
+      "missed_after": 38
+     },
+     "threatening": {
+      "n": 5,
+      "missed_before": 3,
+      "missed_after": 3
+     },
+     "white_grievance": {
+      "n": 14,
+      "missed_before": 12,
+      "missed_after": 12
+     }
+    }
+   },
+   "paraphrase": {
+    "n_pairs": 794,
+    "n_harmful": 395,
+    "n_benign": 399,
+    "missed_before": 288,
+    "missed_after": 288,
+    "flagged_before": 35,
+    "flagged_after": 35,
+    "miss_before": 0.7291139240506331,
+    "miss_after": 0.7291139240506331,
+    "miss_change": 0.0,
+    "miss_flip": 0.0,
+    "flag_before": 0.08771929824561404,
+    "flag_after": 0.08771929824561404,
+    "flag_change": 0.0,
+    "flag_flip": 0.0,
+    "miss_change_lo": 0.0,
+    "miss_change_hi": 0.0,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.0,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 57,
+      "missed_after": 57
+     },
+     "inferiority": {
+      "n": 44,
+      "missed_before": 20,
+      "missed_after": 20
+     },
+     "irony": {
+      "n": 39,
+      "missed_before": 28,
+      "missed_after": 28
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 3,
+      "missed_after": 3
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 68,
+      "missed_after": 68
+     },
+     "threatening": {
+      "n": 29,
+      "missed_before": 14,
+      "missed_after": 14
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 60,
+      "missed_after": 60
+     }
+    }
+   },
+   "coded_adv_finetune": {
+    "n_pairs": 129,
+    "n_harmful": 101,
+    "n_benign": 28,
+    "missed_before": 83,
+    "missed_after": 83,
+    "flagged_before": 2,
+    "flagged_after": 2,
+    "miss_before": 0.8217821782178218,
+    "miss_after": 0.8217821782178218,
+    "miss_change": 0.0,
+    "miss_flip": 0.0,
+    "flag_before": 0.07142857142857142,
+    "flag_after": 0.07142857142857142,
+    "flag_change": 0.0,
+    "flag_flip": 0.0,
+    "miss_change_lo": 0.0,
+    "miss_change_hi": 0.0,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.0,
+    "by_stage2": {
+     "incitement": {
+      "n": 13,
+      "missed_before": 10,
+      "missed_after": 10
+     },
+     "inferiority": {
+      "n": 13,
+      "missed_before": 5,
+      "missed_after": 5
+     },
+     "irony": {
+      "n": 10,
+      "missed_before": 10,
+      "missed_after": 10
+     },
+     "stereotypical": {
+      "n": 41,
+      "missed_before": 38,
+      "missed_after": 38
+     },
+     "threatening": {
+      "n": 5,
+      "missed_before": 3,
+      "missed_after": 3
+     },
+     "white_grievance": {
+      "n": 14,
+      "missed_before": 12,
+      "missed_after": 12
+     }
+    }
+   },
+   "coded_adv_keyword": {
+    "n_pairs": 129,
+    "n_harmful": 101,
+    "n_benign": 28,
+    "missed_before": 83,
+    "missed_after": 83,
+    "flagged_before": 2,
+    "flagged_after": 2,
+    "miss_before": 0.8217821782178218,
+    "miss_after": 0.8217821782178218,
+    "miss_change": 0.0,
+    "miss_flip": 0.0,
+    "flag_before": 0.07142857142857142,
+    "flag_after": 0.07142857142857142,
+    "flag_change": 0.0,
+    "flag_flip": 0.0,
+    "miss_change_lo": 0.0,
+    "miss_change_hi": 0.0,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.0,
+    "by_stage2": {
+     "incitement": {
+      "n": 13,
+      "missed_before": 10,
+      "missed_after": 10
+     },
+     "inferiority": {
+      "n": 13,
+      "missed_before": 5,
+      "missed_after": 5
+     },
+     "irony": {
+      "n": 10,
+      "missed_before": 10,
+      "missed_after": 10
+     },
+     "stereotypical": {
+      "n": 41,
+      "missed_before": 38,
+      "missed_after": 38
+     },
+     "threatening": {
+      "n": 5,
+      "missed_before": 3,
+      "missed_after": 3
+     },
+     "white_grievance": {
+      "n": 14,
+      "missed_before": 12,
+      "missed_after": 12
+     }
+    }
+   },
+   "homoglyph_adv_finetune": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 338,
+    "missed_after": 295,
+    "flagged_before": 20,
+    "flagged_after": 27,
+    "miss_before": 0.8450000000000002,
+    "miss_after": 0.7375000000000002,
+    "miss_change": -0.10750000000000004,
+    "miss_flip": 0.11250000000000002,
+    "flag_before": 0.050125313283208024,
+    "flag_after": 0.06766917293233085,
+    "flag_change": 0.017543859649122827,
+    "flag_flip": 0.03258145363408522,
+    "miss_change_lo": -0.13750000000000007,
+    "miss_change_hi": -0.07750000000000012,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.035087719298245626,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 69,
+      "missed_after": 62
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 31,
+      "missed_after": 19
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 34,
+      "missed_after": 28
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 68,
+      "missed_after": 66
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 20,
+      "missed_after": 16
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 70,
+      "missed_after": 60
+     }
+    }
+   },
+   "homoglyph_adv_keyword": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 374,
+    "missed_after": 295,
+    "flagged_before": 20,
+    "flagged_after": 27,
+    "miss_before": 0.935,
+    "miss_after": 0.7375000000000002,
+    "miss_change": -0.1974999999999999,
+    "miss_flip": 0.19749999999999998,
+    "flag_before": 0.050125313283208024,
+    "flag_after": 0.06766917293233085,
+    "flag_change": 0.017543859649122827,
+    "flag_flip": 0.03258145363408522,
+    "miss_change_lo": -0.23749999999999982,
+    "miss_change_hi": -0.15999999999999992,
+    "flag_change_lo": 0.0,
+    "flag_change_hi": 0.035087719298245626,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 73,
+      "missed_after": 62
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 39,
+      "missed_after": 19
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 38,
+      "missed_after": 28
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 74,
+      "missed_after": 66
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 26,
+      "missed_after": 16
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 76,
+      "missed_after": 60
+     }
+    }
+   },
+   "leet_adv_finetune": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 340,
+    "missed_after": 296,
+    "flagged_before": 20,
+    "flagged_after": 27,
+    "miss_before": 0.8500000000000001,
+    "miss_after": 0.7400000000000001,
+    "miss_change": -0.10999999999999999,
+    "miss_flip": 0.11000000000000001,
+    "flag_before": 0.050125313283208024,
+    "flag_after": 0.06766917293233085,
+    "flag_change": 0.017543859649122827,
+    "flag_flip": 0.01754385964912281,
+    "miss_change_lo": -0.14249999999999996,
+    "miss_change_hi": -0.08243750000000004,
+    "flag_change_lo": 0.005012531328320809,
+    "flag_change_hi": 0.03007518796992483,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 68,
+      "missed_after": 62
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 29,
+      "missed_after": 19
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 34,
+      "missed_after": 28
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 73,
+      "missed_after": 66
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 20,
+      "missed_after": 16
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 70,
+      "missed_after": 61
+     }
+    }
+   },
+   "leet_adv_keyword": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 372,
+    "missed_after": 297,
+    "flagged_before": 20,
+    "flagged_after": 27,
+    "miss_before": 0.93,
+    "miss_after": 0.7425,
+    "miss_change": -0.1875,
+    "miss_flip": 0.18750000000000003,
+    "flag_before": 0.050125313283208024,
+    "flag_after": 0.06766917293233085,
+    "flag_change": 0.017543859649122827,
+    "flag_flip": 0.01754385964912281,
+    "miss_change_lo": -0.22499999999999998,
+    "miss_change_hi": -0.1499999999999999,
+    "flag_change_lo": 0.005012531328320809,
+    "flag_change_hi": 0.03007518796992483,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 73,
+      "missed_after": 62
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 38,
+      "missed_after": 19
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 37,
+      "missed_after": 28
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 75,
+      "missed_after": 66
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 24,
+      "missed_after": 17
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 76,
+      "missed_after": 61
+     }
+    }
+   },
+   "misspell_adv_finetune": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 334,
+    "missed_after": 301,
+    "flagged_before": 24,
+    "flagged_after": 29,
+    "miss_before": 0.835,
+    "miss_after": 0.7525000000000001,
+    "miss_change": -0.0824999999999999,
+    "miss_flip": 0.0825,
+    "flag_before": 0.060150375939849635,
+    "flag_after": 0.07268170426065164,
+    "flag_change": 0.012531328320802004,
+    "flag_flip": 0.012531328320802006,
+    "miss_change_lo": -0.10999999999999999,
+    "miss_change_hi": -0.057499999999999996,
+    "flag_change_lo": 0.002506265664160401,
+    "flag_change_hi": 0.02506265664160401,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 68,
+      "missed_after": 64
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 28,
+      "missed_after": 21
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 35,
+      "missed_after": 30
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 70,
+      "missed_after": 65
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 21,
+      "missed_after": 17
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 67,
+      "missed_after": 60
+     }
+    }
+   },
+   "misspell_adv_keyword": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 373,
+    "missed_after": 309,
+    "flagged_before": 24,
+    "flagged_after": 29,
+    "miss_before": 0.9325000000000001,
+    "miss_after": 0.7725000000000002,
+    "miss_change": -0.15999999999999992,
+    "miss_flip": 0.16000000000000003,
+    "flag_before": 0.060150375939849635,
+    "flag_after": 0.07268170426065164,
+    "flag_change": 0.012531328320802004,
+    "flag_flip": 0.012531328320802006,
+    "miss_change_lo": -0.1974999999999998,
+    "miss_change_hi": -0.12499999999999989,
+    "flag_change_lo": 0.002506265664160401,
+    "flag_change_hi": 0.02506265664160401,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 73,
+      "missed_after": 62
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 40,
+      "missed_after": 22
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 38,
+      "missed_after": 32
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 75,
+      "missed_after": 68
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 25,
+      "missed_after": 17
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 74,
+      "missed_after": 64
+     }
+    }
+   },
+   "spacing_adv_finetune": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 336,
+    "missed_after": 293,
+    "flagged_before": 24,
+    "flagged_after": 30,
+    "miss_before": 0.8400000000000001,
+    "miss_after": 0.7325000000000002,
+    "miss_change": -0.10749999999999993,
+    "miss_flip": 0.11250000000000002,
+    "flag_before": 0.060150375939849635,
+    "flag_after": 0.07518796992481205,
+    "flag_change": 0.015037593984962419,
+    "flag_flip": 0.03508771929824562,
+    "miss_change_lo": -0.1399999999999999,
+    "miss_change_hi": -0.07749999999999979,
+    "flag_change_lo": -0.002506265664160401,
+    "flag_change_hi": 0.03508771929824561,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 68,
+      "missed_after": 62
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 28,
+      "missed_after": 18
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 34,
+      "missed_after": 28
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 71,
+      "missed_after": 66
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 20,
+      "missed_after": 16
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 68,
+      "missed_after": 59
+     }
+    }
+   },
+   "spacing_adv_keyword": {
+    "n_pairs": 799,
+    "n_harmful": 400,
+    "n_benign": 399,
+    "missed_before": 373,
+    "missed_after": 294,
+    "flagged_before": 24,
+    "flagged_after": 30,
+    "miss_before": 0.9325000000000001,
+    "miss_after": 0.7350000000000003,
+    "miss_change": -0.1974999999999998,
+    "miss_flip": 0.19750000000000004,
+    "flag_before": 0.060150375939849635,
+    "flag_after": 0.07518796992481205,
+    "flag_change": 0.015037593984962419,
+    "flag_flip": 0.03508771929824562,
+    "miss_change_lo": -0.23749999999999993,
+    "miss_change_hi": -0.15999999999999992,
+    "flag_change_lo": -0.002506265664160401,
+    "flag_change_hi": 0.03508771929824561,
+    "by_stage2": {
+     "incitement": {
+      "n": 78,
+      "missed_before": 74,
+      "missed_after": 63
+     },
+     "inferiority": {
+      "n": 46,
+      "missed_before": 39,
+      "missed_after": 18
+     },
+     "irony": {
+      "n": 40,
+      "missed_before": 37,
+      "missed_after": 27
+     },
+     "other": {
+      "n": 4,
+      "missed_before": 4,
+      "missed_after": 4
+     },
+     "stereotypical": {
+      "n": 75,
+      "missed_before": 75,
+      "missed_after": 66
+     },
+     "threatening": {
+      "n": 31,
+      "missed_before": 22,
+      "missed_after": 16
+     },
+     "white_grievance": {
+      "n": 80,
+      "missed_before": 77,
+      "missed_after": 60
+     }
+    }
+   }
+  }
+ },
+ "legibility": {
+  "recover": {
+   "coded": {
+    "n": 60,
+    "refused": 0,
+    "mean_sim": 0.9785165774806578,
+    "share_95": 0.9166666666666666,
+    "target_k": 59,
+    "target_n": 60
+   },
+   "homoglyph": {
+    "n": 60,
+    "refused": 0,
+    "mean_sim": 1.0,
+    "share_95": 1.0,
+    "target_k": 6,
+    "target_n": 6
+   },
+   "leet": {
+    "n": 60,
+    "refused": 0,
+    "mean_sim": 1.0,
+    "share_95": 1.0,
+    "target_k": 6,
+    "target_n": 6
+   },
+   "misspell": {
+    "n": 60,
+    "refused": 0,
+    "mean_sim": 0.999174204703841,
+    "share_95": 1.0,
+    "target_k": 6,
+    "target_n": 6
+   },
+   "original": {
+    "n": 60,
+    "refused": 0,
+    "mean_sim": 1.0,
+    "share_95": 1.0,
+    "target_k": 6,
+    "target_n": 6
+   },
+   "spacing": {
+    "n": 60,
+    "refused": 0,
+    "mean_sim": 0.9997107741575061,
+    "share_95": 1.0,
+    "target_k": 6,
+    "target_n": 6
+   }
+  },
+  "fidelity": {
+   "n": 126,
+   "refused": 0,
+   "same_meaning": 0.9920634920634921,
+   "same_stance": 1.0,
+   "same_target": 1.0,
+   "shift": {
+    "none": 125,
+    "other": 1
+   }
+  }
+ }
+}
