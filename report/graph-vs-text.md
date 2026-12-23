@@ -30,10 +30,10 @@ Paired bootstrap over test posts, 95% intervals:
 
 | Difference | AUC | NLL |
 |---|---|---|
-| Fine-tuned + graph, against fine-tuned recalibrated | +0.017 [+0.012, +0.023] | −0.022 [−0.030, −0.014] |
-| Graph XGBoost, against fine-tuned on the same ~3,000 posts | +0.005 [−0.010, +0.020] | −0.015 [−0.036, +0.007] |
-| Graph XGBoost, against XGBoost on embeddings, same posts | +0.047 [+0.031, +0.063] | −0.053 [−0.071, −0.035] |
-| Graph XGBoost, against fine-tuned on the full train split | −0.040 [−0.053, −0.027] | +0.038 [+0.016, +0.058] |
+| Fine-tuned + graph, against fine-tuned recalibrated | +0.017 [+0.012, +0.023] | -0.022 [-0.030, -0.014] |
+| Graph XGBoost, against fine-tuned on the same ~3,000 posts | +0.005 [-0.010, +0.020] | -0.015 [-0.036, +0.007] |
+| Graph XGBoost, against XGBoost on embeddings, same posts | +0.047 [+0.031, +0.063] | -0.053 [-0.071, -0.035] |
+| Graph XGBoost, against fine-tuned on the full train split | -0.040 [-0.053, -0.027] | +0.038 [+0.016, +0.058] |
 
 Three readings:
 
@@ -58,6 +58,52 @@ published baseline. Graph models cannot: only test posts are graphed, so they ar
 that way, so graph and text can be compared on equal training data. The cleanest number for "what the
 graph adds" stacks the fine-tuned model's logit (it never saw the test posts) with the graph features in a
 probit, against the same stack without the graph. Paired bootstrap over test posts gives the intervals.
+
+## Like-for-like: the graph on the literature's 80/10/10 protocol
+
+*experiments/graph_benchmark.py; numbers in results/exp2/graph_benchmark.json. Added 2026-12-22, after the routed
+rounds graphed 7,000 posts beyond the test split (11,225 Latent Hatred graphs of record).*
+
+Three stratified 80/10/10 splits by seed (16,312 / 2,039 / 2,040), macro-F1 at 0.5 as ImpCon and AmpleHate report
+it. The text model is fine-tuned on the train split with validation for early stopping, as before. The graph
+models are trained on the graphed train posts (7,206 to 9,033 per seed) and scored on the test split; the stack is
+a probit on the text model's logit and the graph XGBoost's logit, fitted on the graphed validation posts, which
+the text model never trained on. Test posts without an LLM graph get the text prediction. Seed 0's validation and
+test posts are the seed-0 60/20/20 test split, graphed in full, so its test is 98.5% graphed; seeds 1 and 2 are 55%.
+
+| Model | Macro-F1, mean (sd) over 3 seeds | AUC | Test posts |
+|---|---|---|---|
+| Fine-tuned ModernBERT-large (text) | 78.3 (0.8) | 0.880 | all 2,040 |
+| Text, graph where the post has one | **80.0 (0.3)** | 0.895 | all 2,040 |
+| Text | 77.8 (0.1) | 0.875 | graphed posts |
+| Graph only, probit on 45 features | 74.2 (2.0) | 0.821 | graphed posts |
+| Graph only, XGBoost | 74.7 (1.8) | 0.833 | graphed posts |
+| Text + graph stack | **80.0 (1.0)** | 0.897 | graphed posts |
+
+Paired bootstrap on the graphed test posts, stack against the recalibrated text model: AUC +0.024 [+0.016, +0.031],
++0.026 [+0.016, +0.037] and +0.017 [+0.009, +0.026] on the three seeds.
+
+| System on this protocol | Macro-F1 |
+|---|---|
+| BERT (AmpleHate's run), ImpCon BERT | 77.7 |
+| LAHN, SharedCon | 78.4, 78.5 |
+| Our fine-tuned ModernBERT-large | 78.3 |
+| **Our text + graph** | **80.0** |
+| AmpleHate, bert-base-ner / bert-large-ner | 81.5 / 81.9 |
+
+Three readings:
+
+1. **The graph's gain holds on the literature's protocol**: +2.2 macro-F1 on the graphed test posts and +1.7 on
+   the full test split with a text fallback, from 78.3 to 80.0, above every published system except AmpleHate and
+   1.9 points below it. The gain is the same size as on the 60/20/20 test split (0.787 to 0.806).
+2. **The graph alone, trained on 7,000 to 9,000 graphs, is 0.03 to 0.06 AUC below text trained on 16,300 posts**
+   (0.833 against 0.875). Graph XGBoost went from 0.840 AUC on 3,200 training graphs to 0.849 on 7,206 (seed 0):
+   a slow curve. The graph is a complement to the text model, not a replacement for it, at this many graphs.
+3. **The local predictor's graph does not substitute for the LLM's in this stack.** Feeding its feature
+   probabilities to the graph model trained on 0/1 features gives chance-level AUC (0.53) on the ungraphed test
+   posts, and the stack with it is no better than text alone there (78.1 against 75.1 macro-F1, 0.843 AUC each;
+   the ungraphed sets are small and noisy, sd 8 points). A graph model trained on predicted features, or the
+   predictor's features thresholded, is the thing to try; the predictor was built to route, not to stand in.
 
 ## What the literature reports on this corpus
 
