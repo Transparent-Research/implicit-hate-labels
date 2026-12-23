@@ -50,3 +50,11 @@ the same items (original and variant), weights from a dqp draw, strata for the b
 and flag rates before and after with the paired change and interval. Once the red-team report has fixed its
 shape, it belongs in data-quality-pipeline as `dqp pair` beside `draw` and `calibrate`, with the design doc
 gaining a robustness stage. The perturbers, the lexicon and the scoring stay in the producer repos.
+
+## Predicted graph in place of the LLM's, redone (2026-12-23)
+
+report/graph-vs-text.md withdrew its predicted-graph reading: the benchmark fed the predictor's confidences as
+feature values. With every Latent Hatred post graphed there are no ungraphed test posts left, so the test is now
+counterfactual: on each seed's graphed test split, swap the LLM graph for the predictor's (from a model whose
+training excluded those posts, e.g. the refit holdout) and score graph-only and the stack both ways. That is the
+question the routed loop rests on: how much of the graph's gain survives without the LLM.

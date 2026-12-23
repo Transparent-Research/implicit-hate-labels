@@ -60,7 +60,7 @@ def main():
             aud = f"{j['predicted_wrong']:.2f} / {j['actual_wrong']:.2f}"
         tok = graph_local.usage(ROOT / "data" / ("exp2" if r.get("source") == "lh" else "mhs") / r["campaign"]).get("output_tokens_per_post") if r.get("campaign") else None
         hw = r.get("holdout_wrong_of_45")
-        lines.append(f"| {r['stage']} | {r['round']} | {r.get('pool', ''):,} | {r.get('allocation', '')} | {r.get('drawn', '')} | {r.get('graphed', '')} | "
+        lines.append(f"| {r['stage']} | {r['round']} | {format(r['pool'], ',') if r.get('pool') is not None else ''} | {r.get('allocation', '')} | {r.get('drawn', '')} | {r.get('graphed', '')} | "
                      f"{'' if tok is None else f'{tok:.0f}'} | {aud} | {'' if hw is None else f'{hw:.2f}'} | {r.get('minutes_total', '')} | {r['state']} |")
     lines += ["", "What each round leaves behind, for dqp: `<round>_population.jsonl` (every candidate with its stratum, raw and audit-corrected "
               "predicted cost), `<round>_draw.json` (dqp-draw/1: the sample with inclusion probabilities), `<round>_predictions.parquet` (the predictions "

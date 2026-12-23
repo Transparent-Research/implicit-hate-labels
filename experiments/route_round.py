@@ -82,9 +82,13 @@ def main():
     if P.empty:
         print(f"population empty: every scored {args.source} post is graphed")
         raise SystemExit(EMPTY)
-    if args.n == "all":
-        args.n = ",".join(f"q{i}={len(P)}" for i in range(1, 6))
     q = strata(P)
+    present = [s for s in q.cat.categories if (q == s).any()]
+    if args.n == "all":
+        args.n = ",".join(f"{s}={len(P)}" for s in present)
+    elif len(present) == 1:   # a pool too small or tied for quintiles is one stratum: ask it for the whole round
+        total = sum(int(kv.split("=")[1]) for kv in args.n.split(","))
+        args.n = f"{present[0]}={min(total, len(P))}"
     # the audits' correction of the predictor's level (audit_calibration.py), for pricing; the draw uses the raw ranking
     cal_path = ROOT / "results" / "exp2" / "audit_calibration.json"
     cal = json.loads(cal_path.read_text()).get(args.source) if cal_path.exists() else None
@@ -92,9 +96,10 @@ def main():
     def corrected(pid, raw):
         if cal is None:
             return None
-        if cal["rule"] == "ratio":
+        if cal["rule"] == "ratio" and len(present) > 1:
             return round(raw * cal["ratio_by_stratum"].get(str(q[pid]), 1.0), 3)
-        if cal["rule"] == "linear":
+        # the linear map has no stratum, so it also prices a pool collapsed to one stratum, whose ratio would be q5's
+        if cal["rule"] == "linear" or cal["rule"] == "ratio":
             return round(cal["linear"]["a"] + cal["linear"]["b"] * raw, 3)
         return round(raw, 3)
 

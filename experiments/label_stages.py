@@ -99,13 +99,16 @@ def routed_stage(sp, st, args):
         if left <= 0 and not rl.n_drawn(source, rnd):
             log(f"stage {sp['stage']} complete: nothing left to draw")
             return True
-        n = "all" if left <= size else route_round.allocation(size)
-        if sp.get("cap") is not None and left < size:
+        if left < len(pool) and left <= size:   # the cap, not the pool, ends the stage: draw what the cap leaves
             n = route_round.allocation(left)
+        else:
+            n = "all" if left <= size else route_round.allocation(size)
         t0 = time.time()
-        step(st, sp["stage"], rnd, source=source, state="drawing", pool=int(len(pool)), allocation=n,
-             started_utc=datetime.now(UTC).isoformat(timespec="seconds"))
+        step(st, sp["stage"], rnd, source=source, state="drawing", started_utc=datetime.now(UTC).isoformat(timespec="seconds"))
         if not rl.n_drawn(source, rnd):
+            # pool and allocation are the draw's record: written when the draw is made, never on a resume, when the
+            # pool no longer holds this round's posts
+            step(st, sp["stage"], rnd, pool=int(len(pool)), allocation=n, last=left <= size)
             extra = ["--max-raters", sp["max_raters"]] if sp.get("max_raters") is not None else []
             code = rl.run("route_round.py", "--round", rnd, "--source", source, "--min-raters", sp.get("min_raters", 3),
                           "--n", n, *extra, check=False)
@@ -142,7 +145,8 @@ def routed_stage(sp, st, args):
                  "graphed": rl.n_done(source, rnd), "audit_ok": audit == 0, "minutes_campaign": round((time.time() - t0) / 60, 1),
                  "finished_utc": datetime.now(UTC).isoformat(timespec="seconds")}
         k_in_stage += 1
-        refit = sp["refit_every"] and (k_in_stage % sp["refit_every"] == 0 or left <= size)
+        last = next((r for r in stage_rounds(st, sp["stage"]) if r["round"] == rnd), {}).get("last", left <= size)
+        refit = sp["refit_every"] and (k_in_stage % sp["refit_every"] == 0 or last)
         if refit:
             step(st, sp["stage"], rnd, state="refitting")
             t1 = time.time()
@@ -169,7 +173,9 @@ def routed_stage(sp, st, args):
 def plain_stage(sp, st, args):
     campaign, source = sp["campaign"], sp["source"]
     d = rl.data_dir(source) / campaign
-    pool = len(__import__("ihl.latent", fromlist=["x"]).load_explicit()) if sp["split"] == "explicit" else None
+    if sp["split"] != "explicit":
+        raise SystemExit(f"plain stage {sp['stage']}: only the explicit split has a known pool size")
+    pool = len(__import__("ihl.latent", fromlist=["x"]).load_explicit())
     if d.exists() and pool and len(list(d.glob("*.json"))) >= rl.ACCEPT * pool:
         log(f"stage {sp['stage']} already graphed")
         return True
@@ -190,6 +196,8 @@ def plain_stage(sp, st, args):
             raise SystemExit("campaign hit a wall; ending")
         if done >= pool or (done >= rl.ACCEPT * pool and attempt >= 1):
             break
+    else:
+        raise SystemExit(f"{campaign}: {done}/{pool} graphed after 4 attempts")
     step(st, sp["stage"], "all", state="done", finished_utc=datetime.now(UTC).isoformat(timespec="seconds"),
          minutes_total=round((time.time() - t0) / 60, 1))
     return True

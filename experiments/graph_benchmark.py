@@ -47,7 +47,6 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "exp2"
 OUT = ROOT / "results" / "exp2"
 PREDS = ROOT / "outputs" / "preds"
-NOT_OF_RECORD = ("pilot_floor_", "pilot_patch_")   # re-graphs of posts that already have a graph of record
 FRAC = (0.8, 0.1, 0.1)
 
 
@@ -55,7 +54,7 @@ def graphs_of_record():
     """Every v8 Latent Hatred graph, one row per post (the first campaign's graph if a post has several)."""
     frames = []
     for d in sorted(DATA.glob("graph_v8_*")):
-        if d.is_dir() and not d.name.endswith("_packs") and not d.name.startswith(NOT_OF_RECORD):
+        if d.is_dir() and not d.name.endswith("_packs"):
             G = graph_features.load(d)
             if len(G):
                 frames.append(G)
@@ -64,12 +63,20 @@ def graphs_of_record():
 
 
 def predicted_graphs(columns):
-    """The local predictor's feature probabilities for ungraphed posts, in the graph feature order."""
+    """The local predictor's graph for ungraphed posts, in the graph feature order and on the graph's own scale.
+
+    pred:<f> is the predicted value (0/1, or a level index); p:<f> is the confidence in it, always >= 0.5, and is
+    not a feature value. Ordinal levels map to level / (levels - 1) as in graph_features; the hostile-edge count
+    stays a count (capped at 4 by the predictor), as in red_team.system_graph_pred."""
+    from graph_predict import ORDINAL as ORD_LEVELS
     P = pd.read_parquet(PREDS / "graph_predict_lh.parquet")
-    cols = [f"p:{c}" for c in columns]
-    missing = [c for c in cols if c not in P.columns]
+    missing = [c for c in columns if f"pred:{c}" not in P.columns]
     assert not missing, f"predictor lacks features {missing[:3]}..."
-    return P[cols].set_axis(list(columns), axis=1).astype(np.float32)
+    out = {}
+    for c in columns:
+        v = P[f"pred:{c}"].astype(float)
+        out[c] = v / (ORD_LEVELS[c] - 1) if c in ORD_LEVELS else v
+    return pd.DataFrame(out, index=P.index).astype(np.float32)
 
 
 def lg(p):

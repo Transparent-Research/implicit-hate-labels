@@ -99,11 +99,15 @@ Three readings:
 2. **The graph alone, trained on 7,000 to 9,000 graphs, is 0.03 to 0.06 AUC below text trained on 16,300 posts**
    (0.833 against 0.875). Graph XGBoost went from 0.840 AUC on 3,200 training graphs to 0.849 on 7,206 (seed 0):
    a slow curve. The graph is a complement to the text model, not a replacement for it, at this many graphs.
-3. **The local predictor's graph does not substitute for the LLM's in this stack.** Feeding its feature
-   probabilities to the graph model trained on 0/1 features gives chance-level AUC (0.53) on the ungraphed test
-   posts, and the stack with it is no better than text alone there (78.1 against 75.1 macro-F1, 0.843 AUC each;
-   the ungraphed sets are small and noisy, sd 8 points). A graph model trained on predicted features, or the
-   predictor's features thresholded, is the thing to try; the predictor was built to route, not to stand in.
+3. **Withdrawn (2026-12-23): the predicted-graph rows were a bug, not a finding.** The run fed the graph model
+   the predictor's `p:<feature>` columns, which hold the confidence in the predicted value (always 0.5 or more),
+   not the feature's value: a feature the predictor was 99% sure was absent went in as 0.99. The chance-level AUC
+   (0.53) for the graph model on predicted graphs, and the stack built on it (`graph_xgb_predicted`,
+   `stack_predicted`, `stack_or_predicted` in results/exp2/graph_benchmark.json), say nothing about the
+   predictor. experiments/graph_benchmark.py now builds the predicted graph from `pred:<feature>` on the graph's
+   own scale, as red_team.py does. The comparison cannot be rerun as it stood: every Latent Hatred post now has an
+   LLM graph, so there are no ungraphed test posts. Rerunning it means scoring the predictor on held-out graphed
+   posts (its own holdout), which is in NEXT.md. Readings 1 and 2 use only LLM graphs and stand.
 
 ## What the literature reports on this corpus
 

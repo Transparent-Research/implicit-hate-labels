@@ -130,8 +130,11 @@ def main():
             results.append(row)
             print(f"  test round {test['round']} (n {row['n']}, actual {row['actual_mean']:.2f}): " +
                   "  ".join(f"{k} bias {s['bias']:+.2f} rmse {s['rmse']:.2f} rho {s['spearman']:.2f}" for k, s in row["methods"].items()), flush=True)
-        summary = {k: {m: float(np.mean([abs(r["methods"][k][m]) if m.startswith("bias") else r["methods"][k][m] for r in results]))
-                       for m in ("bias", "rmse", "spearman", "bias_q1")} for k in ("raw", "ratio", "platt", "isotonic", "direct")} if results else {}
+        def mean_over(k, m):   # a test round without a q1 stratum has no q1 bias; average over those that do
+            v = [r["methods"][k][m] for r in results if r["methods"][k][m] is not None]
+            return float(np.mean([abs(x) if m.startswith("bias") else x for x in v])) if v else float("nan")
+        summary = {k: {m: mean_over(k, m) for m in ("bias", "rmse", "spearman", "bias_q1")}
+                   for k in ("raw", "ratio", "platt", "isotonic", "direct")} if results else {}
         out[source] = {"rounds": [r["round"] for r in R], "tests": results, "mean_over_tests (abs bias)": summary}
         for k, s in summary.items():
             print(f"  {source} mean over tests: {k:9} |bias| {s['bias']:.3f}  rmse {s['rmse']:.3f}  rho {s['spearman']:.3f}  |bias q1| {s['bias_q1']:.3f}")

@@ -20,6 +20,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+import route_round
+
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "results" / "exp2"
 PREDS = ROOT / "outputs" / "preds"
@@ -54,7 +56,7 @@ def apply(rule, params, pred, stratum=None):
     if rule == "none":
         return pred
     if rule == "ratio":
-        return pred * np.array([params[q] for q in stratum])
+        return pred * np.array([params.get(q, 1.0) for q in stratum])   # a stratum no audit saw is left as predicted
     return params["a"] + params["b"] * pred
 
 
@@ -91,7 +93,7 @@ def main():
                               "leave_one_round_out_rmse": {k: round(v, 4) for k, v in cv.items()}, "rule": best, "pool": {"n": 0}, "routing": []}
             print(f"{source}: {c['round'].nunique()} rounds; pool exhausted, maps kept (rule {best})")
             continue
-        q = pd.qcut(P.predicted_wrong, 5, labels=list(STRATA)).astype(str)
+        q = route_round.strata(P).astype(str).to_numpy()   # the draw's own rule: one stratum for a small or tied pool
         raw = P.predicted_wrong.to_numpy(float)
         corrected = apply(best, {"ratio": ratio, "linear": linear, "none": None}[best], raw, q)
         order = np.argsort(-raw)   # route the least confident first, by the raw ranking (the correction is monotone)
