@@ -157,6 +157,10 @@ def main():
         p_stack_or_pred = np.where(np.isfinite(Xp_all[:, 0]), p_stack_all, p_text)
 
         y = y_all
+
+        def scores(models, idx):   # a subset can be empty: with the corpus fully graphed, no test post is ungraphed
+            return {k: score(p[idx], y[idx]) for k, p in models.items()} if len(idx) else {}
+
         models_full = {"text": p_text, "stack_or_text": p_stack_or_text, "stack_or_predicted": p_stack_or_pred}
         models_graphed = {"text": p_text, "text_recal": p_recal_all, "graph_probit": p_probit_all, "graph_xgb": p_gxgb_all,
                           "stack": p_stack_all}
@@ -165,14 +169,15 @@ def main():
                                    "test": len(te), "test_graphed": int(len(teg)), "test_ungraphed": int(len(teu)),
                                    "test_predicted": int(np.isfinite(Xp_all[teu, 0]).sum())},
                "minutes_finetune": minutes_ft,
-               "full_test": {k: score(p[te], y[te]) for k, p in models_full.items()},
-               "graphed_test": {k: score(p[teg], y[teg]) for k, p in models_graphed.items()},
-               "ungraphed_test": {k: score(p[teu], y[teu]) for k, p in models_ungraphed.items()},
-               "paired_bootstrap_graphed": {
+               "full_test": scores(models_full, te),
+               "graphed_test": scores(models_graphed, teg),
+               "ungraphed_test": scores(models_ungraphed, teu),
+               "paired_bootstrap_graphed": {} if not len(teg) else {
                    "stack - text_recal": paired_bootstrap(p_recal_all[teg], p_stack_all[teg], y[teg]),
                    "graph_xgb - text": paired_bootstrap(p_text[teg], p_gxgb_all[teg], y[teg]),
                    "graph_probit - text": paired_bootstrap(p_text[teg], p_probit_all[teg], y[teg])},
-               "paired_bootstrap_ungraphed": {"stack_predicted - text": paired_bootstrap(p_text[teu], p_stack_all[teu], y[teu])},
+               "paired_bootstrap_ungraphed": {} if not len(teu) else {
+                   "stack_predicted - text": paired_bootstrap(p_text[teu], p_stack_all[teu], y[teu])},
                "stack_weights": {"text_logit": float(ws[0]), "graph_logit": float(ws[1]), "intercept": float(bs)},
                "minutes": round((time.time() - t_seed) / 60, 1)}
         runs.append(run)
@@ -184,11 +189,12 @@ def main():
         np.savez(PREDS / f"graph_benchmark_seed{seed}.npz", ids=df.id.to_numpy()[te], y=y[te], has_graph=has_graph[te],
                  **{k: p[te] for k, p in {**models_full, **models_graphed}.items()})
 
-    def agg(part, model, metric):
-        v = [r[part][model][metric] for r in runs]
+    def agg(part, model, metric):   # over the seeds where the subset was not empty
+        v = [r[part][model][metric] for r in runs if model in r[part]]
         return {"mean": float(np.mean(v)), "sd": float(np.std(v, ddof=1)) if len(v) > 1 else None, "per_seed": [float(x) for x in v]}
 
-    summary = {part: {m: {met: agg(part, m, met) for met in ("auc", "macro_f1", "f1", "nll")} for m in runs[0][part]}
+    summary = {part: {m: {met: agg(part, m, met) for met in ("auc", "macro_f1", "f1", "nll")}
+                      for m in dict.fromkeys(m for r in runs for m in r[part])}
                for part in ("full_test", "graphed_test", "ungraphed_test")}
     out = {"protocol": "Latent Hatred implicit_hate vs not_hate, 80/10/10 stratified by seed (ihl.latent.split), macro-F1 at 0.5",
            "literature": {"AmpleHate (EMNLP 2025), bert-large-ner": 81.94, "AmpleHate, bert-base-ner": 81.46,

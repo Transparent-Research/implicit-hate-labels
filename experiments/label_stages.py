@@ -92,6 +92,10 @@ def routed_stage(sp, st, args):
             log("stop file present; ending")
             return False
         rnd = rl.next_round(source)
+        owner = next((r["stage"] for r in st["rounds"] if r.get("source") == source and r["round"] == rnd), sp["stage"])
+        if owner != sp["stage"]:   # a later stage's round is pending: this stage was finished before it was drawn
+            log(f"stage {sp['stage']} complete: pending {source} {rnd} belongs to {owner}")
+            return True
         pool = route_round.population(source, sp.get("min_raters", 3), sp.get("max_raters"))
         left = len(pool)
         if sp.get("cap") is not None:
