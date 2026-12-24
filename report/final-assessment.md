@@ -28,7 +28,7 @@ label on the 3,985 posts every system has; paired bootstrap over posts against O
 |---|---|---|---|---|---|---|
 | Opus 5.5 asked directly, p_hate | 0.810 | 0.725 | 0.641 | 0.506 | | |
 | Opus 5.5 asked directly, label | 0.724 | 0.726 | 0.639 | | | |
-| **Opus 5.5 predicting the crowd**, p_crowd | 0.857 | 0.764 | 0.687 | 0.446 | +0.047 [+0.040, +0.053] | +0.039 [+0.029, +0.050] |
+| Opus 5.5 predicting the crowd, p_crowd | 0.857 | 0.764 | 0.687 | 0.446 | +0.047 [+0.040, +0.053] | +0.039 [+0.029, +0.050] |
 | Graph query, 13 compact features, probit | 0.831 | 0.740 | 0.646 | 0.476 | +0.021 [+0.009, +0.032] | +0.015 [+0.001, +0.030] |
 | Graph query, 45 features, probit | 0.836 | 0.748 | 0.658 | 0.470 | +0.026 [+0.014, +0.037] | +0.023 [+0.009, +0.038] |
 | Graph only, XGBoost (CV in test) | 0.840 | 0.751 | 0.663 | 0.463 | +0.029 [+0.018, +0.041] | +0.026 [+0.011, +0.041] |
