@@ -169,6 +169,8 @@ def measuring_hate_speech(args):
         d = json.loads(gh.read_text())
         by_head = {}
         for r in d["runs"]:
+            if r.get("coding", "unclear_is_no") != "unclear_is_no":   # the main coding only, as experiment 1 reports it
+                continue
             by_head.setdefault(r["head"], []).append(r)
         out["graph_heads"] = {}
         for head, runs in by_head.items():

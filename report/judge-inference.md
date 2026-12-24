@@ -47,16 +47,18 @@ NLL per rating on the evaluation ratings, mean over three seeds (sd across seeds
 | 12 | 0.4436 | 0.3722 | 0.71 | 0.90 / 0.90 |
 | all (6 to 21) | 0.4421 | 0.3689 | | |
 
-Pool shares from identifiable raters (Dirichlet posterior from n sampled held-out raters' type posteriors,
-prior Dirichlet(1, 1, 1); the held-out raters' soft shares are 0.21 / 0.58 / 0.20, matching the training pool):
+Pool shares from identifiable raters: the posterior over pi from n sampled held-out raters, prior
+Dirichlet(1, 1, 1), each rater's type left latent and integrated out by Gibbs sampling (a rater whose ratings
+do not tell the types apart widens the posterior instead of counting as an observed type). The held-out raters'
+soft shares are 0.21 / 0.58 / 0.20, matching the training pool.
 
 | Raters sampled | sd of each share (least ready / mainstream / readiest) |
 |---|---|
-| 10 | 0.11 / 0.13 / 0.11 |
-| 30 | 0.07 / 0.09 / 0.07 |
-| 100 | 0.04 / 0.05 / 0.04 |
-| 300 | 0.024 / 0.028 / 0.023 |
-| 1,000 | 0.013 / 0.016 / 0.013 |
+| 10 | 0.15 / 0.19 / 0.15 |
+| 30 | 0.10 / 0.14 / 0.10 |
+| 100 | 0.065 / 0.088 / 0.057 |
+| 300 | 0.038 / 0.051 / 0.034 |
+| 1,000 | 0.021 / 0.029 / 0.019 |
 
 ## What it shows
 
@@ -71,8 +73,10 @@ prior Dirichlet(1, 1, 1); the held-out raters' soft shares are 0.21 / 0.58 / 0.2
   all their ratings lowers it by 0.017 to 0.024. For predicting a vote, who else has rated the comment matters
   far more than who the rater is. That is the same ordering report/lh-type-pool.md found on Latent Hatred
   (type 8% of a vote's variance, the shared comment term 32%).
-- **With rater identities the pool's shares are cheap; without them they are unavailable.** A hundred linked
-  raters pin each share to about plus or minus 0.04 (one sd), three hundred to 0.025. report/lh-type-pool.md
+- **With rater identities the pool's shares come at a price; without them they are unavailable.** Because a
+  rater's type stays uncertain after 6 to 26 ratings, a hundred linked raters pin each share only to about
+  plus or minus 0.06 to 0.09 (one sd), three hundred to 0.035 to 0.05, a thousand to 0.02 to 0.03 (treating the
+  soft type posteriors as observed counts would have claimed 0.04 at a hundred). report/lh-type-pool.md
   showed that no number of majority labels does it: the shares there came back 0.44 to 0.48 for a type whose
   true share is 0.20. A corpus that wants its pool read has to release rater ids (even anonymized), not just
   more labels.

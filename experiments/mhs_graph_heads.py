@@ -2,8 +2,8 @@
 
 Every MHS comment has an Opus 5.5 v8 graph. Experiment 1 fitted four heads (majority, soft, beta-binomial,
 grouped probit) on frozen ModernBERT-large embeddings; this runs the same heads, on the same 70/10/20 splits
-and the same test comments (three or more raters, seeds 0-4, "unclear" counted as no), with the graph as the
-features, and adds two heads for what MHS has beyond a yes/no count (ihl.ordinal):
+and the same test comments (three or more raters, seeds 0-4, "unclear" counted as no; every row records its
+--coding, and the sensitivity coding can share the file), with the graph as the features, and adds two heads for what MHS has beyond a yes/no count (ihl.ordinal):
 
     oprobit  the three-answer item (no / unclear / yes) as an ordered probit with a comment latent and shared
              cutpoints: NLL per rating, AUC of the expected yes share against the majority, Spearman of the
@@ -121,7 +121,8 @@ def main():
 
     def record(row):
         nonlocal runs
-        key = ("seed", "features", "fit", "head")
+        row = {"coding": args.coding, **row}
+        key = ("coding", "seed", "features", "fit", "head")
         runs = [r for r in runs if tuple(r[k] for k in key) != tuple(row[k] for k in key)]
         runs.append(row)
         a = row["all"]
@@ -129,7 +130,7 @@ def main():
         print(f"seed {row['seed']} {row['features']:10s} {row['fit']:7s} {row['head']:9s} {shown} "
               f"{row.get('minutes', '')}", flush=True)
         OUT.mkdir(parents=True, exist_ok=True)
-        out_path.write_text(json.dumps({"meta": {"coding": args.coding, "min_raters": MIN_RATERS,
+        out_path.write_text(json.dumps({"meta": {"codings": sorted({r["coding"] for r in runs}), "min_raters": MIN_RATERS,
                                                  "split": "70/10/20 by comment_id (exp1)", "encoder": args.encoder,
                                                  "graph_campaigns": len(MHS_CAMPAIGNS), **describe(device)},
                                         "runs": runs}, indent=1))

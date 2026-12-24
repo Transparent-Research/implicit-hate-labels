@@ -14,10 +14,11 @@ random order, and after each one the posterior over types is updated and the nex
                           that the comment's other raters explain carries less about the rater. The posterior of
                           u_i comes from the comment's other ratings under the pool; sigma from type_recovery
 
-The Dirichlet part: a pool's shares pi from a sample of its raters. With the type posteriors of n sampled raters
-(each from all their ratings) the posterior over pi is approximately Dirichlet(alpha_0 + sum_j Q_j); its spread
-by n says what a pool survey costs when judges are identifiable, the opposite case to Latent Hatred, where
-report/lh-type-pool.md found pi unidentifiable from majority labels.
+The Dirichlet part: a pool's shares pi from a sample of n of its raters, p(pi | ratings) proportional to
+Dir(pi; 1, 1, 1) times prod_j sum_t pi_t P(ratings_j | t), sampled by Gibbs over the raters' latent types so that
+an uncertain type widens the posterior rather than counting as an observed one. Its spread by n says what a pool
+survey costs when judges are identifiable, the opposite case to Latent Hatred, where report/lh-type-pool.md found
+pi unidentifiable from majority labels.
 
     uv run python experiments/judge_inference.py [--k 3] [--seeds 3] [--lam 100]
     -> results/exp3/judge_inference.json, aggregates only
@@ -91,6 +92,23 @@ def sequential(L, log_pi, rng, h=H_EVAL):
     logpost -= logsumexp(logpost, axis=1, keepdims=True)
     nll_eval = -logsumexp(logpost[:, None, :] + ev[None, :, :], axis=2).mean(1)   # (n - h + 1,)
     return nll_eval, np.exp(logpost).max(1), logpost.argmax(1)
+
+
+def pool_share_posterior(logL, alpha0, rng, sweeps=600, burn=200):
+    """Draws of the pool shares pi given each rater's per-type log-likelihood logL (raters, K), marginalizing the
+    raters' latent types by Gibbs sampling: z_j ~ Cat(pi_t P(ratings_j | t)), pi ~ Dir(alpha0 + counts(z)).
+    Uninformative ratings leave pi at its prior; sharp ones reduce it to the Dirichlet-multinomial on the types."""
+    K = len(alpha0)
+    pi = rng.dirichlet(alpha0)
+    draws = np.empty((sweeps - burn, K))
+    for it in range(sweeps):
+        lp = logL + np.log(pi)
+        P = np.exp(lp - logsumexp(lp, axis=1, keepdims=True))
+        z = (P.cumsum(1) > rng.random((len(P), 1))).argmax(1)
+        pi = rng.dirichlet(alpha0 + np.bincount(z, minlength=K))
+        if it >= burn:
+            draws[it - burn] = pi
+    return draws
 
 
 def main():
@@ -177,25 +195,24 @@ def main():
             print(f"  {name:13s} one query {out[name]['nll_one_query']:.4f}  mixture, no ratings seen "
                   f"{out[name]['nll_prior_mixture']:.4f}  all revealed {out[name]['nll_all_revealed']:.4f}  by n: {shown}", flush=True)
             print(f"  {'':13s} max posterior by n: " + ", ".join(f"{n}: {sharp[str(n)]['max_posterior']:.2f}" for n in N_SHOW if str(n) in sharp), flush=True)
-        # Dirichlet posterior over the pool's shares from n sampled held-out raters' posteriors (all ratings)
-        Q = np.zeros((len(held_ids), args.k))
-        for i, j in enumerate(held_ids):
-            lp = ll_ind[rows_of[j]].sum(0) + log_pi
-            Q[i] = np.exp(lp - logsumexp(lp))
+        # Posterior over the pool's shares from n sampled held-out raters, with each rater's type latent:
+        # p(pi | ratings) ~ Dir(pi; alpha0) prod_j sum_t pi_t P(ratings_j | t), sampled by Gibbs over the types.
+        # (Adding soft posteriors as Dirichlet counts would treat uncertain types as observed and understate the sd.)
+        logL = np.stack([ll_ind[rows_of[j]].sum(0) for j in held_ids])          # (raters, K) log P(ratings | type)
         alpha0 = np.ones(args.k)
         dirichlet = {}
         for n in (10, 30, 100, 300, 1000, len(held_ids)):
             if n > len(held_ids):
                 continue
-            sds = []
-            for _ in range(200):
+            sds, means = [], []
+            for _ in range(40):
                 pick = rng.choice(len(held_ids), n, replace=False)
-                alpha = alpha0 + Q[pick].sum(0)
-                mean = alpha / alpha.sum()
-                sds.append(np.sqrt(mean * (1 - mean) / (alpha.sum() + 1)))
-            dirichlet[str(n)] = {"share_sd": np.mean(sds, 0).tolist()}
-        out["dirichlet_pool_shares"] = dirichlet
-        out["held_raters_soft_shares"] = Q.mean(0).tolist()
+                draws = pool_share_posterior(logL[pick], alpha0, rng)
+                sds.append(draws.std(0))
+                means.append(draws.mean(0))
+            dirichlet[str(n)] = {"share_sd": np.mean(sds, 0).tolist(), "share_mean": np.mean(means, 0).tolist()}
+        out["pool_share_posterior"] = dirichlet
+        out["held_raters_soft_shares"] = np.exp(logL + log_pi - logsumexp(logL + log_pi, axis=1, keepdims=True)).mean(0).tolist()
         print("  pool share sd by raters sampled: " + "; ".join(f"{n}: {np.round(v['share_sd'], 3).tolist()}" for n, v in dirichlet.items()), flush=True)
         res["seeds"].append(out)
         OUT.mkdir(parents=True, exist_ok=True)

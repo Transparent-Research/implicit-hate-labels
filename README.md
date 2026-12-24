@@ -38,8 +38,8 @@ published for a fine-tuned RoBERTa-Large.
 held-out rater's type posterior from all their 6 to 21 other ratings is worth 0.017 nats per rating over the pool
 prior (0.024 with the shared comment term); it reaches a largest probability of 0.71 after 12 ratings and is stable
 for 90% of raters by then, little moved by three. Knowing what the comment's other raters said is worth 0.062
-nats. A hundred linked raters pin each of a pool's type shares to about 0.04; Latent Hatred's majority labels,
-with no rater ids, cannot pin them at all (report/lh-type-pool.md), and it releases no per-judge votes, so the
+nats. With the raters' types left latent, a hundred linked raters pin each of a pool's type shares to about 0.06
+to 0.09, three hundred to 0.04 to 0.05; Latent Hatred's majority labels, with no rater ids, cannot pin them at all (report/lh-type-pool.md), and it releases no per-judge votes, so the
 inference runs on MHS only.
 
 **Rater ideology changes which edges count** ([report/rater-ideology.md](report/rater-ideology.md)). On all
