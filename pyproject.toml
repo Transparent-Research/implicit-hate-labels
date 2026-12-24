@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "implicit-hate-labels"
 version = "0.0.1"
-description = "Rater disagreement, LLM labeling and robustness experiments on implicit hate speech."
+description = "Implicit hate speech labeled as a graph of typed edges: every verdict a query, every judge their own query; rater disagreement, labeling at scale and red teaming on Latent Hatred and Measuring Hate Speech."
 requires-python = ">=3.11"
 license = "MIT"
 dependencies = [

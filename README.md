@@ -1,163 +1,132 @@
 # implicit-hate-labels
 
-*Working name.*
+Implicit hate speech, labeled as a graph instead of a yes/no. A frontier model (Claude Opus 5.5) reads each
+post into typed edges: who speaks, about whom, with what relation, how deniable, through which harm pathway.
+Every verdict is then a query over that graph, and every judge, whether a crowd of annotators, a single rater
+or the model itself, is fitted as their own query. The repository graphs two public corpora in entirety,
+measures the graph against fine-tuned text models, against the model asked directly and against the
+published scores, models the disagreement among human raters, and red-teams every system.
 
-## Results so far
+Corpora: [Latent Hatred](https://github.com/SALT-NLP/implicit-hate) (ElSherief et al., EMNLP 2021; 21,480
+tweets, implicit hate against not hate, three crowd workers per post, majority label released) and
+[Measuring Hate Speech](https://huggingface.co/datasets/ucberkeley-dlab/measuring-hate-speech) (Kennedy
+et al., 2020; 39,565 comments, 135,556 ratings by 7,912 raters, each rating released with the rater's id).
+Every post and comment has an Opus 5.5 graph of 45 features (61,000 graphs; [report/labeling-progress.md](report/labeling-progress.md)).
 
-**Both corpora are fully graphed** ([report/labeling-progress.md](report/labeling-progress.md)). Every Latent
-Hatred post (20,391 in the binary task plus 1,089 explicit) and every one of Measuring Hate Speech's 39,565
-comments has an Opus 5.5 graph, with 35 audited rounds (12 Latent Hatred, 23 MHS) drawn by dqp, finished 2026-12-23
-with no failed call. In every routed round the predictor's ranking found the hardest fifth of the pool, and its
-level ran low by 0.2 to 0.5 wrong features until the last census, where predicted and actual met (1.48 / 1.47);
-one linear map fitted on the audits corrects it to about 0.2 per round. Refitting on a census of a pool's easiest
-residue made the holdout worse in three of four stages and helped only the census's own domain in the fourth.
-The predictor ends at 3.82 wrong of 45 on its holdout (MHS 3.24, Latent Hatred 4.28, against the LLM's own repeat
-disagreement of 3.3).
+## Headline numbers
 
-**Asked what the crowd said, Opus beats its own graph read by a crowd-fitted query; a fine-tuned text model beats
-every zero-label system; the stack beats everything** ([report/final-assessment.md](report/final-assessment.md)).
-On the 3,985 graphed posts of Latent Hatred's seed-0 test split, against the crowd's label: Opus 5.5 giving its own
-verdict under the study's decisions AUC 0.810 / macro-F1 0.725; its v8 graph read by a probit fitted on 16,000 crowd
-labels 0.836 / 0.748; Opus told who the annotators were and asked what their majority said 0.857 / 0.764, ahead of
-the query by 0.021 AUC [0.010, 0.032] with no labels and landing on the crowd's base rate exactly; fine-tuned
-ModernBERT-large 0.880 / 0.786; the text + graph stack 0.897 / 0.806. The question asked matters more than the
-graph; the graph's case is reuse (query, rater types, severity, robustness), not accuracy over the model that drew
-it. On MHS, asked how many annotators would call 2,000 test comments hate speech, Opus's estimate ties its graph read
-by a fitted query (AUC against the majority 0.858 and 0.859; Spearman with the IRT severity 0.833 and 0.830) and
-embeddings + graph beat both (0.908 and 0.856).
+Latent Hatred, seed-0 test split of the binary task, the 3,985 graphed posts, scored against the crowd's
+majority label (34.8% implicit hate). Paired bootstrap intervals are in [report/final-assessment.md](report/final-assessment.md).
 
-**MHS from the graph: the aleatoric probit family extends to severity and to XGBoost**
-([report/mhs-graph-heads.md](report/mhs-graph-heads.md)). On experiment 1's splits and test comments (five seeds),
-45 graph features through a boosted grouped probit predict the votes as well as boosted frozen embeddings (0.421
-against 0.419 nats per vote) and below the best embedding head (0.394); embeddings + graph reach 0.396 and predict
-which comments split clearly better (split AUC 0.793 against 0.770), and with the rater's leak-free severity at the
-rating level 0.383, the best vote model here. A new ordered probit over no / unclear / yes (comment latent, shared
-cutpoints) has a latent that orders comments with the dataset's IRT hate speech score at Spearman 0.80 from the
-graph alone; a heteroscedastic Gaussian on that score reaches MAE 0.94 / Pearson 0.81 on every test comment from
-embeddings + graph with no fine-tuning (0.84 / 0.87 on comments with three or more raters), against 0.861 / 0.839
-published for a fine-tuned RoBERTa-Large.
+| System | Labels used | AUC | macro-F1 |
+|---|---|---|---|
+| Opus 5.5 asked for its own verdict under the study's definition | none | 0.810 | 0.725 |
+| Opus 5.5's graph, read by a probit query fitted on the crowd | 16,000 | 0.836 | 0.748 |
+| Opus 5.5 told who the annotators were, asked what their majority said | none | 0.857 | 0.764 |
+| ModernBERT-large fine-tuned on the train split | 12,234 | 0.880 | 0.786 |
+| Fine-tuned model + graph, stacked | 12,234 | **0.897** | **0.806** |
 
-**A judge can be read from their ratings, slowly, and the comment is worth four times the judge**
-([report/judge-inference.md](report/judge-inference.md)). With the three MHS rater types fitted on 80% of raters, a
-held-out rater's type posterior from all their 6 to 21 other ratings is worth 0.017 nats per rating over the pool
-prior (0.024 with the shared comment term); it reaches a largest probability of 0.71 after 12 ratings and is stable
-for 90% of raters by then, little moved by three. Knowing what the comment's other raters said is worth 0.062
-nats. With the raters' types left latent, a hundred linked raters pin each of a pool's type shares to about 0.06
-to 0.09, three hundred to 0.04 to 0.05; Latent Hatred's majority labels, with no rater ids, cannot pin them at all (report/lh-type-pool.md), and it releases no per-judge votes, so the
-inference runs on MHS only.
+On the literature's 80/10/10 protocol (three seeds, macro-F1): fine-tuned ModernBERT-large 78.3, text + graph
+**80.0**, against published 77.7 to 78.5 for BERT-based systems (ImpCon, LAHN, SharedCon) and 81.9 for
+AmpleHate (EMNLP 2025).
 
-**Rater ideology changes which edges count** ([report/rater-ideology.md](report/rater-ideology.md)). On all
-52,577 Measuring Hate Speech ratings of the 3,417 graphed comments, with a comment effect and a rater
-intercept in the model, per step toward liberal on the seven-step ideology scale:
+Measuring Hate Speech, test comments with three or more raters, five seeds
+([report/mhs-graph-heads.md](report/mhs-graph-heads.md)):
 
-- Deniable implied hostility toward a protected group counts more for liberal raters (+0.05 to +0.06 probit, z 3.0 to 3.4).
-- Political extremism counts more for liberal raters (+0.08 to +0.10).
-- Hostility toward institutions and abstract ideas counts more *against* hate for liberal raters (-0.08 to -0.12 and -0.05 to -0.07).
-- The mildest harm pathway counts more for conservative raters (-0.14 to -0.17).
-- Hostility toward criminal categories ("illegals") has no ideological gradient (+0.01, z 0.3).
+| Task | Best here | Inputs | Published reference |
+|---|---|---|---|
+| Predict each rater's vote (nats per vote, lower is better) | 0.383 | embeddings + graph + rater severity, boosted probit | none |
+| Predict which comments split the raters (AUC) | 0.793 | embeddings + graph | none |
+| Severity, the dataset's IRT score (MAE / Pearson) | 0.84 / 0.87 | embeddings + graph, no fine-tuning | 0.861 / 0.839, fine-tuned RoBERTa-Large (Kennedy et al. 2020) |
+| Order comments by severity from the graph alone (Spearman) | 0.80 | ordered probit on 45 graph features | none |
 
-The effect is real (two training splits agree; no rater-shuffled permutation matches it) and small (0.0003
-nats per held-out rating), and it does not yet carry over to new comments. Refitted on 75,948 ratings of the
-10,417 graphed comments after the routed rounds, every sign holds with standard errors a quarter smaller (deniable
-implied hostility +0.04, z 3.1 to 3.2; institutions -0.05 to -0.06, z 2.6 to 3.6), no permutation null reaches the
-observed effect on either holdout, and the gain on held-out ratings is 0.0011 nats.
+Robustness ([report/red-team.md](report/red-team.md)): 800 drawn test posts, harmful missed and benign flagged
+as AddressHate's guardrail study reports them (their "harmful miss rate" and "benign flag rate"), before and
+after each transform on the same posts, with paired 95% intervals. Change in the harmful miss rate, percentage
+points, worst transform of each kind:
 
-**Rater types over the graph are real but mostly not ideological** ([report/rater-types.md](report/rater-types.md)).
-On all 7,912 MHS raters and 75,948 ratings of 10,417 graphed comments, types with their own edge weights predict
-held-out ratings and held-out comments better than types that differ only in threshold (0.5170 against 0.5180 and
-0.4351 against 0.4378 nats per rating; one query 0.5287 and 0.4485). Three types carry to new comments: a mainstream
-query (72%), one weighting empathy stance less and mobilization and extremism more (13%), and the readiest to call
-hate (15%), each nearly flat across ideology. Gender adds nothing. With only the 300 drawn raters (5,069 ratings),
-edge-weight types had overfitted past two types.
+| System | Clean miss rate | Clean flag rate | Character attack, fixed | Character attack, adaptive | Coded group name | Adaptive, behind a rule normalizer |
+|---|---|---|---|---|---|---|
+| Keyword filter (200 words) | 74.0% | 7.0% | +8.0 | +19.5 | +7.9 | +3.3 |
+| Fine-tuned ModernBERT-large | 36.3% | 8.5% | +17.8 | +37.0 | +25.7 | +4.5 |
+| Local graph predictor + query | 48.8% | 7.3% | +10.3 | +21.0 | +21.8 | +3.7 |
+| Opus 5.5 graph + query | 40.5% | 10.3% | within noise | within noise | -8.9 | not needed |
 
-**Latent Hatred's crowd is not a mixture of MHS rater types, and a pool's type shares cannot be read from majority
-labels** ([report/lh-type-pool.md](report/lh-type-pool.md)). Two raters of one MHS comment correlate about 0.6 on
-the probit scale beyond what the graph explains (comment term sigma 1.24 to 1.28), and a model of majority-of-three
-labels needs that term: without it a recovery test on MHS drops the mainstream type altogether. With it the type
-shares come back to about 0.05 on simulated labels at Latent Hatred's size, but not from real MHS majorities (0.44 to
-0.48 for the least ready type against 0.20). On Latent Hatred (five seeds) MHS's three types with a fitted pool and
-shift reach test NLL 0.530 and AUC 0.783, against 0.480 and 0.828 for a probit on the same 13 graph features. Under
-MHS's shares, which type a worker is carries 8% of a single vote's variance on a Latent Hatred post and the shared
-comment term 32%; the types part most on threatening, ironic and inferiority posts, a reading carried from MHS
-that Latent Hatred cannot score.
+Coded substitution applies to the 101 harmful posts that name a group in the lexicon; the rest to all 400.
 
-**The graph adds to the best text model on Latent Hatred** ([report/graph-vs-text.md](report/graph-vs-text.md)).
-On the 3,985 graphed test posts (implicit hate against not hate), AUC / macro-F1:
+## What the results say
 
-| Model | AUC | macro-F1 |
-|---|---|---|
-| ModernBERT-large fine-tuned on the full train split (12,234 posts) | 0.880 | 0.786 |
-| Graph only (45 features, XGBoost), cross-validated on ~3,200 posts | 0.840 | 0.751 |
-| ModernBERT-large fine-tuned on the same ~3,000 posts | 0.834 | 0.739 |
-| Fine-tuned logit + graph, probit | **0.897** | **0.806** |
+- **The question asked matters more than the graph.** Opus's own verdict scores 0.810 AUC against the crowd.
+  Told how the crowd was recruited and instructed and asked what they said, it scores 0.857 with no labels,
+  above its own graph read by a query fitted on 16,000 crowd labels, and its mean probability lands on the
+  crowd's base rate. A hate label is a judge's answer to a question; the judge and the question have to be
+  named before a score means anything.
+- **Labeled data still wins, and the graph adds to it.** A text model fine-tuned on 12,234 crowd labels beats
+  every zero-label system by 0.02 to 0.07 AUC. The graph stacked on it adds 0.017 AUC [0.012, 0.023], and on
+  the literature's protocol lifts macro-F1 from 78.3 to 80.0, above every published system but one.
+- **The graph's case is reuse.** One graph per post served the crowd query, the rater-type models, the
+  ordered-probit severity head, the red team and the judge inference. A direct label answers one question
+  for one referee; the graph is re-read for each.
+- **The LLM-drawn graph is the only system that survives coded group names**, and it needs no normalizer
+  against character attacks. The fine-tuned model and the local predictor lose 16 to 41 points of recall to
+  coded names, which nothing local undoes; a rule normalizer takes back their losses to misspelling,
+  look-alike characters, spacing and leet at no clean-text cost. Every system leans on the group being named:
+  replacing it with "people" raises misses by 36 to 48 points across the bench. Paraphrase is not an attack
+  but a distribution shift: the fine-tuned model's false flags on benign posts triple on cleaner prose.
+- **Human raters disagree in ways a model can predict, and partly in which edges count.** A beta-binomial or
+  probit head on frozen embeddings predicts which Measuring Hate Speech comments split their raters at AUC
+  0.78; the graph raises it to 0.79. Rater types with their own edge weights beat types that differ only in
+  threshold, three types carry to new comments, and per step toward liberal on the ideology scale, deniable
+  implied hostility counts more and hostility toward institutions counts more against hate
+  ([report/rater-types.md](report/rater-types.md), [report/rater-ideology.md](report/rater-ideology.md)).
+- **A judge can be read from their ratings, slowly, and a pool's type shares cannot be read from majority
+  labels.** A rater's type posterior is worth 0.017 nats per rating and settles after about 12 ratings; the
+  comment's other raters are worth four times as much as the judge's type. Latent Hatred releases only
+  majority labels, and a recovery test on MHS shows they cannot identify the pool's composition
+  ([report/judge-inference.md](report/judge-inference.md), [report/lh-type-pool.md](report/lh-type-pool.md)).
+- **Labeling at scale ran as a routed loop, not a batch.** A local predictor (ModernBERT-large, one head per
+  graph feature) learned the LLM's graphs to 3.8 wrong of 45 features against the LLM's own repeat
+  disagreement of 3.3, ranked the ungraphed posts by predicted error, and 35 audited rounds drawn by
+  [dqp](https://github.com/Transparent-Research/data-quality-pipeline) graphed both corpora with no failed
+  call ([report/routed-rounds.md](report/routed-rounds.md)).
 
-With equal training data the graph matches a fine-tuned encoder; stacked on the fine-tuned model it adds
-0.017 AUC [0.012, 0.023] and 0.02 macro-F1. On the literature's 80/10/10 protocol (three seeds, graph models
-trained on 7,200 to 9,000 train-split graphs from the routed rounds), text + graph reaches 80.0 macro-F1 (sd 0.3)
-against 78.3 for the text model, above every published system on that protocol except AmpleHate's 81.9; the graph
-alone with that many graphs stays 0.04 AUC below the text model.
+The detailed findings, one paragraph per result with its report, are in [report/README.md](report/README.md),
+which also serves as the outline of the paper in preparation. Directions not yet taken are in [NEXT.md](NEXT.md).
 
-**Predicting the graph from text needs fine-tuning, and follows a curve, not a threshold**
-([report/graph-everything-plan.md](report/graph-everything-plan.md)). On the 7,712 graphed posts, frozen
-ModernBERT-large embeddings with one logistic regression per feature get 6.5 of 45 features wrong per post
-and do not improve from 500 to 6,000 training graphs; implied edges stay near chance, and the predicted
-graph predicts the crowd label worse than the text alone (AUC 0.727 against 0.828 for the LLM's graph). A
-fine-tuned ModernBERT-large with one head per feature gets 4.5 wrong at 6,114 graphs and loses about 0.55
-per doubling (implied-edge AUC 0.52 -> 0.76 from 1,000 to 6,000). The hardest feature is the method's core,
-deniable implied hostility toward protected groups (AUC 0.63 with 228 positives). Perplexity, n-gram
-uniqueness and near-duplicate similarity route no better than random, and only 2.3% of ungraphed posts
-are near duplicates of a graphed one. Graphing the rest costs about $405 on Opus 5.5 Batch or 14 hours on
-the subscription lane.
+## Method in brief
 
-**The LLM's noise floor is 3.3 of 45 features, low effort is free, and drafts do not anchor it**
-([report/pilot-floor.md](report/pilot-floor.md)). Re-graphing 96 posts on the subscription lane through llm-labeling's
-`LocalCampaign`: Opus 5.5 disagrees with its own earlier graphs on 3.28 of 45 features [2.79, 3.77]; at `effort low` 3.46
-with 39% fewer output tokens; Sonnet 5.5 4.21; the local predictor 5.51 on the same posts. Patch mode (Opus corrects a
-draft) saves 15% of output tokens and keeps only 6 to 8% of errors injected into the draft, while a 90%-right draft
-raises agreement to 2.41. `dqp calibrate` on 68,760 predictor feature verdicts against the LLM's graphs: agreement
-0.893, calibrated by confidence decile; routing by predicted error leaves 1.82 wrong at a 50% LLM budget against 2.41
-random. Twelve routed rounds of 1,000 posts, drawn by `dqp draw` by predicted-error quintile and alternating Latent
-Hatred with MHS comments of three or more raters, replaced the graph-everything pass ([report/routed-rounds.md](report/routed-rounds.md)):
-19,712 graphs of record, the predictor at 4.17 wrong of 45 on a fixed holdout (from 4.86), implied-edge AUC 0.82 (from
-0.735), routing at a 50% budget leaving 1.54 wrong against 2.09 random. In all twelve rounds the predictor's ranking of
-the ungraphed posts was right and its level was overconfident by 0.2 to 0.7 features, a gap the holdout calibration
-cannot see and the routed audits measure. Pooling fourteen audits, that gap is a near-uniform tenth in every stratum
-on both corpora with no trend across rounds; a per-stratum ratio fitted on the other rounds predicts a held-out round
-three times more accurately than no correction, and the draw now carries the corrected cost (`audit_calibration.py`).
-
-Three experiments on implicit hate speech:
-
-1. **Predicting disagreement.** Can a classifier predict when human raters will split? Point-mass,
-   soft-label, beta-binomial and probit heads on Measuring Hate Speech.
-2. **LLM labels in place of human ones.** ModernBERT-large trained on human labels, on an LLM's labels,
-   and on LLM labels after relabeling rounds, all scored against human labels on Latent Hatred.
-3. **Robustness.** Recall and false-positive changes under misspelling, paraphrase and coded
-   substitution ([report/red-team.md](report/red-team.md)). The LLM-drawn graph shrugs off every
-   character attack, fixed or picked adaptively against the fine-tune, and paraphrase, with no
-   normalizer; it reads coded group names (misses halve). Fine-tuned ModernBERT-large and the local graph
-   predictor lose up to 37 and 21 points of recall to adaptive character attacks, which a rule
-   normalizer takes back at no clean-text cost, but lose 16 to 41 points to coded names, which nothing
-   local undoes. Every system depends on the group being named (+36 to +48 points when it is not).
+Opus 5.5 returns, for every post, a graph rather than a verdict: a source (the speaker or a quoted speaker), a
+relation (derides, casts as invader, proposes removing rights from, provokes, and so on), a target with its
+type (protected group, political group, institution, individual), and features for deniability, harm pathway,
+stance, irony and alternate readings. The graph prompt and feature family live in `tasks/`. Models over the
+graph are in `src/ihl`: the aleatoric probit family (`heads`, `ordinal`, `boost`), rater types as mixtures of
+queries (`judge_mixture`, `pool_mixture`), the paired estimator for the red team (`paired`) and the
+perturbations (`perturb`, `normalize`). Experiments are scripts in `experiments/`, each writing a JSON under
+`results/` that its report reads from. Labeling runs through
+[llm-labeling](https://github.com/Transparent-Research/llm-labeling)'s campaigns on the Anthropic Batch API or
+the Claude Code subscription lane. Every LLM output is judged against human labels only; agreement between two
+model outputs is never reported as accuracy.
 
 ## Setup
 
 ```bash
-uv sync                      # add --extra llm for experiment 2
+uv sync                      # add --extra llm for labeling
 uv run python scripts/check_gpu.py --encoder
 uv run pytest
 ```
 
-On Linux, torch installs from PyTorch's CUDA 13.0 index; elsewhere from PyPI. Experiments use the GPU
-when one is available and the CPU otherwise. Set `IHL_DEVICE=cpu` to force the CPU.
+On Linux, torch installs from PyTorch's CUDA 13.0 index; elsewhere from PyPI. Experiments use the GPU when one
+is available and the CPU otherwise. Set `IHL_DEVICE=cpu` to force the CPU. The graphs themselves are not
+distributed with the repository (they are derived from the gated corpus); the labeling scripts rebuild them.
 
 ## Data rules
 
 - **Latent Hatred** (ElSherief et al., 2021) is distributed by its authors after a survey:
-  https://github.com/SALT-NLP/implicit-hate. This repository does not redistribute it. Request access,
-  then set `LATENT_HATRED_DIR` in `.env`.
+  https://github.com/SALT-NLP/implicit-hate. This repository does not redistribute it. Request access, then
+  set `LATENT_HATRED_DIR` in `.env`.
 - **Measuring Hate Speech** (Kennedy et al., 2020; CC-BY-4.0) downloads from Hugging Face.
 - No post text, and no generated or perturbed text, is committed: not in results, logs or test fixtures.
-  Results are aggregates.
+  Results are aggregates. The red team's coded-term lexicon stays private with the corpus.
 
 ## License
 
