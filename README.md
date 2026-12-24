@@ -38,6 +38,17 @@ query (72%), one weighting empathy stance less and mobilization and extremism mo
 hate (15%), each nearly flat across ideology. Gender adds nothing. With only the 300 drawn raters (5,069 ratings),
 edge-weight types had overfitted past two types.
 
+**Latent Hatred's crowd is not a mixture of MHS rater types, and a pool's type shares cannot be read from majority
+labels** ([report/lh-type-pool.md](report/lh-type-pool.md)). Two raters of one MHS comment correlate about 0.6 on
+the probit scale beyond what the graph explains (comment term sigma 1.24 to 1.28), and a model of majority-of-three
+labels needs that term: without it a recovery test on MHS drops the mainstream type altogether. With it the type
+shares come back to about 0.05 on simulated labels at Latent Hatred's size, but not from real MHS majorities (0.44 to
+0.48 for the least ready type against 0.20). On Latent Hatred (five seeds) MHS's three types with a fitted pool and
+shift reach test NLL 0.530 and AUC 0.783, against 0.480 and 0.828 for a probit on the same 13 graph features. Under
+MHS's shares, which type a worker is carries 8% of a single vote's variance on a Latent Hatred post and the shared
+comment term 32%; the types part most on threatening, ironic and inferiority posts, a reading carried from MHS
+that Latent Hatred cannot score.
+
 **The graph adds to the best text model on Latent Hatred** ([report/graph-vs-text.md](report/graph-vs-text.md)).
 On the 3,985 graphed test posts (implicit hate against not hate), AUC / macro-F1:
 
@@ -89,11 +100,12 @@ Three experiments on implicit hate speech:
 2. **LLM labels in place of human ones.** ModernBERT-large trained on human labels, on an LLM's labels,
    and on LLM labels after relabeling rounds, all scored against human labels on Latent Hatred.
 3. **Robustness.** Recall and false-positive changes under misspelling, paraphrase and coded
-   substitution ([report/red-team.md](report/red-team.md)). Fine-tuned ModernBERT-large misses 36% of
-   implicit hate; look-alike letters and split words add 14 to 18 points, and an attacker trying nine
-   versions per post adds 24 to 37 on every character attack. A rule normalizer takes nearly all of that
-   back at no clean-text cost. Naming the group as "people" instead triples its misses on posts that name
-   a group (19% to 62%), which no normalizer touches. Graph arms pending.
+   substitution ([report/red-team.md](report/red-team.md)). The LLM-drawn graph shrugs off every
+   character attack, fixed or picked adaptively against the fine-tune, and paraphrase, with no
+   normalizer; it reads coded group names (misses halve). Fine-tuned ModernBERT-large and the local graph
+   predictor lose up to 37 and 21 points of recall to adaptive character attacks, which a rule
+   normalizer takes back at no clean-text cost, but lose 16 to 41 points to coded names, which nothing
+   local undoes. Every system depends on the group being named (+36 to +48 points when it is not).
 
 ## Setup
 

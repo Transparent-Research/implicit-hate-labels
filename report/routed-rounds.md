@@ -80,6 +80,14 @@ the pool's mean falls 4.43 to 3.59 across the test rounds and the maps fitted on
 under-predict the later ones by 0.1 to 0.3 (round 10: raw -0.67, Platt -0.31). The map has to follow the pool,
 which argues for weighting the most recent audit most, or for a map whose argument includes the pool's state.
 
+### After 35 rounds: both corpora graphed (2026-12-23)
+
+The label-everything campaign (report/labeling-progress.md) ran rounds 8 to 12 on Latent Hatred and 8 to 23 on
+MHS in 23 hours. The predictor's ranking of strata was right in every audit of the 35 and its level low in all
+but two (MHS round 9, drawn by a refit whose level had jumped, and the final MHS census, 1.48 against 1.47).
+Holdout 4.86 at round 1, 3.82 at the end, on 52,600 training graphs; by domain Latent Hatred 4.28, MHS 3.24.
+Census rounds of a pool's easiest residue set the holdout back three times in four; routed rounds never did.
+
 ## Checkpoints
 
 **2026-12-21, after round 1 on both sources.** The ranking transfers: on Latent Hatred, actual wrong runs 3.8 -> 6.9

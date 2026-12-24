@@ -27,11 +27,11 @@ def count(source, campaign):
 def totals():
     out = {}
     for source, sub, prefix in (("lh", "exp2", "graph_v8_"), ("mhs", "mhs", "mhs_v8_")):
-        n = 0
+        ids = set()   # unique posts: two early MHS campaigns graphed 70 comments both
         for d in (ROOT / "data" / sub).glob(f"{prefix}*"):
             if d.is_dir() and not d.name.endswith("_packs"):
-                n += len(list(d.glob("*.json")))
-        out[source] = n
+                ids |= {p.stem for p in d.glob("*.json")}
+        out[source] = len(ids)
     return out
 
 

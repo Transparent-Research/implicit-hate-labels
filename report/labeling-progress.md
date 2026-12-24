@@ -147,9 +147,41 @@ MHS, counting the routed rounds before this campaign), and the predictor at 3.82
 Hatred 4.28, MHS 3.24, against the LLM's own repeat disagreement of 3.3 on Latent Hatred). The modeling the
 decision was for (per-rater predictions, then the aleatoric modeling of Latent Hatred) can start.
 
+
+**2026-12-23 20:06 UTC, all stages done: both corpora are graphed in entirety.** Latent Hatred 21,480 of 21,480
+posts, Measuring Hate Speech 39,565 of 39,565 comments. This campaign graphed 39,403 of them in 23 hours (21:10 UTC
+on 2026-12-22 to 20:06 UTC on 2026-12-23) in 22 routed rounds and one plain campaign, with no failed call and no
+post refused; the subscription lane held about 1,600 graphs an hour at 4 workers, and the refits took the other
+third of the clock. The one-rater stage ran 9,696 / 3.00 / 3.30; 7,696 / 2.75 / 3.03; 5,696 / 2.41 / 2.62;
+3,696 / 1.94 / 2.09; and the census 1,957 / 1.48 / 1.47 (pool / predicted / actual). What the whole run says:
+
+- **The predictor's ranking was right in all 22 rounds and its level low in 21.** Across six stages and four
+  fresh pools the first-drawn fifth was always the hardest and the residue always the easiest; every pool
+  drained at about 0.3 wrong features a round. The level gap was +0.1 to +0.7 features, +0.3 typical, shrinking
+  with the pool, and zero on the final census (1.48 against 1.47). The lagged calibration on the draws halves it
+  (leave-one-round-out RMSE on MHS 0.21 against 0.46 uncorrected over 23 rounds), which is the dqp design agreed
+  on 2026-12-23: weights into `calibrate`, the map into the next `draw`.
+- **The predictor ended at 3.82 wrong of 45 on the fixed holdout, from 4.86 at the start of the routed rounds,
+  trained on 52,600 graphs.** By domain 4.28 on Latent Hatred and 3.24 on MHS; the LLM's own repeat disagreement
+  on Latent Hatred is 3.3. So on MHS the local model now predicts the LLM's graph about as well as the LLM repeats
+  it, and on Latent Hatred it is a full feature short. The learning curve is slow (4.16 to 3.82 over 30,000
+  added graphs); Jesse's reading stands: the graph itself is the asset, the predictor is a router.
+- **Census rounds hurt the refit three times out of four** (Latent Hatred 3.97 to 4.23, three-plus 3.92 to 4.02,
+  two-rater 3.86 to 3.93; the one-rater census held at 3.82). A pool's easiest residue is nearly all-absent
+  features and shifts the heads toward absence; the next ordinary refit undid it each time. For dqp: a census is
+  a labeling step, not a training step.
+- **Two scripts assumed a pool never empties** and died when one did (the scorer, the audit calibration). Both
+  now treat an exhausted pool as a state. A labeling pipeline reaches the end of its population; dqp's record of
+  a campaign should include that.
+
+What exists now: a v8 graph for every post of both corpora, under data/exp2/graph_v8_* and data/mhs/mhs_v8_*,
+with each round's population, draw, predictions and audit beside it; a predictor and its predictions for the
+holdout; and this record. Next, per the plan of 2026-12-22: per-individual predictions from the graphs on MHS,
+and aleatoric modeling of latent hate.
+
 <!-- progress:begin -->
 
-*Rendered 2026-12-23 20:06 UTC by experiments/labeling_progress.py. Graphs of record: Latent Hatred 21,480 (binary task 20,391 posts, plus 1,089 explicit), MHS 39,635 of 39,565 comments.*
+*Rendered 2026-12-24 01:23 UTC by experiments/labeling_progress.py. Graphs of record: Latent Hatred 21,480 (binary task 20,391 posts, plus 1,089 explicit), MHS 39,565 of 39,565 comments.*
 
 ### Stages
 
