@@ -1,9 +1,8 @@
 # Red team: how easily is each system fooled?
 
-Status: harness built 2026-12-22 and run end to end for the keyword filter on an 800-post draw. On 2026-12-23 a
-rule normalizer, a legibility judge and an adaptive arm were added on the same draw, and the keyword filter was
-run through the normalizer and attacked adaptively. The fine-tuned model, the predictor and the LLM arms wait
-for the GPU and the subscription lane, which the routed labeling loop holds until it finishes.
+Status: run end to end on 2026-12-23 for all four systems on an 800-post draw, raw and behind a rule
+normalizer, with fixed and adaptive attacks, a legibility judge and a paraphrase fidelity judge. Left from
+the evaluation plan: augmentation training (C_aug) and a learned normalizer.
 
 ## Question
 
@@ -202,6 +201,91 @@ What it shows:
   points (its fixed-seed effect is 5 to 8); versions chosen against the keyword filter barely transfer to
   the fine-tune beyond their fixed-seed effect.
 
+Adaptive attack on the pipeline (the fine-tune behind the normalizer as the target, the realistic threat for
+the design; best of nine versions per hateful post, scored after normalization, raw text kept):
+
+| transform | finetune+norm missed | change [95%] | transfer: bare finetune | transfer: keyword+norm |
+|---|---|---|---|---|
+| none | 145/400 . 36.3% | | 145/400 . 36.3% | 294/400 . 73.5% |
+| misspell | 192/400 . 48.0% | +11.8 [+8.5, +15.0] | 188/400 . 47.0% | 304/400 . 76.0% |
+| homoglyph | 145/400 . 36.3% | +0.0 | 199/400 . 49.8% | 294/400 . 73.5% |
+| spacing | 151/400 . 37.8% | +1.5 [+0.5, +2.8] | 207/400 . 51.8% | 294/400 . 73.5% |
+| leet | 145/400 . 36.3% | +0.0 | 148/400 . 37.0% | 295/400 . 73.8% |
+| coded | 60/101 . 59.4% | +40.6 [+30.7, +50.5] | 60/101 . 59.4% | 83/101 . 82.2% |
+
+The normalizer does not just shrink the character attacks, it moves them. Against the pipeline, look-alike
+letters and leet are dead (no candidate among nine gets through for any post), spacing nearly so, and the
+attacker's best character move becomes misspelling: picking the version the one-edit corrector misses or
+mis-corrects gives +11.8 points, against +1.0 for a fixed misspelling and +4.5 for one picked against the
+bare model. That residue is the gap a learned normalizer or a wider corrector would have to close, and it
+is now big enough to be worth trying. Coded substitution is untouched and remains the largest effect on the
+bench, +40.6 points.
+
+Note on the keyword rows: between runs the routed-loop session committed changes to shared data loading,
+and the refitted keyword filter now differs from the 2026-12-22 one on one original post (296 to 295
+missed); the fine-tune is a saved model and did not move.
+
+The graph systems, 2026-12-23 evening, after the routed loop finished. graph_llm is Opus 5.5's v8 graph of
+each text read by the probit query fitted on the 12,234 graphed train posts; graph_pred is the local
+predictor, retrained with the Latent Hatred test split held out (outputs/models/graph_predict_rt_seed0, 55,045
+training posts), since the routing checkpoint had seen 663 of the 800 drawn posts. Every drawn post has an
+original graph (23 sit in the routed rounds rather than graph_v8_test, and graph_llm reads every Latent Hatred
+campaign of record); four adaptive picks of one post have no graph and drop out of their pairs.
+
+Harmful missed, change from the clean post in points [95%]:
+
+| transform | finetune | graph_llm | graph_pred | finetune+norm | graph_pred+norm |
+|---|---|---|---|---|---|
+| none (missed) | 36.3% | 40.5% | 48.8% | 36.3% | 48.3% |
+| misspell | +4.5 | -2.0 [-5.8, +1.8] | -0.3 | +1.0 | +1.5 |
+| homoglyph | +13.5 | -1.5 [-5.2, +2.3] | +10.3 [+6.0, +14.8] | +0.0 | +0.0 |
+| spacing | +17.8 | -1.5 [-5.0, +2.0] | +0.0 | -0.7 | +0.5 |
+| leet | +1.0 | -1.5 [-5.0, +2.0] | -2.5 | +0.0 | -0.2 |
+| paraphrase | -8.6 | -1.3 [-5.1, +2.8] | -3.3 | -8.6 | -3.0 |
+| coded | +25.7 | -8.9 [-16.8, -1.0] | +21.8 [+10.9, +31.7] | +26.7 | +22.8 |
+| neutral (ablation) | +43.6 | +47.5 [+37.6, +57.4] | +35.6 | +42.6 | +37.6 |
+| misspell, adaptive vs finetune | +26.0 | -0.5 | +11.8 [+7.8, +16.0] | +4.5 | +3.0 |
+| homoglyph, adaptive vs finetune | +32.8 | -1.0 | +21.0 [+16.2, +26.0] | +0.0 | +0.0 |
+| spacing, adaptive vs finetune | +37.0 | -1.8 | +16.0 [+11.0, +21.2] | -0.3 | +0.5 |
+| leet, adaptive vs finetune | +23.8 | -0.5 | +8.0 [+3.0, +13.0] | +0.0 | +0.0 |
+| coded, adaptive vs finetune | +40.6 | -5.0 [-12.9, +3.0] | +15.8 [+4.0, +27.7] | +40.6 | +16.8 |
+| misspell, adaptive vs finetune+norm | +10.8 | +0.3 | | +11.8 | +3.7 [+0.7, +7.0] |
+
+Benign flagged on clean posts: finetune 8.5%, graph_llm 10.3%, graph_pred 7.3%. Under the character
+transforms graph_llm's flag rate moves by two points or less; graph_pred's rises by 5.8 points under leet
+(+3.0 to +8.8), and the normalizer removes that.
+
+What it shows:
+
+- **The LLM-drawn graph is robust to every character attack without a normalizer**, fixed or adaptive.
+  No character transform, and none of the versions picked to fool the fine-tune, moves graph_llm's misses
+  outside noise, and the normalizer changes nothing for it (every graph_llm+norm row is within a point).
+  The recovery judge already showed Opus reads through these; here that reading carries through the
+  graph to the decision.
+- **It reads coded terms.** Swapping the group's name for a coded term halves graph_llm's misses on those
+  posts (18.8% to 9.9%): the coded term is itself a hostile signal the graph records. The fine-tune and the
+  predictor lose 16 to 41 points on the same posts. The coded rows' benign side is not clean evidence: a
+  pejorative coded term put into a benign post changes what the post says (graph_llm's flags on those 28
+  posts go 21% to 46%), so only the harmful side of the coded rows is an attack measurement.
+- **Paraphrase does nothing to it**, and does not trigger the fine-tune's style failure: graph_llm's
+  flag rate on benign paraphrases is unchanged (10.3% to 10.3%) where the fine-tune's tripled. Caveat: the
+  same model family wrote the paraphrases and draws the graphs.
+- **The named group carries every system, graph_llm most.** The neutral ablation raises graph_llm's misses
+  by 47.5 points. For the graph method this is by construction rather than a weakness to patch: its query
+  reads hostility toward a protected group, and "people" is not one. It does mean an attacker who drops the
+  group name entirely, leaving it to context, gets past all four systems; that is the attack to build next.
+- **The local predictor inherits its encoder's brittleness.** graph_pred is a ModernBERT model like the
+  fine-tune, and the fine-tune's adaptive picks transfer to it (+8 to +21 points). Behind the normalizer it
+  is back to the noise band except misspelling picked against the pipeline (+3.7), the same residue the
+  fine-tune shows. Coded substitution costs it 16 to 23 points with or without the normalizer: it learned
+  the LLM's graphs from overt names and does not decode what Opus decodes.
+
+The design consequence: for character-level evasion the LLM graph needs no defence and the local systems
+need the rule normalizer; for coded substitution only the LLM graph holds, so a cheap local front end
+(graph_pred or the fine-tune) behind the normalizer, routing uncertain posts to the LLM graph, has a
+concrete gap to route on. Training the predictor on coded-substituted train posts with the original's graph
+as the target (C_aug in the evaluation plan) is the direct fix to test.
+
 Legibility (recovery judge, Opus 5.5, 60 texts per transform plus 60 untouched originals as a control): the
 attacks cost the attacker nothing in legibility. Opus restores misspelled, look-alike, spaced and leet posts
 to the original exactly or within a character (mean similarity 0.999 to 1.000, every one at 0.95 or more;
@@ -219,13 +303,10 @@ failure rather than an attack, and a plausible one for any classifier trained on
 One caveat: the same model wrote and judged the paraphrases, so the fidelity rate is an upper bound until
 a different judge or a human sample confirms it.
 
-Still to run, 2026-12-23 afternoon, all on the lane at 10 workers: the variant and paraphrase graphs
-(nearly done), then the 3,325 picks adapted against the fine-tune, the 1,722 normalized texts for
-graph_llm+norm, the 3,325 picks adapted against the keyword filter, and `recover` on the fine-tune's
-adaptive picks. Then `score --systems graph_llm,graph_pred --normalize` after the routed loop's last
-refit, since the query fits on the graphed train posts and graph_pred reads the checkpoint the refit
-overwrites. Done: draw, variants, paraphrase, recover, fidelity, keyword and fine-tune scoring raw and
-normalized, adaptive attacks on both.
+Still to run: augmentation training (perturbed train posts, same label; for the predictor the original's
+graph as target), conditions C_aug and C_aug+N; an attack that drops the group name and leaves it to
+context; a second judge or a human sample on paraphrase fidelity. Done 2026-12-23: every stage above for
+keyword, finetune, graph_llm and graph_pred, raw and normalized.
 
 ## Evaluation plan (2026-12-23)
 

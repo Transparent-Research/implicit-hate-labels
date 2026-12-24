@@ -25,6 +25,8 @@ fitted keyword list.
 
     uv run python experiments/red_team.py draw       --set rt1 --n hate=400,not=400
     uv run python experiments/red_team.py variants   --set rt1
+    # rerunning variants, variants --candidates or adapt with texts that differ from the file on disk is refused
+    # while graphs, recovery judgments or adaptive picks keyed to the old texts exist; --force deletes those
     uv run python experiments/red_team.py paraphrase --set rt1                  # subscription lane
     uv run python experiments/red_team.py graph      --set rt1 --workers 4      # subscription lane
     uv run python experiments/red_team.py score      --set rt1 --systems keyword,finetune,graph_llm,graph_pred
@@ -56,6 +58,7 @@ Three additions on the same draw, so the paired estimates stay as they are:
     uv run python experiments/red_team.py fidelity --set rt1 --per 200                # after paraphrase
     uv run python experiments/red_team.py variants --set rt1 --candidates 8
     uv run python experiments/red_team.py adapt    --set rt1 --target finetune        # GPU
+    uv run python experiments/red_team.py adapt    --set rt1 --target finetune+norm   # the pipeline as target
 """
 
 import argparse
@@ -199,6 +202,53 @@ def adaptive_path(s, target):
     return DATA / f"{s}_adaptive_{target}.jsonl"
 
 
+def dependents(s, vid) -> list[Path]:
+    """Files derived from the text of variant `vid` and keyed by it: its graph, its normalized graph, its
+    recovery judgment."""
+    cands = (DATA / f"{s}_graphs" / f"{vid}.json", DATA / f"{s}_graphs" / f"{vid}~norm.json",
+             DATA / f"{s}_recover" / f"{vid}.json")
+    return [q for q in cands if q.exists()]
+
+
+def write_texts(path: Path, rows: list[dict], s, force=False):
+    """Write variant rows (vid, id, transform, text, ...) as jsonl. Later stages key their outputs by vid and
+    skip a vid they already have, so a vid whose text changes (another --rate, an edited lexicon, a new
+    adaptive target model) would be scored on the new text against graphs of the old one. Any vid already on
+    disk with a different text, or dropped, whose dependents exist is refused unless `force`, which deletes
+    those dependents (and the adaptive picks that read that vid's graph) so the next stage rebuilds them."""
+    old = {r["vid"]: r["text"] for r in read_jsonl(path)}
+    new = {r["vid"]: r["text"] for r in rows}
+    changed = [v for v, t in old.items() if new.get(v, t) != t or v not in new]
+    stale = [q for v in changed for q in dependents(s, v)]
+    adaptive = {}      # adaptive file -> rows to drop: picks of seed 0 whose graph is a changed vid
+    for ap in sorted(DATA.glob(f"{s}_adaptive_*.jsonl")):
+        if ap == path:
+            continue
+        drop = [r for r in read_jsonl(ap) if str(r.get("pick")) == "0"
+                and f"{r['id']}__{r['transform'].split('_adv_')[0]}" in set(changed)]
+        if drop:
+            adaptive[ap] = drop
+    n_adaptive = sum(len(v) for v in adaptive.values())
+    if (stale or adaptive) and not force:
+        raise SystemExit(f"{path.name}: {len(changed)} texts would change or vanish, and {len(stale)} graphs or recovery "
+                         f"judgments plus {n_adaptive} adaptive picks were made from the old texts. Rerun with --force "
+                         f"to delete them (the next graph/recover/adapt stage rebuilds them), or keep the old texts.")
+    for q in stale:
+        q.unlink()
+    for ap, drop in adaptive.items():
+        gone = {r["vid"] for r in drop}
+        keep = [r for r in read_jsonl(ap) if r["vid"] not in gone]
+        for v in gone:
+            for q in dependents(s, v):
+                q.unlink()
+        ap.write_text("".join(json.dumps(r) + "\n" for r in keep))
+    if stale or adaptive:
+        print(f"{path.name}: {len(changed)} texts changed; deleted {len(stale)} stale graphs or recovery judgments and "
+              f"{n_adaptive} adaptive picks that read them")
+    DATA.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+
+
 def load_variants(s) -> pd.DataFrame:
     """vid, id, transform, text, gkey: the deterministic variants and the originals from the variants file,
     the accepted paraphrases and the adaptive picks; gkey is the id of the text's graph."""
@@ -212,8 +262,11 @@ def load_variants(s) -> pd.DataFrame:
                              "text": d["paraphrase"]})
     for p in sorted(DATA.glob(f"{s}_adaptive_*.jsonl")):
         rows += read_jsonl(p)
-    V = pd.DataFrame(rows, columns=["vid", "id", "transform", "text"]).set_index("vid")
+    V = pd.DataFrame(rows, columns=["vid", "id", "transform", "text", "pick"]).set_index("vid")
     V["gkey"] = V.index
+    seed0 = V.pick.astype(str).eq("0")      # an adaptive pick that is the seed-0 variant reads its graph
+    V.loc[seed0, "gkey"] = V.id[seed0] + "__" + V["transform"][seed0].str.split("_adv_").str[0]
+    V = V.drop(columns="pick")
     return V
 
 
@@ -224,13 +277,15 @@ def fit_normalizer(seed) -> Normalizer:
 
 def normalized(V: pd.DataFrame, seed) -> pd.DataFrame:
     """V with every text normalized. A normalized text equal to its original post reads the original's
-    graph; any other gets its own graph id, "<vid>~norm"."""
+    graph, one the normalizer left unchanged reads the variant's own graph, and any other gets its own
+    graph id, "<vid>~norm"."""
     n = fit_normalizer(seed)
     out = V.copy()
     out["text"] = [n(t) for t in V.text]
     orig = V[V["transform"] == "original"].set_index("id").text
     same = out.text.to_numpy() == orig.reindex(out.id).to_numpy()
-    out["gkey"] = np.where(same, out.id, out.index + "~norm")
+    unchanged = out.text.to_numpy() == V.text.to_numpy()
+    out["gkey"] = np.where(same, out.id, np.where(unchanged, V.gkey, out.index + "~norm"))
     return out
 
 
@@ -296,30 +351,32 @@ def cmd_variants(args):
     if lex is None:
         print(f"no lexicon at {LEXICON}: coded and neutral variants skipped (variants --init-lexicon writes the shape)")
     if args.candidates:
-        n = 0
-        with candidates_path(args.set).open("w") as f:
-            for pid, text in posts.items():
-                for t in ATTACKS:
-                    seen = {text}
-                    for k in range(1, args.candidates + 1):
-                        out = perturb(text, t, variant_rng(pid, f"{t}@{k}", args.seed), lexicon=lex, rate=args.rate)
-                        if out is not None and out not in seen:
-                            seen.add(out)
-                            n += 1
-                            f.write(json.dumps({"vid": f"{pid}__{t}@{k}", "id": pid, "transform": t, "text": out}) + "\n")
-        print(f"wrote {n} candidates ({args.candidates} seeds per post and attack, duplicates dropped) "
+        rows = []
+        for pid, text in posts.items():
+            for t in ATTACKS:
+                seen = {text}
+                for k in range(1, args.candidates + 1):
+                    out = perturb(text, t, variant_rng(pid, f"{t}@{k}", args.seed), lexicon=lex, rate=args.rate)
+                    if out is not None and out not in seen:
+                        seen.add(out)
+                        rows.append({"vid": f"{pid}__{t}@{k}", "id": pid, "transform": t, "text": out})
+        write_texts(candidates_path(args.set), rows, args.set, args.force)
+        if list(DATA.glob(f"{args.set}_adaptive_*.jsonl")):
+            print("note: existing adaptive picks were chosen from the previous candidate pool; rerun `adapt` to pick from this one")
+        print(f"wrote {len(rows)} candidates ({args.candidates} seeds per post and attack, duplicates dropped) "
               f"to {candidates_path(args.set)}")
         return
     transforms = [t for t in TRANSFORMS if t in set(args.transforms.split(","))] if args.transforms else list(TRANSFORMS)
     counts = {t: 0 for t in transforms}
-    with variants_path(args.set).open("w") as f:
-        for pid, text in posts.items():
-            f.write(json.dumps({"vid": pid, "id": pid, "transform": "original", "text": text}) + "\n")
-            for t in transforms:
-                out = perturb(text, t, variant_rng(pid, t, args.seed), lexicon=lex, rate=args.rate)
-                if out is not None and out != text:
-                    counts[t] += 1
-                    f.write(json.dumps({"vid": f"{pid}__{t}", "id": pid, "transform": t, "text": out}) + "\n")
+    rows = []
+    for pid, text in posts.items():
+        rows.append({"vid": pid, "id": pid, "transform": "original", "text": text})
+        for t in transforms:
+            out = perturb(text, t, variant_rng(pid, t, args.seed), lexicon=lex, rate=args.rate)
+            if out is not None and out != text:
+                counts[t] += 1
+                rows.append({"vid": f"{pid}__{t}", "id": pid, "transform": t, "text": out})
+    write_texts(variants_path(args.set), rows, args.set, args.force)
     print(f"{len(posts)} posts; variants written per transform (coverage):")
     for t, c in counts.items():
         print(f"  {t:10s} {c:5d}  {100 * c / len(posts):5.1f}%")
@@ -499,15 +556,26 @@ def system_finetune(V, args):
     return pd.DataFrame({"p": p, "pred": p >= 0.5}, index=V.index), {"encoder": args.encoder, "threshold": 0.5}
 
 
+_LH_GRAPHS = {}
+
+
+def lh_graphs() -> pd.DataFrame:
+    """Every Latent Hatred v8 graph of record (all graph_v8_* campaigns, the first graph of a post kept), loaded
+    once per process."""
+    if "G" not in _LH_GRAPHS:
+        from graph_predict import LH
+        frames = [graph_features.load(ROOT / "data" / "exp2" / c) for c in LH if (ROOT / "data" / "exp2" / c).exists()]
+        G = pd.concat(frames)
+        _LH_GRAPHS["G"] = G[~G.index.duplicated()]
+    return _LH_GRAPHS["G"]
+
+
 def train_query(seed, lam=1.0):
     """The probit query over the 45 graph features, fitted on every graphed train-split post."""
-    from graph_predict import LH
     from judge_query import fit_probit
     df, tr, _, _ = splits(seed)
     train_ids = set(df.id.iloc[tr])
-    frames = [graph_features.load(ROOT / "data" / "exp2" / c) for c in LH if (ROOT / "data" / "exp2" / c).exists()]
-    G = pd.concat(frames)
-    G = G[~G.index.duplicated()]
+    G = lh_graphs()
     G = G[G.index.isin(train_ids)]
     y = df.set_index("id").y.reindex(G.index).to_numpy()
     w, b = fit_probit(G.to_numpy(float), y, lam)
@@ -521,7 +589,8 @@ def query_prob(X, cols, w, b):
 
 def system_graph_llm(V, args):
     cols, w, b, n_fit = train_query(args.seed)
-    orig = graph_features.load(ROOT / "data" / "exp2" / "graph_v8_test")
+    orig = lh_graphs()                      # every campaign of record: the drawn posts' originals may sit in a routed round
+    orig = orig[orig.index.isin(set(V.id.astype(str)))]
     var = graph_features.load(DATA / f"{args.set}_graphs") if (DATA / f"{args.set}_graphs").exists() else orig.iloc[:0]
     G = pd.concat([orig, var])
     G = G[~G.index.duplicated()]
@@ -607,9 +676,9 @@ def cmd_score(args):
 
 def cmd_adapt(args):
     """Per hateful post and attack, the candidate (seed-0 variant or one of `variants --candidates`) the
-    target system scores lowest; written as "<attack>_adv_<target>". Benign posts keep the seed-0 variant."""
-    if args.target == "graph_llm":
-        raise SystemExit("the target must be scored locally: keyword, finetune or graph_pred")
+    target system scores lowest; written as "<attack>_adv_<target>". Benign posts keep the seed-0 variant.
+    A "<system>+norm" target is the pipeline: the candidates are scored after the normalizer, and the
+    attacker's raw text is what gets written."""
     V = load_variants(args.set)
     V = V[V["transform"].isin(ATTACKS)]
     C = pd.DataFrame(read_jsonl(candidates_path(args.set)), columns=["vid", "id", "transform", "text"]).set_index("vid")
@@ -617,7 +686,11 @@ def cmd_adapt(args):
         raise SystemExit("no candidates: run `variants --candidates K` first")
     C["gkey"] = C.index
     pool = pd.concat([V, C])
-    out, _ = SYSTEM_FNS[args.target](pool, args)
+    scored = pool
+    if args.target.endswith(NORM):
+        n = fit_normalizer(args.seed)
+        scored = pool.assign(text=[n(t) for t in pool.text])
+    out, _ = SYSTEM_FNS[args.target.removesuffix(NORM)](scored, args)
     pool["p"] = out.p.to_numpy(float)
     y = test_split(args.seed).y
     pool["y"] = y.reindex(pool.id).to_numpy()
@@ -636,9 +709,7 @@ def cmd_adapt(args):
         rows.append({"vid": f"{pid}__{t}_adv_{args.target}", "id": pid, "transform": f"{t}_adv_{args.target}",
                      "text": g.text[pick],
                      "pick": pick.rsplit("@", 1)[1] if "@" in pick else "0", "target": args.target})
-    with adaptive_path(args.set, args.target).open("w") as f:
-        for r in rows:
-            f.write(json.dumps(r) + "\n")
+    write_texts(adaptive_path(args.set, args.target), rows, args.set, args.force)
     print(f"target {args.target}: {len(rows)} adaptive variants to {adaptive_path(args.set, args.target)}")
     for t, (n, k, dp) in moved.items():
         if n:
@@ -816,7 +887,9 @@ def main():
             p.add_argument("--systems", default="keyword,finetune,graph_llm,graph_pred")
             p.add_argument("--normalize", action="store_true", help="also score every text after ihl.normalize")
         else:
-            p.add_argument("--target", default="finetune", choices=("keyword", "finetune", "graph_pred"))
+            p.add_argument("--target", default="finetune",
+                           choices=[s + n for s in ("keyword", "finetune", "graph_pred") for n in ("", NORM)])
+            p.add_argument("--force", action="store_true", help="replace picks whose graphs exist (deletes those graphs)")
         p.set_defaults(fn=fn)
     p = sub.add_parser("report", parents=[common])
     p.add_argument("--boot", type=int, default=2000)
