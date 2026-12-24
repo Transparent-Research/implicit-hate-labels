@@ -42,6 +42,17 @@ def load_binary() -> pd.DataFrame:
     return df.drop(columns="cls")
 
 
+def load_explicit() -> pd.DataFrame:
+    """id, post for the explicit_hate posts, which the binary task leaves out."""
+    d = corpus_dir()
+    ids = pd.read_csv(d / "implicit_hate_v1_stg1.tsv", sep="\t", dtype=str)
+    posts = pd.read_csv(d / "implicit_hate_v1_stg1_posts.tsv", sep="\t", dtype=str)
+    if len(ids) != len(posts) or not (ids["class"].values == posts["class"].values).all():
+        raise ValueError("stage-1 ID and post files do not align")
+    df = pd.DataFrame({"id": ids.ID, "post": posts.post, "cls": ids["class"]})
+    return df[df.cls == "explicit_hate"].drop(columns="cls").reset_index(drop=True)
+
+
 def load_stage2() -> pd.Series:
     """Stage-2 implicit class (white_grievance, incitement, ..., irony, other) by post ID, for implicit posts."""
     s2 = pd.read_csv(corpus_dir() / "implicit_hate_v1_stg2.tsv", sep="\t", dtype=str)

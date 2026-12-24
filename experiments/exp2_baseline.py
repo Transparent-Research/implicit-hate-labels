@@ -51,7 +51,8 @@ def score(p, y):
             "ece": ece(p, y)}
 
 
-def run(name, ids, mask, y, tr, va, te, device, args, seed):
+def run(name, ids, mask, y, tr, va, te, device, args, seed, save_to=None):
+    """save_to: a path for the best epoch's state dict, for callers that score more texts later."""
     seed_everything(seed)
     rng = np.random.default_rng(seed)
     lengths = mask.sum(1).cpu().numpy()
@@ -104,6 +105,8 @@ def run(name, ids, mask, y, tr, va, te, device, args, seed):
             best, best_epoch = v, epoch
             best_state = copy.deepcopy({n: t.detach().cpu() for n, t in model.state_dict().items()})
     model.load_state_dict(best_state)
+    if save_to is not None:
+        torch.save(best_state, save_to)
     return predict(te), best_epoch
 
 

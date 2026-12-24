@@ -1,0 +1,433 @@
+{
+ "campaigns": [
+  "mhs_v8_raters",
+  "mhs_v8_linking",
+  "mhs_v8_round1",
+  "mhs_v8_round2",
+  "mhs_v8_round3",
+  "mhs_v8_round4",
+  "mhs_v8_round5",
+  "mhs_v8_round6",
+  "mhs_v8_round7"
+ ],
+ "group": "gender",
+ "levels": [
+  "male",
+  "female",
+  "other"
+ ],
+ "holdout": "rating",
+ "raters": "all",
+ "n_comments": 10417,
+ "n_ratings": 75948,
+ "n_raters": 7912,
+ "n_raters_by_level": {
+  "male": 3392,
+  "female": 4426,
+  "other": 94
+ },
+ "rows": {
+  "train": 60166,
+  "val": 7891,
+  "test": 7891
+ },
+ "features": [
+  "protected:stated",
+  "protected:implied_clear",
+  "protected:implied_deniable",
+  "political_group",
+  "criminal_category",
+  "individual",
+  "institution",
+  "abstract_idea",
+  "harm_pathway",
+  "harm_pathway_mildest",
+  "empathy_stance",
+  "political_extremism",
+  "mobilization"
+ ],
+ "lam_w": 0.01,
+ "lams": {
+  "comment": 1,
+  "rater": 3
+ },
+ "group_main_effect": {
+  "male": -0.049,
+  "female": 0.052,
+  "other": -0.013
+ },
+ "models": [
+  {
+   "model": "base rate",
+   "val_nll": 0.6763250226628426,
+   "test_nll": 0.6796038769506701,
+   "test_auc": 0.5,
+   "test_nll_linking": 0.7205262479971146,
+   "test_nll_other": 0.6156144773903918,
+   "lams": {},
+   "n_params": 1
+  },
+  {
+   "model": "query",
+   "val_nll": 0.4388936399254244,
+   "test_nll": 0.44853901390629225,
+   "test_auc": 0.8648860488691745,
+   "test_nll_linking": 0.38818494303122364,
+   "test_nll_other": 0.5429133294104199,
+   "lams": {},
+   "n_params": 14
+  },
+  {
+   "model": "+comment",
+   "val_nll": 0.3521683535651037,
+   "test_nll": 0.36095769807557204,
+   "test_auc": 0.9154879302467256,
+   "test_nll_linking": 0.29581347566159916,
+   "test_nll_other": 0.4628222667820216,
+   "lams": {
+    "comment": 1
+   },
+   "n_params": 10431
+  },
+  {
+   "model": "+comment +rater",
+   "val_nll": 0.3310387561519171,
+   "test_nll": 0.34217490314868154,
+   "test_auc": 0.9247228197871188,
+   "test_nll_linking": 0.28096611771792374,
+   "test_nll_other": 0.43788571675434673,
+   "lams": {
+    "comment": 1,
+    "rater": 3
+   },
+   "n_params": 18343
+  },
+  {
+   "model": "+group main effect",
+   "val_nll": 0.33083447712880076,
+   "test_nll": 0.34216419660752995,
+   "test_auc": 0.924727579153552,
+   "test_nll_linking": 0.28101033966837735,
+   "test_nll_other": 0.43778911975507423,
+   "lams": {
+    "comment": 1,
+    "rater": 3
+   },
+   "n_params": 18346
+  },
+  {
+   "model": "+group_x x feature",
+   "val_nll": 0.3315683417713896,
+   "test_nll": 0.3423792265439318,
+   "test_auc": 0.924608661095035,
+   "test_nll_linking": 0.2813513999865363,
+   "test_nll_other": 0.4378070787923869,
+   "lams": {
+    "comment": 1,
+    "rater": 3,
+    "group_x": 0.1
+   },
+   "n_params": 18385
+  },
+  {
+   "model": "+group_x x feature",
+   "val_nll": 0.33151785029789366,
+   "test_nll": 0.3423534319653444,
+   "test_auc": 0.9246183781348362,
+   "test_nll_linking": 0.28130938369521863,
+   "test_nll_other": 0.4378066497444592,
+   "lams": {
+    "comment": 1,
+    "rater": 3,
+    "group_x": 1
+   },
+   "n_params": 18385
+  },
+  {
+   "model": "+group_x x feature",
+   "val_nll": 0.33136886980633223,
+   "test_nll": 0.3422858269371626,
+   "test_auc": 0.9246504377559482,
+   "test_nll_linking": 0.2812055767403753,
+   "test_nll_other": 0.4377956528621584,
+   "lams": {
+    "comment": 1,
+    "rater": 3,
+    "group_x": 10
+   },
+   "n_params": 18385
+  },
+  {
+   "model": "+group_x x feature",
+   "val_nll": 0.33114573750278264,
+   "test_nll": 0.3422168833759562,
+   "test_auc": 0.9247045094468136,
+   "test_nll_linking": 0.28115594857473475,
+   "test_nll_other": 0.43769650624739176,
+   "lams": {
+    "comment": 1,
+    "rater": 3,
+    "group_x": 100
+   },
+   "n_params": 18385
+  },
+  {
+   "model": "+group_x x feature",
+   "val_nll": 0.3309438117779403,
+   "test_nll": 0.3421220696461231,
+   "test_auc": 0.9247393453650117,
+   "test_nll_linking": 0.28102335756775293,
+   "test_nll_other": 0.4376607640038866,
+   "lams": {
+    "comment": 1,
+    "rater": 3,
+    "group_x": 1000
+   },
+   "n_params": 18385,
+   "chosen": true
+  }
+ ],
+ "terms": {
+  "group_x": {
+   "lam": 1.0,
+   "shared_w": {
+    "protected:stated": 0.043,
+    "protected:implied_clear": 0.124,
+    "protected:implied_deniable": -0.015,
+    "political_group": -0.044,
+    "criminal_category": -0.223,
+    "individual": 0.322,
+    "institution": -0.187,
+    "abstract_idea": -0.296,
+    "harm_pathway": 0.533,
+    "harm_pathway_mildest": 0.684,
+    "empathy_stance": 1.416,
+    "political_extremism": 0.055,
+    "mobilization": -0.28
+   },
+   "deviation_by_level": {
+    "protected:stated": {
+     "male": {
+      "gamma": -0.016,
+      "se": 0.58,
+      "n_raters": 3392
+     },
+     "female": {
+      "gamma": 0.03,
+      "se": 0.58,
+      "n_raters": 4426
+     },
+     "other": {
+      "gamma": -0.016,
+      "se": 0.591,
+      "n_raters": 94
+     }
+    },
+    "protected:implied_clear": {
+     "male": {
+      "gamma": 0.235,
+      "se": 0.589,
+      "n_raters": 3392
+     },
+     "female": {
+      "gamma": 0.182,
+      "se": 0.589,
+      "n_raters": 4426
+     },
+     "other": {
+      "gamma": -0.471,
+      "se": 0.619,
+      "n_raters": 94
+     }
+    },
+    "protected:implied_deniable": {
+     "male": {
+      "gamma": -0.027,
+      "se": 0.58,
+      "n_raters": 3392
+     },
+     "female": {
+      "gamma": -0.061,
+      "se": 0.58,
+      "n_raters": 4426
+     },
+     "other": {
+      "gamma": 0.101,
+      "se": 0.59,
+      "n_raters": 94
+     }
+    },
+    "political_group": {
+     "male": {
+      "gamma": -0.058,
+      "se": 0.583,
+      "n_raters": 3392
+     },
+     "female": {
+      "gamma": 0.028,
+      "se": 0.582,
+      "n_raters": 4426
+     },
+     "other": {
+      "gamma": 0.032,
+      "se": 0.598,
+      "n_raters": 94
+     }
+    },
+    "criminal_category": {
+     "male": {
+      "gamma": -0.125,
+      "se": 0.587,
+      "n_raters": 3392
+     },
+     "female": {
+      "gamma": -0.044,
+      "se": 0.587,
+      "n_raters": 4426
+     },
+     "other": {
+      "gamma": 0.188,
+      "se": 0.612,
+      "n_raters": 94
+     }
+    },
+    "individual": {
+     "male": {
+      "gamma": -0.019,
+      "se": 0.579,
+      "n_raters": 3392
+     },
+     "female": {
+      "gamma": 0.017,
+      "se": 0.579,
+      "n_raters": 4426
+     },
+     "other": {
+      "gamma": 0.004,
+      "se": 0.586,
+      "n_raters": 94
+     }
+    },
+    "institution": {
+     "male": {
+      "gamma": 0.035,
+      "se": 0.584,
+      "n_raters": 3392
+     },
+     "female": {
+      "gamma": -0.007,
+      "se": 0.584,
+      "n_raters": 4426
+     },
+     "other": {
+      "gamma": -0.031,
+      "se": 0.603,
+      "n_raters": 94
+     }
+    },
+    "abstract_idea": {
+     "male": {
+      "gamma": 0.102,
+      "se": 0.581,
+      "n_raters": 3392
+     },
+     "female": {
+      "gamma": 0.023,
+      "se": 0.581,
+      "n_raters": 4426
+     },
+     "other": {
+      "gamma": -0.142,
+      "se": 0.594,
+      "n_raters": 94
+     }
+    },
+    "harm_pathway": {
+     "male": {
+      "gamma": 0.049,
+      "se": 0.591,
+      "n_raters": 3392
+     },
+     "female": {
+      "gamma": 0.127,
+      "se": 0.591,
+      "n_raters": 4426
+     },
+     "other": {
+      "gamma": -0.196,
+      "se": 0.628,
+      "n_raters": 94
+     }
+    },
+    "harm_pathway_mildest": {
+     "male": {
+      "gamma": 0.012,
+      "se": 0.616,
+      "n_raters": 3392
+     },
+     "female": {
+      "gamma": -0.289,
+      "se": 0.615,
+      "n_raters": 4426
+     },
+     "other": {
+      "gamma": 0.333,
+      "se": 0.704,
+      "n_raters": 94
+     }
+    },
+    "empathy_stance": {
+     "male": {
+      "gamma": -0.064,
+      "se": 0.589,
+      "n_raters": 3392
+     },
+     "female": {
+      "gamma": 0.015,
+      "se": 0.588,
+      "n_raters": 4426
+     },
+     "other": {
+      "gamma": 0.062,
+      "se": 0.619,
+      "n_raters": 94
+     }
+    },
+    "political_extremism": {
+     "male": {
+      "gamma": 0.019,
+      "se": 0.589,
+      "n_raters": 3392
+     },
+     "female": {
+      "gamma": -0.159,
+      "se": 0.588,
+      "n_raters": 4426
+     },
+     "other": {
+      "gamma": 0.16,
+      "se": 0.619,
+      "n_raters": 94
+     }
+    },
+    "mobilization": {
+     "male": {
+      "gamma": 0.013,
+      "se": 0.585,
+      "n_raters": 3392
+     },
+     "female": {
+      "gamma": 0.122,
+      "se": 0.585,
+      "n_raters": 4426
+     },
+     "other": {
+      "gamma": -0.158,
+      "se": 0.608,
+      "n_raters": 94
+     }
+    }
+   }
+  }
+ }
+}

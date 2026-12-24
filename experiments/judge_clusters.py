@@ -25,6 +25,10 @@ written, with how sharply raters are assigned. Aggregates only, no comment text:
 """
 
 import argparse
+import os
+
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
 import json
 from pathlib import Path
 
@@ -67,12 +71,14 @@ def split_rows(r, rater, X, linking, how, rng):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--campaign", action="append", required=True, help="graph campaign(s) under data/mhs")
+    ap.add_argument("--tag", default=None, help="name for the results file (default: the campaigns joined by +)")
     ap.add_argument("--max-k", type=int, default=5)
     ap.add_argument("--restarts", type=int, default=3)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--holdout", choices=("rating", "comment"), default="comment")
     ap.add_argument("--raters", choices=("drawn", "all"), default="drawn")
     args = ap.parse_args()
+    args.tag = args.tag or '+'.join(args.campaign)
 
     X = pd.concat([graph_features.load(DATA / c) for c in args.campaign])
     X = graph_features.compact(X[~X.index.duplicated()])
@@ -172,7 +178,7 @@ def main():
            "lam_val_nll": lam_val, "lam": lam, "features": list(X.columns), "models": rows,
            "chosen": described}
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / f"judge_clusters_{'+'.join(args.campaign)}_{args.raters}_{args.holdout}.json").write_text(json.dumps(out, indent=1))
+    (OUT / f"judge_clusters_{args.tag}_{args.raters}_{args.holdout}.json").write_text(json.dumps(out, indent=1))
     for name, d in described.items():
         print(f"{name}: chosen K={d['K']}, test {d['test_nll']:.4f}, assignment sharpness {d['assignment_sharpness']}")
         for t in d["types"]:

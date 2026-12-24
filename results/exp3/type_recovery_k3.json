@@ -1,0 +1,1636 @@
+{
+ "n_comments": 39565,
+ "n_ratings": 135556,
+ "n_raters": 7912,
+ "k": 3,
+ "lam": 100.0,
+ "features": [
+  "protected:stated",
+  "protected:implied_clear",
+  "protected:implied_deniable",
+  "political_group",
+  "criminal_category",
+  "individual",
+  "institution",
+  "abstract_idea",
+  "harm_pathway",
+  "harm_pathway_mildest",
+  "empathy_stance",
+  "political_extremism",
+  "mobilization"
+ ],
+ "folds": [
+  {
+   "fold": 0,
+   "n_comments": 8641,
+   "type_b": [
+    -2.112,
+    -1.946,
+    -1.351
+   ],
+   "pi_em": [
+    0.207,
+    0.594,
+    0.199
+   ],
+   "weights": [
+    {
+     "protected:stated": 0.303,
+     "protected:implied_clear": 0.581,
+     "protected:implied_deniable": 0.05,
+     "political_group": -0.318,
+     "criminal_category": -0.562,
+     "individual": 0.403,
+     "institution": -0.04,
+     "abstract_idea": -0.398,
+     "harm_pathway": 0.452,
+     "harm_pathway_mildest": 0.398,
+     "empathy_stance": 0.887,
+     "political_extremism": 0.646,
+     "mobilization": -0.038
+    },
+    {
+     "protected:stated": 0.166,
+     "protected:implied_clear": 0.625,
+     "protected:implied_deniable": 0.105,
+     "political_group": -0.161,
+     "criminal_category": -0.55,
+     "individual": 0.298,
+     "institution": -0.184,
+     "abstract_idea": -0.466,
+     "harm_pathway": 0.82,
+     "harm_pathway_mildest": 0.446,
+     "empathy_stance": 1.423,
+     "political_extremism": 0.464,
+     "mobilization": -0.133
+    },
+    {
+     "protected:stated": 0.139,
+     "protected:implied_clear": 0.275,
+     "protected:implied_deniable": 0.035,
+     "political_group": 0.195,
+     "criminal_category": -0.015,
+     "individual": 0.398,
+     "institution": 0.024,
+     "abstract_idea": -0.067,
+     "harm_pathway": 0.873,
+     "harm_pathway_mildest": 0.556,
+     "empathy_stance": 1.295,
+     "political_extremism": 0.347,
+     "mobilization": -0.147
+    }
+   ],
+   "comment_term": {
+    "sigma": 1.236,
+    "latent_corr": 0.604,
+    "n_ratings": 29022,
+    "nll_per_comment_at_0": 1.5892,
+    "nll_per_comment_fitted": 1.4392
+   },
+   "votes_of_three": {
+    "observed": [
+     0.5588,
+     0.195,
+     0.1344,
+     0.1118
+    ],
+    "predicted, no comment term": [
+     0.4662,
+     0.276,
+     0.1792,
+     0.0787
+    ],
+    "predicted, comment term": [
+     0.5471,
+     0.1775,
+     0.1335,
+     0.1419
+    ]
+   },
+   "spread": {
+    "mean_between_type_var": 0.0131,
+    "mean_bernoulli_var": 0.1517,
+    "corr_types": [
+     [
+      1.0,
+      0.957,
+      0.867
+     ],
+     [
+      0.957,
+      1.0,
+      0.95
+     ],
+     [
+      0.867,
+      0.95,
+      1.0
+     ]
+    ],
+    "label_rate": 0.246
+   },
+   "real": {
+    "truth_pi": [
+     0.201,
+     0.594,
+     0.205
+    ],
+    "plain, shift free": {
+     "pi_mean": [
+      0.265,
+      0.583,
+      0.152
+     ],
+     "pi_sd": [
+      0.012,
+      0.016,
+      0.01
+     ],
+     "pi_rmse": [
+      0.065,
+      0.019,
+      0.054
+     ],
+     "delta_mean": -0.113,
+     "delta_sd": 0.009,
+     "delta_bias": -0.113,
+     "corr_pi_last_delta": -0.699
+    },
+    "majority, shift free": {
+     "pi_mean": [
+      0.64,
+      0.0,
+      0.36
+     ],
+     "pi_sd": [
+      0.003,
+      0.0,
+      0.003
+     ],
+     "pi_rmse": [
+      0.439,
+      0.594,
+      0.155
+     ],
+     "delta_mean": 0.137,
+     "delta_sd": 0.005,
+     "delta_bias": 0.137,
+     "corr_pi_last_delta": -0.874
+    },
+    "majority, shift 0": {
+     "pi_mean": [
+      0.551,
+      0.0,
+      0.449
+     ],
+     "pi_sd": [
+      0.002,
+      0.0,
+      0.002
+     ],
+     "pi_rmse": [
+      0.35,
+      0.594,
+      0.244
+     ],
+     "delta_mean": 0.0,
+     "delta_sd": 0.0,
+     "delta_bias": 0.0
+    },
+    "majority + comment term, shift free": {
+     "pi_mean": [
+      0.48,
+      0.224,
+      0.296
+     ],
+     "pi_sd": [
+      0.01,
+      0.016,
+      0.009
+     ],
+     "pi_rmse": [
+      0.279,
+      0.37,
+      0.091
+     ],
+     "delta_mean": -0.009,
+     "delta_sd": 0.007,
+     "delta_bias": -0.009,
+     "corr_pi_last_delta": -0.593
+    },
+    "majority + comment term, shift 0": {
+     "pi_mean": [
+      0.487,
+      0.223,
+      0.29
+     ],
+     "pi_sd": [
+      0.009,
+      0.016,
+      0.007
+     ],
+     "pi_rmse": [
+      0.285,
+      0.371,
+      0.086
+     ],
+     "delta_mean": 0.0,
+     "delta_sd": 0.0,
+     "delta_bias": 0.0
+    }
+   },
+   "simulated": {
+    "MHS fold: pool as fitted, delta 0, no comment term": {
+     "n": 8641,
+     "truth_pi": [
+      0.201,
+      0.594,
+      0.205
+     ],
+     "truth_delta": 0.0,
+     "truth_sigma": 0.0,
+     "plain, shift free": {
+      "pi_mean": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "pi_sd": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "pi_rmse": [
+       0.201,
+       0.406,
+       0.205
+      ],
+      "delta_mean": -0.11,
+      "delta_sd": 0.016,
+      "delta_bias": -0.11,
+      "corr_pi_last_delta": -0.266
+     },
+     "majority, shift free": {
+      "pi_mean": [
+       0.203,
+       0.58,
+       0.217
+      ],
+      "pi_sd": [
+       0.047,
+       0.058,
+       0.049
+      ],
+      "pi_rmse": [
+       0.047,
+       0.06,
+       0.051
+      ],
+      "delta_mean": -0.008,
+      "delta_sd": 0.052,
+      "delta_bias": -0.008,
+      "corr_pi_last_delta": -0.812
+     },
+     "majority + comment term, shift free": {
+      "pi_mean": [
+       0.0,
+       0.994,
+       0.006
+      ],
+      "pi_sd": [
+       0.0,
+       0.034,
+       0.034
+      ],
+      "pi_rmse": [
+       0.201,
+       0.401,
+       0.201
+      ],
+      "delta_mean": -0.061,
+      "delta_sd": 0.029,
+      "delta_bias": -0.061,
+      "corr_pi_last_delta": -0.862
+     }
+    },
+    "MHS fold: even pool, delta +0.3, no comment term": {
+     "n": 8641,
+     "truth_pi": [
+      0.333,
+      0.333,
+      0.333
+     ],
+     "truth_delta": 0.3,
+     "truth_sigma": 0.0,
+     "plain, shift free": {
+      "pi_mean": [
+       0.0,
+       0.999,
+       0.001
+      ],
+      "pi_sd": [
+       0.0,
+       0.004,
+       0.004
+      ],
+      "pi_rmse": [
+       0.333,
+       0.666,
+       0.333
+      ],
+      "delta_mean": 0.258,
+      "delta_sd": 0.019,
+      "delta_bias": -0.042,
+      "corr_pi_last_delta": -0.317
+     },
+     "majority, shift free": {
+      "pi_mean": [
+       0.328,
+       0.326,
+       0.346
+      ],
+      "pi_sd": [
+       0.049,
+       0.056,
+       0.049
+      ],
+      "pi_rmse": [
+       0.049,
+       0.057,
+       0.051
+      ],
+      "delta_mean": 0.286,
+      "delta_sd": 0.055,
+      "delta_bias": -0.014,
+      "corr_pi_last_delta": -0.834
+     },
+     "majority + comment term, shift free": {
+      "pi_mean": [
+       0.0,
+       0.814,
+       0.186
+      ],
+      "pi_sd": [
+       0.0,
+       0.095,
+       0.095
+      ],
+      "pi_rmse": [
+       0.333,
+       0.49,
+       0.176
+      ],
+      "delta_mean": 0.169,
+      "delta_sd": 0.068,
+      "delta_bias": -0.131,
+      "corr_pi_last_delta": -0.967
+     }
+    },
+    "MHS fold: pool as fitted, delta 0, comment term": {
+     "n": 8641,
+     "truth_pi": [
+      0.201,
+      0.594,
+      0.205
+     ],
+     "truth_delta": 0.0,
+     "truth_sigma": 1.236,
+     "plain, shift free": {
+      "pi_mean": [
+       0.001,
+       0.97,
+       0.029
+      ],
+      "pi_sd": [
+       0.003,
+       0.042,
+       0.041
+      ],
+      "pi_rmse": [
+       0.201,
+       0.378,
+       0.18
+      ],
+      "delta_mean": -0.04,
+      "delta_sd": 0.038,
+      "delta_bias": -0.04,
+      "corr_pi_last_delta": -0.937
+     },
+     "majority, shift free": {
+      "pi_mean": [
+       0.627,
+       0.047,
+       0.326
+      ],
+      "pi_sd": [
+       0.037,
+       0.036,
+       0.039
+      ],
+      "pi_rmse": [
+       0.427,
+       0.548,
+       0.128
+      ],
+      "delta_mean": 0.247,
+      "delta_sd": 0.046,
+      "delta_bias": 0.247,
+      "corr_pi_last_delta": -0.898
+     },
+     "majority + comment term, shift free": {
+      "pi_mean": [
+       0.213,
+       0.602,
+       0.184
+      ],
+      "pi_sd": [
+       0.063,
+       0.067,
+       0.063
+      ],
+      "pi_rmse": [
+       0.064,
+       0.068,
+       0.066
+      ],
+      "delta_mean": 0.023,
+      "delta_sd": 0.067,
+      "delta_bias": 0.023,
+      "corr_pi_last_delta": -0.892
+     }
+    },
+    "MHS fold: even pool, delta +0.3, comment term": {
+     "n": 8641,
+     "truth_pi": [
+      0.333,
+      0.333,
+      0.333
+     ],
+     "truth_delta": 0.3,
+     "truth_sigma": 1.236,
+     "plain, shift free": {
+      "pi_mean": [
+       0.034,
+       0.755,
+       0.211
+      ],
+      "pi_sd": [
+       0.045,
+       0.056,
+       0.063
+      ],
+      "pi_rmse": [
+       0.303,
+       0.425,
+       0.137
+      ],
+      "delta_mean": 0.19,
+      "delta_sd": 0.059,
+      "delta_bias": -0.11,
+      "corr_pi_last_delta": -0.915
+     },
+     "majority, shift free": {
+      "pi_mean": [
+       0.613,
+       0.0,
+       0.387
+      ],
+      "pi_sd": [
+       0.024,
+       0.0,
+       0.024
+      ],
+      "pi_rmse": [
+       0.281,
+       0.333,
+       0.059
+      ],
+      "delta_mean": 0.479,
+      "delta_sd": 0.03,
+      "delta_bias": 0.179,
+      "corr_pi_last_delta": -0.917
+     },
+     "majority + comment term, shift free": {
+      "pi_mean": [
+       0.333,
+       0.33,
+       0.338
+      ],
+      "pi_sd": [
+       0.051,
+       0.054,
+       0.048
+      ],
+      "pi_rmse": [
+       0.051,
+       0.054,
+       0.048
+      ],
+      "delta_mean": 0.3,
+      "delta_sd": 0.052,
+      "delta_bias": 0.0,
+      "corr_pi_last_delta": -0.848
+     }
+    },
+    "Latent Hatred: pool as fitted, delta 0, no comment term": {
+     "n": 12235,
+     "truth_pi": [
+      0.201,
+      0.594,
+      0.205
+     ],
+     "truth_delta": 0.0,
+     "truth_sigma": 0.0,
+     "plain, shift free": {
+      "pi_mean": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "pi_sd": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "pi_rmse": [
+       0.201,
+       0.406,
+       0.205
+      ],
+      "delta_mean": -0.147,
+      "delta_sd": 0.012,
+      "delta_bias": -0.147,
+      "corr_pi_last_delta": -0.17
+     },
+     "majority, shift free": {
+      "pi_mean": [
+       0.214,
+       0.589,
+       0.197
+      ],
+      "pi_sd": [
+       0.051,
+       0.043,
+       0.027
+      ],
+      "pi_rmse": [
+       0.052,
+       0.043,
+       0.028
+      ],
+      "delta_mean": 0.016,
+      "delta_sd": 0.04,
+      "delta_bias": 0.016,
+      "corr_pi_last_delta": -0.828
+     },
+     "majority + comment term, shift free": {
+      "pi_mean": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "pi_sd": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "pi_rmse": [
+       0.201,
+       0.406,
+       0.205
+      ],
+      "delta_mean": -0.069,
+      "delta_sd": 0.011,
+      "delta_bias": -0.069,
+      "corr_pi_last_delta": 0.077
+     }
+    },
+    "Latent Hatred: even pool, delta +0.3, no comment term": {
+     "n": 12235,
+     "truth_pi": [
+      0.333,
+      0.333,
+      0.333
+     ],
+     "truth_delta": 0.3,
+     "truth_sigma": 0.0,
+     "plain, shift free": {
+      "pi_mean": [
+       0.0,
+       0.999,
+       0.001
+      ],
+      "pi_sd": [
+       0.0,
+       0.005,
+       0.005
+      ],
+      "pi_rmse": [
+       0.333,
+       0.666,
+       0.332
+      ],
+      "delta_mean": 0.252,
+      "delta_sd": 0.011,
+      "delta_bias": -0.048,
+      "corr_pi_last_delta": -0.506
+     },
+     "majority, shift free": {
+      "pi_mean": [
+       0.327,
+       0.322,
+       0.351
+      ],
+      "pi_sd": [
+       0.035,
+       0.04,
+       0.027
+      ],
+      "pi_rmse": [
+       0.036,
+       0.042,
+       0.032
+      ],
+      "delta_mean": 0.284,
+      "delta_sd": 0.03,
+      "delta_bias": -0.016,
+      "corr_pi_last_delta": -0.779
+     },
+     "majority + comment term, shift free": {
+      "pi_mean": [
+       0.0,
+       0.814,
+       0.186
+      ],
+      "pi_sd": [
+       0.0,
+       0.062,
+       0.062
+      ],
+      "pi_rmse": [
+       0.333,
+       0.484,
+       0.159
+      ],
+      "delta_mean": 0.172,
+      "delta_sd": 0.045,
+      "delta_bias": -0.128,
+      "corr_pi_last_delta": -0.982
+     }
+    },
+    "Latent Hatred: pool as fitted, delta 0, comment term": {
+     "n": 12235,
+     "truth_pi": [
+      0.201,
+      0.594,
+      0.205
+     ],
+     "truth_delta": 0.0,
+     "truth_sigma": 1.236,
+     "plain, shift free": {
+      "pi_mean": [
+       0.002,
+       0.969,
+       0.029
+      ],
+      "pi_sd": [
+       0.007,
+       0.031,
+       0.032
+      ],
+      "pi_rmse": [
+       0.199,
+       0.377,
+       0.179
+      ],
+      "delta_mean": -0.039,
+      "delta_sd": 0.028,
+      "delta_bias": -0.039,
+      "corr_pi_last_delta": -0.887
+     },
+     "majority, shift free": {
+      "pi_mean": [
+       0.578,
+       0.063,
+       0.358
+      ],
+      "pi_sd": [
+       0.039,
+       0.043,
+       0.026
+      ],
+      "pi_rmse": [
+       0.379,
+       0.532,
+       0.156
+      ],
+      "delta_mean": 0.181,
+      "delta_sd": 0.033,
+      "delta_bias": 0.181,
+      "corr_pi_last_delta": -0.755
+     },
+     "majority + comment term, shift free": {
+      "pi_mean": [
+       0.18,
+       0.62,
+       0.2
+      ],
+      "pi_sd": [
+       0.066,
+       0.064,
+       0.037
+      ],
+      "pi_rmse": [
+       0.07,
+       0.069,
+       0.037
+      ],
+      "delta_mean": -0.006,
+      "delta_sd": 0.049,
+      "delta_bias": -0.006,
+      "corr_pi_last_delta": -0.764
+     }
+    },
+    "Latent Hatred: even pool, delta +0.3, comment term": {
+     "n": 12235,
+     "truth_pi": [
+      0.333,
+      0.333,
+      0.333
+     ],
+     "truth_delta": 0.3,
+     "truth_sigma": 1.236,
+     "plain, shift free": {
+      "pi_mean": [
+       0.058,
+       0.755,
+       0.187
+      ],
+      "pi_sd": [
+       0.048,
+       0.058,
+       0.044
+      ],
+      "pi_rmse": [
+       0.279,
+       0.426,
+       0.153
+      ],
+      "delta_mean": 0.219,
+      "delta_sd": 0.044,
+      "delta_bias": -0.081,
+      "corr_pi_last_delta": -0.849
+     },
+     "majority, shift free": {
+      "pi_mean": [
+       0.571,
+       0.0,
+       0.429
+      ],
+      "pi_sd": [
+       0.017,
+       0.0,
+       0.017
+      ],
+      "pi_rmse": [
+       0.238,
+       0.333,
+       0.097
+      ],
+      "delta_mean": 0.417,
+      "delta_sd": 0.022,
+      "delta_bias": 0.117,
+      "corr_pi_last_delta": -0.914
+     },
+     "majority + comment term, shift free": {
+      "pi_mean": [
+       0.34,
+       0.323,
+       0.337
+      ],
+      "pi_sd": [
+       0.049,
+       0.065,
+       0.035
+      ],
+      "pi_rmse": [
+       0.049,
+       0.065,
+       0.035
+      ],
+      "delta_mean": 0.299,
+      "delta_sd": 0.034,
+      "delta_bias": -0.001,
+      "corr_pi_last_delta": -0.677
+     }
+    }
+   }
+  },
+  {
+   "fold": 1,
+   "n_comments": 8641,
+   "type_b": [
+    -2.081,
+    -1.952,
+    -1.299
+   ],
+   "pi_em": [
+    0.213,
+    0.593,
+    0.194
+   ],
+   "weights": [
+    {
+     "protected:stated": 0.315,
+     "protected:implied_clear": 0.605,
+     "protected:implied_deniable": 0.038,
+     "political_group": -0.272,
+     "criminal_category": -0.611,
+     "individual": 0.384,
+     "institution": -0.072,
+     "abstract_idea": -0.367,
+     "harm_pathway": 0.425,
+     "harm_pathway_mildest": 0.404,
+     "empathy_stance": 0.871,
+     "political_extremism": 0.619,
+     "mobilization": -0.012
+    },
+    {
+     "protected:stated": 0.186,
+     "protected:implied_clear": 0.628,
+     "protected:implied_deniable": 0.109,
+     "political_group": -0.144,
+     "criminal_category": -0.487,
+     "individual": 0.268,
+     "institution": -0.151,
+     "abstract_idea": -0.457,
+     "harm_pathway": 0.786,
+     "harm_pathway_mildest": 0.425,
+     "empathy_stance": 1.47,
+     "political_extremism": 0.463,
+     "mobilization": -0.13
+    },
+    {
+     "protected:stated": 0.13,
+     "protected:implied_clear": 0.324,
+     "protected:implied_deniable": -0.019,
+     "political_group": 0.134,
+     "criminal_category": -0.018,
+     "individual": 0.434,
+     "institution": -0.018,
+     "abstract_idea": -0.06,
+     "harm_pathway": 0.843,
+     "harm_pathway_mildest": 0.52,
+     "empathy_stance": 1.252,
+     "political_extremism": 0.361,
+     "mobilization": -0.174
+    }
+   ],
+   "comment_term": {
+    "sigma": 1.281,
+    "latent_corr": 0.621,
+    "n_ratings": 28958,
+    "nll_per_comment_at_0": 1.5709,
+    "nll_per_comment_fitted": 1.4173
+   },
+   "votes_of_three": {
+    "observed": [
+     0.5607,
+     0.1938,
+     0.135,
+     0.1104
+    ],
+    "predicted, no comment term": [
+     0.4583,
+     0.2785,
+     0.1819,
+     0.0813
+    ],
+    "predicted, comment term": [
+     0.5432,
+     0.1752,
+     0.1337,
+     0.1478
+    ]
+   },
+   "spread": {
+    "mean_between_type_var": 0.0128,
+    "mean_bernoulli_var": 0.1535,
+    "corr_types": [
+     [
+      1.0,
+      0.955,
+      0.877
+     ],
+     [
+      0.955,
+      1.0,
+      0.957
+     ],
+     [
+      0.877,
+      0.957,
+      1.0
+     ]
+    ],
+    "label_rate": 0.245
+   },
+   "real": {
+    "truth_pi": [
+     0.205,
+     0.594,
+     0.2
+    ],
+    "plain, shift free": {
+     "pi_mean": [
+      0.196,
+      0.544,
+      0.26
+     ],
+     "pi_sd": [
+      0.017,
+      0.02,
+      0.01
+     ],
+     "pi_rmse": [
+      0.019,
+      0.054,
+      0.061
+     ],
+     "delta_mean": -0.259,
+     "delta_sd": 0.01,
+     "delta_bias": -0.259,
+     "corr_pi_last_delta": -0.675
+    },
+    "majority, shift free": {
+     "pi_mean": [
+      0.605,
+      0.0,
+      0.395
+     ],
+     "pi_sd": [
+      0.005,
+      0.0,
+      0.005
+     ],
+     "pi_rmse": [
+      0.4,
+      0.594,
+      0.195
+     ],
+     "delta_mean": 0.076,
+     "delta_sd": 0.007,
+     "delta_bias": 0.076,
+     "corr_pi_last_delta": -0.799
+    },
+    "majority, shift 0": {
+     "pi_mean": [
+      0.555,
+      0.0,
+      0.445
+     ],
+     "pi_sd": [
+      0.003,
+      0.0,
+      0.003
+     ],
+     "pi_rmse": [
+      0.349,
+      0.594,
+      0.245
+     ],
+     "delta_mean": 0.0,
+     "delta_sd": 0.0,
+     "delta_bias": 0.0
+    },
+    "majority + comment term, shift free": {
+     "pi_mean": [
+      0.436,
+      0.187,
+      0.378
+     ],
+     "pi_sd": [
+      0.014,
+      0.017,
+      0.009
+     ],
+     "pi_rmse": [
+      0.23,
+      0.408,
+      0.178
+     ],
+     "delta_mean": -0.122,
+     "delta_sd": 0.01,
+     "delta_bias": -0.122,
+     "corr_pi_last_delta": -0.635
+    },
+    "majority + comment term, shift 0": {
+     "pi_mean": [
+      0.521,
+      0.181,
+      0.298
+     ],
+     "pi_sd": [
+      0.011,
+      0.016,
+      0.007
+     ],
+     "pi_rmse": [
+      0.316,
+      0.413,
+      0.098
+     ],
+     "delta_mean": 0.0,
+     "delta_sd": 0.0,
+     "delta_bias": 0.0
+    }
+   },
+   "simulated": {
+    "MHS fold: pool as fitted, delta 0, no comment term": {
+     "n": 8641,
+     "truth_pi": [
+      0.205,
+      0.594,
+      0.2
+     ],
+     "truth_delta": 0.0,
+     "truth_sigma": 0.0,
+     "plain, shift free": {
+      "pi_mean": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "pi_sd": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "pi_rmse": [
+       0.205,
+       0.406,
+       0.2
+      ],
+      "delta_mean": -0.119,
+      "delta_sd": 0.015,
+      "delta_bias": -0.119,
+      "corr_pi_last_delta": 0.008
+     },
+     "majority, shift free": {
+      "pi_mean": [
+       0.203,
+       0.59,
+       0.207
+      ],
+      "pi_sd": [
+       0.045,
+       0.052,
+       0.041
+      ],
+      "pi_rmse": [
+       0.046,
+       0.052,
+       0.042
+      ],
+      "delta_mean": -0.003,
+      "delta_sd": 0.044,
+      "delta_bias": -0.003,
+      "corr_pi_last_delta": -0.739
+     },
+     "majority + comment term, shift free": {
+      "pi_mean": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "pi_sd": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "pi_rmse": [
+       0.205,
+       0.406,
+       0.2
+      ],
+      "delta_mean": -0.07,
+      "delta_sd": 0.014,
+      "delta_bias": -0.07,
+      "corr_pi_last_delta": 0.073
+     }
+    },
+    "MHS fold: even pool, delta +0.3, no comment term": {
+     "n": 8641,
+     "truth_pi": [
+      0.333,
+      0.333,
+      0.333
+     ],
+     "truth_delta": 0.3,
+     "truth_sigma": 0.0,
+     "plain, shift free": {
+      "pi_mean": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "pi_sd": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "pi_rmse": [
+       0.333,
+       0.667,
+       0.333
+      ],
+      "delta_mean": 0.254,
+      "delta_sd": 0.017,
+      "delta_bias": -0.046,
+      "corr_pi_last_delta": 0.062
+     },
+     "majority, shift free": {
+      "pi_mean": [
+       0.335,
+       0.335,
+       0.33
+      ],
+      "pi_sd": [
+       0.06,
+       0.044,
+       0.051
+      ],
+      "pi_rmse": [
+       0.06,
+       0.044,
+       0.051
+      ],
+      "delta_mean": 0.307,
+      "delta_sd": 0.063,
+      "delta_bias": 0.007,
+      "corr_pi_last_delta": -0.867
+     },
+     "majority + comment term, shift free": {
+      "pi_mean": [
+       0.0,
+       0.881,
+       0.119
+      ],
+      "pi_sd": [
+       0.0,
+       0.074,
+       0.074
+      ],
+      "pi_rmse": [
+       0.333,
+       0.553,
+       0.227
+      ],
+      "delta_mean": 0.21,
+      "delta_sd": 0.043,
+      "delta_bias": -0.09,
+      "corr_pi_last_delta": -0.944
+     }
+    },
+    "MHS fold: pool as fitted, delta 0, comment term": {
+     "n": 8641,
+     "truth_pi": [
+      0.205,
+      0.594,
+      0.2
+     ],
+     "truth_delta": 0.0,
+     "truth_sigma": 1.281,
+     "plain, shift free": {
+      "pi_mean": [
+       0.007,
+       0.951,
+       0.042
+      ],
+      "pi_sd": [
+       0.028,
+       0.047,
+       0.044
+      ],
+      "pi_rmse": [
+       0.2,
+       0.359,
+       0.164
+      ],
+      "delta_mean": -0.055,
+      "delta_sd": 0.039,
+      "delta_bias": -0.055,
+      "corr_pi_last_delta": -0.834
+     },
+     "majority, shift free": {
+      "pi_mean": [
+       0.586,
+       0.049,
+       0.365
+      ],
+      "pi_sd": [
+       0.045,
+       0.043,
+       0.032
+      ],
+      "pi_rmse": [
+       0.383,
+       0.547,
+       0.168
+      ],
+      "delta_mean": 0.201,
+      "delta_sd": 0.049,
+      "delta_bias": 0.201,
+      "corr_pi_last_delta": -0.771
+     },
+     "majority + comment term, shift free": {
+      "pi_mean": [
+       0.19,
+       0.594,
+       0.216
+      ],
+      "pi_sd": [
+       0.082,
+       0.07,
+       0.06
+      ],
+      "pi_rmse": [
+       0.084,
+       0.07,
+       0.062
+      ],
+      "delta_mean": -0.018,
+      "delta_sd": 0.081,
+      "delta_bias": -0.018,
+      "corr_pi_last_delta": -0.837
+     }
+    },
+    "MHS fold: even pool, delta +0.3, comment term": {
+     "n": 8641,
+     "truth_pi": [
+      0.333,
+      0.333,
+      0.333
+     ],
+     "truth_delta": 0.3,
+     "truth_sigma": 1.281,
+     "plain, shift free": {
+      "pi_mean": [
+       0.045,
+       0.728,
+       0.227
+      ],
+      "pi_sd": [
+       0.036,
+       0.062,
+       0.065
+      ],
+      "pi_rmse": [
+       0.291,
+       0.4,
+       0.125
+      ],
+      "delta_mean": 0.176,
+      "delta_sd": 0.055,
+      "delta_bias": -0.124,
+      "corr_pi_last_delta": -0.887
+     },
+     "majority, shift free": {
+      "pi_mean": [
+       0.6,
+       0.0,
+       0.4
+      ],
+      "pi_sd": [
+       0.017,
+       0.0,
+       0.017
+      ],
+      "pi_rmse": [
+       0.267,
+       0.333,
+       0.069
+      ],
+      "delta_mean": 0.462,
+      "delta_sd": 0.025,
+      "delta_bias": 0.162,
+      "corr_pi_last_delta": -0.848
+     },
+     "majority + comment term, shift free": {
+      "pi_mean": [
+       0.326,
+       0.33,
+       0.344
+      ],
+      "pi_sd": [
+       0.038,
+       0.057,
+       0.046
+      ],
+      "pi_rmse": [
+       0.039,
+       0.057,
+       0.047
+      ],
+      "delta_mean": 0.287,
+      "delta_sd": 0.044,
+      "delta_bias": -0.013,
+      "corr_pi_last_delta": -0.758
+     }
+    },
+    "Latent Hatred: pool as fitted, delta 0, no comment term": {
+     "n": 12235,
+     "truth_pi": [
+      0.205,
+      0.594,
+      0.2
+     ],
+     "truth_delta": 0.0,
+     "truth_sigma": 0.0,
+     "plain, shift free": {
+      "pi_mean": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "pi_sd": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "pi_rmse": [
+       0.205,
+       0.406,
+       0.2
+      ],
+      "delta_mean": -0.167,
+      "delta_sd": 0.011,
+      "delta_bias": -0.167,
+      "corr_pi_last_delta": 0.03
+     },
+     "majority, shift free": {
+      "pi_mean": [
+       0.182,
+       0.615,
+       0.202
+      ],
+      "pi_sd": [
+       0.054,
+       0.056,
+       0.041
+      ],
+      "pi_rmse": [
+       0.059,
+       0.06,
+       0.041
+      ],
+      "delta_mean": -0.012,
+      "delta_sd": 0.047,
+      "delta_bias": -0.012,
+      "corr_pi_last_delta": -0.847
+     },
+     "majority + comment term, shift free": {
+      "pi_mean": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "pi_sd": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "pi_rmse": [
+       0.205,
+       0.406,
+       0.2
+      ],
+      "delta_mean": -0.093,
+      "delta_sd": 0.01,
+      "delta_bias": -0.093,
+      "corr_pi_last_delta": -0.094
+     }
+    },
+    "Latent Hatred: even pool, delta +0.3, no comment term": {
+     "n": 12235,
+     "truth_pi": [
+      0.333,
+      0.333,
+      0.333
+     ],
+     "truth_delta": 0.3,
+     "truth_sigma": 0.0,
+     "plain, shift free": {
+      "pi_mean": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "pi_sd": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "pi_rmse": [
+       0.333,
+       0.667,
+       0.333
+      ],
+      "delta_mean": 0.237,
+      "delta_sd": 0.015,
+      "delta_bias": -0.063,
+      "corr_pi_last_delta": 0.254
+     },
+     "majority, shift free": {
+      "pi_mean": [
+       0.324,
+       0.344,
+       0.333
+      ],
+      "pi_sd": [
+       0.042,
+       0.04,
+       0.025
+      ],
+      "pi_rmse": [
+       0.043,
+       0.041,
+       0.025
+      ],
+      "delta_mean": 0.296,
+      "delta_sd": 0.032,
+      "delta_bias": -0.004,
+      "corr_pi_last_delta": -0.763
+     },
+     "majority + comment term, shift free": {
+      "pi_mean": [
+       0.0,
+       0.879,
+       0.121
+      ],
+      "pi_sd": [
+       0.0,
+       0.066,
+       0.066
+      ],
+      "pi_rmse": [
+       0.333,
+       0.549,
+       0.222
+      ],
+      "delta_mean": 0.206,
+      "delta_sd": 0.043,
+      "delta_bias": -0.094,
+      "corr_pi_last_delta": -0.95
+     }
+    },
+    "Latent Hatred: pool as fitted, delta 0, comment term": {
+     "n": 12235,
+     "truth_pi": [
+      0.205,
+      0.594,
+      0.2
+     ],
+     "truth_delta": 0.0,
+     "truth_sigma": 1.281,
+     "plain, shift free": {
+      "pi_mean": [
+       0.008,
+       0.947,
+       0.045
+      ],
+      "pi_sd": [
+       0.02,
+       0.046,
+       0.04
+      ],
+      "pi_rmse": [
+       0.198,
+       0.355,
+       0.16
+      ],
+      "delta_mean": -0.061,
+      "delta_sd": 0.033,
+      "delta_bias": -0.061,
+      "corr_pi_last_delta": -0.854
+     },
+     "majority, shift free": {
+      "pi_mean": [
+       0.574,
+       0.056,
+       0.369
+      ],
+      "pi_sd": [
+       0.03,
+       0.042,
+       0.036
+      ],
+      "pi_rmse": [
+       0.37,
+       0.54,
+       0.173
+      ],
+      "delta_mean": 0.178,
+      "delta_sd": 0.035,
+      "delta_bias": 0.178,
+      "corr_pi_last_delta": -0.796
+     },
+     "majority + comment term, shift free": {
+      "pi_mean": [
+       0.218,
+       0.586,
+       0.197
+      ],
+      "pi_sd": [
+       0.051,
+       0.063,
+       0.049
+      ],
+      "pi_rmse": [
+       0.053,
+       0.064,
+       0.049
+      ],
+      "delta_mean": 0.007,
+      "delta_sd": 0.049,
+      "delta_bias": 0.007,
+      "corr_pi_last_delta": -0.778
+     }
+    },
+    "Latent Hatred: even pool, delta +0.3, comment term": {
+     "n": 12235,
+     "truth_pi": [
+      0.333,
+      0.333,
+      0.333
+     ],
+     "truth_delta": 0.3,
+     "truth_sigma": 1.281,
+     "plain, shift free": {
+      "pi_mean": [
+       0.109,
+       0.721,
+       0.17
+      ],
+      "pi_sd": [
+       0.071,
+       0.049,
+       0.049
+      ],
+      "pi_rmse": [
+       0.235,
+       0.391,
+       0.17
+      ],
+      "delta_mean": 0.253,
+      "delta_sd": 0.067,
+      "delta_bias": -0.047,
+      "corr_pi_last_delta": -0.899
+     },
+     "majority, shift free": {
+      "pi_mean": [
+       0.562,
+       0.0,
+       0.438
+      ],
+      "pi_sd": [
+       0.02,
+       0.0,
+       0.02
+      ],
+      "pi_rmse": [
+       0.23,
+       0.333,
+       0.106
+      ],
+      "delta_mean": 0.415,
+      "delta_sd": 0.028,
+      "delta_bias": 0.115,
+      "corr_pi_last_delta": -0.931
+     },
+     "majority + comment term, shift free": {
+      "pi_mean": [
+       0.346,
+       0.329,
+       0.325
+      ],
+      "pi_sd": [
+       0.051,
+       0.048,
+       0.034
+      ],
+      "pi_rmse": [
+       0.053,
+       0.048,
+       0.035
+      ],
+      "delta_mean": 0.312,
+      "delta_sd": 0.046,
+      "delta_bias": 0.012,
+      "corr_pi_last_delta": -0.783
+     }
+    }
+   }
+  }
+ ]
+}

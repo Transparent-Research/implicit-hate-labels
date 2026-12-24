@@ -63,6 +63,7 @@ def one_hot(idx, n):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--campaign", action="append", required=True, help="graph campaign(s) under data/mhs")
+    ap.add_argument("--tag", default=None, help="name for the results file (default: the campaigns joined by +)")
     ap.add_argument("--group", choices=("ideology", "gender", "white", "black"), default="ideology")
     ap.add_argument("--holdout", choices=("rating", "comment"), default="rating")
     ap.add_argument("--raters", choices=("all", "drawn"), default="all")
@@ -71,6 +72,7 @@ def main():
     ap.add_argument("--lam-terms", type=float, default=1.0, help="penalty of the group x feature fit whose terms are reported")
     ap.add_argument("--permutations", type=int, default=20, help="rater-shuffled refits for the spectrum terms' null")
     args = ap.parse_args()
+    args.tag = args.tag or '+'.join(args.campaign)
 
     X = pd.concat([graph_features.load(DATA / c) for c in args.campaign])
     X = graph_features.compact(X[~X.index.duplicated()])
@@ -254,7 +256,7 @@ def main():
            "group_main_effect": {lv: round(float(main_effects[i]), 3) for i, lv in enumerate(levels)},
            "models": rows, "terms": tables}
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / f"judge_{args.group}_{'+'.join(args.campaign)}_{args.raters}_{args.holdout}.json").write_text(json.dumps(out, indent=1))
+    (OUT / f"judge_{args.group}_{args.tag}_{args.raters}_{args.holdout}.json").write_text(json.dumps(out, indent=1))
 
     print("group main effects: " + ", ".join(f"{k} {v:+.3f}" for k, v in out["group_main_effect"].items()))
     if "spectrum" in tables:

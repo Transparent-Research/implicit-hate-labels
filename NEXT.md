@@ -36,9 +36,65 @@ The two could meet: a beta-binomial or probit split head whose spread is explain
 routed MHS rounds first (types are identified by many raters per comment, and the type mixture rests on the 300
 drawn raters today) and graphs on a Latent Hatred train split, which the routed Latent Hatred rounds supply.
 
+Both are now in hand (2026-12-23): the routed MHS rounds gave K=3 edge-weight types over 7,912 raters
+(report/rater-types.md; W, b and pi by feature name in results/exp3/judge_clusters_mhs_v8_all_all_comment.json),
+and every Latent Hatred post is graphed.
+
+What it predicts and what it cannot. As written it predicts the centroid, pbar_i = sum_t pi_t P_t(yes | g_i). The
+per-comment distribution is the hard part: a mixture of Bernoullis is a Bernoulli. If each Latent Hatred worker is an
+independent draw from the type pool, the three votes on a post are iid Bernoulli(pbar_i), so the spread between
+types on a post leaves no trace in its label, and would leave none in the three votes either, since no worker IDs
+link posts. On Latent Hatred only pbar can be scored; the per-type profile is the model's claim, carried from MHS.
+And pi is identified only through how pbar varies with the graph across posts, which trades off against the Latent
+Hatred threshold: the types' thresholds differ (-2.20, -1.91, -1.17), so more of the readiest type and a lower
+threshold look alike. Additions before building it:
+
+1. A recovery test on MHS first (experiments/type_recovery.py). Reduce MHS to one majority-of-three label per
+   comment, drop the rater IDs, fit pi and a threshold shift the Latent Hatred way with types fitted on other
+   comments, and check that it recovers the type shares of the raters drawn (the shift should come back near 0,
+   the task being the same). A simulated arm draws labels from the type model itself, which separates
+   identification from misfit. If it fails on MHS it cannot work on Latent Hatred.
+2. The likelihood link. The released class is a majority of three workers, so under independent workers
+   P(label = 1) = 3 pbar^2 - 2 pbar^3, not pbar (approximately: the vote was three-way and explicit hate is dropped).
+3. The per-comment output, named. Each type's P_t(yes | g_i) with its share pi_t, and the between-type variance
+   sum_t pi_t (P_t - pbar)^2, read as "which kinds of reader would call this hate". Its evidence is MHS's held-out
+   ratings of seen raters, where edge-weight types beat threshold types by 0.001 to 0.003 nats per rating: real but
+   thin.
+4. Two spreads kept apart. Raters of one post disagreeing more than Bernoulli(pbar) allows needs a comment-level
+   latent (experiment 1's beta-binomial or probit split head), testable on MHS comments with many raters, not on
+   Latent Hatred.
+5. Uncertainty in pi from a finite Latent Hatred train split is epistemic: bootstrap it and report it apart from
+   the type spread.
+
+Done the same day (report/lh-type-pool.md; experiments/type_recovery.py, experiments/lh_pool.py, ihl.pool_mixture).
+The comment term is large (sigma 1.24 to 1.28 on MHS, raters of one comment correlating 0.6 on the probit scale
+beyond the graph) and needed: without it the recovery fit drops the mainstream type altogether. With it, pi is
+recovered to about 0.05 per share on simulated labels at Latent Hatred's size, but not from real MHS majorities
+(0.44 to 0.48 for the least ready type against 0.20), so a pool's shares cannot be read from majority labels. On
+Latent Hatred the type mixture loses 0.05 nats and 0.045 AUC to the crowd's own probit query on the same 13
+features: the MHS types do not span Latent Hatred's crowd. Next, if wanted: Latent Hatred's own query as the centroid
+(fitted with the majority-of-three link and MHS's sigma), MHS's type offsets around it, pi held at MHS's shares as
+an assumption; that keeps the label's accuracy and a per-post type profile, which stays unscored on Latent Hatred.
+
 ## Curriculum learning by perplexity
 
 Order or reject training samples by a language model's perplexity (or the classifier's own loss),
 easy first or outliers dropped, and compare against training on everything. The risk on hate speech
 is that rejection removes exactly the coded, unusual posts the task is about; report recall on
 implicit hate by target group before and after.
+
+## Paired estimator into dqp (after the red-team run)
+
+`ihl.paired.paired_rates` is the one text-agnostic piece of experiments/red_team.py: two verdict sets on
+the same items (original and variant), weights from a dqp draw, strata for the bootstrap, out come the miss
+and flag rates before and after with the paired change and interval. Once the red-team report has fixed its
+shape, it belongs in data-quality-pipeline as `dqp pair` beside `draw` and `calibrate`, with the design doc
+gaining a robustness stage. The perturbers, the lexicon and the scoring stay in the producer repos.
+
+## Predicted graph in place of the LLM's, redone (2026-12-23)
+
+report/graph-vs-text.md withdrew its predicted-graph reading: the benchmark fed the predictor's confidences as
+feature values. With every Latent Hatred post graphed there are no ungraphed test posts left, so the test is now
+counterfactual: on each seed's graphed test split, swap the LLM graph for the predictor's (from a model whose
+training excluded those posts, e.g. the refit holdout) and score graph-only and the stack both ways. That is the
+question the routed loop rests on: how much of the graph's gain survives without the LLM.

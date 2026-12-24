@@ -4,6 +4,16 @@
 
 ## Results so far
 
+**Both corpora are fully graphed** ([report/labeling-progress.md](report/labeling-progress.md)). Every Latent
+Hatred post (20,391 in the binary task plus 1,089 explicit) and every one of Measuring Hate Speech's 39,565
+comments has an Opus 5.5 graph, with 35 audited rounds (12 Latent Hatred, 23 MHS) drawn by dqp, finished 2026-12-23
+with no failed call. In every routed round the predictor's ranking found the hardest fifth of the pool, and its
+level ran low by 0.2 to 0.5 wrong features until the last census, where predicted and actual met (1.48 / 1.47);
+one linear map fitted on the audits corrects it to about 0.2 per round. Refitting on a census of a pool's easiest
+residue made the holdout worse in three of four stages and helped only the census's own domain in the fourth.
+The predictor ends at 3.82 wrong of 45 on its holdout (MHS 3.24, Latent Hatred 4.28, against the LLM's own repeat
+disagreement of 3.3).
+
 **Rater ideology changes which edges count** ([report/rater-ideology.md](report/rater-ideology.md)). On all
 52,577 Measuring Hate Speech ratings of the 3,417 graphed comments, with a comment effect and a rater
 intercept in the model, per step toward liberal on the seven-step ideology scale:
@@ -15,8 +25,29 @@ intercept in the model, per step toward liberal on the seven-step ideology scale
 - Hostility toward criminal categories ("illegals") has no ideological gradient (+0.01, z 0.3).
 
 The effect is real (two training splits agree; no rater-shuffled permutation matches it) and small (0.0003
-nats per held-out rating), and it does not yet carry over to new comments: it rests on the 70 linking
-comments that every rater cohort rated.
+nats per held-out rating), and it does not yet carry over to new comments. Refitted on 75,948 ratings of the
+10,417 graphed comments after the routed rounds, every sign holds with standard errors a quarter smaller (deniable
+implied hostility +0.04, z 3.1 to 3.2; institutions -0.05 to -0.06, z 2.6 to 3.6), no permutation null reaches the
+observed effect on either holdout, and the gain on held-out ratings is 0.0011 nats.
+
+**Rater types over the graph are real but mostly not ideological** ([report/rater-types.md](report/rater-types.md)).
+On all 7,912 MHS raters and 75,948 ratings of 10,417 graphed comments, types with their own edge weights predict
+held-out ratings and held-out comments better than types that differ only in threshold (0.5170 against 0.5180 and
+0.4351 against 0.4378 nats per rating; one query 0.5287 and 0.4485). Three types carry to new comments: a mainstream
+query (72%), one weighting empathy stance less and mobilization and extremism more (13%), and the readiest to call
+hate (15%), each nearly flat across ideology. Gender adds nothing. With only the 300 drawn raters (5,069 ratings),
+edge-weight types had overfitted past two types.
+
+**Latent Hatred's crowd is not a mixture of MHS rater types, and a pool's type shares cannot be read from majority
+labels** ([report/lh-type-pool.md](report/lh-type-pool.md)). Two raters of one MHS comment correlate about 0.6 on
+the probit scale beyond what the graph explains (comment term sigma 1.24 to 1.28), and a model of majority-of-three
+labels needs that term: without it a recovery test on MHS drops the mainstream type altogether. With it the type
+shares come back to about 0.05 on simulated labels at Latent Hatred's size, but not from real MHS majorities (0.44 to
+0.48 for the least ready type against 0.20). On Latent Hatred (five seeds) MHS's three types with a fitted pool and
+shift reach test NLL 0.530 and AUC 0.783, against 0.480 and 0.828 for a probit on the same 13 graph features. Under
+MHS's shares, which type a worker is carries 8% of a single vote's variance on a Latent Hatred post and the shared
+comment term 32%; the types part most on threatening, ironic and inferiority posts, a reading carried from MHS
+that Latent Hatred cannot score.
 
 **The graph adds to the best text model on Latent Hatred** ([report/graph-vs-text.md](report/graph-vs-text.md)).
 On the 3,985 graphed test posts (implicit hate against not hate), AUC / macro-F1:
@@ -29,8 +60,10 @@ On the 3,985 graphed test posts (implicit hate against not hate), AUC / macro-F1
 | Fine-tuned logit + graph, probit | **0.897** | **0.806** |
 
 With equal training data the graph matches a fine-tuned encoder; stacked on the fine-tuned model it adds
-0.017 AUC [0.012, 0.023] and 0.02 macro-F1. The literature's best on this corpus is 81.9 macro-F1
-(AmpleHate, 2025) on a different split; that comparison is in the report.
+0.017 AUC [0.012, 0.023] and 0.02 macro-F1. On the literature's 80/10/10 protocol (three seeds, graph models
+trained on 7,200 to 9,000 train-split graphs from the routed rounds), text + graph reaches 80.0 macro-F1 (sd 0.3)
+against 78.3 for the text model, above every published system on that protocol except AmpleHate's 81.9; the graph
+alone with that many graphs stays 0.04 AUC below the text model.
 
 **Predicting the graph from text needs fine-tuning, and follows a curve, not a threshold**
 ([report/graph-everything-plan.md](report/graph-everything-plan.md)). On the 7,712 graphed posts, frozen
@@ -56,7 +89,9 @@ Hatred with MHS comments of three or more raters, replaced the graph-everything 
 19,712 graphs of record, the predictor at 4.17 wrong of 45 on a fixed holdout (from 4.86), implied-edge AUC 0.82 (from
 0.735), routing at a 50% budget leaving 1.54 wrong against 2.09 random. In all twelve rounds the predictor's ranking of
 the ungraphed posts was right and its level was overconfident by 0.2 to 0.7 features, a gap the holdout calibration
-cannot see and the routed audits measure.
+cannot see and the routed audits measure. Pooling fourteen audits, that gap is a near-uniform tenth in every stratum
+on both corpora with no trend across rounds; a per-stratum ratio fitted on the other rounds predicts a held-out round
+three times more accurately than no correction, and the draw now carries the corrected cost (`audit_calibration.py`).
 
 Three experiments on implicit hate speech:
 
@@ -65,7 +100,12 @@ Three experiments on implicit hate speech:
 2. **LLM labels in place of human ones.** ModernBERT-large trained on human labels, on an LLM's labels,
    and on LLM labels after relabeling rounds, all scored against human labels on Latent Hatred.
 3. **Robustness.** Recall and false-positive changes under misspelling, paraphrase and coded
-   substitution.
+   substitution ([report/red-team.md](report/red-team.md)). The LLM-drawn graph shrugs off every
+   character attack, fixed or picked adaptively against the fine-tune, and paraphrase, with no
+   normalizer; it reads coded group names (misses halve). Fine-tuned ModernBERT-large and the local graph
+   predictor lose up to 37 and 21 points of recall to adaptive character attacks, which a rule
+   normalizer takes back at no clean-text cost, but lose 16 to 41 points to coded names, which nothing
+   local undoes. Every system depends on the group being named (+36 to +48 points when it is not).
 
 ## Setup
 
