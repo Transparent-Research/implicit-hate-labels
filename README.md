@@ -87,7 +87,7 @@ Coded substitution applies to the 101 harmful posts that name a group in the lex
 - **Labeling at scale ran as a routed loop, not a batch.** A local predictor (ModernBERT-large, one head per
   graph feature) learned the LLM's graphs to 3.8 wrong of 45 features against the LLM's own repeat
   disagreement of 3.3, ranked the ungraphed posts by predicted error, and 35 audited rounds drawn by
-  [dqp](https://github.com/Transparent-Research/data-quality-pipeline) graphed both corpora with no failed
+  dqp (data-quality-pipeline, private until its release) graphed both corpora with no failed
   call ([report/routed-rounds.md](report/routed-rounds.md)).
 
 The detailed findings, one paragraph per result with its report, are in [report/README.md](report/README.md),
@@ -103,14 +103,14 @@ graph are in `src/ihl`: the aleatoric probit family (`heads`, `ordinal`, `boost`
 queries (`judge_mixture`, `pool_mixture`), the paired estimator for the red team (`paired`) and the
 perturbations (`perturb`, `normalize`). Experiments are scripts in `experiments/`, each writing a JSON under
 `results/` that its report reads from. Labeling runs through
-[llm-labeling](https://github.com/Transparent-Research/llm-labeling)'s campaigns on the Anthropic Batch API or
+llm-labeling's campaigns (private until its release) on the Anthropic Batch API or
 the Claude Code subscription lane. Every LLM output is judged against human labels only; agreement between two
 model outputs is never reported as accuracy.
 
 ## Setup
 
 ```bash
-uv sync                      # add --extra llm for labeling
+uv sync                      # add --extra llm for labeling (needs llm-labeling, private until its release)
 uv run python scripts/check_gpu.py --encoder
 uv run pytest
 ```
