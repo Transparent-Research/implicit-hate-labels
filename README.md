@@ -14,6 +14,34 @@ residue made the holdout worse in three of four stages and helped only the censu
 The predictor ends at 3.82 wrong of 45 on its holdout (MHS 3.24, Latent Hatred 4.28, against the LLM's own repeat
 disagreement of 3.3).
 
+**With the graph known, a crowd-fitted query beats Opus asked directly; a fine-tuned text model beats both; the
+stack beats everything** ([report/final-assessment.md](report/final-assessment.md)). On the 3,985 graphed posts of
+Latent Hatred's seed-0 test split, against the crowd's label: Opus 5.5 asked for the label directly (with a 0-100
+probability) AUC 0.810 / macro-F1 0.725; its own v8 graph read by a probit fitted on crowd labels 0.836 / 0.748
+(+0.026 AUC [+0.014, +0.037]); fine-tuned ModernBERT-large 0.880 / 0.786; the text + graph stack 0.897 / 0.806.
+Opus's high-confidence third agrees with the crowd at AUC 0.93, and its hard label (abstentions as not hate) drops
+to 0.724. On MHS, asked how many annotators would call 2,000 test comments hate speech, Opus's estimate ties its own graph read by a fitted query (AUC against the majority 0.858 and 0.859; Spearman with the IRT severity 0.833 and 0.830) and embeddings + graph beat both (0.908 and 0.856).
+
+**MHS from the graph: the aleatoric probit family extends to severity and to XGBoost**
+([report/mhs-graph-heads.md](report/mhs-graph-heads.md)). On experiment 1's splits and test comments (five seeds),
+45 graph features through a boosted grouped probit predict the votes as well as boosted frozen embeddings (0.421
+against 0.419 nats per vote) and below the best embedding head (0.394); embeddings + graph reach 0.396 and predict
+which comments split clearly better (split AUC 0.793 against 0.770), and with the rater's leak-free severity at the
+rating level 0.383, the best vote model here. A new ordered probit over no / unclear / yes (comment latent, shared
+cutpoints) has a latent that orders comments with the dataset's IRT hate speech score at Spearman 0.80 from the
+graph alone; a heteroscedastic Gaussian on that score reaches MAE 0.94 / Pearson 0.81 on every test comment from
+embeddings + graph with no fine-tuning (0.84 / 0.87 on comments with three or more raters), against 0.861 / 0.839
+published for a fine-tuned RoBERTa-Large.
+
+**A judge can be read from their ratings, slowly, and the comment is worth four times the judge**
+([report/judge-inference.md](report/judge-inference.md)). With the three MHS rater types fitted on 80% of raters, a
+held-out rater's type posterior from all their 6 to 21 other ratings is worth 0.017 nats per rating over the pool
+prior (0.024 with the shared comment term); it reaches a largest probability of 0.71 after 12 ratings and is stable
+for 90% of raters by then, little moved by three. Knowing what the comment's other raters said is worth 0.062
+nats. A hundred linked raters pin each of a pool's type shares to about 0.04; Latent Hatred's majority labels,
+with no rater ids, cannot pin them at all (report/lh-type-pool.md), and it releases no per-judge votes, so the
+inference runs on MHS only.
+
 **Rater ideology changes which edges count** ([report/rater-ideology.md](report/rater-ideology.md)). On all
 52,577 Measuring Hate Speech ratings of the 3,417 graphed comments, with a comment effect and a rater
 intercept in the model, per step toward liberal on the seven-step ideology scale:
