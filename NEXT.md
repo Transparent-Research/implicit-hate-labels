@@ -126,3 +126,16 @@ text model and the graph.
 
 Left after this: a simulation arm for Latent Hatred (three MHS-type judges per post, what the method would recover
 if votes were released); the red team's C_aug and the learned normalizer; the predicted-graph counterfactual above.
+
+## Edge weights from text (Jesse, 2026-12-24)
+
+Opus does not score the edges: an edge has a source, a free-text relation, a target and its type, stated or
+implied, a deniability level and a valence, and the graph one overall confidence. Weights come from the judge's
+query, one per edge type. Jesse's question: learn edge weights for text, in fine-tuning or on embeddings, alone
+and with the rest. In order of cost: (1) a multi-task fine-tune, crowd-label head plus 45 graph-feature heads on
+61,000 graphs and 12,234 labels, scored against the fine-tune and the stack and then red-teamed; (2) the soft
+graph in the stack, the predictor's feature probabilities beside the LLM's 0/1 graph, not in place of it;
+(3) the relation text embedded and pooled over hostile own-edges as a query input; (4) a v9 prompt asking a 0-100
+strength per edge on a 1,000-post sample; (5) a text-to-graph encoder emitting nodes and typed edges, the local
+replacement for the LLM in the routed loop. The plan with the public-release tiers is in job-hunt
+(plans/transparent-research-public.md).
