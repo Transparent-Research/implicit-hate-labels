@@ -1,0 +1,79 @@
+{
+ "model": "claude-opus-5-5",
+ "versions": {
+  "lh": "v3-direct",
+  "mhs": "v1-direct-mhs"
+ },
+ "lh": {
+  "n": 4079,
+  "population": 4079,
+  "labels": {
+   "not_hate": 1964,
+   "hate": 1344,
+   "insufficient_context": 771
+  },
+  "confidence": {
+   "medium": 1535,
+   "high": 1386,
+   "low": 1158
+  },
+  "auc_p_hate": 0.809159961650308,
+  "macro_f1_label_all": 0.7247656049198685,
+  "f1_label_all": 0.6360347322720694,
+  "macro_f1_p50_all": 0.7228932863803668,
+  "decided": {
+   "n": 3308,
+   "accuracy": 0.750906892382104,
+   "macro_f1": 0.7383018932412987,
+   "f1": 0.6808675445391169
+  },
+  "insufficient_context_crowd_rate": 0.23605706874189364,
+  "usage": {
+   "packs": 680,
+   "posts": 4079,
+   "output_tokens": 895908,
+   "thinking_tokens": 467440,
+   "input_tokens": 614315,
+   "cache_read_tokens": 861224,
+   "cost_usd_notional": 22.999484799999994,
+   "seconds": 8266.240999999987,
+   "output_tokens_per_post": 219.6391272370679,
+   "cost_usd_notional_per_1000": 5.638510615346897
+  }
+ },
+ "mhs": {
+  "n": 2000,
+  "population": 3471,
+  "hatespeech": {
+   "no": 1035,
+   "yes": 535,
+   "unclear": 430
+  },
+  "share_yes": {
+   "mae_vs_vote_fraction": 0.2009969668573465,
+   "pearson_vs_vote_fraction": 0.6548943930236542,
+   "auc_vs_majority": 0.8578882394923133,
+   "pearson_vs_score": 0.7769596690736309
+  },
+  "own_answer": {
+   "macro_f1_vs_majority": 0.7129877158742395,
+   "accuracy_vs_majority": 0.79
+  },
+  "severity": {
+   "pearson_vs_score": 0.7996757247399363,
+   "spearman_vs_score": 0.832701603557513
+  },
+  "usage": {
+   "packs": 334,
+   "posts": 2000,
+   "output_tokens": 267831,
+   "thinking_tokens": 122002,
+   "input_tokens": 319808,
+   "cache_read_tokens": 350579,
+   "cost_usd_notional": 7.982511800000001,
+   "seconds": 2602.9460000000013,
+   "output_tokens_per_post": 133.9155,
+   "cost_usd_notional_per_1000": 3.9912559000000005
+  }
+ }
+}

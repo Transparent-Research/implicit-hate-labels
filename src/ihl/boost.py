@@ -65,6 +65,27 @@ def fit_comments(kind, X, k, m, y_major, tr, va, *, device="cuda", rounds=2000, 
                      early_stopping_rounds=early_stop, verbose_eval=False)
 
 
+def _boost_two_output(X, tr, va, per_row_tr, per_row_va, *, device="cuda", rounds=2000, early_stop=50, params=None):
+    """A two-output booster whose objective is any per-row loss of its raw (n, 2) margin (ihl.ordinal's heads).
+    per_row_tr(raw) -> (n_tr,) losses on the training rows, per_row_va likewise on validation."""
+    td = torch.device(device)
+
+    def obj(margin, _dtrain):
+        return _grad_hess(per_row_tr, margin, td)
+
+    def val_loss(margin, _dval):
+        raw = torch.tensor(margin, dtype=torch.float64, device=td).reshape(len(va), -1)
+        return "nll", float(per_row_va(raw).mean())
+
+    p = {"device": device, "tree_method": "hist", "max_depth": 6, "eta": 0.05, "subsample": 0.8,
+         "colsample_bytree": 0.5, "lambda": 1.0, "min_child_weight": 1e-3, "multi_strategy": "multi_output_tree",
+         "disable_default_eval_metric": 1, **(params or {})}
+    dtr = xgb.DMatrix(X[tr], label=np.zeros((len(tr), 2)))
+    dva = xgb.DMatrix(X[va], label=np.zeros((len(va), 2)))
+    return xgb.train(p, dtr, rounds, evals=[(dva, "val")], obj=obj, custom_metric=val_loss,
+                     early_stopping_rounds=early_stop, verbose_eval=False)
+
+
 def margins(booster, X) -> torch.Tensor:
     """The booster's raw head output at its best iteration, (n, out), for ihl.heads.predict/vote_nll."""
     mg = booster.predict(xgb.DMatrix(X), output_margin=True, iteration_range=(0, booster.best_iteration + 1))

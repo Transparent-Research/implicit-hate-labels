@@ -98,3 +98,26 @@ feature values. With every Latent Hatred post graphed there are no ungraphed tes
 counterfactual: on each seed's graphed test split, swap the LLM graph for the predictor's (from a model whose
 training excluded those posts, e.g. the refit holdout) and score graph-only and the stack both ways. That is the
 question the routed loop rests on: how much of the graph's gain survives without the LLM.
+
+## Finalization (Jesse, 2026-12-24)
+
+With both corpora graphed, the modeling and assessment close out. Jesse's agenda, with what was decided the same day:
+
+1. **Extend the aleatoric probit to severity and to XGBoost on MHS.** Done as ihl.ordinal (ordered probit over the
+   no / unclear / yes item with a comment latent and shared cutpoints; heteroscedastic Gaussian on the IRT
+   hate_speech_score) and experiments/mhs_graph_heads.py: every head, linear / one hidden layer / XGBoost, on the 45
+   graph features, the 13 compact ones, the embeddings and the stack, on experiment 1's splits and test comments.
+   Published reference: Kennedy et al. 2020, RoBERTa-Large fine-tuned, MAE 0.861 / Pearson 0.839 on the score.
+2. **Opus asked directly** (experiments/opus_direct.py): the seed-0 Latent Hatred test split (4,079 posts, p_hate and
+   a label under the study's decisions) and 2,000 drawn MHS test comments (own answer, expected yes share, 0-10
+   severity), on the subscription lane. Compared with the graph query, the fine-tune, the stack and the published
+   scores in experiments/final_assessment.py and report/final-assessment.md.
+3. **Judge-type inference ("Dirichlet")**: Latent Hatred releases no per-judge votes (one majority class per post;
+   stage 2 has a second category label only), so the inference is trained and scored on MHS
+   (experiments/judge_inference.py, report/judge-inference.md): reveal a held-out rater's ratings one at a time,
+   watch the type posterior sharpen, score their remaining ratings; a Dirichlet posterior over a pool's shares from
+   n identifiable raters. Carried to Latent Hatred only as the per-post type profile under MHS's shares
+   (report/lh-type-pool.md), which Latent Hatred cannot score.
+
+Left after this: a simulation arm for Latent Hatred (three MHS-type judges per post, what the method would recover
+if votes were released); the red team's C_aug and the learned normalizer; the predicted-graph counterfactual above.
