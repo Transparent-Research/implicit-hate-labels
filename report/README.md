@@ -9,6 +9,7 @@ publication: the sections marked *core* are the paper, the rest are its appendic
 | [labeling-design.md](labeling-design.md) | Why the label is a graph of typed edges and every verdict a query over it | *core*, stable since the Dec 17 pilots |
 | [final-assessment.md](final-assessment.md) | The graph known: our models against Opus asked directly, Opus predicting the crowd, and the published scores on both corpora | *core*, complete 2026-12-24 |
 | [graph-vs-text.md](graph-vs-text.md) | The graph against fine-tuned text models on Latent Hatred, and on the literature's 80/10/10 protocol | *core*, complete |
+| [edge-weights.md](edge-weights.md) | Can a strength per edge or per feature be learned from the text, and does it help beside the graph and the text model? (Four ways; no.) | complete 2026-12-24 |
 | [red-team.md](red-team.md) | How easily each system is fooled: character attacks, paraphrase, coded group names, adaptive attacks, a normalizer | *core*, first draft complete 2026-12-23; augmentation training and a learned normalizer open |
 | [mhs-graph-heads.md](mhs-graph-heads.md) | Measuring Hate Speech from the graph: vote models, ordered probit and severity, linear to XGBoost | *core*, complete |
 | [rater-types.md](rater-types.md) | Do raters differ in which edges count, or only in threshold? | complete |
@@ -26,6 +27,19 @@ Directions not yet taken are in [../NEXT.md](../NEXT.md).
 
 Each paragraph is the summary written when the result came in, newest subjects first, with its report linked.
 They are kept whole here because the front page compresses them.
+
+**No weight on the graph helps the text-plus-graph system** ([report/edge-weights.md](edge-weights.md)). Four ways to
+put a strength on the edges, run 2026-12-24 on Latent Hatred's 80/10/10 protocol with the corpus fully graphed: a
+multi-task fine-tune with the 45 feature heads beside the label head equals the plain fine-tune on the red team's
+split (AUC 0.876 against 0.880) and beats it on the 80/10/10 splits (0.890 against 0.880; macro-F1 79.4 against 78.3,
+its stack with the LLM graph 81.9, AmpleHate's published 81.9), a gain to the text model, and is fooled by the same attacks; a local predictor's feature probabilities placed
+beside the LLM's 0/1 graph lift a graph-only XGBoost by 0.022 AUC but add nothing once the fine-tuned text model is
+in the stack (0.9049 against 0.9048), and alone keep +0.001 of the LLM graph's +0.025 over text; the free-text
+relations of the edges, embedded and pooled, add at most +0.006 to the linear query and nothing to the stack; and
+Opus asked for a 0-100 strength per edge on 1,000 test posts gives a number that is stated-against-implied and
+deniability recoded (69 against 47; 69, 44, 19 by deniability) and changes the query by -0.003 AUC. The graph's
+gain over text is the LLM's reading of the post, which no weight derived from the text or from the LLM's own
+confidence adds to.
 
 **Both corpora are fully graphed** ([report/labeling-progress.md](report/labeling-progress.md)). Every Latent
 Hatred post (20,391 in the binary task plus 1,089 explicit) and every one of Measuring Hate Speech's 39,565
