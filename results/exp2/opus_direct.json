@@ -2,6 +2,7 @@
  "model": "claude-opus-5-5",
  "versions": {
   "lh": "v3-direct",
+  "lh_crowd": "v1-crowd",
   "mhs": "v1-direct-mhs"
  },
  "lh": {
@@ -39,6 +40,32 @@
    "seconds": 8266.240999999987,
    "output_tokens_per_post": 219.6391272370679,
    "cost_usd_notional_per_1000": 5.638510615346897
+  }
+ },
+ "lh_crowd": {
+  "n": 4079,
+  "population": 4079,
+  "confidence": {
+   "medium": 1649,
+   "high": 1243,
+   "low": 1187
+  },
+  "auc_p_crowd": 0.856195541053769,
+  "macro_f1_p50": 0.762393890229695,
+  "f1_p50": 0.6848617176128093,
+  "nll": 0.4471889048075219,
+  "mean_p_crowd": 0.3470409414072077,
+  "usage": {
+   "packs": 680,
+   "posts": 4079,
+   "output_tokens": 630020,
+   "thinking_tokens": 205288,
+   "input_tokens": 614319,
+   "cache_read_tokens": 746980,
+   "cost_usd_notional": 17.658908000000018,
+   "seconds": 6073.230000000004,
+   "output_tokens_per_post": 154.454523167443,
+   "cost_usd_notional_per_1000": 4.329224810002456
   }
  },
  "mhs": {

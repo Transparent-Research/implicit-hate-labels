@@ -64,6 +64,13 @@
     "f1": 0.6360347322720694,
     "nll": 2.271613074178504,
     "n": 4079
+   },
+   "Opus 5.5 predicting the crowd (p_crowd)": {
+    "auc": 0.856195541053769,
+    "macro_f1": 0.762393890229695,
+    "f1": 0.6848617176128093,
+    "nll": 0.4471889048075219,
+    "n": 4079
    }
   },
   "common_posts": {
@@ -124,6 +131,13 @@
      "macro_f1": 0.7263953288538135,
      "f1": 0.6385809312638581,
      "nll": 2.260480200458911,
+     "n": 3985
+    },
+    "Opus 5.5 predicting the crowd (p_crowd)": {
+     "auc": 0.8569232157733964,
+     "macro_f1": 0.7639108413903328,
+     "f1": 0.6870115370301452,
+     "nll": 0.4462067881875648,
      "n": 3985
     }
    },
@@ -228,6 +242,23 @@
       "mean": 0.1300834760422182,
       "lo": 0.11237915554091187,
       "hi": 0.14694352762867574
+     }
+    },
+    "Opus 5.5 predicting the crowd (p_crowd)": {
+     "auc": {
+      "mean": 0.046672729797278656,
+      "lo": 0.04043289539609952,
+      "hi": 0.052850811239751626
+     },
+     "macro_f1": {
+      "mean": 0.039003041366775903,
+      "lo": 0.029020379948861103,
+      "hi": 0.05006969686537401
+     },
+     "nll": {
+      "mean": 0.06005119984405377,
+      "lo": 0.05120654095881894,
+      "hi": 0.06932130592836502
      }
     }
    }
@@ -1961,121 +1992,6 @@
     "severity": {
      "pearson_vs_score": 0.7996757247399363,
      "spearman_vs_score": 0.832701603557513
-    }
-   },
-   "graph_models_same_comments": {
-    "graph": {
-     "probit_xgb": {
-      "auc_vs_majority": 0.8593549459240102,
-      "pearson_vs_vote_fraction": 0.6556431376544964,
-      "mae_vs_vote_fraction": 0.19601178127388505,
-      "nll_vs_votes": 0.41678586546267804,
-      "pearson_vs_score": 0.7358706501402321
-     },
-     "gauss_xgb": {
-      "mae_vs_score": 0.8987515875168797,
-      "pearson_vs_score": 0.8319548533228486,
-      "spearman_vs_score": 0.8301449597619932
-     },
-     "minutes": 0.2
-    },
-    "emb": {
-     "probit_xgb": {
-      "auc_vs_majority": 0.8851013192197152,
-      "pearson_vs_vote_fraction": 0.6877531293974352,
-      "mae_vs_vote_fraction": 0.17717773228827824,
-      "nll_vs_votes": 0.3748287092240396,
-      "pearson_vs_score": 0.6157696707279663
-     },
-     "gauss_xgb": {
-      "mae_vs_score": 1.099139818284493,
-      "pearson_vs_score": 0.7642357405016976,
-      "spearman_vs_score": 0.7450294583472666
-     },
-     "minutes": 0.3
-    },
-    "emb+graph": {
-     "probit_xgb": {
-      "auc_vs_majority": 0.9080196273067055,
-      "pearson_vs_vote_fraction": 0.7434366520162385,
-      "mae_vs_vote_fraction": 0.15960789336531703,
-      "nll_vs_votes": 0.34825832756644237,
-      "pearson_vs_score": 0.6997681632125757
-     },
-     "gauss_xgb": {
-      "mae_vs_score": 0.8655229070755002,
-      "pearson_vs_score": 0.8599575411569893,
-      "spearman_vs_score": 0.8556779658506967
-     },
-     "minutes": 0.3
-    }
-   },
-   "paired_vs_opus": {
-    "graph": {
-     "auc_vs_majority: probit_xgb - opus share_yes": {
-      "mean": 0.0014667064316968847,
-      "lo": -0.014380747386024295,
-      "hi": 0.017386425966161693
-     },
-     "pearson_vs_vote_fraction: probit_xgb - opus share_yes": {
-      "mean": 0.0007487446308422907,
-      "lo": -0.022971231831092113,
-      "hi": 0.02412901743308504
-     },
-     "spearman_vs_score: gauss_xgb - opus severity": {
-      "mean": -0.0025566437955197863,
-      "lo": -0.014411166771999464,
-      "hi": 0.010084851472375889
-     },
-     "pearson_vs_score: gauss_xgb - opus share_yes": {
-      "mean": 0.05499518424921768,
-      "lo": 0.040636175461219934,
-      "hi": 0.06853887039784023
-     }
-    },
-    "emb": {
-     "auc_vs_majority: probit_xgb - opus share_yes": {
-      "mean": 0.027213079727401945,
-      "lo": 0.0047470732143670424,
-      "hi": 0.049364855530657795
-     },
-     "pearson_vs_vote_fraction: probit_xgb - opus share_yes": {
-      "mean": 0.032858736373781006,
-      "lo": -0.0041291883454464854,
-      "hi": 0.06727838844077391
-     },
-     "spearman_vs_score: gauss_xgb - opus severity": {
-      "mean": -0.08767214521024635,
-      "lo": -0.11040965182944423,
-      "hi": -0.06578923339899492
-     },
-     "pearson_vs_score: gauss_xgb - opus share_yes": {
-      "mean": -0.012723928571933274,
-      "lo": -0.034296459223505577,
-      "hi": 0.007288319292424844
-     }
-    },
-    "emb+graph": {
-     "auc_vs_majority: probit_xgb - opus share_yes": {
-      "mean": 0.05013138781439219,
-      "lo": 0.033246996836305685,
-      "hi": 0.06818842466607201
-     },
-     "pearson_vs_vote_fraction: probit_xgb - opus share_yes": {
-      "mean": 0.08854225899258439,
-      "lo": 0.05958685920053096,
-      "hi": 0.11555690562361172
-     },
-     "spearman_vs_score: gauss_xgb - opus severity": {
-      "mean": 0.022976362293183672,
-      "lo": 0.010498356462270356,
-      "hi": 0.03534955800344239
-     },
-     "pearson_vs_score: gauss_xgb - opus share_yes": {
-      "mean": 0.0829978720833584,
-      "lo": 0.06910258723350116,
-      "hi": 0.09642674139249331
-     }
     }
    }
   }
