@@ -16,8 +16,10 @@ on each corpus.
 The seed-0 test split of the binary task (4,079 posts, implicit hate 34.8%), every post graphed. "Opus asked
 directly" is Opus 5.5 given the study's decisions on what counts as implicit hate (exp2_batch's v2 prompt) and
 the same date line the graph prompt shows, returning a label (hate / not_hate / insufficient_context), a
-confidence and a 0-100 probability; one pass on the subscription lane, 4,079 of 4,079 answered. The graph
-query is Opus's v8 graph of the post read by a probit over its 45 features, fitted on the crowd labels of the
+confidence and a 0-100 probability; one pass on the subscription lane, 4,079 of 4,079 answered. "Opus predicting
+the crowd" is a second pass on the same posts in which Opus is told how the corpus was annotated (three US crowd
+workers on Mechanical Turk, their instructions, their habits) and asked for the probability that their majority
+called the post implicit hate, not for its own view. The graph query is Opus's v8 graph of the post read by a probit over its 45 features, fitted on the crowd labels of the
 train and validation splits. The text models and the stack are from report/graph-vs-text.md (the stack is fitted
 by cross-validation inside the test split and exists for its 3,985 graphed posts). Scored against the crowd's
 label on the 3,985 posts every system has; paired bootstrap over posts against Opus direct.
@@ -26,6 +28,7 @@ label on the 3,985 posts every system has; paired bootstrap over posts against O
 |---|---|---|---|---|---|---|
 | Opus 5.5 asked directly, p_hate | 0.810 | 0.725 | 0.641 | 0.506 | | |
 | Opus 5.5 asked directly, label | 0.724 | 0.726 | 0.639 | | | |
+| **Opus 5.5 predicting the crowd**, p_crowd | 0.857 | 0.764 | 0.687 | 0.446 | +0.047 [+0.040, +0.053] | +0.039 [+0.029, +0.050] |
 | Graph query, 13 compact features, probit | 0.831 | 0.740 | 0.646 | 0.476 | +0.021 [+0.009, +0.032] | +0.015 [+0.001, +0.030] |
 | Graph query, 45 features, probit | 0.836 | 0.748 | 0.658 | 0.470 | +0.026 [+0.014, +0.037] | +0.023 [+0.009, +0.038] |
 | Graph only, XGBoost (CV in test) | 0.840 | 0.751 | 0.663 | 0.463 | +0.029 [+0.018, +0.041] | +0.026 [+0.011, +0.041] |
@@ -34,7 +37,9 @@ label on the 3,985 posts every system has; paired bootstrap over posts against O
 
 Opus direct by its own confidence (against the crowd): low, 1,129 posts, AUC 0.66; medium, 1,500, 0.74; high,
 1,356, 0.93 (macro-F1 0.88). It called 771 posts (19%) insufficient context; the crowd calls 24% of those
-implicit hate, against 35% overall.
+implicit hate, against 35% overall. Predicting the crowd, its confidence is as informative (low 0.64, medium 0.85,
+high 0.93) and its mean probability, 0.347, matches the crowd's rate of 0.348 with no calibration. Against the
+graph query on all 4,079 posts the crowd prediction is ahead by 0.021 AUC [0.010, 0.032].
 
 Published scores on this corpus (report/graph-vs-text.md has the table and protocols; none is on this split):
 
@@ -48,19 +53,21 @@ Published scores on this corpus (report/graph-vs-text.md has the table and proto
 
 What it shows:
 
-1. **The graph read by a crowd-fitted query beats Opus's own verdict on the crowd's label**, by 0.026 AUC and
-   2.3 macro-F1 points, with the interval clear of zero. The two use the same model's reading of the post; the
-   difference is that the query learns the crowd's weights and threshold from labels, where the direct label
-   applies the study's written decisions. Opus is a different judge from the Latent Hatred crowd, not a worse
-   one: its high-confidence third agrees with the crowd at AUC 0.93, and where it declines to decide the crowd
-   is split too.
-2. **A fine-tuned text model beats both, and the stack beats everything**: 0.880 and 0.897 AUC, 0.070 and 0.087
-   above Opus direct. For predicting this crowd's labels, 12,234 labeled posts are worth more than the LLM's
-   judgment, and the graph on top of the text model is the best model in the repository, above every published
-   system but AmpleHate on the literature's protocol.
-3. **A calibrated probability matters.** Opus's 0-100 probability has AUC 0.810; its hard label, with
-   insufficient_context counted as not hate, 0.724. Any use of a direct LLM label should ask for the
-   probability and keep the abstentions apart.
+1. **The question asked matters more than the graph.** Opus's own verdict under the study's written decisions
+   reaches AUC 0.810 against the crowd; its graph read by a crowd-fitted query, 0.836; Opus asked what the crowd
+   said, 0.857, ahead of the query by 0.021 [0.010, 0.032] and of its own verdict by 0.047. The first reading of
+   this comparison, that a fitted query on the graph beats "Opus itself", was about the referee: the query had
+   learned the crowd's weights and threshold from 16,000 labels, and the direct verdict had applied our rules.
+   Told who the crowd is, Opus predicts them better than its own graph plus a probit does, with no labels at all,
+   and lands on the crowd's base rate exactly. Opus is a different judge from the crowd, not a worse one.
+2. **A fine-tuned text model still beats every zero-label system, and the stack beats everything**: 0.880 and
+   0.897 AUC, 0.023 and 0.040 above the crowd prediction. For predicting this crowd's labels, 12,234 labeled
+   posts are worth more than the LLM's judgment in any form, and the graph on top of the text model is the best
+   model in the repository, above every published system but AmpleHate on the literature's protocol.
+3. **What the graph is for is reuse, not accuracy over the model that drew it.** The same graph fed the crowd
+   query, the rater types, the ordered probit, the severity head and the red-team arm, where the direct and the
+   crowd predictions are each one number for one question. A calibrated probability matters too: the hard
+   label, with insufficient_context counted as not hate, drops to 0.724.
 
 ## Measuring Hate Speech
 
@@ -103,15 +110,15 @@ What it shows:
    crowd's majority at 79%, with "unclear" on 21% of comments.
 
 Cost of the direct labels on the subscription lane, notional API prices: Latent Hatred 4,079 posts at 220 output
-tokens a post, about $5.6 per 1,000 posts, 2.3 hours at four workers; MHS 2,000 comments at 134 tokens, $4.0 per
-1,000, 43 minutes. A v8 graph costs about ten times as much per post (report/pilot-floor.md) and is reusable for
+tokens a post, about $5.6 per 1,000 posts, 2.3 hours at four workers; the crowd prediction on the same posts 154
+tokens, $4.3 per 1,000, 1.7 hours; MHS 2,000 comments at 134 tokens, $4.0 per 1,000, 43 minutes. A v8 graph costs about ten times as much per post (report/pilot-floor.md) and is reusable for
 every query, type model and severity head above.
 
 ## Caveats
 
-- Opus drew every graph and also answered directly; the comparison is between two ways of using one model's
-  reading, with the crowd as the referee. A second model's graphs would test whether the graph's edge over the
-  direct label is about the query or about Opus.
+- Opus drew every graph and also answered directly and predicted the crowd; the comparison is between three
+  ways of using one model's reading, with the crowd as the referee. Not tested: the crowd prediction stacked on
+  the fine-tuned text model, which would say whether it carries anything the text model and the graph do not.
 - The Latent Hatred stack is fitted by cross-validation inside the test split (report/graph-vs-text.md); its
   like-for-like number on the 80/10/10 protocol is 80.0 macro-F1.
 - The published MHS numbers are single runs with the protocol unstated.

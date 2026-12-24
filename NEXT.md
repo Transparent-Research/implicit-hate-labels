@@ -119,5 +119,10 @@ With both corpora graphed, the modeling and assessment close out. Jesse's agenda
    n identifiable raters. Carried to Latent Hatred only as the per-post type profile under MHS's shares
    (report/lh-type-pool.md), which Latent Hatred cannot score.
 
+Added the same day: Opus asked to predict the crowd's verdict instead of giving its own (opus_direct.py
+--corpus lh-crowd) reaches AUC 0.857 on the test split, above the crowd-fitted graph query (0.836); the earlier
+"graph beats Opus itself" reading was about the referee. Untested: that crowd prediction stacked on the fine-tuned
+text model and the graph.
+
 Left after this: a simulation arm for Latent Hatred (three MHS-type judges per post, what the method would recover
 if votes were released); the red team's C_aug and the learned normalizer; the predicted-graph counterfactual above.

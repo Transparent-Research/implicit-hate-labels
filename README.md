@@ -14,13 +14,17 @@ residue made the holdout worse in three of four stages and helped only the censu
 The predictor ends at 3.82 wrong of 45 on its holdout (MHS 3.24, Latent Hatred 4.28, against the LLM's own repeat
 disagreement of 3.3).
 
-**With the graph known, a crowd-fitted query beats Opus asked directly; a fine-tuned text model beats both; the
-stack beats everything** ([report/final-assessment.md](report/final-assessment.md)). On the 3,985 graphed posts of
-Latent Hatred's seed-0 test split, against the crowd's label: Opus 5.5 asked for the label directly (with a 0-100
-probability) AUC 0.810 / macro-F1 0.725; its own v8 graph read by a probit fitted on crowd labels 0.836 / 0.748
-(+0.026 AUC [+0.014, +0.037]); fine-tuned ModernBERT-large 0.880 / 0.786; the text + graph stack 0.897 / 0.806.
-Opus's high-confidence third agrees with the crowd at AUC 0.93, and its hard label (abstentions as not hate) drops
-to 0.724. On MHS, asked how many annotators would call 2,000 test comments hate speech, Opus's estimate ties its own graph read by a fitted query (AUC against the majority 0.858 and 0.859; Spearman with the IRT severity 0.833 and 0.830) and embeddings + graph beat both (0.908 and 0.856).
+**Asked what the crowd said, Opus beats its own graph read by a crowd-fitted query; a fine-tuned text model beats
+every zero-label system; the stack beats everything** ([report/final-assessment.md](report/final-assessment.md)).
+On the 3,985 graphed posts of Latent Hatred's seed-0 test split, against the crowd's label: Opus 5.5 giving its own
+verdict under the study's decisions AUC 0.810 / macro-F1 0.725; its v8 graph read by a probit fitted on 16,000 crowd
+labels 0.836 / 0.748; Opus told who the annotators were and asked what their majority said 0.857 / 0.764, ahead of
+the query by 0.021 AUC [0.010, 0.032] with no labels and landing on the crowd's base rate exactly; fine-tuned
+ModernBERT-large 0.880 / 0.786; the text + graph stack 0.897 / 0.806. The question asked matters more than the
+graph; the graph's case is reuse (query, rater types, severity, robustness), not accuracy over the model that drew
+it. On MHS, asked how many annotators would call 2,000 test comments hate speech, Opus's estimate ties its graph read
+by a fitted query (AUC against the majority 0.858 and 0.859; Spearman with the IRT severity 0.833 and 0.830) and
+embeddings + graph beat both (0.908 and 0.856).
 
 **MHS from the graph: the aleatoric probit family extends to severity and to XGBoost**
 ([report/mhs-graph-heads.md](report/mhs-graph-heads.md)). On experiment 1's splits and test comments (five seeds),
