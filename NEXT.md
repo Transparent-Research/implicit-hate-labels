@@ -19,7 +19,7 @@ Use the loop from `data-quality-pipeline` (the `dqp` crate and CLI) on these lab
 Experiment 1 bears on step 2. A comment's split is partly the comment and partly who rated it, so a
 review queue should rank by the text-driven part (the severity-adjusted models in `exp1b_severity.py`).
 
-## Latent Hatred through a mixture of reviewer types (Jesse, 2026-12-21)
+## Latent Hatred through a mixture of reviewer types (2026-12-21)
 
 Latent Hatred has no rater identities, only a majority label per post, but MHS gives us rater types: the mixture
 fitted in experiment 3 (`ihl.judge_mixture`, PR #3) puts each MHS rater in a type with its own query over the graph,
@@ -99,9 +99,9 @@ counterfactual: on each seed's graphed test split, swap the LLM graph for the pr
 training excluded those posts, e.g. the refit holdout) and score graph-only and the stack both ways. That is the
 question the routed loop rests on: how much of the graph's gain survives without the LLM.
 
-## Finalization (Jesse, 2026-12-24)
+## Finalization (2026-12-24)
 
-With both corpora graphed, the modeling and assessment close out. Jesse's agenda, with what was decided the same day:
+With both corpora graphed, the modeling and assessment close out. The agenda, with what was decided the same day:
 
 1. **Extend the aleatoric probit to severity and to XGBoost on MHS.** Done as ihl.ordinal (ordered probit over the
    no / unclear / yes item with a comment latent and shared cutpoints; heteroscedastic Gaussian on the IRT
@@ -127,11 +127,11 @@ text model and the graph.
 Left after this: a simulation arm for Latent Hatred (three MHS-type judges per post, what the method would recover
 if votes were released); the red team's C_aug and the learned normalizer; the predicted-graph counterfactual above.
 
-## Edge weights from text (Jesse, 2026-12-24)
+## Edge weights from text (2026-12-24)
 
 Opus does not score the edges: an edge has a source, a free-text relation, a target and its type, stated or
 implied, a deniability level and a valence, and the graph one overall confidence. Weights come from the judge's
-query, one per edge type. Jesse's question: learn edge weights for text, in fine-tuning or on embeddings, alone
+query, one per edge type. The question: learn edge weights for text, in fine-tuning or on embeddings, alone
 and with the rest. In order of cost: (1) a multi-task fine-tune, crowd-label head plus 45 graph-feature heads on
 61,000 graphs and 12,234 labels, scored against the fine-tune and the stack and then red-teamed; (2) the soft
 graph in the stack, the predictor's feature probabilities beside the LLM's 0/1 graph, not in place of it;
@@ -150,9 +150,9 @@ relation text adds at most +0.006 to the linear query and nothing to the stack; 
 is a recoding of stated against implied and deniability and changes the query by -0.003. The graph's gain is
 the LLM's reading, not a weight on it. Item 5, the text-to-graph encoder, stays open.
 
-## A small model for the graph (Jesse, 2026-12-24)
+## A small model for the graph (2026-12-24)
 
-Jesse's goal: state of the art on a model that runs on a Lambda CPU, with the graph eventually drawn by a small
+The goal: state of the art on a model that runs on a Lambda CPU, with the graph eventually drawn by a small
 model. Six steps, all run 2026-12-24 and 2026-12-25 (report/small-graph-model.md): an Opus-built node inventory
 (experiments/node_inventory.py, 637 nodes), a lexicon from the context notes with Opus canonizing each recurring
 term (src/ihl/notes.py, experiments/notes_lexicon.py; --augment on the multi-task fine-tune), a 5-way head per

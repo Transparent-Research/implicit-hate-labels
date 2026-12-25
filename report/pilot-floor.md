@@ -7,7 +7,7 @@ the Opus 5.5 Batch graphs of graph_v8_train_r1.*
 
 ## 1. Why this pilot, and what changed in the plan
 
-The plan in report/graph-everything-plan.md ended at "graph the 16,166 ungraphed Latent Hatred posts". Jesse set that
+The plan in report/graph-everything-plan.md ended at "graph the 16,166 ungraphed Latent Hatred posts". That was set
 aside on 2026-12-21: with 7,712 graphs already made, the question is which posts an LLM should read first, and whether
 an LLM correcting a local model's draft is cheaper than an LLM writing a graph from scratch. Both need one number the
 plan did not have, the LLM's agreement with itself, because no local model can be asked to agree with the LLM more

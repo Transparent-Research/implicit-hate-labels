@@ -1,6 +1,6 @@
 # Labeling design: from a hate label to a graph of edges
 
-Working notes for the report, from the December 17, 2026 pilots and Jesse's review of the posts where
+Working notes for the report, from the December 17, 2026 pilots and a hand review of the posts where
 Opus 5.5 and the dataset's crowd labels disagreed. Posts are paraphrased, never quoted, so this can be
 published. The decisions and features live in `tasks/latent_hatred_implicit.family.json`.
 
