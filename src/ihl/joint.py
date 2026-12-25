@@ -10,7 +10,12 @@ population; exp(z_j . M h_e) is how rater j masks or amplifies it (1 for the ave
 non-edge graph features. z_j = A d_j + eps_j: a rater's embedding is their demographics' mean plus their own
 offset, with a Gaussian prior on the offset, so a rater seen only through demographics gets A d_j. Each of the ten
 survey items reads u through its own slope and cutpoints (the hate item's slope is fixed at 1); the hate vote is
-the hate item's top level.
+the hate item's top level (or every level from yes_from up, for a corpus whose vote is a cut of a scale).
+
+Optionally (comment_effect) each comment's utility carries an unexplained shared draw s_i * e_i, e_i ~ N(0, 1), common to
+its raters and items (s_i a constant, or a function of the comment's features), integrated out by Gauss-Hermite over
+the comment's ratings together, as the booster's probit does (ihl.boost.fit_ratings). The model then scores the
+comment's votes jointly; the per-vote marginal is the average over the draw.
 
 MAP fit by Adam; then a Metropolis-within-Gibbs sampler over the rater offsets with the global parameters fixed,
 all raters in parallel, for a posterior over each rater and for population averages that integrate over it.
@@ -19,6 +24,8 @@ all raters in parallel, for a posterior over each rater and for population avera
 from __future__ import annotations
 
 import math
+
+import numpy as np
 
 import torch
 from torch import Tensor
@@ -57,8 +64,18 @@ def ordered_logp(u: Tensor, cuts: Tensor) -> Tensor:
 class JointModel(torch.nn.Module):
     def __init__(self, *, n_nodes: int, d_rel: int, n_cat: int, d_x: int, n_raters: int, d_demog: int, item_levels: list[int],
                  hate_item: int, d_h: int = 32, d_z: int = 16, edge_mode: str = "full", use_edges: bool = True,
-                 rater_bias: bool = True, demographics: bool = True, d_text: int = 0, x_hidden: int = 0):
+                 rater_bias: bool = True, demographics: bool = True, d_text: int = 0, x_hidden: int = 0, yes_from: int | None = None,
+                 comment_effect: str = "none", gh_nodes: int = 20):
         super().__init__()
+        self.comment_effect, self.gh_nodes = comment_effect, gh_nodes
+        if comment_effect == "global":
+            self.s_raw = torch.nn.Parameter(torch.tensor(-1.0))
+        elif comment_effect == "graph":
+            self.s_lin = torch.nn.Linear(d_x, 1)
+            torch.nn.init.zeros_(self.s_lin.weight); torch.nn.init.constant_(self.s_lin.bias, -1.0)
+        elif comment_effect != "none":
+            raise ValueError(comment_effect)
+        self.yes_from = item_levels[hate_item] - 1 if yes_from is None else yes_from
         self.use_edges, self.edge_mode, self.d_z, self.rater_bias, self.demographics = use_edges, edge_mode, d_z, rater_bias, demographics
         self.hate_item = hate_item
         if use_edges:
@@ -157,8 +174,45 @@ class JointModel(torch.nn.Module):
         slope = 1.0 if k == self.hate_item else torch.exp(self.alpha[k])
         return ordered_logp(slope * u, cuts_from(self.theta[k]))
 
+    def comment_s(self, ci: Tensor, data: dict) -> Tensor:
+        """The sd of each comment's shared draw (0 without a comment effect)."""
+        if self.comment_effect == "global":
+            return torch.nn.functional.softplus(self.s_raw).expand(len(ci))
+        if self.comment_effect == "graph":
+            return torch.nn.functional.softplus(self.s_lin(data["x"][ci]).squeeze(-1))
+        return torch.zeros(len(ci), device=ci.device)
+
+    def _nodes(self, device):
+        if self.comment_effect == "none":
+            return torch.zeros(1, device=device), torch.ones(1, device=device)
+        x, w = np.polynomial.hermite.hermgauss(self.gh_nodes)
+        return (torch.as_tensor(x * math.sqrt(2.0), dtype=torch.float32, device=device),
+                torch.as_tensor(w / math.sqrt(math.pi), dtype=torch.float32, device=device))
+
+    def grouped(self, u: Tensor, s: Tensor, items: Tensor, weights: Tensor, rc: Tensor, n_c: int) -> dict:
+        """Ratings grouped by comment (rc: 0..n_c-1). Per comment: the weighted item NLL and the vote NLL of all its
+        ratings together, integrated over the comment's shared draw; per rating: the marginal P(yes)."""
+        nodes, w = self._nodes(u.device)
+        uk = u[:, None] + s[:, None] * nodes[None, :]                                  # (N, K)
+        N, K = uk.shape
+        ll_items = torch.zeros(N, K, device=u.device)
+        ll_vote = None
+        for k in range(len(self.item_levels)):
+            if weights[k] == 0 and k != self.hate_item:
+                continue
+            lp = self.item_logp(uk.reshape(-1), k).view(N, K, -1)
+            ll_items = ll_items + weights[k] * lp.gather(2, items[:, k, None, None].expand(N, K, 1)).squeeze(-1)
+            if k == self.hate_item:
+                p_k = lp[..., self.yes_from:].exp().sum(-1).clamp(1e-7, 1 - 1e-7)
+                y = (items[:, k] >= self.yes_from).float()[:, None]
+                ll_vote = y * torch.log(p_k) + (1 - y) * torch.log(1 - p_k)
+        logw = torch.log(w)[None, :]
+        csum = lambda v: torch.zeros(n_c, K, device=u.device).index_add_(0, rc, v)  # noqa: E731
+        return {"items": -torch.logsumexp(csum(ll_items) + logw, -1), "vote": -torch.logsumexp(csum(ll_vote) + logw, -1),
+                "p_yes": (p_k * w[None, :]).sum(-1)}
+
     def nll(self, u: Tensor, items: Tensor, weights: Tensor) -> tuple[Tensor, Tensor]:
-        """Per-rating weighted item NLL (N,), and the hate vote NLL (N,) where the vote is the hate item's top level."""
+        """Per-rating weighted item NLL (N,), and the hate vote NLL (N,) where the vote is the hate item at yes_from or above."""
         total = torch.zeros_like(u)
         vote = None
         for k in range(len(self.item_levels)):
@@ -168,13 +222,19 @@ class JointModel(torch.nn.Module):
             nll_k = -lp.gather(1, items[:, k: k + 1]).squeeze(1)
             total = total + weights[k] * nll_k
             if k == self.hate_item:
-                p_yes = lp[:, -1].exp()
-                y = (items[:, k] == self.item_levels[k] - 1).float()
+                p_yes = lp[:, self.yes_from:].exp().sum(1)
+                y = (items[:, k] >= self.yes_from).float()
                 vote = -(y * torch.log(p_yes.clamp(min=1e-7)) + (1 - y) * torch.log((1 - p_yes).clamp(min=1e-7)))
         return total, vote
 
-    def p_yes(self, u: Tensor) -> Tensor:
-        return self.item_logp(u, self.hate_item)[:, -1].exp()
+    def p_yes(self, u: Tensor, s: Tensor | None = None) -> Tensor:
+        """P(yes) for utilities u (any shape); with s (same shape) the average over the comment's shared draw."""
+        if s is None or self.comment_effect == "none":
+            return self.item_logp(u.reshape(-1), self.hate_item)[:, self.yes_from:].exp().sum(1).view(u.shape)
+        nodes, w = self._nodes(u.device)
+        uk = (u.reshape(-1, 1) + s.reshape(-1, 1) * nodes[None, :]).reshape(-1)
+        p = self.item_logp(uk, self.hate_item)[:, self.yes_from:].exp().sum(1).view(-1, len(nodes))
+        return (p * w[None, :]).sum(1).view(u.shape)
 
     def prior_penalty(self, lam_z: float, lam_b: float) -> Tensor:
         pen = torch.zeros((), device=self.alpha.device)
@@ -191,6 +251,7 @@ def sample_raters(model: JointModel, data: dict, ci: Tensor, ri: Tensor, items: 
                   log_every: int = 500):
     """Metropolis-within-Gibbs over every rater's (eps_z, eps_b) with the global parameters fixed, all raters in parallel.
     Returns stacked samples (S, R, d_z) and (S, R) and the acceptance rate."""
+    assert model.comment_effect == "none", "raters are conditionally independent only without a comment effect"
     gen = torch.Generator(device=ci.device).manual_seed(seed)
     R = model.eps_b.shape[0] if model.rater_bias else model.eps_z.shape[0]
     d_z = model.d_z

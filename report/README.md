@@ -12,6 +12,7 @@ publication: the sections marked *core* are the paper, the rest are its appendic
 | [edge-weights.md](edge-weights.md) | Can a strength per edge or per feature be learned from the text, and does it help beside the graph and the text model? (Four ways; no.) | complete 2026-12-24 |
 | [small-graph-model.md](small-graph-model.md) | Can the LLM's graph be distilled onto a small model that runs on a CPU: node inventory, context-note lexicon, node heads, soft targets, router, dqp audit? (At the LLM's floor on the edges, not on the dimensions; the lexicon carries the coded-name reading.) | complete 2026-12-25 |
 | [joint-rater-edges.md](joint-rater-edges.md) | Can edge weights be learned from the judges, jointly with a rater embedding that masks or amplifies edges, and integrated over the population of judges? (Yes: best vote model; one rater axis; weights are judge-specific.) | complete 2026-12-25 |
+| [joint-d3code.md](joint-d3code.md) | Does the joint rater-edge model hold on a second corpus, another question and another population of judges (D3CODE, offensiveness, 21 countries)? (The model holds; the edges add nothing for offensiveness; region places raters and reweights verdicts.) | complete 2026-12-25 |
 | [per-rater-datasets.md](per-rater-datasets.md) | Which public corpora release per-rater labels with rater ids and demographics, and could host the joint model? | reference, 2026-12-24 |
 | [red-team.md](red-team.md) | How easily each system is fooled: character attacks, paraphrase, coded group names, adaptive attacks, a normalizer | *core*, first draft complete 2026-12-23; augmentation training and a learned normalizer open |
 | [mhs-graph-heads.md](mhs-graph-heads.md) | Measuring Hate Speech from the graph: vote models, ordered probit and severity, linear to XGBoost | *core*, complete |
@@ -64,12 +65,27 @@ one utility: the comment's edges, each with a continuous weight from its invento
 carriage, scaled by the rater's position on a learned axis, plus the rater's threshold; ten survey items share it.
 Five seeds, paired over test comments: 0.408 nats per vote from the graph alone against 0.412 for the boosted
 probit with rater severity (-0.004 [-0.008, -0.000]), 0.364 with a text residual against 0.383 (-0.019 [-0.023,
--0.016]). The per-edge weight is worth 0.048 nats over a weight per edge type; deniability lowers it monotonically
+-0.016]). With a shared draw per comment, integrated over its raters as the booster's probit integrates its own,
+0.390 and 0.358 (-0.022 and -0.025, every seed); scored one vote at a time the lead is 0.03. The per-edge weight is
+worth 0.048 nats over a weight per edge type (0.027 with the comment draw); deniability lowers it monotonically
 (stated +0.11, highly deniable -0.03), supportive edges weigh -0.18. One rater dimension beats a threshold by 0.006
-and more dimensions add nothing; demographics place a held-out rater no better than the population average. A
-Metropolis-within-Gibbs sampler over all 7,912 raters integrates the judges out (posterior predictive 0.399
-against 0.402 at the MAP). Carried to Latent Hatred with no label, the richer the weights the worse the transfer
-(0.71 AUC, hard edges 0.73, coarse dimensions 0.78), and the MHS vote adds nothing to the Latent Hatred stack.
+and more dimensions add nothing; demographics place a held-out rater only slightly (0.002 nats, once the spread of
+individuals is kept). A Metropolis-within-Gibbs sampler over all 7,912 raters integrates the judges out (posterior
+predictive 0.399 against 0.402 at the MAP). Carried to Latent Hatred with no label, the richer the weights the
+worse the transfer (0.71 AUC, hard edges 0.73, coarse dimensions 0.78), and the MHS vote adds nothing to the Latent
+Hatred stack.
+
+**On a second corpus the joint model holds and the edges do not** ([report/joint-d3code.md](joint-d3code.md)).
+D3CODE's 4,554 comments (offensiveness 0-4, 4,309 raters from 21 countries, 35 ratings each, region and moral
+foundations per rater) were graphed with the v8 prompt and fitted the same way: 0.492 nats per vote against 0.506
+for the booster with severity (-0.014 [-0.016, -0.012], every seed). The comment draw is worth 0.035 (MHS 0.018).
+For offensiveness the edges add nothing to the graph's tone and harm dimensions (no edges +0.000, coarse edges
+-0.001), counter-speech does not lower the reading, and the node weights correlate 0.39 with MHS's. Raters matter
+five times more (a threshold is worth 0.098 nats); one axis adds 0.002 and tracks care (-0.44) and purity
+(+0.44). Region and moral foundations place a new rater by 0.011 nats; the population reweighted to each region
+predicts that region's verdicts on new comments at r = 0.99, missing only Arab-culture and Indian-sphere raters'
+added sensitivity to comments about Muslims. D3CODE's coarse model reads Latent Hatred's crowd at 0.805 AUC with no
+Latent Hatred label.
 
 **Both corpora are fully graphed** ([report/labeling-progress.md](report/labeling-progress.md)). Every Latent
 Hatred post (20,391 in the binary task plus 1,089 explicit) and every one of Measuring Hate Speech's 39,565

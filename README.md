@@ -31,13 +31,14 @@ On the literature's 80/10/10 protocol (three seeds, macro-F1, every post graphed
 that model + graph **81.9**, against published 77.7 to 78.5 for BERT-based systems (ImpCon, LAHN, SharedCon)
 and 81.9 for AmpleHate (EMNLP 2025) ([report/edge-weights.md](report/edge-weights.md)).
 
-Measuring Hate Speech, test comments with three or more raters, five seeds
-([report/mhs-graph-heads.md](report/mhs-graph-heads.md), [report/joint-rater-edges.md](report/joint-rater-edges.md)):
+Measuring Hate Speech, test comments with three or more raters, five seeds, a comment's votes scored together
+([report/mhs-graph-heads.md](report/mhs-graph-heads.md), [report/joint-rater-edges.md](report/joint-rater-edges.md);
+the same model leads on a second corpus with per-rater labels, D3CODE: [report/joint-d3code.md](report/joint-d3code.md)):
 
 | Task | Best here | Inputs | Published reference |
 |---|---|---|---|
-| Predict each rater's vote (nats per vote, lower is better) | 0.364 | joint model: learned edge weights x a rater axis, + text | none |
-| The same from the graph alone | 0.408 | joint model, no text (boosted probit with rater severity: 0.412) | none |
+| Predict each rater's vote (nats per vote, lower is better) | 0.358 | joint model: learned edge weights x a rater axis + a shared draw per comment, + text (boosted probit with rater severity: 0.383) | none |
+| The same from the graph alone | 0.390 | joint model, no text (boosted probit with rater severity: 0.412) | none |
 | Predict which comments split the raters (AUC) | 0.793 | embeddings + graph | none |
 | Severity, the dataset's IRT score (MAE / Pearson) | 0.84 / 0.87 | embeddings + graph, no fine-tuning | 0.861 / 0.839, fine-tuned RoBERTa-Large (Kennedy et al. 2020) |
 | Order comments by severity from the graph alone (Spearman) | 0.80 | ordered probit on 45 graph features | none |
@@ -96,12 +97,22 @@ Coded substitution applies to the 101 harmful posts that name a group in the lex
 - **Edge weights learned from the judges work where asking for them did not.** A joint model of 135,556 Measuring
   Hate Speech ratings gives every edge a continuous weight from its target, relation and carriage, and every
   rater a threshold and a position on one axis that scales the edges ([report/joint-rater-edges.md](report/joint-rater-edges.md)).
-  It is the best vote model here, 0.364 nats with text against 0.383 and 0.408 from the graph alone against 0.412.
-  The per-edge weight is worth 0.048 nats over a weight per edge type, more than the raters are worth; deniability
-  lowers it monotonically, counter-speech is negative, and hostility at institutions counts against hate. Raters
-  differ along a single axis that liberal and conservative raters lean apart on by about ten percent;
-  demographics place no new rater better than the population average. The learned weights are a judge's: the
-  richer they are, the worse they carry to Latent Hatred's crowd (0.71 AUC, against 0.78 for coarse dimensions).
+  With a shared draw per comment (what the graph does not explain, integrated over the comment's raters as the
+  booster's probit does) it is the best vote model here: 0.358 nats with text against 0.383, 0.390 from the graph
+  alone against 0.412, every seed, and ahead by 0.03 when each vote is scored alone. The per-edge weight is worth
+  0.027 to 0.048 nats over a weight per edge type, the largest effect in the model; deniability lowers it
+  monotonically, counter-speech is negative, and hostility at institutions counts against hate. Raters differ
+  along a single axis that liberal and conservative raters lean apart on by about ten percent; demographics
+  place a new rater only slightly. The learned weights are a judge's: the richer they are, the worse they carry
+  to Latent Hatred's crowd (0.71 AUC, against 0.78 for coarse dimensions).
+- **On a second corpus the model holds and the edges do not.** D3CODE (4,554 comments, 4,309 raters from 21
+  countries, offensiveness 0-4) was graphed in full and fitted the same way ([report/joint-d3code.md](report/joint-d3code.md)).
+  The joint model again beats the booster (-0.014 nats, every seed), but for offensiveness the edges add nothing
+  to the graph's tone and harm dimensions, and counter-speech does not lower the reading. Raters matter five times
+  more than on MHS; region and moral foundations place a new rater a little (0.011 nats), and the population
+  reweighted to each of eight regions reproduces their verdicts on new comments (r = 0.99), missing only some
+  regions' added sensitivity to comments about Muslims. D3CODE's coarse model reads Latent Hatred's crowd at
+  0.805 AUC with no Latent Hatred label, near Opus asked directly (0.810).
 - **Human raters disagree in ways a model can predict, and partly in which edges count.** A beta-binomial or
   probit head on frozen embeddings predicts which Measuring Hate Speech comments split their raters at AUC
   0.78; the graph raises it to 0.79. Rater types with their own edge weights beat types that differ only in
