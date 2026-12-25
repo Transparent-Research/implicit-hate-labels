@@ -83,6 +83,14 @@ test posts are the seed-0 60/20/20 test split, graphed in full, so its test is 9
 Paired bootstrap on the graphed test posts, stack against the recalibrated text model: AUC +0.024 [+0.016, +0.031],
 +0.026 [+0.016, +0.037] and +0.017 [+0.009, +0.026] on the three seeds.
 
+*Rerun 2026-12-24 with every Latent Hatred post graphed (results/exp2/graph_benchmark.json now holds this run; the
+fine-tunes are the cached ones above). Graph models trained on all 16,312 train posts, every test post graphed:
+graph probit 74.6 (0.6) macro-F1 / 0.837 AUC, graph XGBoost 75.6 (1.1) / 0.851, text + graph stack **80.9 (0.6)** /
+0.905; stack against recalibrated text +0.025, +0.028 and +0.021 AUC on the three seeds. The graph-only models
+gained 0.02 AUC from doubling their training graphs; the stack gained 0.9 macro-F1. The predicted-graph
+counterfactual of reading 3 is measured in [edge-weights.md](edge-weights.md): the predictor's graph in place of
+the LLM's keeps +0.001 of the stack's +0.025 AUC over text.*
+
 | System on this protocol | Macro-F1 |
 |---|---|
 | BERT (AmpleHate's run), ImpCon BERT | 77.7 |

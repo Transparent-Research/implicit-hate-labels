@@ -139,3 +139,13 @@ graph in the stack, the predictor's feature probabilities beside the LLM's 0/1 g
 strength per edge on a 1,000-post sample; (5) a text-to-graph encoder emitting nodes and typed edges, the local
 replacement for the LLM in the routed loop. The plan with the public-release tiers is in job-hunt
 (plans/transparent-research-public.md).
+
+Done the same day, items 1 to 4 (report/edge-weights.md; experiments/multitask_finetune.py, soft_graph_stack.py,
+relation_text.py, graph_strength.py; red_team.py gained the `multitask` system). None of the four moves the
+text-plus-graph system's graph: the multi-task head equals the fine-tune on the 60/20/20 split (AUC -0.003) and
+beats it by 0.010 AUC and 1.1 macro-F1 on the 80/10/10 splits (its stack 81.9, AmpleHate's 81.9), as easily fooled; the
+predictor's soft graph lifts a graph-only query (+0.022 AUC) and adds nothing in the stack, and alone keeps
++0.001 of the LLM graph's +0.025 over text (the predicted-graph counterfactual, measured honestly at last);
+relation text adds at most +0.006 to the linear query and nothing to the stack; the LLM's own 0-100 strength
+is a recoding of stated against implied and deniability and changes the query by -0.003. The graph's gain is
+the LLM's reading, not a weight on it. Item 5, the text-to-graph encoder, stays open.

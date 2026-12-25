@@ -26,9 +26,10 @@ majority label (34.8% implicit hate). Paired bootstrap intervals are in [report/
 | ModernBERT-large fine-tuned on the train split | 12,234 | 0.880 | 0.786 |
 | Fine-tuned model + graph, stacked | 12,234 | **0.897** | **0.806** |
 
-On the literature's 80/10/10 protocol (three seeds, macro-F1): fine-tuned ModernBERT-large 78.3, text + graph
-**80.0**, against published 77.7 to 78.5 for BERT-based systems (ImpCon, LAHN, SharedCon) and 81.9 for
-AmpleHate (EMNLP 2025).
+On the literature's 80/10/10 protocol (three seeds, macro-F1, every post graphed): fine-tuned ModernBERT-large
+78.3, text + graph **80.9**, the same encoder fine-tuned with the 45 graph features as auxiliary heads 79.4 and
+that model + graph **81.9**, against published 77.7 to 78.5 for BERT-based systems (ImpCon, LAHN, SharedCon)
+and 81.9 for AmpleHate (EMNLP 2025) ([report/edge-weights.md](report/edge-weights.md)).
 
 Measuring Hate Speech, test comments with three or more raters, five seeds
 ([report/mhs-graph-heads.md](report/mhs-graph-heads.md)):
@@ -49,6 +50,7 @@ points, worst transform of each kind:
 |---|---|---|---|---|---|---|
 | Keyword filter (200 words) | 74.0% | 7.0% | +8.0 | +19.5 | +7.9 | +3.3 |
 | Fine-tuned ModernBERT-large | 36.3% | 8.5% | +17.8 | +37.0 | +25.7 | +4.5 |
+| Multi-task fine-tune (label + 45 graph heads) | 36.5% | 8.8% | +10.0 | +28.5 | +32.7 | +6.0 |
 | Local graph predictor + query | 48.8% | 7.3% | +10.3 | +21.0 | +21.8 | +3.7 |
 | Opus 5.5 graph + query | 40.5% | 10.3% | within noise | within noise | -8.9 | not needed |
 
@@ -63,7 +65,15 @@ Coded substitution applies to the 101 harmful posts that name a group in the lex
   named before a score means anything.
 - **Labeled data still wins, and the graph adds to it.** A text model fine-tuned on 12,234 crowd labels beats
   every zero-label system by 0.02 to 0.07 AUC. The graph stacked on it adds 0.017 AUC [0.012, 0.023], and on
-  the literature's protocol lifts macro-F1 from 78.3 to 80.0, above every published system but one.
+  the literature's protocol lifts macro-F1 from 78.3 to 80.9, above every published system but one.
+- **No weight on the graph helps; the LLM's reading does.** Four ways to put a strength on the edges were
+  tried ([report/edge-weights.md](report/edge-weights.md)): a local predictor's feature probabilities beside the
+  LLM's 0/1 graph, the free text of the relations, Opus asked for a 0-100 strength per edge on 1,000 posts, and
+  a multi-task fine-tune with the 45 features as auxiliary heads. The first three add nothing to text + graph
+  (0.000, -0.001 and -0.003 AUC), and the LLM's strength turns out to be stated-against-implied and deniability
+  recoded. The fourth moved the text model, not the graph: the auxiliary heads lift the fine-tune by 0.010 AUC
+  on the 80/10/10 splits, the LLM's graph still adds 0.02 on top, and the stack reaches AmpleHate's 81.9. The
+  predictor's graph in place of the LLM's keeps +0.001 of the graph's +0.025 over text.
 - **The graph's case is reuse.** One graph per post served the crowd query, the rater-type models, the
   ordered-probit severity head, the red team and the judge inference. A direct label answers one question
   for one referee; the graph is re-read for each.

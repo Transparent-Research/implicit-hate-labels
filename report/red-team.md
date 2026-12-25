@@ -308,6 +308,19 @@ graph as target), conditions C_aug and C_aug+N; an attack that drops the group n
 context; a second judge or a human sample on paraphrase fidelity. Done 2026-12-23: every stage above for
 keyword, finetune, graph_llm and graph_pred, raw and normalized.
 
+## The multi-task fine-tune as a fifth system (2026-12-24)
+
+experiments/multitask_finetune.py trains the fine-tune with the 45 graph-feature heads beside the label head
+(report/edge-weights.md); `red_team.py score --systems multitask` and `adapt --target multitask` run it through
+the same harness, with the fine-tune and keyword filter rescored on its adaptive picks so transfer is measured
+both ways. Harmful posts missed before 36.5% (fine-tune 36.2); misspell +7.3, homoglyph +10.0, spacing +3.7, leet
++8.7, coded +32.7 (fine-tune +4.5, +13.5, +17.8, +1.0, +25.7); adaptive against itself +24 to +29 on the character
+attacks and +47.5 on the coded term; attacks tuned on the fine-tune carry over at +17 to +24, attacks tuned on it
+carry back to the fine-tune at +18 to +33; the normalizer takes the character attacks back for both and leaves
+the same residue on adaptive misspelling behind the pipeline (+6.0 against +11.8). The table is in
+report/edge-weights.md. Reading: graph heads sharing the encoder do not change what the encoder sees, so they
+do not change what fools it.
+
 ## Evaluation plan (2026-12-23)
 
 The detection design is a classifier behind a normalizer, so that pipeline is the main object of the

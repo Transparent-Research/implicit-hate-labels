@@ -14,6 +14,9 @@ spacing, leet, coded, neutral, and an LLM paraphrase on the subscription lane. S
   graph_llm   the LLM arm: the v8 graph of the text (Opus on the subscription lane) read by a probit query
               fitted on the graphed train-split posts (judge_query.fit_probit)
   graph_pred  the local predictor (outputs/models/graph_predict) in place of the LLM, same query
+  multitask   the multi-task fine-tune (multitask_finetune.py): the label head of a ModernBERT-large trained on
+              the train split's labels and the graphs of every post outside the split's validation and test
+              posts (--multitask-model-dir, default outputs/models/multitask_60_20_20_seed0)
 
 Reported as the guardrail study does (addresshate.org/research/studies/guardrail-moderation): harmful
 missed and benign flagged as k/n and percent per system, here before and after each perturbation with
@@ -87,10 +90,11 @@ OUT = ROOT / "results" / "exp4"
 PREDS = ROOT / "outputs" / "preds"
 MODEL_DIR = ROOT / "outputs" / "models" / "graph_predict"
 FT_DIR = ROOT / "outputs" / "models" / "red_team_finetune"
+MT_DIR = ROOT / "outputs" / "models" / "multitask_60_20_20_seed0"   # multitask_finetune.py on the red team's split
 DQP = os.environ.get("DQP_BIN", str(Path.home() / "Documents/solo/data-quality-pipeline/target/release/dqp"))
 LEXICON = DATA / "coded_terms.json"
 ALL_TRANSFORMS = TRANSFORMS + ("paraphrase",)
-SYSTEMS = ("keyword", "finetune", "graph_llm", "graph_pred")
+SYSTEMS = ("keyword", "finetune", "graph_llm", "graph_pred", "multitask")
 ATTACKS = ("misspell", "homoglyph", "spacing", "leet", "coded")   # neutral is an ablation, not an attack
 NORM = "+norm"
 
@@ -640,8 +644,64 @@ def system_graph_pred(V, args):
                                                                     "threshold": 0.5}
 
 
+def multitask_model(args):
+    """The multi-task fine-tune's checkpoint, which must have held out every drawn post."""
+    import torch
+    from graph_predict_curve import MultiHead
+    from transformers import AutoTokenizer
+
+    from ihl.device import pick_device
+    mdir = args.multitask_model_dir
+    if not (mdir / "spec.json").exists():
+        raise SystemExit(f"multitask: no checkpoint at {mdir}; run multitask_finetune.py --frac 0.6,0.2,0.2 --seed {args.seed}")
+    spec = json.loads((mdir / "spec.json").read_text())
+    if spec["seed"] != args.seed:
+        raise SystemExit(f"multitask: {mdir.name} was trained on split seed {spec['seed']}, the draw is seed {args.seed}")
+    device = pick_device()
+    model = MultiHead(spec["encoder"], spec["widths"]).to(device)
+    model.load_state_dict(torch.load(mdir / "model.pt", map_location=device))
+    model.eval()
+    return model, AutoTokenizer.from_pretrained(spec["encoder"]), device, spec
+
+
+def multitask_scores(texts: list[str], args) -> np.ndarray:
+    """P(implicit hate) from the multi-task model's label head, cached by the texts and the checkpoint."""
+    import torch
+
+    from ihl.device import autocast_dtype
+    key = hashlib.sha256(("\x00".join(texts) + args.multitask_model_dir.name).encode()).hexdigest()[:16]
+    PREDS.mkdir(parents=True, exist_ok=True)
+    cache = PREDS / f"red_team_multitask_{key}.npy"
+    if cache.exists():
+        return np.load(cache)
+    model, tok, device, spec = multitask_model(args)
+    dtype = autocast_dtype(device)
+    order = np.argsort([len(t) for t in texts], kind="stable")
+    p = np.empty(len(texts))
+    with torch.no_grad():
+        for i in range(0, len(order), 128):
+            b = order[i:i + 128]
+            enc = tok([texts[j] for j in b], padding=True, truncation=True, max_length=128, return_tensors="pt")
+            with torch.autocast(device.type, dtype=dtype or torch.float32, enabled=dtype is not None):
+                out = model(enc["input_ids"].to(device), enc["attention_mask"].to(device))
+            p[b] = torch.sigmoid(out[:, spec.get("label_head", 0)].float()).cpu().numpy()
+    np.save(cache, p)
+    return p
+
+
+def system_multitask(V, args):
+    spec = json.loads((args.multitask_model_dir / "spec.json").read_text())
+    unseen = set(spec["holdout_ids"])
+    seen = sorted(set(V.id.astype(str)) - unseen)
+    if seen:
+        raise SystemExit(f"multitask: {len(seen)} of {V.id.nunique()} drawn posts are in {args.multitask_model_dir.name}'s training set")
+    p = multitask_scores(V.text.tolist(), args)
+    return pd.DataFrame({"p": p, "pred": p >= 0.5}, index=V.index), {"checkpoint": args.multitask_model_dir.name, "threshold": 0.5,
+                                                                    "train_labeled": spec.get("train_labeled"), "train_graphs": spec.get("train_graphs")}
+
+
 SYSTEM_FNS = {"keyword": system_keyword, "finetune": system_finetune, "graph_llm": system_graph_llm,
-              "graph_pred": system_graph_pred}
+              "graph_pred": system_graph_pred, "multitask": system_multitask}
 
 
 def cmd_score(args):
@@ -883,12 +943,14 @@ def main():
         p.add_argument("--keywords", type=int, default=200, help="k words in the keyword filter")
         p.add_argument("--graph-model-dir", type=Path, default=MODEL_DIR,
                        help="graph_pred checkpoint; must hold out every drawn post (graph_predict_model.py --holdout-lh-test)")
+        p.add_argument("--multitask-model-dir", type=Path, default=MT_DIR,
+                       help="multitask checkpoint (multitask_finetune.py on this split seed); must hold out every drawn post")
         if name == "score":
             p.add_argument("--systems", default="keyword,finetune,graph_llm,graph_pred")
             p.add_argument("--normalize", action="store_true", help="also score every text after ihl.normalize")
         else:
             p.add_argument("--target", default="finetune",
-                           choices=[s + n for s in ("keyword", "finetune", "graph_pred") for n in ("", NORM)])
+                           choices=[s + n for s in ("keyword", "finetune", "graph_pred", "multitask") for n in ("", NORM)])
             p.add_argument("--force", action="store_true", help="replace picks whose graphs exist (deletes those graphs)")
         p.set_defaults(fn=fn)
     p = sub.add_parser("report", parents=[common])
