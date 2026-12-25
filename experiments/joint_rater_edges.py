@@ -67,6 +67,14 @@ CONFIGS = {
     "rater_2d": {"d_z": 2},
     "rater_4d": {"d_z": 4},
     "rater_scalar+hard_edges": {"d_z": 1, "edge_mode": "carriage"},
+    # a shared draw per comment, its sd a function of the comment's features (ihl.joint, comment_effect)
+    "rater_scalar+comment": {"d_z": 1, "comment_effect": "graph"},
+    "rater_scalar+comment_global": {"d_z": 1, "comment_effect": "global"},
+    "rater_scalar+text+comment": {"d_z": 1, "text": True, "comment_effect": "graph"},
+    "rater_threshold+comment": {"d_z": 0, "comment_effect": "graph"},
+    "rater_scalar+hard_edges+comment": {"d_z": 1, "edge_mode": "carriage", "comment_effect": "graph"},
+    "no_edges+comment": {"d_z": 1, "use_edges": False, "comment_effect": "graph"},
+    "rater_4d+comment": {"d_z": 4, "comment_effect": "graph"},
 }
 DEFAULTS = {"d_z": 16, "d_h": 32, "edge_mode": "full", "use_edges": True, "rater_bias": True, "demographics": True, "text": False,
             "aux_weight": 0.5, "freeze_offsets": False, "lam_z": 300.0, "lam_b": 10.0, "lr": 3e-3}   # priors and aux weight chosen on seed-0 validation (report)
@@ -171,8 +179,8 @@ def cmd_data(args):
     age = np.where(age_missing, 0.0, (age - np.nanmean(age)) / np.nanstd(age))
     demog = np.hstack([demog, age[:, None], age_missing[:, None].astype(np.float32)])
     items = r[ITEMS].to_numpy(np.int64)
-    # text embeddings of the comments, for the residual arm (cached by ihl.embed)
-    T = embed(c.text.tolist(), max_length=128)
+    # text embeddings of the comments, for the residual arm: the booster's cached ModernBERT-large embeddings (512 tokens)
+    T = embed(c.text.tolist())
     data = {"ids": ids, "x": torch.tensor(Xc), "x_cols": x_cols, "edge_node": torch.tensor(en), "edge_rel": torch.tensor(er), "edge_cat": torch.tensor(ec),
             "rel": torch.tensor(Zr), "rels": rels, "nodes": nodes, "node_of": {f"{t}\t{m}": n for (t, m), n in node_of.items()},
             "text": torch.tensor(T), "rating_c": torch.tensor(cpos[r.comment_id].to_numpy()), "rating_r": torch.tensor(rpos[r.annotator_id].to_numpy()),
@@ -196,15 +204,46 @@ def load_data(device):
     return d
 
 
+def vote_y(d, items):
+    """The yes vote: the first item at yes_from or above (MHS: the hate item's top level, 2; D3CODE: offensive, 2 to 4)."""
+    return (items[:, 0] >= d.get("yes_from", 2)).float()
+
+
 def build(cfg, d, device):
     return JointModel(n_nodes=len(d["nodes"]), d_rel=D_REL, n_cat=d["edge_cat"].shape[-1], d_x=d["x"].shape[1], n_raters=len(d["rater_ids"]),
-                      d_demog=d["demog"].shape[1], item_levels=LEVELS, hate_item=0, d_h=cfg["d_h"], d_z=cfg["d_z"], edge_mode=cfg["edge_mode"],
+                      d_demog=d["demog"].shape[1], item_levels=d.get("levels", LEVELS), hate_item=0, yes_from=d.get("yes_from"), d_h=cfg["d_h"], d_z=cfg["d_z"], edge_mode=cfg["edge_mode"],
                       use_edges=cfg["use_edges"], rater_bias=cfg["rater_bias"], demographics=cfg["demographics"],
-                      d_text=d["text"].shape[1] if cfg["text"] else 0, x_hidden=cfg.get("x_hidden", 0)).to(device)
+                      d_text=d["text"].shape[1] if cfg["text"] else 0, x_hidden=cfg.get("x_hidden", 0),
+                      comment_effect=cfg.get("comment_effect", "none")).to(device)
 
 
-def item_weights(cfg, device):
-    w = torch.full((len(ITEMS),), cfg["aux_weight"] / 9, device=device)
+def cfg_path(path):
+    return Path(path).with_suffix(".cfg.json")
+
+
+def save_checkpoint(model, cfg, path):
+    """The weights and, beside them, the configuration they were fitted with (priors and learning rate included), so
+    a loader rebuilds the model as fitted rather than from the defaults."""
+    torch.save(model.state_dict(), path)
+    cfg_path(path).write_text(json.dumps(cfg, indent=1))
+
+
+def load_checkpoint(path, d, device, prepare=None):
+    """Rebuild a saved model with its own configuration. prepare(cfg) returns the data the model is built on, for
+    callers whose data depends on the configuration (D3CODE's rater columns); returns (model, cfg, data)."""
+    side = cfg_path(path)
+    if not side.exists():
+        raise FileNotFoundError(f"{side} missing: {Path(path).name} has no saved configuration; refit it with --save")
+    cfg = json.loads(side.read_text())
+    dd = prepare(cfg) if prepare else d
+    model = build(cfg, dd, device)
+    model.load_state_dict(torch.load(path))
+    model.eval()
+    return model, cfg, dd
+
+
+def item_weights(cfg, device, n_items=len(ITEMS)):
+    w = torch.full((n_items,), cfg["aux_weight"] / max(1, n_items - 1), device=device)
     w[0] = 1.0
     return w
 
@@ -228,28 +267,50 @@ def rating_splits(d, seed, holdout_raters=0.0):
             "te_held": np.flatnonzero(in_te & held), "te_comments": te_c, "held_raters": held_raters}
 
 
-def evaluate(model, d, idx, weights, te_comments, eps_z=None, eps_b=None, z_override=None):
-    """Headline: hate-vote NLL per rating averaged per comment over test comments; plus rating AUC, item NLL, severity rho."""
+def grouped_eval(model, d, idx, weights, eps_z=None, eps_b=None, max_ratings=16384):
+    """The ratings idx grouped by comment, in chunks of whole comments: per comment the vote NLL and the weighted item
+    NLL of its ratings together (summed; with a comment effect, integrated over the comment's draw), per rating the
+    marginal P(yes), the vote and the utility, in the order of idx sorted by comment."""
+    idx = np.asarray(idx)
+    rc_all = d["rating_c"][torch.as_tensor(idx, device=d["rating_c"].device)].cpu().numpy()
+    order = np.argsort(rc_all, kind="stable")
+    idx, rc_sorted = idx[order], rc_all[order]
+    comments, start, counts = np.unique(rc_sorted, return_index=True, return_counts=True)
+    chunk_of = (np.cumsum(counts) - counts) // max_ratings
+    dev = d["rating_c"].device
+    vote, items_nll, p, u_all, y = [], [], [], [], []
+    for ch in np.unique(chunk_of):
+        cs = np.flatnonzero(chunk_of == ch)
+        sl = torch.as_tensor(idx[start[cs[0]]: start[cs[-1]] + counts[cs[-1]]], device=dev)
+        rc_local = torch.as_tensor(np.repeat(np.arange(len(cs)), counts[cs]), device=dev)
+        ci, ri, it = d["rating_c"][sl], d["rating_r"][sl], d["items"][sl]
+        u = model.utility(ci, ri, d, eps_z=eps_z, eps_b=eps_b)
+        g = model.grouped(u, model.comment_s(ci, d), it, weights, rc_local, len(cs))
+        vote.append(g["vote"]); items_nll.append(g["items"]); p.append(g["p_yes"]); u_all.append(u); y.append(vote_y(d, it))
+    cpu = lambda ts: torch.cat(ts).cpu().numpy()  # noqa: E731
+    return {"comments": comments, "counts": counts, "rc": rc_sorted, "vote": cpu(vote), "items": cpu(items_nll), "p": cpu(p),
+            "u": cpu(u_all), "y": cpu(y)}
+
+
+def evaluate(model, d, idx, weights, te_comments, eps_z=None, eps_b=None):
+    """Headline: vote NLL per rating averaged per comment over test comments, the comment's votes scored together (the
+    booster's metric; without a comment effect, the mean of the per-rating NLL); vote_nll_marginal scores each vote
+    alone. Plus rating AUC, item NLL and the Spearman of the comment's mean utility with the dataset's severity."""
     model.eval()
-    ci, ri, items = d["rating_c"][idx], d["rating_r"][idx], d["items"][idx]
     with torch.no_grad():
-        outs = []
-        for s in range(0, len(idx), 8192):
-            sl = slice(s, s + 8192)
-            zo = z_override[sl] if z_override is not None else None
-            u = model.utility(ci[sl], ri[sl], d, eps_z=eps_z, eps_b=eps_b, z_override=zo)
-            total, vote = model.nll(u, items[sl], weights)
-            outs.append((u, total, vote, model.p_yes(u)))
-        u, total, vote, p = (torch.cat(o) for o in zip(*outs))
-    cpu = lambda t: t.cpu().numpy()  # noqa: E731
-    cidx = cpu(ci)
-    per_comment = pd.DataFrame({"c": cidx, "vote": cpu(vote), "u": cpu(u)}).groupby("c").agg(vote=("vote", "mean"), u=("u", "mean"))
-    y = cpu((items[:, 0] == 2).float())
-    irt = d["irt"].numpy()[per_comment.index]
-    return {"n_ratings": int(len(idx)), "n_comments": int(len(per_comment)), "vote_nll": float(per_comment.vote.mean()),
-            "vote_nll_per_rating": float(cpu(vote).mean()), "item_nll_per_rating": float(cpu(total).mean()),
-            "rating_auc": float(roc_auc_score(y, cpu(p))) if 0 < y.mean() < 1 else None,
-            "severity_rho": float(spearmanr(per_comment.u, irt).correlation)}
+        g = grouped_eval(model, d, idx, weights, eps_z, eps_b)
+    m = g["counts"]
+    pm = np.clip(g["p"], 1e-7, 1 - 1e-7)
+    marg = -(g["y"] * np.log(pm) + (1 - g["y"]) * np.log(1 - pm))
+    marg_c = pd.Series(marg).groupby(g["rc"]).mean()
+    u_c = pd.Series(g["u"]).groupby(g["rc"]).mean()
+    irt = d["irt"].numpy()[g["comments"]]
+    y = g["y"]
+    return {"n_ratings": int(m.sum()), "n_comments": int(len(m)), "vote_nll": float((g["vote"] / m).mean()),
+            "vote_nll_marginal": float(marg_c.mean()), "vote_nll_per_rating": float(g["vote"].sum() / m.sum()),
+            "item_nll_per_rating": float(g["items"].sum() / m.sum()),
+            "rating_auc": float(roc_auc_score(y, g["p"])) if 0 < y.mean() < 1 else None,
+            "severity_rho": float(spearmanr(u_c.to_numpy(), irt).correlation)}
 
 
 def fit(cfg, d, seed, device, *, epochs=40, batch=2048, lr=3e-3, patience=6, min_epochs=12, holdout_raters=0.0, verbose=True):
@@ -258,7 +319,7 @@ def fit(cfg, d, seed, device, *, epochs=40, batch=2048, lr=3e-3, patience=6, min
     seed_everything(seed)
     sp = rating_splits(d, seed, holdout_raters)
     model = build(cfg, d, device)
-    weights = item_weights(cfg, device)
+    weights = item_weights(cfg, device, d["items"].shape[1])
     offset_params = [getattr(model, n) for n in ("eps_z", "eps_b") if hasattr(model, n)]
     if cfg["freeze_offsets"]:
         for q in offset_params:
@@ -270,17 +331,39 @@ def fit(cfg, d, seed, device, *, epochs=40, batch=2048, lr=3e-3, patience=6, min
     opt = torch.optim.Adam(groups)
     tr = torch.tensor(sp["tr"], device=device)
     n_tr = len(tr)
+    latent = cfg.get("comment_effect", "none") != "none"
+    if latent:   # batches of whole comments: a comment's ratings share its draw
+        rc_tr = d["rating_c"][tr].cpu().numpy()
+        order = np.argsort(rc_tr, kind="stable")
+        tr_sorted = tr[torch.as_tensor(order, device=device)]
+        _, start, counts = np.unique(rc_tr[order], return_index=True, return_counts=True)
+        start_t, counts_t = torch.as_tensor(start, device=device), torch.as_tensor(counts, device=device)
+        per_batch = max(1, int(batch / counts.mean()))
     best, best_state, bad, best_epoch = float("inf"), None, 0, -1
     t0 = time.time()
     for ep in range(epochs):
         model.train()
-        perm = tr[torch.randperm(n_tr, device=device)]
-        for s in range(0, n_tr, batch):
-            b = perm[s: s + batch]
-            u = model.utility(d["rating_c"][b], d["rating_r"][b], d)
-            total, _ = model.nll(u, d["items"][b], weights)
-            loss = total.mean() + model.prior_penalty(cfg["lam_z"], cfg["lam_b"]) / n_tr + 1e-4 * sum((p ** 2).sum() for p in globals_) / n_tr
-            opt.zero_grad(); loss.backward(); opt.step()
+        if latent:
+            permc = torch.randperm(len(counts), device=device)
+            for s in range(0, len(permc), per_batch):
+                cb = permc[s: s + per_batch]
+                cnt, st = counts_t[cb], start_t[cb]
+                rc_local = torch.repeat_interleave(torch.arange(len(cb), device=device), cnt)
+                offs = torch.arange(int(cnt.sum()), device=device) - torch.repeat_interleave(torch.cumsum(cnt, 0) - cnt, cnt)
+                b = tr_sorted[torch.repeat_interleave(st, cnt) + offs]
+                ci = d["rating_c"][b]
+                u = model.utility(ci, d["rating_r"][b], d)
+                g = model.grouped(u, model.comment_s(ci, d), d["items"][b], weights, rc_local, len(cb))
+                loss = g["items"].sum() / len(b) + model.prior_penalty(cfg["lam_z"], cfg["lam_b"]) / n_tr + 1e-4 * sum((p ** 2).sum() for p in globals_) / n_tr
+                opt.zero_grad(); loss.backward(); opt.step()
+        else:
+            perm = tr[torch.randperm(n_tr, device=device)]
+            for s in range(0, n_tr, batch):
+                b = perm[s: s + batch]
+                u = model.utility(d["rating_c"][b], d["rating_r"][b], d)
+                total, _ = model.nll(u, d["items"][b], weights)
+                loss = total.mean() + model.prior_penalty(cfg["lam_z"], cfg["lam_b"]) / n_tr + 1e-4 * sum((p ** 2).sum() for p in globals_) / n_tr
+                opt.zero_grad(); loss.backward(); opt.step()
         va = evaluate(model, d, sp["va"], weights, None)
         if verbose:
             print(f"    epoch {ep} val vote nll {va['vote_nll_per_rating']:.4f} item nll {va['item_nll_per_rating']:.4f} ({(time.time() - t0) / 60:.1f} min)", flush=True)
@@ -300,27 +383,47 @@ def fit(cfg, d, seed, device, *, epochs=40, batch=2048, lr=3e-3, patience=6, min
         zero = lambda name: torch.zeros_like(getattr(model, name)) if hasattr(model, name) else None  # noqa: E731
         res["held_out_raters"] = {"n_raters": int(len(sp["held_raters"])), "n_ratings": int(len(held)),
                                   "demographics": evaluate(model, d, held, weights, None, eps_z=zero("eps_z"), eps_b=zero("eps_b")),
+                                  "demographics_mixture": population_vote_nll(model, d, held, sp["held_raters"], seed, own_demographics=True),
                                   "population": population_vote_nll(model, d, held, sp["held_raters"], seed)}
     return model, res, sp
 
 
-def population_vote_nll(model, d, idx, exclude, seed, n_raters=300):
-    """No information about the rater: P(yes) averaged over a sample of training raters (their full embeddings)."""
+def population_vote_nll(model, d, idx, exclude, seed, n_raters=300, own_demographics=False):
+    """No information about the rater: P(yes) averaged over a sample of training raters (their full embeddings).
+    With own_demographics, the rated rater's own demographic mean plus each sampled rater's offsets: the prediction
+    from demographics that keeps the spread of individuals around them (the demographics-only point estimate,
+    offsets at zero, is one rater at the group's center and is overconfident where raters differ widely)."""
     rng = np.random.default_rng(seed)
     pool = np.setdiff1d(np.arange(len(d["rater_ids"])), exclude)
     pick = torch.as_tensor(rng.choice(pool, n_raters, replace=False), device=d["rating_c"].device)
     ci = d["rating_c"][idx]
-    y = (d["items"][idx, 0] == 2).float()
+    y = vote_y(d, d["items"][idx])
     p = torch.zeros(len(idx), device=ci.device)
     model.eval()
     with torch.no_grad():
-        for s in range(0, len(idx), 512):
-            cc = ci[s: s + 512]
-            u = model.utility(cc.repeat_interleave(n_raters), pick.repeat(len(cc)), d)
-            p[s: s + 512] = model.p_yes(u).view(len(cc), n_raters).mean(1)
+        if own_demographics:
+            ri = d["rating_r"][idx]
+            ez = model.eps_z.detach().clone() if hasattr(model, "eps_z") else None
+            eb = model.eps_b.detach().clone() if hasattr(model, "eps_b") else None
+            for k in pick:
+                if ez is not None:
+                    ez[ri] = model.eps_z[k]
+                if eb is not None:
+                    eb[ri] = model.eps_b[k]
+                for s in range(0, len(idx), 8192):
+                    u = model.utility(ci[s: s + 8192], ri[s: s + 8192], d, eps_z=ez, eps_b=eb)
+                    p[s: s + 8192] += model.p_yes(u, model.comment_s(ci[s: s + 8192], d))
+            p /= n_raters
+        else:
+            for s in range(0, len(idx), 512):
+                cc = ci[s: s + 512]
+                cr = cc.repeat_interleave(n_raters)
+                u = model.utility(cr, pick.repeat(len(cc)), d)
+                p[s: s + 512] = model.p_yes(u, model.comment_s(cr, d)).view(len(cc), n_raters).mean(1)
     v = -(y * torch.log(p.clamp(min=1e-7)) + (1 - y) * torch.log((1 - p).clamp(min=1e-7)))
     per_comment = pd.Series(v.cpu().numpy()).groupby(ci.cpu().numpy()).mean()
-    return {"vote_nll": float(per_comment.mean()), "vote_nll_per_rating": float(v.mean()), "n_comments": int(len(per_comment))}
+    return {"vote_nll": float(per_comment.mean()), "vote_nll_marginal": float(per_comment.mean()), "vote_nll_per_rating": float(v.mean()),
+            "n_comments": int(len(per_comment))}
 
 
 def cmd_fit(args):
@@ -352,7 +455,7 @@ def cmd_fit(args):
             out_path.parent.mkdir(parents=True, exist_ok=True)
             out_path.write_text(json.dumps(prev, indent=1))
             if args.holdout_raters == 0 and args.save:
-                torch.save(model.state_dict(), JOINT / f"{name}_seed{seed}.pt")
+                save_checkpoint(model, cfg, JOINT / f"{name}_seed{seed}.pt")
 
 
 # -------------------------------------------------------------------------------------------------------- sample
@@ -391,19 +494,18 @@ def population_p_yes(model, d, comment_idx, ci_device, eps_z_samples=None, eps_b
             for a in range(0, len(comment_idx), chunk):
                 cc = torch.as_tensor(comment_idx[a: a + chunk], device=ci_device)
                 u = model.utility_grid(cc, z, b, d)
-                out[a: a + chunk] += model.p_yes(u.reshape(-1)).view(u.shape).mean(1)
+                out[a: a + chunk] += model.p_yes(u, model.comment_s(cc, d)[:, None].expand_as(u)).mean(1)
     return (out / S).cpu().numpy()
 
 
 def cmd_sample(args):
     device = pick_device()
     d = load_data(device)
-    cfg = {**DEFAULTS, **CONFIGS[args.config]}
-    model = build(cfg, d, device)
     path = JOINT / f"{args.config}_seed{args.seed}.pt"
     if not path.exists():
-        print("fitting the full model first"); model, _, _ = fit(cfg, d, args.seed, device); torch.save(model.state_dict(), path)
-    model.load_state_dict(torch.load(path)); model.eval()
+        cfg = {**DEFAULTS, **CONFIGS[args.config]}
+        print("fitting the full model first"); model, _, _ = fit(cfg, d, args.seed, device); save_checkpoint(model, cfg, path)
+    model, cfg, _ = load_checkpoint(path, d, device)
     sp = rating_splits(d, args.seed)
     weights = item_weights(cfg, device)
     tr = torch.tensor(sp["tr"], device=device)
@@ -418,7 +520,7 @@ def cmd_sample(args):
     with torch.no_grad():
         p_map = model.p_yes(model.utility(ci, ri, d))
         p_post = torch.stack([model.p_yes(model.utility(ci, ri, d, eps_z=ez[s], eps_b=eb[s])) for s in range(len(ez))]).mean(0)
-    y = (items[:, 0] == 2).float()
+    y = vote_y(d, items)
     def vote_nll(p):
         v = -(y * torch.log(p.clamp(min=1e-7)) + (1 - y) * torch.log((1 - p).clamp(min=1e-7)))
         return float(pd.Series(v.cpu().numpy()).groupby(ci.cpu().numpy()).mean().mean())
@@ -478,9 +580,7 @@ def cmd_weights(args):
     ideology groups."""
     device = pick_device()
     d = load_data(device)
-    cfg = {**DEFAULTS, **CONFIGS[args.config]}
-    model = build(cfg, d, device)
-    model.load_state_dict(torch.load(JOINT / f"{args.config}_seed{args.seed}.pt")); model.eval()
+    model, cfg, _ = load_checkpoint(JOINT / f"{args.config}_seed{args.seed}.pt", d, device)
     sp = rating_splits(d, args.seed)
     tr_c = np.setdiff1d(np.arange(len(d["ids"])), sp["te_comments"])
     ideo = ideology_of(d)
@@ -554,14 +654,13 @@ def cmd_transfer(args):
     _, _, te = latent.split(y, 0)
     out = {}
     for name in args.configs.split(","):
-        cfg = {**DEFAULTS, **CONFIGS[name]}
         aucs = []
         for seed in range(args.seeds):
             path = JOINT / f"{name}_seed{seed}.pt"
             if not path.exists():
                 continue
-            model = build(cfg, d, device)
-            model.load_state_dict(torch.load(path)); model.eval(); model.text = None
+            model, _, _ = load_checkpoint(path, d, device)
+            model.text = None
             p_ = population_p_yes(model, dl, np.arange(len(y)), device)
             aucs.append({"seed": seed, "auc_all": float(roc_auc_score(y, p_)), "auc_test": float(roc_auc_score(y[te], p_[te])), "mean_p": float(p_.mean())})
         out[name] = aucs
@@ -569,7 +668,7 @@ def cmd_transfer(args):
         print(f"  {name:28} LH AUC (all 20,391 posts) {np.mean(a):.4f} ({np.std(a, ddof=1) if len(a) > 1 else 0:.4f}) over {len(a)} seeds; "
               f"seed-0 test split {np.mean([x['auc_test'] for x in aucs]):.4f}; mean P(yes) {np.mean([x['mean_p'] for x in aucs]):.3f}")
     prev = json.loads(OUT.read_text()) if OUT.exists() else {}
-    prev["lh_transfer"] = out
+    prev["lh_transfer"] = {**prev.get("lh_transfer", {}), **out}
     OUT.write_text(json.dumps(prev, indent=1))
 
 
@@ -585,9 +684,7 @@ def cmd_lh(args):
     from ihl import latent
     device = pick_device()
     d = load_data(device)
-    cfg = {**DEFAULTS, **CONFIGS[args.config]}
-    model = build(cfg, d, device)
-    model.load_state_dict(torch.load(JOINT / f"{args.config}_seed{args.seed}.pt")); model.eval()
+    model, cfg, _ = load_checkpoint(JOINT / f"{args.config}_seed{args.seed}.pt", d, device)
     model.text = None
     lh = d["lh"]
     dl = {**d, "x": lh["x"].to(device), "edge_node": lh["edge_node"].to(device), "edge_rel": lh["edge_rel"].to(device),
@@ -659,16 +756,22 @@ def rating_p_yes(model, d, idx):
     model.eval()
     ci, ri = d["rating_c"][idx], d["rating_r"][idx]
     with torch.no_grad():
-        p = torch.cat([model.p_yes(model.utility(ci[s: s + 8192], ri[s: s + 8192], d)) for s in range(0, len(idx), 8192)])
-    return p.cpu().numpy(), (d["items"][idx, 0] == 2).float().cpu().numpy(), ci.cpu().numpy()
+        p = torch.cat([model.p_yes(model.utility(ci[s: s + 8192], ri[s: s + 8192], d), model.comment_s(ci[s: s + 8192], d))
+                       for s in range(0, len(idx), 8192)])
+    return p.cpu().numpy(), vote_y(d, d["items"][idx]).cpu().numpy(), ci.cpu().numpy()
 
 
 def percomment_nll(model, d, sp):
-    """Per test comment, the mean hate-vote NLL over its ratings, raw and after a probit recalibration
-    Phi(slope * Phi^-1(p) + shift) fitted on the validation ratings (the hate vote is the top level of a three-level
-    item that shares its utility with nine others, and comes out under-predicted by about three points)."""
+    """Per test comment: the vote NLL with its votes scored together ("joint", the headline; equal to the marginal without
+    a comment effect), each vote scored alone ("marginal"), and the marginal after a probit recalibration
+    Phi(slope * Phi^-1(p) + shift) fitted on the validation ratings ("recal"; the hate vote is the top level of a
+    three-level item that shares its utility with nine others, and comes out under-predicted by about three points)."""
     from scipy.optimize import minimize
     from scipy.stats import norm
+    model.eval()
+    with torch.no_grad():
+        g = grouped_eval(model, d, sp["te"], torch.ones(d["items"].shape[1], device=d["items"].device))
+    joint = dict(zip(g["comments"], g["vote"] / g["counts"]))
     pv, yv, _ = rating_p_yes(model, d, sp["va"])
     pt, yt, ct = rating_p_yes(model, d, sp["te"])
     zv, zt = (norm.ppf(np.clip(x, 1e-6, 1 - 1e-6)) for x in (pv, pt))
@@ -679,7 +782,8 @@ def percomment_nll(model, d, sp):
     th = minimize(lambda t: nll(t, zv, yv).mean(), [1.0, 0.0]).x
     raw = pd.Series(nll([1.0, 0.0], zt, yt)).groupby(ct).mean()
     rec = pd.Series(nll(th, zt, yt)).groupby(ct).mean()
-    return dict(zip(raw.index, raw.to_numpy())), dict(zip(rec.index, rec.to_numpy())), [float(x) for x in th]
+    return {"joint": joint, "marginal": dict(zip(raw.index, raw.to_numpy())), "recal": dict(zip(rec.index, rec.to_numpy())),
+            "theta": [float(x) for x in th]}
 
 
 def cmd_compare(args):
@@ -689,22 +793,23 @@ def cmd_compare(args):
     d = load_data(device)
     pc, calib = {}, {}
     for name in args.configs.split(","):
-        cfg = {**DEFAULTS, **CONFIGS[name]}
         for seed in range(args.seeds):
             path = JOINT / f"{name}_seed{seed}.pt"
             if not path.exists():
                 continue
-            model = build(cfg, d, device)
-            model.load_state_dict(torch.load(path))
+            model, _, _ = load_checkpoint(path, d, device)
             sp = rating_splits(d, seed)
-            pc[(name, seed)], pc[(name + " recal", seed)], th = percomment_nll(model, d, sp)
-            calib.setdefault(name, []).append(th)
+            r = percomment_nll(model, d, sp)
+            pc[(name, seed)], pc[(name + " marginal", seed)], pc[(name + " recal", seed)] = r["joint"], r["marginal"], r["recal"]
+            calib.setdefault(name, []).append(r["theta"])
     for fs in ("graph", "emb_graph"):
         for seed in range(args.seeds):
             f = JOINT / "baseline" / f"{fs}_seed{seed}.npz"
             if f.exists():
                 z = np.load(f)
                 pc[(f"booster+severity ({fs.replace('_', '+')})", seed)] = dict(zip(z["te"], z["nll"]))
+                if "nll_marginal" in z:
+                    pc[(f"booster+severity ({fs.replace('_', '+')}) marginal", seed)] = dict(zip(z["te"], z["nll_marginal"]))
     rng = np.random.default_rng(0)
     out = []
     for pair in args.pairs.split(";"):
@@ -769,9 +874,12 @@ def cmd_collect(args):
                         "severity_rho": float(np.mean([x["severity_rho"] for x in t])), "best_epoch": float(np.mean([by_seed[s]["best_epoch"] for s in seeds]))})
             if "held_out_raters" in by_seed[seeds[0]]:
                 h = [by_seed[s]["held_out_raters"] for s in seeds]
-                row["held_out"] = {"demographics": float(np.mean([x["demographics"]["vote_nll"] for x in h])),
+                if all("demographics_mixture" in x for x in h):
+                    row["held_out_mixture"] = {"demographics_mixture": float(np.mean([x["demographics_mixture"]["vote_nll"] for x in h])),
+                                               "diff": [float(x["demographics_mixture"]["vote_nll"] - x["population"]["vote_nll"]) for x in h]}
+                row["held_out"] = {"demographics": float(np.mean([x["demographics"].get("vote_nll_marginal", x["demographics"]["vote_nll"]) for x in h])),
                                    "population": float(np.mean([x["population"]["vote_nll"] for x in h])),
-                                   "diff": [float(x["demographics"]["vote_nll"] - x["population"]["vote_nll"]) for x in h]}
+                                   "diff": [float(x["demographics"].get("vote_nll_marginal", x["demographics"]["vote_nll"]) - x["population"]["vote_nll"]) for x in h]}
         common = [s for s in seeds if s in full]
         if name != "full" and common and "held" not in name:
             row["minus_full"] = [float(v - full[s]["test"]["vote_nll"]) for s, v in zip(seeds, vals) if s in full]
@@ -806,11 +914,18 @@ def main():
     sub.add_parser("collect").set_defaults(fn=cmd_collect)
     p = sub.add_parser("compare")
     p.add_argument("--configs", default="rater_scalar,rater_scalar+text,full,full+text,no_rater,rater_threshold,rater_2d,rater_4d,demog_only,"
-                                        "hard_edges,rater_scalar+hard_edges,no_edges,hate_only,full+xmlp")
+                                        "hard_edges,rater_scalar+hard_edges,no_edges,hate_only,full+xmlp,rater_scalar+comment,rater_scalar+comment_global,"
+                                        "rater_scalar+text+comment,rater_threshold+comment,rater_scalar+hard_edges+comment,no_edges+comment,rater_4d+comment")
     p.add_argument("--pairs", default="rater_scalar recal|booster+severity (graph);rater_scalar|booster+severity (graph);"
                                       "rater_scalar+text recal|booster+severity (emb+graph);rater_scalar+text|booster+severity (emb+graph);"
                                       "rater_scalar+hard_edges recal|rater_scalar recal;rater_scalar recal|rater_threshold recal;rater_threshold recal|no_rater recal;"
-                                      "rater_scalar recal|full recal;rater_scalar recal|rater_2d recal;no_edges recal|rater_scalar recal;hard_edges recal|rater_scalar recal")
+                                      "rater_scalar recal|full recal;rater_scalar recal|rater_2d recal;no_edges recal|rater_scalar recal;hard_edges recal|rater_scalar recal;"
+                                      # like for like: each vote scored alone on both sides, and the comment's votes scored together on both sides
+                                      "rater_scalar|booster+severity (graph) marginal;rater_scalar+text|booster+severity (emb+graph) marginal;"
+                                      "rater_scalar+comment|booster+severity (graph);rater_scalar+text+comment|booster+severity (emb+graph);"
+                                      "rater_scalar+comment|rater_scalar;rater_scalar+comment marginal|rater_scalar;rater_scalar+text+comment|rater_scalar+text;"
+                                      "rater_scalar+hard_edges+comment|rater_scalar+comment;no_edges+comment|rater_scalar+comment;"
+                                      "rater_threshold+comment|rater_scalar+comment;rater_4d+comment|rater_scalar+comment;rater_scalar+comment_global|rater_scalar+comment")
     p.add_argument("--seeds", type=int, default=5)
     p.add_argument("--boot", type=int, default=2000)
     p.set_defaults(fn=cmd_compare)
@@ -837,7 +952,8 @@ def main():
     p.add_argument("--thin", type=int, default=10)
     p.set_defaults(fn=cmd_sample)
     p = sub.add_parser("transfer")
-    p.add_argument("--configs", default="rater_scalar,full,rater_threshold,no_rater,hard_edges,rater_scalar+hard_edges,no_edges")
+    p.add_argument("--configs", default="rater_scalar,full,rater_threshold,no_rater,hard_edges,rater_scalar+hard_edges,no_edges,"
+                                        "rater_scalar+comment,rater_scalar+hard_edges+comment,no_edges+comment")
     p.add_argument("--seeds", type=int, default=5)
     p.set_defaults(fn=cmd_transfer)
     p = sub.add_parser("lh")

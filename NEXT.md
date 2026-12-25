@@ -183,3 +183,17 @@ demographics), D3CODE (4,309 raters, moral foundations, 4,554 items) or CREHate,
 with more ratings per rater; (c) a posterior over the edge weights themselves, for intervals per edge; (d) a
 dedicated vote head, so the hate vote needs no recalibration.
 
+## A comment effect, and D3CODE as a second host (2026-12-25)
+
+Done: the joint model gained a shared draw per comment (ihl.joint, comment_effect), integrated over the comment's
+ratings as the booster's probit does; with it the MHS vote model is 0.390 (graph) and 0.358 (+ text), and every
+comparison is now reported both ways (votes together, each vote alone). The held-out-rater test gained a
+demographics score that keeps the spread of individuals (demographics place MHS raters by 0.002, D3CODE raters by
+0.011). D3CODE graphed in full (d3code_graph.py, $88 notional) and fitted (joint_d3code.py, report/joint-d3code.md):
+the model holds, the edges add nothing for offensiveness, region reweighting reproduces regional verdicts.
+
+Open: (a) a rater embedding per target group, the sensitivity D3CODE's regions show to comments about Muslims that
+one axis misses; (b) Social Bias Frames (44,671 posts to graph) and CREHate (1,580) as further hosts; (c) the
+sampler with the comment draw (rater and comment draws alternating). Answered: D3CODE's coarse model reads Latent
+Hatred's crowd at 0.805 AUC with no label but adds nothing to the Latent Hatred stack (81.1 against 80.9).
+

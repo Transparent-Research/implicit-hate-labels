@@ -9,7 +9,7 @@ rater demographics. Measuring Hate Speech has both; Latent Hatred releases major
 | Dataset (year) | Items | Ratings | Rater ids | Ratings per rater | Demographics | Task | Access | Verdict |
 |---|---|---|---|---|---|---|---|---|
 | Measuring Hate Speech (2020), in use | 39,565 | 135,556 | 7,912 | median 17 | gender, trans, education, income, ideology, race, religion, sexuality, age | 10 ordinal survey items | open, HF | the host |
-| D3CODE (2024) | 4,554 | 150,702 | 4,309 | 34-35 | age, gender, country (21), region, SES, six moral-foundation scores | 0-4 offensiveness | CC BY 4.0, GitHub | yes: best demographics outside MHS, few items to graph |
+| D3CODE (2024) | 4,554 | 150,702 | 4,309 | 34-35 | age, gender, country (21), region, SES, six moral-foundation scores | 0-4 offensiveness | CC BY 4.0, GitHub | yes: best demographics outside MHS, few items to graph; graphed and fitted (joint-d3code.md) |
 | Social Bias Frames (2020) | 44,671 | 117,253 worker-post pairs | 307 | median 12; 77 workers with 500+ | gender, race, politics, age, minority | offensive yes/maybe/no, intent, target group, implied stereotype | CC BY 4.0 | yes: closest domain to Latent Hatred |
 | CREHate (2024) | 1,580 | 42,546 | 1,064 | median 26 | nationality (5), age, education, ethnicity, gender, politics, religion, sexual orientation | hate 0/1 | CC BY-SA 4.0 | yes: small, cross-cultural |
 | Wikipedia Talk Toxicity (2017) | 159,686 | 1,598,289 | 4,301 | median 428 | gender, English first language, age group, education (83% of workers) | toxicity -2..2 | CC0, figshare | yes, but incivility rather than hate, and 160k comments to graph |

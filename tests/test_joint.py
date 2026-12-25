@@ -58,3 +58,59 @@ def test_sampler_returns_samples_and_moves():
     assert ez.shape == (10, 5, 2) and eb.shape == (10, 5)
     assert 0.0 < acc < 1.0
     assert ez.std(0).mean() > 0
+
+
+def test_comment_effect_scores_votes_together():
+    from ihl.joint import JointModel
+    _, data = toy()
+    torch.manual_seed(0)
+    model = JointModel(n_nodes=3, d_rel=8, n_cat=6, d_x=4, n_raters=5, d_demog=3, item_levels=[5], hate_item=0, d_h=5, d_z=1,
+                       yes_from=2, comment_effect="global")
+    model.eval()
+    with torch.no_grad():
+        model.s_raw.fill_(0.5)
+        ci, ri = torch.arange(6).repeat_interleave(5), torch.arange(5).repeat(6)
+        items = torch.randint(0, 5, (30, 1))
+        u = model.utility(ci, ri, data)
+        s = model.comment_s(ci, data)
+        g = model.grouped(u, s, items, torch.ones(1), ci, 6)
+        # the marginal P(yes) is the average over the draw, and agrees with p_yes(u, s)
+        assert torch.allclose(g["p_yes"], model.p_yes(u, s), atol=1e-5)
+        # P(yes) for a cut at 2 of 5 levels, with no draw, is the sum of the top three level probabilities
+        assert torch.allclose(model.p_yes(u), model.item_logp(u, 0)[:, 2:].exp().sum(1), atol=1e-6)
+        # unanimous votes are likelier together than apart when the comment carries a shared draw
+        same = torch.full((30, 1), 4)
+        joint = model.grouped(u, s, same, torch.ones(1), ci, 6)["vote"]
+        alone = -torch.zeros(6).index_add_(0, ci, torch.log(model.p_yes(u, s)))
+        assert torch.all(joint < alone)
+        # without a comment effect the joint score is the sum of the per-rating scores
+        model.comment_effect = "none"
+        g0 = model.grouped(u, model.comment_s(ci, data), items, torch.ones(1), ci, 6)
+        _, vote = model.nll(u, items, torch.ones(1))
+        assert torch.allclose(g0["vote"], torch.zeros(6).index_add_(0, ci, vote), atol=1e-5)
+
+
+def test_checkpoint_restores_its_fitted_configuration(tmp_path, monkeypatch):
+    """A loader rebuilds a saved model with the configuration it was fitted with, not the defaults: a D3CODE fit
+    with lam_b 1 must not come back with the MHS default of 10 (the rater sampler reads the prior)."""
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments"))
+    import joint_rater_edges as J
+
+    model, data = toy()
+    cfg = {**J.DEFAULTS, "lam_b": 1.0, "d_z": 2}
+    path = tmp_path / "rater_scalar_seed0.pt"
+    J.save_checkpoint(model, cfg, path)
+    built = []
+    monkeypatch.setattr(J, "build", lambda c, d, device: built.append(c) or toy(seed=1)[0])
+    loaded, got, _ = J.load_checkpoint(path, data, "cpu")
+    assert got["lam_b"] == 1.0 and built[0]["lam_b"] == 1.0
+    for a, b in zip(model.state_dict().values(), loaded.state_dict().values()):
+        assert torch.equal(a, b)
+    path.with_suffix(".cfg.json").unlink()
+    try:
+        J.load_checkpoint(path, data, "cpu")
+        raise AssertionError("a checkpoint without its configuration must not load from the defaults")
+    except FileNotFoundError:
+        pass

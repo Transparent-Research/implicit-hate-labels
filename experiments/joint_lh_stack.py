@@ -5,6 +5,7 @@ population's expected hate vote from its graph; that vote joins the text + graph
 and the multi-task head), paired bootstrap on the test posts. Writes results/exp5/joint_lh_stack.json.
 
     uv run python experiments/joint_lh_stack.py [--sources rater_scalar,no_edges]
+    uv run python experiments/joint_lh_stack.py --sources d3code:rater_scalar+hard_edges --out results/exp5/joint_lh_stack_d3code.json
 """
 
 import argparse
@@ -13,7 +14,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import torch
 from stack_lib import combine, corpus, pairs, scores, splits, text_preds, xgb_all
 
 from ihl.device import pick_device
@@ -23,7 +23,27 @@ OUT = ROOT / "results" / "exp5" / "joint_lh_stack.json"
 JOINT = ROOT / "outputs" / "joint"
 
 
+def d3code_votes(config, seed, df_ids):
+    """The D3CODE raters' expected offensive vote on each Latent Hatred graph (joint_d3code.py, MAP raters)."""
+    path = ROOT / "outputs" / "joint_d3code" / f"p_lh_map_{config}_seed{seed}.npy"
+    if not path.exists():
+        import joint_d3code as D
+        import joint_rater_edges as J
+        device = pick_device()
+        d, dm = D.load_data(device), J.load_data(device)
+        lh = dm["lh"]
+        assert lh["ids"] == list(df_ids), "Latent Hatred post order differs from the joint data"
+        model, dd, _ = D.model_for(config, seed, d, device)
+        model.text = None
+        side = {**dd, "x": d["lh_x_in_d3_scale"].to(device), "edge_node": lh["edge_node"].to(device), "edge_rel": lh["edge_rel"].to(device),
+                "edge_cat": lh["edge_cat"].to(device), "rel": dm["rel"], "text": None}
+        np.save(path, J.population_p_yes(model, side, np.arange(len(lh["ids"])), device))
+    return np.load(path)
+
+
 def mhs_votes(source, seed, df_ids):
+    if source.startswith("d3code:"):
+        return d3code_votes(source.split(":", 1)[1], seed, df_ids)
     path = JOINT / f"p_lh_map_{source}_seed{seed}.npy"
     if not path.exists():
         import joint_rater_edges as J
@@ -33,8 +53,8 @@ def mhs_votes(source, seed, df_ids):
         assert lh["ids"] == list(df_ids), "Latent Hatred post order differs from the joint data"
         dl = {**d, "x": lh["x"].to(device), "edge_node": lh["edge_node"].to(device), "edge_rel": lh["edge_rel"].to(device),
               "edge_cat": lh["edge_cat"].to(device), "text": None}
-        model = J.build({**J.DEFAULTS, **J.CONFIGS[source]}, d, device)
-        model.load_state_dict(torch.load(JOINT / f"{source}_seed{seed}.pt")); model.eval(); model.text = None
+        model, _, _ = J.load_checkpoint(JOINT / f"{source}_seed{seed}.pt", d, device)
+        model.text = None
         np.save(path, J.population_p_yes(model, dl, np.arange(len(lh["ids"])), device))
     return np.load(path)
 
@@ -44,6 +64,7 @@ def main():
     ap.add_argument("--sources", default="rater_scalar,no_edges")
     ap.add_argument("--mhs-seed", type=int, default=0)
     ap.add_argument("--seeds", type=int, default=3)
+    ap.add_argument("--out", default=None, help="results file (default results/exp5/joint_lh_stack.json)")
     args = ap.parse_args()
     device = pick_device()
     xdev = "cuda" if device.type == "cuda" else "cpu"
@@ -80,7 +101,8 @@ def main():
     for k, v in summary.items():
         print(f"  {k:36} macro-F1 {100 * v['macro_f1']:.1f} ({100 * v['macro_f1_sd']:.1f})  AUC {v['auc']:.4f}")
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({"mhs_seed": args.mhs_seed, "sources": list(mhs), "runs": runs, "summary": summary}, indent=1))
+    out = OUT if args.out is None else Path(args.out)
+    out.write_text(json.dumps({"mhs_seed": args.mhs_seed, "sources": list(mhs), "runs": runs, "summary": summary}, indent=1))
 
 
 if __name__ == "__main__":

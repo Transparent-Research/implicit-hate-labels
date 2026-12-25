@@ -1,4 +1,7 @@
-"""Frozen-encoder sentence embeddings (masked mean pooling), cached to outputs/ by model and text set."""
+"""Frozen-encoder sentence embeddings (masked mean pooling), cached to outputs/ by model and text set.
+
+The cache key is the model and the text list, not max_length: the first call for a text list fixes its
+embeddings, and a later call with another max_length reads them back unchanged."""
 
 import hashlib
 from pathlib import Path

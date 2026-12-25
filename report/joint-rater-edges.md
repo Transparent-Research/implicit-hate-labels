@@ -39,6 +39,11 @@ with its own slope and cutpoints; the hate item's slope is fixed at one, and the
   rater's offsets with the global parameters fixed, all raters in parallel on the GPU, for a posterior over each
   rater and for population averages that integrate over it. The identifiability of scale is fixed by the hate
   item's unit slope and the priors on the offsets.
+- The comment effect (added after the first round of results, section 2b): each comment's utility carries a
+  shared draw s_i e_i, e_i ~ N(0, 1), common to all its raters and items, with s_i a softplus of a linear read of
+  the comment's non-edge features. It is what the graph does not explain about the comment, and it is integrated
+  out by Gauss-Hermite over all the comment's ratings together, exactly as the booster's probit integrates its
+  comment draw. The sampler is run on the model without it, whose raters are independent given the globals.
 
 Protocol as mhs-graph-heads.md: 70/10/20 splits by comment, seeds 0-4, "unclear" counted as no, test comments
 with three or more raters, hate-vote NLL per rating averaged per comment. Raters are seen in training through
@@ -64,28 +69,41 @@ reproduces its recorded numbers on every seed, so every comparison below is pair
 ### 1. Votes on held-out comments
 
 Hate-vote NLL per rating, averaged per comment, test comments with three or more raters, mean (sd) over five
-seeds. "Recalibrated" applies a two-parameter probit recalibration fitted on validation ratings: the hate vote is
-the top level of a three-level item sharing its utility with nine others, and comes out under-predicted by about
-three points.
+seeds, scored two ways. **Votes together** is the repository's metric since experiment 1: minus the log
+probability the model gives the comment's observed votes jointly, per vote. The booster's probit gives a comment's
+raters a shared draw and integrates it out, so raters who agree score better together than apart; the joint model
+as first specified has no shared draw, and its votes-together score is the mean of its per-vote scores. **Each
+vote alone** scores every vote by itself, the model's prediction for one rater (for the booster, its probit
+averaged over the draw: Phi(mu / sqrt(1 + sigma^2))). The first results compared the joint model's score with the
+booster's votes-together score; the table now gives both, and adds the joint model with the same shared draw.
 
-| Model | Vote NLL | Rating AUC |
+| Model | Votes together | Each vote alone | Rating AUC |
+|---|---|---|---|
+| Booster + leak-free severity, 45 graph features (mhs-graph-heads.md) | 0.412 (0.006) | 0.440 (0.007) | |
+| Joint model, graph only, one rater dimension | 0.408 (0.009) | 0.408 (0.009) | 0.898 |
+| **Joint model, graph only, with the comment effect** | **0.390 (0.006)** | **0.402 (0.007)** | 0.895 |
+| Booster + severity, embeddings + graph | 0.383 (0.007) | 0.396 (0.007) | |
+| Joint model + text residual | 0.364 (0.006) | 0.364 (0.006) | 0.921 |
+| **Joint model + text residual, with the comment effect** | **0.358 (0.007)** | **0.362 (0.007)** | 0.918 |
+
+Paired over test comments, pooled over seeds (resampling within seed), 95% intervals; every row below is below
+zero on all five seeds except the first:
+
+| Difference in vote NLL | Votes together | Each vote alone |
 |---|---|---|
-| Booster + leak-free severity, 45 graph features (mhs-graph-heads.md) | 0.412 (0.006) | |
-| **Joint model, graph only, one rater dimension** | **0.408 (0.009)**; recalibrated 0.406 | 0.898 |
-| Joint model, sixteen rater dimensions | 0.409 (0.007) | 0.897 |
-| Booster + severity, embeddings + graph | 0.383 (0.007) | |
-| **Joint model + text residual, one rater dimension** | **0.364 (0.006)** | 0.921 |
+| Joint (graph only) against the graph booster | -0.004 [-0.008, -0.000] | -0.032 [-0.036, -0.028] |
+| Joint with the comment effect against the graph booster | -0.022 [-0.025, -0.019] | |
+| Joint + text against the embeddings + graph booster | -0.019 [-0.023, -0.016] | -0.033 [-0.036, -0.029] |
+| Joint + text with the comment effect against the embeddings + graph booster | -0.025 [-0.028, -0.022] | |
+| The comment effect, graph only (with against without) | -0.018 [-0.020, -0.016] | -0.005 [-0.007, -0.003] |
 
-Paired over test comments, pooled over seeds (resampling within seed), 95% intervals:
-
-| Difference in vote NLL | Pooled | Seeds below zero |
-|---|---|---|
-| Joint (graph only) against the graph booster | -0.004 [-0.008, -0.000]; recalibrated -0.006 [-0.010, -0.002] | 4 of 5 |
-| Joint + text against the embeddings + graph booster | -0.019 [-0.023, -0.016] | 5 of 5, each interval below zero |
-
-The joint model is the best vote model in this repository, with or without text, and it is the more readable
-one: every number it uses is an edge weight, a rater position or a threshold. (Its text residual reads 128-token
-embeddings; the booster's 512-token ones, so the text comparison favors the baseline.)
+The joint model is the best vote model in this repository under either scoring, with or without text, and it is
+the more readable one: every number it uses is an edge weight, a rater position, a threshold or a comment's
+unexplained spread. Scored one vote at a time its lead over the booster is 0.03 nats; scored the booster's way,
+with the shared draw on both sides, 0.022 (graph) and 0.025 (with text). The comment effect helps even single
+votes: without it, what the graph does not explain about a comment has to be absorbed by its edges. (The joint
+text residual and the booster read the same cached ModernBERT-large embeddings, so the text comparisons are like
+for like.)
 
 ### 2. What carries the gain: ablations, paired against the one-dimensional model
 
@@ -108,10 +126,34 @@ embeddings; the booster's 512-token ones, so the text comparison favors the base
 2. **Raters differ in which edges count, along one axis.** A one-dimensional rater factor on the edges beats a
    threshold alone by 0.006 nats on every seed; a second dimension or more adds nothing at about twelve training
    ratings per rater, and the sixteen-dimensional embedding the design started from is no better than one.
-3. **Demographics do not place a rater.** Per-rater offsets are worth 0.016 nats over demographics alone, and on
-   raters held out of training entirely (a tenth of them, scored only from demographics) the demographic
-   embedding equals the population average: 0.4150 against 0.4157, -0.0007 over seeds that straddle zero.
-   Consistent with judge-inference.md: who a rater is shows in a dozen of their ratings, not in their survey.
+3. **Demographics barely place a rater.** Per-rater offsets are worth 0.016 nats over demographics alone. On
+   raters held out of training entirely (a tenth of them, scored only from demographics), the demographic
+   embedding at the group's center with no individual offset equals the population average (-0.0007, seeds
+   straddling zero). That point estimate is one overconfident rater; averaging the group's center over the spread
+   of individual offsets seen in training (added 2026-12-25 with joint-d3code.md, where it matters more) gives
+   -0.002 on every seed, for the one-dimensional model and the threshold alike: real, and small. Consistent with
+   judge-inference.md: who a rater is shows in a dozen of their ratings far more than in their survey.
+
+### 2b. With the comment effect
+
+The ablations of section 2, refitted with the comment effect, paired against the one-dimensional model with it
+(votes together, five seeds):
+
+| Change | Votes together | Paired difference |
+|---|---|---|
+| One-dimensional model with the comment effect | 0.390 | |
+| Edge weight from carriage, valence and target type only | 0.417 | +0.027 [+0.024, +0.029] |
+| No edges | 0.425 | +0.035 [+0.033, +0.038] |
+| Rater threshold only | 0.392 | +0.002 [+0.001, +0.003] |
+| Four rater dimensions | 0.391 | +0.001 [-0.001, +0.002] |
+| The draw's sd one constant, not read from the comment | 0.391 | +0.001 [-0.000, +0.003] |
+
+The per-edge weight is still the largest effect, but worth 0.027 nats rather than 0.048: part of what the learned
+weights carried without the effect was comment-level variation the graph does not describe. The rater axis
+shrinks to 0.002 over a threshold, and more dimensions still add nothing. The weights keep their shape (seed 0):
+stated hostile edges +0.14, implied with no deniability +0.17, plausibly deniable +0.07, highly deniable -0.06;
+supportive edges -0.27; hostility at individuals +0.26, at protected groups +0.10, at institutions -0.07 and at
+abstract ideas -0.07; liberal raters again sit apart from conservative ones on the rater axis.
 
 ### 3. The learned weights (seed 0, hostile own edges on training comments)
 
@@ -159,6 +201,7 @@ With no Latent Hatred label, the MHS raters' expected vote on each Latent Hatred
 | No rater | 0.694 |
 | Hard edges (carriage, valence, type) | 0.733 |
 | No edges (16 non-edge features) | 0.775 |
+| With the comment effect: joint / hard edges / no edges | 0.708 / 0.708 / 0.745 |
 
 The ordering reverses. The weights that fit MHS raters best are the most specific to MHS's question ("is this
 hate speech?", where hostility at an individual counts) and transfer worst to Latent Hatred's (implicit hate
@@ -181,10 +224,11 @@ effect negligible; majority labels identify the pool's direction, not its size.
 
 1. **Learning the weights from the judges works where asking for them did not.** The edge-weight experiments asked
    the LLM for a strength and read one from the text, and neither helped. Learned from 135,556 ratings, a
-   continuous weight per edge is worth 0.048 nats per vote over the edge type, and the joint model beats the
-   repository's best vote models, graph-only and with text.
+   continuous weight per edge is worth 0.048 nats per vote over the edge type (0.027 once each comment has its own
+   unexplained draw), and the joint model beats the repository's best vote models, graph-only and with text,
+   whether each vote is scored alone or a comment's votes together.
 2. **The person side is small and one-dimensional.** Thresholds carry most of what is known about a rater; one
-   axis of edge amplification adds a little more; demographics place no one. The design's sixteen-dimensional
+   axis of edge amplification adds a little more; demographics place a new rater only slightly (0.002 nats). The design's sixteen-dimensional
    rater embedding and its demographic prior are not supported by twelve ratings per rater; a corpus with hundreds
    per rater (Wikipedia Talk, per-rater-datasets.md) is where more dimensions could show.
 3. **Weights are a judge's, and do not travel.** The richer the learned weights, the better they fit MHS raters
@@ -192,8 +236,8 @@ effect negligible; majority labels identify the pool's direction, not its size.
 
 ## What is open
 
-- A second host corpus with per-rater ids and demographics (per-rater-datasets.md: Social Bias Frames, D3CODE,
-  CREHate), each needing its posts graphed with the v8 prompt; and Wikipedia Talk (median 428 ratings per worker)
-  to test whether more rater dimensions appear with more ratings per rater.
+- A second host corpus: D3CODE is done (joint-d3code.md). Social Bias Frames and CREHate remain, each needing its
+  posts graphed with the v8 prompt; and Wikipedia Talk (median 428 ratings per worker) to test whether more rater
+  dimensions appear with more ratings per rater.
 - A full posterior over the global parameters (edge weights included), not only the rater offsets, for
   intervals on each edge's weight.

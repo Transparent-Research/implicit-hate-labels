@@ -1,7 +1,8 @@
 """The rating-level boosted probit with the rater's leak-free severity (experiments/mhs_graph_heads.py, head
 probit+sev), rerun to keep its per-comment test NLL, so the joint model (joint_rater_edges.py) can be compared
 with it comment by comment. Same splits, features, booster and scoring as mhs_graph_heads.py; writes
-outputs/joint/baseline/<features>_seed<k>.npz (test comment indices and per-comment vote NLL), git-ignored.
+outputs/joint/baseline/<features>_seed<k>.npz (test comment indices and per-comment vote NLL, the comment's votes scored
+together as the booster's probit does, and each vote scored alone), git-ignored.
 
     uv run python experiments/joint_baseline_percomment.py --seeds 5
 """
@@ -23,6 +24,17 @@ from exp1_disagreement import MIN_RATERS  # noqa: E402
 from mhs_graph_heads import mhs_graphs  # noqa: E402
 
 OUT = ROOT / "outputs" / "joint" / "baseline"
+
+
+def marginal_nll(raw, y, rc, n):
+    """Each vote scored alone: P(yes) = Phi(mu / sqrt(1 + sigma^2)), the booster's probit averaged over the comment's
+    shared draw; per-comment mean of the Bernoulli NLL."""
+    from ihl.heads import _probit_params
+    mu, sigma = _probit_params(raw)
+    p = torch.special.ndtr(mu / torch.sqrt(1 + sigma ** 2)).clamp(1e-7, 1 - 1e-7)
+    v = -(y * torch.log(p) + (1 - y) * torch.log(1 - p))
+    m = torch.zeros(n, dtype=v.dtype).index_add_(0, rc, torch.ones_like(v))
+    return (torch.zeros(n, dtype=v.dtype).index_add_(0, rc, v) / m).numpy()
 
 
 def main():
@@ -61,8 +73,9 @@ def main():
             with torch.no_grad():
                 nll, _, _ = raters.rating_terms("probit", raw, 0.0, rc, yv, len(te))
             nll = nll.numpy()
-            np.savez(OUT / f"{fs.replace('+', '_')}_seed{seed}.npz", te=te, nll=nll)
-            print(f"seed {seed} {fs:10s} vote nll {nll.mean():.4f} on {len(te)} comments (mean ratings {mt.mean():.1f})", flush=True)
+            marg = marginal_nll(raw, yv, rc, len(te))
+            np.savez(OUT / f"{fs.replace('+', '_')}_seed{seed}.npz", te=te, nll=nll, nll_marginal=marg)
+            print(f"seed {seed} {fs:10s} vote nll {nll.mean():.4f}, each vote alone {marg.mean():.4f}, on {len(te)} comments (mean ratings {mt.mean():.1f})", flush=True)
 
 
 if __name__ == "__main__":
