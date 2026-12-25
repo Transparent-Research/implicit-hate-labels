@@ -11,6 +11,8 @@ publication: the sections marked *core* are the paper, the rest are its appendic
 | [graph-vs-text.md](graph-vs-text.md) | The graph against fine-tuned text models on Latent Hatred, and on the literature's 80/10/10 protocol | *core*, complete |
 | [edge-weights.md](edge-weights.md) | Can a strength per edge or per feature be learned from the text, and does it help beside the graph and the text model? (Four ways; no.) | complete 2026-12-24 |
 | [small-graph-model.md](small-graph-model.md) | Can the LLM's graph be distilled onto a small model that runs on a CPU: node inventory, context-note lexicon, node heads, soft targets, router, dqp audit? (At the LLM's floor on the edges, not on the dimensions; the lexicon carries the coded-name reading.) | complete 2026-12-25 |
+| [joint-rater-edges.md](joint-rater-edges.md) | Can edge weights be learned from the judges, jointly with a rater embedding that masks or amplifies edges, and integrated over the population of judges? (Yes: best vote model; one rater axis; weights are judge-specific.) | complete 2026-12-25 |
+| [per-rater-datasets.md](per-rater-datasets.md) | Which public corpora release per-rater labels with rater ids and demographics, and could host the joint model? | reference, 2026-12-24 |
 | [red-team.md](red-team.md) | How easily each system is fooled: character attacks, paraphrase, coded group names, adaptive attacks, a normalizer | *core*, first draft complete 2026-12-23; augmentation training and a learned normalizer open |
 | [mhs-graph-heads.md](mhs-graph-heads.md) | Measuring Hate Speech from the graph: vote models, ordered probit and severity, linear to XGBoost | *core*, complete |
 | [rater-types.md](rater-types.md) | Do raters differ in which edges count, or only in threshold? | complete |
@@ -55,6 +57,19 @@ to +15.8 points from +32.7, the first local model under +20, while losing the mo
 With any small model's graph the stack is 0.882 to 0.889 AUC against 0.904 with the LLM's; routing the 40% least
 certain posts to the LLM beats random by 0.006 for the plain and soft-target models and reaches the LLM's number at
 60%.
+
+**Edge weights learned jointly with the raters are the best vote model, and they are a judge's weights**
+([report/joint-rater-edges.md](joint-rater-edges.md)). Every Measuring Hate Speech rating is an ordered-probit read of
+one utility: the comment's edges, each with a continuous weight from its inventory node, relation phrase and
+carriage, scaled by the rater's position on a learned axis, plus the rater's threshold; ten survey items share it.
+Five seeds, paired over test comments: 0.408 nats per vote from the graph alone against 0.412 for the boosted
+probit with rater severity (-0.004 [-0.008, -0.000]), 0.364 with a text residual against 0.383 (-0.019 [-0.023,
+-0.016]). The per-edge weight is worth 0.048 nats over a weight per edge type; deniability lowers it monotonically
+(stated +0.11, highly deniable -0.03), supportive edges weigh -0.18. One rater dimension beats a threshold by 0.006
+and more dimensions add nothing; demographics place a held-out rater no better than the population average. A
+Metropolis-within-Gibbs sampler over all 7,912 raters integrates the judges out (posterior predictive 0.399
+against 0.402 at the MAP). Carried to Latent Hatred with no label, the richer the weights the worse the transfer
+(0.71 AUC, hard edges 0.73, coarse dimensions 0.78), and the MHS vote adds nothing to the Latent Hatred stack.
 
 **Both corpora are fully graphed** ([report/labeling-progress.md](report/labeling-progress.md)). Every Latent
 Hatred post (20,391 in the binary task plus 1,089 explicit) and every one of Measuring Hate Speech's 39,565

@@ -168,3 +168,18 @@ for; (b) the named graph's tail wants span tagging plus inventory lookup, not a 
 canonical lexicon's neutral-substitution loss (+48.5) is the dictionary's blind spot, worth a model that reads the
 gloss as evidence rather than as the trigger; (d) a three-seed replication of the lexicon and soft-target fits
 before any of the +0.002 to +0.005 label-head differences are read as real.
+
+## Raters and edges modeled jointly (2026-12-25)
+
+Done (report/joint-rater-edges.md; src/ihl/joint.py, experiments/joint_rater_edges.py): continuous edge weights
+learned from the MHS ratings jointly with a rater embedding that scales them, MAP fit then Metropolis-within-Gibbs
+over the raters, population averages, reweighting by ideology, Latent Hatred transfer and pool characterization.
+Best vote model in the repository; one rater axis; demographics place no new rater; weights do not transfer
+across questions. The public corpora with per-rater ids are surveyed in report/per-rater-datasets.md.
+
+Open: (a) a second host corpus: Social Bias Frames (closest to Latent Hatred, 307 workers, politics among the
+demographics), D3CODE (4,309 raters, moral foundations, 4,554 items) or CREHate, each needing its posts graphed;
+(b) Wikipedia Talk Toxicity (median 428 ratings per worker) to test whether more than one rater dimension appears
+with more ratings per rater; (c) a posterior over the edge weights themselves, for intervals per edge; (d) a
+dedicated vote head, so the hate vote needs no recalibration.
+
