@@ -217,6 +217,31 @@ def build(cfg, d, device):
                       comment_effect=cfg.get("comment_effect", "none")).to(device)
 
 
+def cfg_path(path):
+    return Path(path).with_suffix(".cfg.json")
+
+
+def save_checkpoint(model, cfg, path):
+    """The weights and, beside them, the configuration they were fitted with (priors and learning rate included), so
+    a loader rebuilds the model as fitted rather than from the defaults."""
+    torch.save(model.state_dict(), path)
+    cfg_path(path).write_text(json.dumps(cfg, indent=1))
+
+
+def load_checkpoint(path, d, device, prepare=None):
+    """Rebuild a saved model with its own configuration. prepare(cfg) returns the data the model is built on, for
+    callers whose data depends on the configuration (D3CODE's rater columns); returns (model, cfg, data)."""
+    side = cfg_path(path)
+    if not side.exists():
+        raise FileNotFoundError(f"{side} missing: {Path(path).name} has no saved configuration; refit it with --save")
+    cfg = json.loads(side.read_text())
+    dd = prepare(cfg) if prepare else d
+    model = build(cfg, dd, device)
+    model.load_state_dict(torch.load(path))
+    model.eval()
+    return model, cfg, dd
+
+
 def item_weights(cfg, device, n_items=len(ITEMS)):
     w = torch.full((n_items,), cfg["aux_weight"] / max(1, n_items - 1), device=device)
     w[0] = 1.0
@@ -430,7 +455,7 @@ def cmd_fit(args):
             out_path.parent.mkdir(parents=True, exist_ok=True)
             out_path.write_text(json.dumps(prev, indent=1))
             if args.holdout_raters == 0 and args.save:
-                torch.save(model.state_dict(), JOINT / f"{name}_seed{seed}.pt")
+                save_checkpoint(model, cfg, JOINT / f"{name}_seed{seed}.pt")
 
 
 # -------------------------------------------------------------------------------------------------------- sample
@@ -476,12 +501,11 @@ def population_p_yes(model, d, comment_idx, ci_device, eps_z_samples=None, eps_b
 def cmd_sample(args):
     device = pick_device()
     d = load_data(device)
-    cfg = {**DEFAULTS, **CONFIGS[args.config]}
-    model = build(cfg, d, device)
     path = JOINT / f"{args.config}_seed{args.seed}.pt"
     if not path.exists():
-        print("fitting the full model first"); model, _, _ = fit(cfg, d, args.seed, device); torch.save(model.state_dict(), path)
-    model.load_state_dict(torch.load(path)); model.eval()
+        cfg = {**DEFAULTS, **CONFIGS[args.config]}
+        print("fitting the full model first"); model, _, _ = fit(cfg, d, args.seed, device); save_checkpoint(model, cfg, path)
+    model, cfg, _ = load_checkpoint(path, d, device)
     sp = rating_splits(d, args.seed)
     weights = item_weights(cfg, device)
     tr = torch.tensor(sp["tr"], device=device)
@@ -556,9 +580,7 @@ def cmd_weights(args):
     ideology groups."""
     device = pick_device()
     d = load_data(device)
-    cfg = {**DEFAULTS, **CONFIGS[args.config]}
-    model = build(cfg, d, device)
-    model.load_state_dict(torch.load(JOINT / f"{args.config}_seed{args.seed}.pt")); model.eval()
+    model, cfg, _ = load_checkpoint(JOINT / f"{args.config}_seed{args.seed}.pt", d, device)
     sp = rating_splits(d, args.seed)
     tr_c = np.setdiff1d(np.arange(len(d["ids"])), sp["te_comments"])
     ideo = ideology_of(d)
@@ -632,14 +654,13 @@ def cmd_transfer(args):
     _, _, te = latent.split(y, 0)
     out = {}
     for name in args.configs.split(","):
-        cfg = {**DEFAULTS, **CONFIGS[name]}
         aucs = []
         for seed in range(args.seeds):
             path = JOINT / f"{name}_seed{seed}.pt"
             if not path.exists():
                 continue
-            model = build(cfg, d, device)
-            model.load_state_dict(torch.load(path)); model.eval(); model.text = None
+            model, _, _ = load_checkpoint(path, d, device)
+            model.text = None
             p_ = population_p_yes(model, dl, np.arange(len(y)), device)
             aucs.append({"seed": seed, "auc_all": float(roc_auc_score(y, p_)), "auc_test": float(roc_auc_score(y[te], p_[te])), "mean_p": float(p_.mean())})
         out[name] = aucs
@@ -663,9 +684,7 @@ def cmd_lh(args):
     from ihl import latent
     device = pick_device()
     d = load_data(device)
-    cfg = {**DEFAULTS, **CONFIGS[args.config]}
-    model = build(cfg, d, device)
-    model.load_state_dict(torch.load(JOINT / f"{args.config}_seed{args.seed}.pt")); model.eval()
+    model, cfg, _ = load_checkpoint(JOINT / f"{args.config}_seed{args.seed}.pt", d, device)
     model.text = None
     lh = d["lh"]
     dl = {**d, "x": lh["x"].to(device), "edge_node": lh["edge_node"].to(device), "edge_rel": lh["edge_rel"].to(device),
@@ -774,13 +793,11 @@ def cmd_compare(args):
     d = load_data(device)
     pc, calib = {}, {}
     for name in args.configs.split(","):
-        cfg = {**DEFAULTS, **CONFIGS[name]}
         for seed in range(args.seeds):
             path = JOINT / f"{name}_seed{seed}.pt"
             if not path.exists():
                 continue
-            model = build(cfg, d, device)
-            model.load_state_dict(torch.load(path))
+            model, _, _ = load_checkpoint(path, d, device)
             sp = rating_splits(d, seed)
             r = percomment_nll(model, d, sp)
             pc[(name, seed)], pc[(name + " marginal", seed)], pc[(name + " recal", seed)] = r["joint"], r["marginal"], r["recal"]

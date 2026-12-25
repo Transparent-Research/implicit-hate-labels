@@ -88,3 +88,29 @@ def test_comment_effect_scores_votes_together():
         g0 = model.grouped(u, model.comment_s(ci, data), items, torch.ones(1), ci, 6)
         _, vote = model.nll(u, items, torch.ones(1))
         assert torch.allclose(g0["vote"], torch.zeros(6).index_add_(0, ci, vote), atol=1e-5)
+
+
+def test_checkpoint_restores_its_fitted_configuration(tmp_path, monkeypatch):
+    """A loader rebuilds a saved model with the configuration it was fitted with, not the defaults: a D3CODE fit
+    with lam_b 1 must not come back with the MHS default of 10 (the rater sampler reads the prior)."""
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments"))
+    import joint_rater_edges as J
+
+    model, data = toy()
+    cfg = {**J.DEFAULTS, "lam_b": 1.0, "d_z": 2}
+    path = tmp_path / "rater_scalar_seed0.pt"
+    J.save_checkpoint(model, cfg, path)
+    built = []
+    monkeypatch.setattr(J, "build", lambda c, d, device: built.append(c) or toy(seed=1)[0])
+    loaded, got, _ = J.load_checkpoint(path, data, "cpu")
+    assert got["lam_b"] == 1.0 and built[0]["lam_b"] == 1.0
+    for a, b in zip(model.state_dict().values(), loaded.state_dict().values()):
+        assert torch.equal(a, b)
+    path.with_suffix(".cfg.json").unlink()
+    try:
+        J.load_checkpoint(path, data, "cpu")
+        raise AssertionError("a checkpoint without its configuration must not load from the defaults")
+    except FileNotFoundError:
+        pass

@@ -14,7 +14,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import torch
 from stack_lib import combine, corpus, pairs, scores, splits, text_preds, xgb_all
 
 from ihl.device import pick_device
@@ -54,8 +53,8 @@ def mhs_votes(source, seed, df_ids):
         assert lh["ids"] == list(df_ids), "Latent Hatred post order differs from the joint data"
         dl = {**d, "x": lh["x"].to(device), "edge_node": lh["edge_node"].to(device), "edge_rel": lh["edge_rel"].to(device),
               "edge_cat": lh["edge_cat"].to(device), "text": None}
-        model = J.build({**J.DEFAULTS, **J.CONFIGS[source]}, d, device)
-        model.load_state_dict(torch.load(JOINT / f"{source}_seed{seed}.pt")); model.eval(); model.text = None
+        model, _, _ = J.load_checkpoint(JOINT / f"{source}_seed{seed}.pt", d, device)
+        model.text = None
         np.save(path, J.population_p_yes(model, dl, np.arange(len(lh["ids"])), device))
     return np.load(path)
 

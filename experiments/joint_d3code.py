@@ -329,7 +329,7 @@ def cmd_fit(args):
             prev["runs"] = [r for r in prev["runs"] if not all(r.get(k_) == v for k_, v in key.items())] + [{**key, "tag": args.tag, "cfg": cfg, **res}]
             save(prev, out_path)
             if args.holdout_raters == 0 and args.save:
-                torch.save(model.state_dict(), WORK / f"{name}_seed{seed}.pt")
+                J.save_checkpoint(model, cfg, WORK / f"{name}_seed{seed}.pt")
 
 
 def cmd_collect(args):
@@ -381,10 +381,8 @@ def cmd_collect(args):
 # ---------------------------------------------------------------------------------------------------------- compare
 
 def model_for(name, seed, d, device):
-    cfg = {**J.DEFAULTS, **CONFIGS[name]}
-    dd = with_demog(d, cfg)
-    model = J.build(cfg, dd, device)
-    model.load_state_dict(torch.load(WORK / f"{name}_seed{seed}.pt")); model.eval()
+    """The saved model with the configuration it was fitted with (D3CODE's priors differ from the MHS defaults)."""
+    model, cfg, dd = J.load_checkpoint(WORK / f"{name}_seed{seed}.pt", d, device, prepare=lambda c: with_demog(d, c))
     return model, dd, cfg
 
 
@@ -489,7 +487,7 @@ def cmd_sample(args):
     def vote_nll(p):
         v = -(y * torch.log(p.clamp(min=1e-7)) + (1 - y) * torch.log((1 - p).clamp(min=1e-7)))
         return float(pd.Series(v.cpu().numpy()).groupby(ci.cpu().numpy()).mean().mean())
-    res = {"config": args.config, "seed": args.seed, "mh": {"samples": int(len(ez)), "acceptance": acc, "posterior_sd_mean": float(ez.std(0).mean()) if ez.numel() else None},
+    res = {"config": args.config, "seed": args.seed, "priors": {"lam_z": cfg["lam_z"], "lam_b": cfg["lam_b"]}, "mh": {"samples": int(len(ez)), "acceptance": acc, "posterior_sd_mean": float(ez.std(0).mean()) if ez.numel() else None},
            "test_vote_nll": {"map": vote_nll(p_map), "posterior": vote_nll(p_post)}}
     te_c = sp["te_comments"]
     share = d["k"].numpy()[te_c] / d["m"].numpy()[te_c]
@@ -590,11 +588,9 @@ def cmd_weights(args):
     print("threshold corr with moral foundations: " + ", ".join(f"{k} {v:+.2f}" for k, v in out["threshold_corr_moral"].items()))
     # the MHS model's node weights on MHS training comments, beside D3CODE's
     dm = J.load_data(device)
-    cfg_m = {**J.DEFAULTS, **J.CONFIGS[args.config]}
-    mm = J.build(cfg_m, dm, device)
     mpath = J.JOINT / f"{args.config}_seed{args.seed}.pt"
     if mpath.exists():
-        mm.load_state_dict(torch.load(mpath)); mm.eval()
+        mm, _, _ = J.load_checkpoint(mpath, dm, device)
         spm = J.rating_splits(dm, args.seed)
         Wm = edge_frame(mm, dm, np.setdiff1d(np.arange(len(dm["ids"])), spm["te_comments"]), device)
         Hm = Wm[Wm.valence == "hostile"].groupby("node").agg(n=("w", "size"), w=("w", "mean"))
@@ -634,9 +630,8 @@ def cmd_transfer(args):
             # MHS model -> D3CODE
             mp = J.JOINT / f"{name}_seed{seed}.pt"
             if mp.exists():
-                cfg = {**J.DEFAULTS, **J.CONFIGS[name]}
-                mm = J.build(cfg, dm, device)
-                mm.load_state_dict(torch.load(mp)); mm.eval(); mm.text = None
+                mm, _, _ = J.load_checkpoint(mp, dm, device)
+                mm.text = None
                 side = {**dm, "x": d["x_in_mhs_scale"].to(device), "edge_node": d["edge_node"], "edge_rel": d["edge_rel"], "edge_cat": d["edge_cat"],
                         "rel": d["rel"], "text": None}
                 p = J.population_p_yes(mm, side, te_d3[seed], device)

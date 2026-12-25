@@ -144,12 +144,12 @@ little on top and nothing alone.
 
 Integrating over the raters seen in training, the population reweighted to each region predicts how that region's
 raters judge held-out comments: across the eight regions the predicted and observed offensive shares correlate
-0.99 (spread sd 0.045 predicted, 0.052 observed); across region x comment stratum (64 cells) 0.89. The misses are
-specific: Arab Culture and Indian-sphere raters call comments about Muslims offensive about ten points more often
-than predicted (0.63 against 0.52, 0.56 against 0.46), a sensitivity to one group the single rater axis does not
-carry. Raters high on care call 37% of comments offensive and those low on care 28% (predicted 38% and 28%). The
-Metropolis-within-Gibbs posterior over the rater offsets (200 samples, acceptance 0.30, 1.3 minutes) does not
-help here: 0.542 against 0.537 at the MAP.
+0.99 (spread sd 0.044 predicted, 0.052 observed); across region x comment stratum (64 cells) 0.89. The misses are
+specific: Arab Culture and Indian-sphere raters call comments about Muslims offensive about eleven points more
+often than predicted (0.63 against 0.51, 0.56 against 0.45), a sensitivity to one group the single rater axis does not
+carry. Raters high on care call 37% of comments offensive and those low on care 28% (predicted 38% and 29%). Integrating
+over the Metropolis-within-Gibbs posterior on the rater offsets (200 samples, acceptance 0.30, about a minute,
+under the fitted priors) helps a little, as on MHS: 0.535 against 0.537 at the MAP.
 
 ### 5. Across corpora, with no label of the target corpus
 
