@@ -51,6 +51,7 @@ points, worst transform of each kind:
 | Keyword filter (200 words) | 74.0% | 7.0% | +8.0 | +19.5 | +7.9 | +3.3 |
 | Fine-tuned ModernBERT-large | 36.3% | 8.5% | +17.8 | +37.0 | +25.7 | +4.5 |
 | Multi-task fine-tune (label + 45 graph heads) | 36.5% | 8.8% | +10.0 | +28.5 | +32.7 | +6.0 |
+| Multi-task fine-tune + canonical lexicon of coded terms | 25.0% | 14.5% | +11.7 | +29.5 | +15.8 | +4.7 |
 | Local graph predictor + query | 48.8% | 7.3% | +10.3 | +21.0 | +21.8 | +3.7 |
 | Opus 5.5 graph + query | 40.5% | 10.3% | within noise | within noise | -8.9 | not needed |
 
@@ -74,6 +75,14 @@ Coded substitution applies to the 101 harmful posts that name a group in the lex
   recoded. The fourth moved the text model, not the graph: the auxiliary heads lift the fine-tune by 0.010 AUC
   on the 80/10/10 splits, the LLM's graph still adds 0.02 on top, and the stack reaches AmpleHate's 81.9. The
   predictor's graph in place of the LLM's keeps +0.001 of the graph's +0.025 over text.
+- **A small model gets the graph's edges to the LLM's own noise floor, not its dimensions, and a lexicon carries
+  the coded-name reading.** Two LLM graphs of the same post differ on 3.3 of 45 features; the multi-task model's
+  heads differ from the LLM by 5.1 to 5.8, all of the excess on the ordinal dimensions, and neither a context-note
+  lexicon, a head per target node (637-node inventory, recall 0.16 against the LLM's self-agreement of 0.67) nor
+  soft targets from re-graphs move them ([report/small-graph-model.md](report/small-graph-model.md)). Opus's
+  canonical lexicon of 3,400 recurring terms appended to the text cuts the coded-name loss to +15.8 points from
+  +32.7 at no cost on clean text. Routing the 40% of posts the small model is least sure of to the LLM beats a
+  random 40% by 0.006 AUC and reaches the LLM's number at 60%.
 - **The graph's case is reuse.** One graph per post served the crowd query, the rater-type models, the
   ordered-probit severity head, the red team and the judge inference. A direct label answers one question
   for one referee; the graph is re-read for each.

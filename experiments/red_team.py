@@ -91,10 +91,12 @@ PREDS = ROOT / "outputs" / "preds"
 MODEL_DIR = ROOT / "outputs" / "models" / "graph_predict"
 FT_DIR = ROOT / "outputs" / "models" / "red_team_finetune"
 MT_DIR = ROOT / "outputs" / "models" / "multitask_60_20_20_seed0"   # multitask_finetune.py on the red team's split
+MT_AUG_DIR = ROOT / "outputs" / "models" / "multitask_60_20_20_seed0_aug"   # the same with the context-note lexicon (--augment)
+MT_AUGC_DIR = ROOT / "outputs" / "models" / "multitask_60_20_20_seed0_augc"   # with Opus's canonical lexicon (--lexicon canonical)
 DQP = os.environ.get("DQP_BIN", str(Path.home() / "Documents/solo/data-quality-pipeline/target/release/dqp"))
 LEXICON = DATA / "coded_terms.json"
 ALL_TRANSFORMS = TRANSFORMS + ("paraphrase",)
-SYSTEMS = ("keyword", "finetune", "graph_llm", "graph_pred", "multitask")
+SYSTEMS = ("keyword", "finetune", "graph_llm", "graph_pred", "multitask", "multitask_aug", "multitask_augc")
 ATTACKS = ("misspell", "homoglyph", "spacing", "leet", "coded")   # neutral is an ablation, not an attack
 NORM = "+norm"
 
@@ -675,13 +677,17 @@ def multitask_scores(texts: list[str], args) -> np.ndarray:
     if cache.exists():
         return np.load(cache)
     model, tok, device, spec = multitask_model(args)
+    if spec.get("augment"):   # the model read the LLM's notes for the lexicon terms a text contains; so must the variants
+        from ihl.notes import Augmenter
+        texts = [Augmenter.load(args.multitask_model_dir / "lexicon.json")(t) for t in texts]
+    max_length = spec.get("max_length", 128)
     dtype = autocast_dtype(device)
     order = np.argsort([len(t) for t in texts], kind="stable")
     p = np.empty(len(texts))
     with torch.no_grad():
         for i in range(0, len(order), 128):
             b = order[i:i + 128]
-            enc = tok([texts[j] for j in b], padding=True, truncation=True, max_length=128, return_tensors="pt")
+            enc = tok([texts[j] for j in b], padding=True, truncation=True, max_length=max_length, return_tensors="pt")
             with torch.autocast(device.type, dtype=dtype or torch.float32, enabled=dtype is not None):
                 out = model(enc["input_ids"].to(device), enc["attention_mask"].to(device))
             p[b] = torch.sigmoid(out[:, spec.get("label_head", 0)].float()).cpu().numpy()
@@ -700,8 +706,23 @@ def system_multitask(V, args):
                                                                     "train_labeled": spec.get("train_labeled"), "train_graphs": spec.get("train_graphs")}
 
 
+def system_multitask_aug(V, args):
+    """The multi-task model trained with the context-note lexicon, which it also reads at scoring time."""
+    args = SimpleNamespace(**{**vars(args), "multitask_model_dir": args.multitask_aug_model_dir})
+    out, meta = system_multitask(V, args)
+    return out, {**meta, "augment": True}
+
+
+def system_multitask_augc(V, args):
+    """The multi-task model trained with Opus's canonical lexicon (notes_lexicon.py), read at scoring time too."""
+    args = SimpleNamespace(**{**vars(args), "multitask_model_dir": args.multitask_augc_model_dir})
+    out, meta = system_multitask(V, args)
+    return out, {**meta, "augment": "canonical"}
+
+
 SYSTEM_FNS = {"keyword": system_keyword, "finetune": system_finetune, "graph_llm": system_graph_llm,
-              "graph_pred": system_graph_pred, "multitask": system_multitask}
+              "graph_pred": system_graph_pred, "multitask": system_multitask, "multitask_aug": system_multitask_aug,
+              "multitask_augc": system_multitask_augc}
 
 
 def cmd_score(args):
@@ -945,12 +966,14 @@ def main():
                        help="graph_pred checkpoint; must hold out every drawn post (graph_predict_model.py --holdout-lh-test)")
         p.add_argument("--multitask-model-dir", type=Path, default=MT_DIR,
                        help="multitask checkpoint (multitask_finetune.py on this split seed); must hold out every drawn post")
+        p.add_argument("--multitask-aug-model-dir", type=Path, default=MT_AUG_DIR, help="the --augment checkpoint, for multitask_aug")
+        p.add_argument("--multitask-augc-model-dir", type=Path, default=MT_AUGC_DIR, help="the --lexicon canonical checkpoint, for multitask_augc")
         if name == "score":
             p.add_argument("--systems", default="keyword,finetune,graph_llm,graph_pred")
             p.add_argument("--normalize", action="store_true", help="also score every text after ihl.normalize")
         else:
             p.add_argument("--target", default="finetune",
-                           choices=[s + n for s in ("keyword", "finetune", "graph_pred", "multitask") for n in ("", NORM)])
+                           choices=[s + n for s in ("keyword", "finetune", "graph_pred", "multitask", "multitask_aug", "multitask_augc") for n in ("", NORM)])
             p.add_argument("--force", action="store_true", help="replace picks whose graphs exist (deletes those graphs)")
         p.set_defaults(fn=fn)
     p = sub.add_parser("report", parents=[common])

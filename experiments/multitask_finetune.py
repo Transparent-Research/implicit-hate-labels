@@ -46,8 +46,8 @@ PREDS = ROOT / "outputs" / "preds"
 MODELS = ROOT / "outputs" / "models"
 
 
-def run_name(frac, seed):
-    return f"multitask_{'_'.join(str(round(100 * f)) for f in frac)}_seed{seed}"
+def run_name(frac, seed, suffix=""):
+    return f"multitask_{'_'.join(str(round(100 * f)) for f in frac)}_seed{seed}{suffix}"
 
 
 def cached_finetune(frac, seed, encoder):
@@ -86,9 +86,25 @@ def main():
     ap.add_argument("--evals-per-epoch", type=int, default=2)
     ap.add_argument("--no-mhs", action="store_true", help="graph targets from Latent Hatred only")
     ap.add_argument("--limit", type=int, default=0, help="smoke test: this many training rows")
+    ap.add_argument("--augment", action="store_true",
+                    help="append the LLM's context notes for the lexicon terms a text contains (ihl.notes; lexicon from training posts only)")
+    ap.add_argument("--max-length", type=int, default=None, help="token window; 128 as the fine-tune, 192 with --augment")
+    ap.add_argument("--min-posts", type=int, default=3, help="a lexicon term must be noted in this many training posts")
+    ap.add_argument("--nodes", action="store_true",
+                    help="add one 5-way head per inventory node (outputs/graphs/edges_nodes.parquet, node_inventory.py export): absent, "
+                         "stated, implied at deniability none / plausible / high, the strongest carriage when a post has several edges to the node")
+    ap.add_argument("--regraph", default=None, metavar="CAMPAIGN",
+                    help="a second v8 graph of some training posts (data/exp2/<campaign>, e.g. regraph_v8_train): a feature the two graphs "
+                         "disagree on gets weight --disagree-weight in the feature loss, the LLM's own noise floor as a soft target")
+    ap.add_argument("--disagree-weight", type=float, default=0.0)
+    ap.add_argument("--lexicon", default="modal", choices=("modal", "canonical"),
+                    help="modal: each term's most common note; canonical: Opus's one-sentence entry with the group it stands in for "
+                         "(experiments/notes_lexicon.py export), for the terms noted in training posts")
     args = ap.parse_args()
     frac = tuple(float(x) for x in args.frac.split(","))
-    name = run_name(frac, args.seed)
+    max_length = args.max_length or (192 if args.augment else 128)
+    name = run_name(frac, args.seed, (("_aug" if args.lexicon == "modal" else "_augc") if args.augment else "") + ("_nodes" if args.nodes else "")
+                    + ("_soft" if args.regraph else ""))
     device = pick_device()
     dtype = autocast_dtype(device)
     seed_everything(args.seed)
@@ -121,6 +137,38 @@ def main():
     Y[have] = g_all.reindex(rows.id[have]).to_numpy(float)
     T = np.zeros((len(rows), len(specs)), np.int64)
     T[have] = targets_of(Y[have], feats, specs)
+    W = np.ones((len(rows), len(specs)), np.float32)      # per (row, feature) weight in the feature loss
+    n_regraph = 0
+    if args.regraph:
+        from ihl import graph_features
+        G2 = graph_features.load(ROOT / "data" / "exp2" / args.regraph)
+        G2 = G2.loc[G2.index.intersection(rows.id[have])]
+        T2 = targets_of(G2[feats].to_numpy(float), feats, specs)
+        row_at = {i: k for k, i in enumerate(rows.id)}
+        r2 = np.array([row_at[i] for i in G2.index])
+        disagree = T[r2] != T2
+        W[r2] = np.where(disagree, args.disagree_weight, 1.0)
+        n_regraph = len(G2)
+        print(f"re-graphs: {n_regraph} training posts have a second graph; the two differ on {disagree.sum(1).mean():.2f} of {len(specs)} "
+              f"features per post; disagreeing features weighted {args.disagree_weight}", flush=True)
+    node_names = []
+    if args.nodes:
+        EN = pd.read_parquet(ROOT / "outputs" / "graphs" / "edges_nodes.parquet")
+        EN = EN[EN.own & (EN.valence == "hostile") & ~EN.node.str.startswith("other:")]
+        carriage = np.where(EN.stated, 1, EN.deniability.map({"none": 2, "plausible": 3, "high": 4}).to_numpy())
+        EN = EN.assign(c=carriage)
+        node_names = sorted(EN.node.unique())
+        node_at = {n: j for j, n in enumerate(node_names)}
+        row_at = {i: k for k, i in enumerate(rows.id)}
+        TN = np.zeros((len(rows), len(node_names)), np.int64)
+        strongest = EN.groupby(["id", "node"]).c.min()     # 1 stated beats 2 implied/none beats 3 plausible beats 4 high
+        for (pid, node), c in strongest.items():
+            if pid in row_at:
+                TN[row_at[pid], node_at[node]] = c
+        T = np.hstack([T, TN])
+        W = np.hstack([W, np.ones((len(rows), len(node_names)), np.float32)])
+        specs = specs + [(f"node:{n}", 5) for n in node_names]
+        print(f"node heads: {len(node_names)} inventory nodes; {int((TN > 0).sum())} (post, node) edges in the training table", flush=True)
     train_rows = np.flatnonzero(have | rows.label.notna().to_numpy())
     train_rows = train_rows[~np.isin(train_rows, np.concatenate([va, te]))]   # LH val and test rows are at positions va, te
     if args.limit:
@@ -130,14 +178,31 @@ def main():
     print(f"{name}: {len(train_rows)} training rows ({n_label} labeled, {n_graph} with a graph, {int((train_rows >= n_lh).sum())} MHS); "
           f"val {len(va)}, test {len(te)} ({describe(device)})", flush=True)
 
+    augmenter = None
+    texts = rows.text.tolist()
+    if args.augment:
+        from ihl.notes import Augmenter, build_lexicon
+        notes = pd.read_parquet(ROOT / "outputs" / "graphs" / "context_notes.parquet")
+        lex = build_lexicon(notes, set(rows.id.iloc[train_rows]), min_posts=args.min_posts)
+        if args.lexicon == "canonical":
+            canon = pd.DataFrame(json.loads((ROOT / "outputs" / "lexicon" / "notes_canonical.json").read_text())["terms"])
+            canon["meaning"] = [m.rstrip(". ") + (f". Stands in for {g}." if g.strip().lower() != "none" else ".")
+                                for m, g in zip(canon.meaning, canon.stands_in_for)]
+            lex = lex[["term", "posts"]].merge(canon[["term", "meaning"]], on="term", how="inner")
+        augmenter = Augmenter(lex)
+        texts = [augmenter(t) for t in texts]
+        n_aug = sum(t != o for t, o in zip(texts, rows.text))
+        print(f"lexicon: {len(lex)} terms from the training posts' notes; {n_aug} of {len(texts)} texts augmented "
+              f"({sum(t != o for t, o in zip(texts[:n_lh], rows.text[:n_lh]))} of {n_lh} Latent Hatred posts)", flush=True)
     tok = AutoTokenizer.from_pretrained(args.encoder)
-    enc = tok(rows.text.tolist(), padding="max_length", truncation=True, max_length=128, return_tensors="pt")
+    enc = tok(texts, padding="max_length", truncation=True, max_length=max_length, return_tensors="pt")
     ids, mask = enc["input_ids"].to(device), enc["attention_mask"].to(device)
     lengths = mask.sum(1).cpu().numpy()
     label = torch.tensor(np.nan_to_num(rows.label.to_numpy(), nan=0.0), dtype=torch.float32, device=device)
     has_label = torch.tensor(rows.label.notna().to_numpy(), device=device)
     has_graph = torch.tensor(have, device=device)
     Tt = torch.tensor(T, device=device)
+    Wt = torch.tensor(W, device=device)
 
     model = MultiHead(args.encoder, [1] + [w for _, w in specs]).to(device)
     opt = torch.optim.AdamW([{"params": model.enc.parameters(), "lr": args.lr},
@@ -159,12 +224,13 @@ def main():
         g = has_graph[b]
         l_feat, at = out.sum() * 0, 1
         if g.any():
-            og, tg = out[g], Tt[b][g]
+            og, tg, wg = out[g], Tt[b][g], Wt[b][g]
             for j, (f, w) in enumerate(specs):
                 if w == 1:
-                    l_feat = l_feat + torch.nn.functional.binary_cross_entropy_with_logits(og[:, at], tg[:, j].float())
+                    lj = torch.nn.functional.binary_cross_entropy_with_logits(og[:, at], tg[:, j].float(), reduction="none")
                 else:
-                    l_feat = l_feat + torch.nn.functional.cross_entropy(og[:, at: at + w], tg[:, j])
+                    lj = torch.nn.functional.cross_entropy(og[:, at: at + w], tg[:, j], reduction="none")
+                l_feat = l_feat + (lj * wg[:, j]).sum() / wg[:, j].sum().clamp(min=1.0)
                 at += w
             l_feat = l_feat / len(specs)
         return l_label, l_feat
@@ -218,9 +284,15 @@ def main():
     out = predict_all(model, ids, mask, np.arange(n_lh), device, dtype)
     p_label = torch.sigmoid(out[:, 0]).numpy()
     P = split_heads(out[:, 1:], specs)
-    ev = expected_values(P, specs)
+    feat_specs = [(f, w) for f, w in specs if not f.startswith("node:")]
+    ev = expected_values(P, feat_specs)
     table = {"p_label": p_label}
     for f, w in specs:
+        if f.startswith("node:"):
+            table[f"pred:{f}"] = P[f].argmax(1)
+            table[f"p:{f}"] = P[f].max(1)
+            table[f"pedge:{f}"] = 1 - P[f][:, 0]
+            continue
         table[f"soft:{f}"] = ev[f]
         if w == 1:
             table[f"pred:{f}"] = (P[f] >= 0.5).astype(int)
@@ -234,15 +306,22 @@ def main():
     mdir = MODELS / name
     mdir.mkdir(parents=True, exist_ok=True)
     torch.save(best_state, mdir / "model.pt")
+    if augmenter is not None:
+        augmenter.save(mdir / "lexicon.json")
     (mdir / "spec.json").write_text(json.dumps({
         "encoder": args.encoder, "frac": list(frac), "seed": args.seed, "label_weight": args.label_weight,
-        "widths": [1] + [w for _, w in specs], "specs": [[f, w] for f, w in specs], "label_head": 0,
+        "augment": bool(args.augment), "lexicon": args.lexicon if args.augment else None, "max_length": max_length,
+        "regraph": args.regraph, "n_regraph": n_regraph, "disagree_weight": args.disagree_weight if args.regraph else None,
+        "lexicon_terms": None if augmenter is None else len(augmenter.meaning),
+        "widths": [1] + [w for _, w in specs], "specs": [[f, w] for f, w in specs], "label_head": 0, "nodes": node_names,
         "holdout_ids": [str(i) for i in lh_ids[np.concatenate([va, te])]], "test_ids": [str(i) for i in lh_ids[te]],
         "train_labeled": n_label, "train_graphs": n_graph, "best_step": best_step, "steps": steps}, indent=1))
 
     # scores: the label head on the test split against the cached fine-tune; the feature heads against the LLM's graphs
     y_te = y_all[te]
     res = {"name": name, "frac": list(frac), "seed": args.seed, "label_weight": args.label_weight, "epochs": args.epochs,
+           "augment": bool(args.augment), "max_length": max_length, "lexicon_terms": None if augmenter is None else len(augmenter.meaning),
+           "regraph": args.regraph, "n_regraph": n_regraph, "disagree_weight": args.disagree_weight if args.regraph else None,
            "mhs_graphs": not args.no_mhs, "n": {"train_rows": int(len(train_rows)), "train_labeled": n_label, "train_graphs": n_graph,
                                                   "val": int(len(va)), "test": int(len(te))},
            "best_step": best_step, "steps": steps, "history": history, "minutes_train": minutes_train,
@@ -254,12 +333,25 @@ def main():
     graphed_te = te[np.isin(lh_ids[te], G_lh.index)]
     if len(graphed_te):
         Yte = G_lh[feats].reindex(lh_ids[graphed_te]).to_numpy(float)
-        binary = [f for f, w in specs if w == 1]
-        ordinal = [f for f, w in specs if w > 1]
-        Pte = {f: P[f][graphed_te] for f, _ in specs}
+        binary = [f for f, w in feat_specs if w == 1]
+        ordinal = [f for f, w in feat_specs if w > 1]
+        Pte = {f: P[f][graphed_te] for f, _ in feat_specs}
         fs = feature_score(Pte, Yte, feats, binary, ordinal, kind)
         res["features_test"] = {"n": int(len(graphed_te)), "wrong_per_post": fs["wrong_per_post"],
                                 "predicted_wrong_per_post": fs["predicted_wrong_per_post"], "auc_by_kind": fs["auc_by_kind"]}
+    if args.nodes and len(te):
+        TNte = T[te, len(feat_specs):]
+        pred = np.stack([P[f"node:{n}"][te].argmax(1) for n in node_names], 1)
+        tp_e = ((pred > 0) & (TNte > 0)).sum(); fp_e = ((pred > 0) & (TNte == 0)).sum(); fn_e = ((pred == 0) & (TNte > 0)).sum()
+        tp_c = ((pred == TNte) & (TNte > 0)).sum()
+        prec, rec = tp_e / max(tp_e + fp_e, 1), tp_e / max(tp_e + fn_e, 1)
+        res["nodes_test"] = {"n_nodes": len(node_names), "edges_llm": int((TNte > 0).sum()), "edges_predicted": int((pred > 0).sum()),
+                             "edge_precision": float(prec), "edge_recall": float(rec), "edge_f1": float(2 * prec * rec / max(prec + rec, 1e-9)),
+                             "carriage_exact_recall": float(tp_c / max((TNte > 0).sum(), 1)),
+                             "posts_exact": float((pred == TNte).all(1).mean())}
+        nt = res["nodes_test"]
+        print(f"  node edges on {len(te)} test posts: LLM {nt['edges_llm']}, predicted {nt['edges_predicted']}, precision {prec:.3f} recall {rec:.3f} "
+              f"f1 {nt['edge_f1']:.3f}; carriage exact {nt['carriage_exact_recall']:.3f}; posts fully right {nt['posts_exact']:.3f}")
     path = OUT / "multitask.json"
     prev = json.loads(path.read_text()) if path.exists() else {"runs": {}}
     prev["runs"][name] = res
