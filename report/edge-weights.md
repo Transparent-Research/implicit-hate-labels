@@ -1,6 +1,6 @@
 # Edge weights from text: four ways to put a strength on the graph
 
-Status: four experiments run 2026-12-24, the cheapest first, on the question Jesse set the same day (NEXT.md,
+Status: four experiments run 2026-12-24, the cheapest first, on the question set the same day (NEXT.md,
 "Edge weights from text"): the LLM does not score its edges, the query weights each edge type, so can a strength
 per edge or per feature be learned from the text, and does it help beside the graph and the text model?
 

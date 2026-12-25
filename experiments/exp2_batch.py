@@ -29,7 +29,7 @@ RESULTS = ROOT / "results" / "exp2"
 PROMPT_VERSION = "v2-draft"
 MODEL = "claude-opus-5-5"
 
-# Decisions marked (provisional) are open in the task card; v2 replaces them with Jesse's answers.
+# Decisions marked (provisional) are open in the task card; v2 replaces them with the decided answers.
 SYSTEM = """You describe and label social media posts for a study of implicit hate speech.
 
 Hate here means content that attacks, demeans, dehumanizes, or threatens people because of a protected

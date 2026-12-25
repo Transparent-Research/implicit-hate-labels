@@ -1,0 +1,60 @@
+"""ihl.joint: the ordered probit, the utility and its broadcast grid, and the rater sampler on a toy problem."""
+
+import torch
+
+from ihl.joint import JointModel, cuts_from, ordered_logp, sample_raters
+
+
+def toy(n_c=6, n_r=5, e_max=3, seed=0):
+    g = torch.Generator().manual_seed(seed)
+    data = {"x": torch.randn(n_c, 4, generator=g), "edge_node": torch.randint(0, 4, (n_c, e_max), generator=g),
+            "edge_rel": torch.randint(0, 7, (n_c, e_max), generator=g), "edge_cat": torch.rand(n_c, e_max, 6, generator=g),
+            "rel": torch.randn(7, 8, generator=g), "demog": (torch.rand(n_r, 3, generator=g) > 0.5).float(), "text": None}
+    model = JointModel(n_nodes=3, d_rel=8, n_cat=6, d_x=4, n_raters=n_r, d_demog=3, item_levels=[3, 5], hate_item=0, d_h=5, d_z=2)
+    with torch.no_grad():
+        for p in model.parameters():
+            p.add_(0.3 * torch.randn(p.shape, generator=g))
+    return model, data
+
+
+def test_ordered_probit_is_a_distribution():
+    cuts = cuts_from(torch.tensor([-0.4, 0.1, -1.0, 0.5]))
+    assert torch.all(cuts[1:] > cuts[:-1])
+    lp = ordered_logp(torch.linspace(-5, 5, 11), cuts)
+    assert torch.allclose(lp.exp().sum(1), torch.ones(11), atol=1e-5)
+
+
+def test_grid_matches_per_rating_utility():
+    model, data = toy()
+    model.eval()
+    cc, rr = torch.arange(6), torch.arange(5)
+    with torch.no_grad():
+        grid = model.utility_grid(cc, model.rater_z(rr, data["demog"]), model.rater_b(rr, data["demog"]), data)
+        direct = model.utility(cc.repeat_interleave(5), rr.repeat(6), data).view(6, 5)
+    assert torch.allclose(grid, direct, atol=1e-5)
+
+
+def test_padding_edges_do_not_count():
+    model, data = toy()
+    model.eval()
+    ci, ri = torch.tensor([0]), torch.tensor([0])
+    data2 = {**data, "edge_node": data["edge_node"].clone(), "edge_rel": data["edge_rel"].clone(), "edge_cat": data["edge_cat"].clone()}
+    data2["edge_node"][0] = 0                       # every edge of comment 0 padded
+    data2["edge_cat"][0] = torch.rand(3, 6)         # whatever the padded slots hold
+    data2["edge_rel"][0] = torch.tensor([1, 2, 3])
+    data3 = {**data2, "edge_cat": data2["edge_cat"].clone()}
+    data3["edge_cat"][0] = torch.rand(3, 6)
+    with torch.no_grad():
+        assert torch.allclose(model.utility(ci, ri, data2), model.utility(ci, ri, data3))
+
+
+def test_sampler_returns_samples_and_moves():
+    model, data = toy()
+    ci = torch.arange(6).repeat_interleave(5)
+    ri = torch.arange(5).repeat(6)
+    items = torch.stack([torch.randint(0, 3, (30,)), torch.randint(0, 5, (30,))], 1)
+    ez, eb, acc = sample_raters(model, data, ci, ri, items, torch.tensor([1.0, 0.5]), lam_z=1.0, lam_b=1.0, steps=60, burn=20, thin=4,
+                                seed=0, log_every=0)
+    assert ez.shape == (10, 5, 2) and eb.shape == (10, 5)
+    assert 0.0 < acc < 1.0
+    assert ez.std(0).mean() > 0

@@ -6,7 +6,7 @@ showed about the predictor, are in report/routed-rounds.md.*
 
 ## The decision
 
-Jesse, 2026-12-22: finish Latent Hatred in its entirety, then 15,000 MHS comments. The local graph predictor may
+Plan of 2026-12-22: finish Latent Hatred in its entirety, then 15,000 MHS comments. The local graph predictor may
 never be good enough to stand in for the LLM's graph; if so, the project needs every post graphed by a frontier
 model, and the modeling (per-rater predictions, then aleatoric modeling of Latent Hatred) proceeds from there.
 The routed loop stays as the way of labeling, because each round is also a measurement the data-quality pipeline
@@ -36,7 +36,7 @@ comments in four rounds (about eight hours with refits every second round). Abou
 2. **lh_explicit**: the explicit_hate posts, outside the binary task and outside the predictor's pool, one campaign.
 3. **mhs_3plus**: every ungraphed MHS comment with three or more raters, routed, refit every second round.
 4. **mhs_2**: two-rater comments, least confident first, up to the 15,000 MHS total.
-5. **mhs_2_rest** (added 2026-12-23, Jesse: another stack of 15,000 MHS after the plan, which is the rest of the
+5. **mhs_2_rest** (added 2026-12-23: another stack of 15,000 MHS after the plan, which is the rest of the
    corpus): the 3,452 two-rater comments left after stage 4.
 6. **mhs_1**: the 9,696 one-rater comments, which completes MHS: every one of its 39,565 comments graphed.
    Stages 5 and 6 are about seven rounds and seven hours, refit every second round, chained to start when stage 4 ends.
@@ -165,7 +165,7 @@ third of the clock. The one-rater stage ran 9,696 / 3.00 / 3.30; 7,696 / 2.75 / 
   trained on 52,600 graphs.** By domain 4.28 on Latent Hatred and 3.24 on MHS; the LLM's own repeat disagreement
   on Latent Hatred is 3.3. So on MHS the local model now predicts the LLM's graph about as well as the LLM repeats
   it, and on Latent Hatred it is a full feature short. The learning curve is slow (4.16 to 3.82 over 30,000
-  added graphs); Jesse's reading stands: the graph itself is the asset, the predictor is a router.
+  added graphs); the reading stands: the graph itself is the asset, the predictor is a router.
 - **Census rounds hurt the refit three times out of four** (Latent Hatred 3.97 to 4.23, three-plus 3.92 to 4.02,
   two-rater 3.86 to 3.93; the one-rater census held at 3.82). A pool's easiest residue is nearly all-absent
   features and shifts the heads toward absence; the next ordinary refit undid it each time. For dqp: a census is

@@ -1,6 +1,6 @@
 # A small model for the graph: can the LLM's reading be distilled onto a CPU?
 
-Written 2026-12-24 and 2026-12-25, after report/edge-weights.md. Jesse's goal: state of the art on the task
+Written 2026-12-24 and 2026-12-25, after report/edge-weights.md. The goal: state of the art on the task
 with a model that runs on a Lambda-class CPU. The constraint from edge-weights.md: the graph's gain over text is
 the LLM's reading, and the local predictor's graph in place of the LLM's kept +0.001 of the stack's +0.025 AUC.
 Whatever the small model is, that counterfactual is its acceptance test.
@@ -86,7 +86,7 @@ probe's honest +0.001 stands as the predicted-graph counterfactual.)
 3. **The lexicon is the one thing that transferred the LLM's reading in a usable form**, and it transferred the
    coded-name reading only: coded-name loss +15.8 against +32.7, the first local model under +20, at no cost to
    the label head when the entries are Opus's canonical ones. It is a dictionary, and it fails like one: with
-   nothing to look up (neutral substitution) it loses the most. For Jesse's deployment question the answer is a
+   nothing to look up (neutral substitution) it loses the most. For deployment on a CPU the answer is a
    CPU text model plus a maintained lexicon plus a budgeted LLM fallback on the posts the model is unsure of, and
    the LLM graph as the graph of record, not the small model's.
 4. **Routing works when the uncertainty is honest**: +0.006 AUC over random at 40% for the plain and soft models,

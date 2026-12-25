@@ -32,11 +32,12 @@ that model + graph **81.9**, against published 77.7 to 78.5 for BERT-based syste
 and 81.9 for AmpleHate (EMNLP 2025) ([report/edge-weights.md](report/edge-weights.md)).
 
 Measuring Hate Speech, test comments with three or more raters, five seeds
-([report/mhs-graph-heads.md](report/mhs-graph-heads.md)):
+([report/mhs-graph-heads.md](report/mhs-graph-heads.md), [report/joint-rater-edges.md](report/joint-rater-edges.md)):
 
 | Task | Best here | Inputs | Published reference |
 |---|---|---|---|
-| Predict each rater's vote (nats per vote, lower is better) | 0.383 | embeddings + graph + rater severity, boosted probit | none |
+| Predict each rater's vote (nats per vote, lower is better) | 0.364 | joint model: learned edge weights x a rater axis, + text | none |
+| The same from the graph alone | 0.408 | joint model, no text (boosted probit with rater severity: 0.412) | none |
 | Predict which comments split the raters (AUC) | 0.793 | embeddings + graph | none |
 | Severity, the dataset's IRT score (MAE / Pearson) | 0.84 / 0.87 | embeddings + graph, no fine-tuning | 0.861 / 0.839, fine-tuned RoBERTa-Large (Kennedy et al. 2020) |
 | Order comments by severity from the graph alone (Spearman) | 0.80 | ordered probit on 45 graph features | none |
@@ -92,6 +93,15 @@ Coded substitution applies to the 101 harmful posts that name a group in the lex
   look-alike characters, spacing and leet at no clean-text cost. Every system leans on the group being named:
   replacing it with "people" raises misses by 36 to 48 points across the bench. Paraphrase is not an attack
   but a distribution shift: the fine-tuned model's false flags on benign posts triple on cleaner prose.
+- **Edge weights learned from the judges work where asking for them did not.** A joint model of 135,556 Measuring
+  Hate Speech ratings gives every edge a continuous weight from its target, relation and carriage, and every
+  rater a threshold and a position on one axis that scales the edges ([report/joint-rater-edges.md](report/joint-rater-edges.md)).
+  It is the best vote model here, 0.364 nats with text against 0.383 and 0.408 from the graph alone against 0.412.
+  The per-edge weight is worth 0.048 nats over a weight per edge type, more than the raters are worth; deniability
+  lowers it monotonically, counter-speech is negative, and hostility at institutions counts against hate. Raters
+  differ along a single axis that liberal and conservative raters lean apart on by about ten percent;
+  demographics place no new rater better than the population average. The learned weights are a judge's: the
+  richer they are, the worse they carry to Latent Hatred's crowd (0.71 AUC, against 0.78 for coarse dimensions).
 - **Human raters disagree in ways a model can predict, and partly in which edges count.** A beta-binomial or
   probit head on frozen embeddings predicts which Measuring Hate Speech comments split their raters at AUC
   0.78; the graph raises it to 0.79. Rater types with their own edge weights beat types that differ only in
