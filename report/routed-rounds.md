@@ -153,7 +153,7 @@ graphs (8,487 of the 19,500 multi-rater comments). The Latent Hatred train split
 to fit the graph query on train and report the like-for-like macro-F1 against AmpleHate. The MHS judge models can be
 refitted on about 2.5 times the comments they had.
 
-**2026-12-22, two more rounds (seven per source, 21,712 graphs of record).** Jesse chose two more rounds before the
+**2026-12-22, two more rounds (seven per source, 21,712 graphs of record).** Two more rounds were chosen before the
 fitting work, for the graphs rather than the predictor: the holdout curve is flat (4.17 -> 4.14 -> 4.13; Latent Hatred
 4.56, MHS 3.60), while the Latent Hatred train split and the multi-rater MHS pool each gained another 1,000 graphs.
 The audits kept their shape, ranking right and level low, but the gap narrowed: Latent Hatred round 7 came in at

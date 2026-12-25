@@ -7,7 +7,7 @@ seeds; every MHS comment has an Opus 5.5 v8 graph.*
 
 ## The question
 
-Jesse's idea (2026-12-24): take the graph and an anonymous judge's ratings and run the type model backwards, to
+The idea (2026-12-24): take the graph and an anonymous judge's ratings and run the type model backwards, to
 the judge's likely edge weights and so their character. Measuring Hate Speech is where that can be trained and
 tested, because its raters are linked across comments: fit the types on some raters, then reveal a held-out
 rater's ratings one at a time and watch the posterior over types sharpen and their remaining ratings become
