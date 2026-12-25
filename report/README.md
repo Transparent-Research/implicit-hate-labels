@@ -10,6 +10,7 @@ publication: the sections marked *core* are the paper, the rest are its appendic
 | [final-assessment.md](final-assessment.md) | The graph known: our models against Opus asked directly, Opus predicting the crowd, and the published scores on both corpora | *core*, complete 2026-12-24 |
 | [graph-vs-text.md](graph-vs-text.md) | The graph against fine-tuned text models on Latent Hatred, and on the literature's 80/10/10 protocol | *core*, complete |
 | [edge-weights.md](edge-weights.md) | Can a strength per edge or per feature be learned from the text, and does it help beside the graph and the text model? (Four ways; no.) | complete 2026-12-24 |
+| [small-graph-model.md](small-graph-model.md) | Can the LLM's graph be distilled onto a small model that runs on a CPU: node inventory, context-note lexicon, node heads, soft targets, router, dqp audit? (At the LLM's floor on the edges, not on the dimensions; the lexicon carries the coded-name reading.) | complete 2026-12-25 |
 | [red-team.md](red-team.md) | How easily each system is fooled: character attacks, paraphrase, coded group names, adaptive attacks, a normalizer | *core*, first draft complete 2026-12-23; augmentation training and a learned normalizer open |
 | [mhs-graph-heads.md](mhs-graph-heads.md) | Measuring Hate Speech from the graph: vote models, ordered probit and severity, linear to XGBoost | *core*, complete |
 | [rater-types.md](rater-types.md) | Do raters differ in which edges count, or only in threshold? | complete |
@@ -40,6 +41,20 @@ Opus asked for a 0-100 strength per edge on 1,000 test posts gives a number that
 deniability recoded (69 against 47; 69, 44, 19 by deniability) and changes the query by -0.003 AUC. The graph's
 gain over text is the LLM's reading of the post, which no weight derived from the text or from the LLM's own
 confidence adds to.
+
+**A small model reaches the LLM's noise floor on the graph's edges and form, not on its dimensions, and the
+context-note lexicon is the one piece of the LLM's reading that transfers** ([report/small-graph-model.md](small-graph-model.md)).
+Two LLM graphs of the same 3,000 train posts differ on 3.31 of 45 features (ordinal dimensions 0.82, form 1.48,
+implied edges 0.64, stated 0.36); the multi-task model's heads differ from the LLM by 5.1 to 5.8 on held-out
+posts, at the floor on the edges and form and three times above it on the dimensions, and neither a lexicon,
+603 node heads nor soft targets from the re-graphs move the dimensions. An Opus-built inventory of 637 target
+nodes covers 76% of hostile edges; the node heads predict the LLM's named edges at precision 0.73 and recall
+0.16 against the LLM's self-agreement of 0.79 / 0.67, learnable for the top 20 nodes only. Opus's canonical
+lexicon of 3,400 recurring terms appended to the text leaves the label head unchanged and cuts the coded-name loss
+to +15.8 points from +32.7, the first local model under +20, while losing the most when the group name is removed.
+With any small model's graph the stack is 0.882 to 0.889 AUC against 0.904 with the LLM's; routing the 40% least
+certain posts to the LLM beats random by 0.006 for the plain and soft-target models and reaches the LLM's number at
+60%.
 
 **Both corpora are fully graphed** ([report/labeling-progress.md](report/labeling-progress.md)). Every Latent
 Hatred post (20,391 in the binary task plus 1,089 explicit) and every one of Measuring Hate Speech's 39,565

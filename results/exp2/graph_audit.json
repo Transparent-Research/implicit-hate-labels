@@ -1,0 +1,847 @@
+{
+ "multitask_80_10_10_seed0": {
+  "model": "multitask_80_10_10_seed0",
+  "seed": 0,
+  "frac": [
+   0.8,
+   0.1,
+   0.1
+  ],
+  "draw": {
+   "n": 400,
+   "population": 2040,
+   "strata": {
+    "not": 200,
+    "hate": 200
+   },
+   "seed": 0
+  },
+  "reference": "claude-opus-5-5",
+  "note": "the reference is a model: agreement with the LLM's graph, not accuracy",
+  "wrong_per_post": {
+   "all": 5.23732843137255,
+   "all_ci": [
+    4.946020833333334,
+    5.535549632352941
+   ],
+   "hate": 5.710000000000001,
+   "not": 4.985,
+   "hate_ci": [
+    5.365,
+    6.065125
+   ],
+   "not_ci": [
+    4.595,
+    5.385
+   ]
+  },
+  "wrong_by_kind": {
+   "stated edge": 0.5628921568627452,
+   "form / overtness / other": 1.6154166666666667,
+   "ordinal dimension": 2.4591666666666674,
+   "implied edge": 0.5998529411764706
+  },
+  "posts_fully_agreeing": 0.031078431372549026,
+  "predicted_wrong_mean": 5.425179958343506,
+  "dqp": {
+   "schema": "dqp-calibration/1",
+   "family": "addresshate.graph.feature",
+   "measure": "agreement",
+   "method": "binned",
+   "by": [
+    "confidence"
+   ],
+   "model": {
+    "multitask_80_10_10_seed0": 18000
+   },
+   "reference": {
+    "claude-opus-5-5": 18000
+   },
+   "joined": 18000,
+   "model_only": 0,
+   "reference_only": 0,
+   "reference_abstained": 0,
+   "bins": [
+    {
+     "key": "0.2-0.3",
+     "n": 5,
+     "agree": 2,
+     "abstained": 0,
+     "p": 0.4,
+     "ci": [
+      0.11762077420017036,
+      0.7692757187795287
+     ]
+    },
+    {
+     "key": "0.3-0.4",
+     "n": 167,
+     "agree": 68,
+     "abstained": 0,
+     "p": 0.40718562874251496,
+     "ci": [
+      0.33557027770041237,
+      0.4829749383515721
+     ]
+    },
+    {
+     "key": "0.4-0.5",
+     "n": 536,
+     "agree": 261,
+     "abstained": 0,
+     "p": 0.4869402985074627,
+     "ci": [
+      0.4448696150076288,
+      0.5291968451146877
+     ]
+    },
+    {
+     "key": "0.5-0.6",
+     "n": 1239,
+     "agree": 688,
+     "abstained": 0,
+     "p": 0.5552865213882163,
+     "ci": [
+      0.5274877781732575,
+      0.5827434979299694
+     ]
+    },
+    {
+     "key": "0.6-0.7",
+     "n": 1111,
+     "agree": 713,
+     "abstained": 0,
+     "p": 0.6417641764176417,
+     "ci": [
+      0.61312564299476,
+      0.6694257435788116
+     ]
+    },
+    {
+     "key": "0.7-0.8",
+     "n": 1249,
+     "agree": 937,
+     "abstained": 0,
+     "p": 0.7502001601281025,
+     "ci": [
+      0.7254498050239556,
+      0.7734161892315478
+     ]
+    },
+    {
+     "key": "0.8-0.9",
+     "n": 1744,
+     "agree": 1505,
+     "abstained": 0,
+     "p": 0.8629587155963303,
+     "ci": [
+      0.8460193119392675,
+      0.8783026759673996
+     ]
+    },
+    {
+     "key": "0.9-1.0",
+     "n": 11949,
+     "agree": 11687,
+     "abstained": 0,
+     "p": 0.9780734789522135,
+     "ci": [
+      0.9752900160908189,
+      0.9805496509338874
+     ]
+    }
+   ],
+   "overall": {
+    "key": "all",
+    "n": 18000,
+    "agree": 15861,
+    "abstained": 0,
+    "p": 0.8811666666666667,
+    "ci": [
+     0.8763578766520524,
+     0.8858127984999303
+    ]
+   },
+   "kappa": 0.6036854882126025,
+   "brier": null,
+   "ece": null,
+   "crate_version": "dqp-0.4.1"
+  }
+ },
+ "multitask_80_10_10_seed0_aug": {
+  "model": "multitask_80_10_10_seed0_aug",
+  "seed": 0,
+  "frac": [
+   0.8,
+   0.1,
+   0.1
+  ],
+  "draw": {
+   "n": 400,
+   "population": 2040,
+   "strata": {
+    "not": 200,
+    "hate": 200
+   },
+   "seed": 0
+  },
+  "reference": "claude-opus-5-5",
+  "note": "the reference is a model: agreement with the LLM's graph, not accuracy",
+  "wrong_per_post": {
+   "all": 5.15,
+   "all_ci": [
+    4.883865196078431,
+    5.4178523284313735
+   ],
+   "hate": 5.815,
+   "not": 4.794999999999999,
+   "hate_ci": [
+    5.499875,
+    6.175000000000001
+   ],
+   "not_ci": [
+    4.454875,
+    5.159999999999999
+   ]
+  },
+  "wrong_by_kind": {
+   "stated edge": 0.6172549019607843,
+   "form / overtness / other": 1.5906127450980394,
+   "implied edge": 0.5378431372549021,
+   "ordinal dimension": 2.404289215686275
+  },
+  "posts_fully_agreeing": 0.02129901960784314,
+  "predicted_wrong_mean": 5.655659198760986,
+  "dqp": {
+   "schema": "dqp-calibration/1",
+   "family": "addresshate.graph.feature",
+   "measure": "agreement",
+   "method": "binned",
+   "by": [
+    "confidence"
+   ],
+   "model": {
+    "multitask_80_10_10_seed0_aug": 18000
+   },
+   "reference": {
+    "claude-opus-5-5": 18000
+   },
+   "joined": 18000,
+   "model_only": 0,
+   "reference_only": 0,
+   "reference_abstained": 0,
+   "bins": [
+    {
+     "key": "0.2-0.3",
+     "n": 2,
+     "agree": 1,
+     "abstained": 0,
+     "p": 0.5,
+     "ci": [
+      0.09453120570165269,
+      0.9054687942983473
+     ]
+    },
+    {
+     "key": "0.3-0.4",
+     "n": 123,
+     "agree": 48,
+     "abstained": 0,
+     "p": 0.3902439024390244,
+     "ci": [
+      0.3086114849479671,
+      0.4785243596674438
+     ]
+    },
+    {
+     "key": "0.4-0.5",
+     "n": 601,
+     "agree": 281,
+     "abstained": 0,
+     "p": 0.46755407653910147,
+     "ci": [
+      0.4279964432845157,
+      0.5075238497920783
+     ]
+    },
+    {
+     "key": "0.5-0.6",
+     "n": 1318,
+     "agree": 711,
+     "abstained": 0,
+     "p": 0.539453717754173,
+     "ci": [
+      0.5124685381065487,
+      0.5662095811988056
+     ]
+    },
+    {
+     "key": "0.6-0.7",
+     "n": 1159,
+     "agree": 760,
+     "abstained": 0,
+     "p": 0.6557377049180327,
+     "ci": [
+      0.6279098905140857,
+      0.6825365570743512
+     ]
+    },
+    {
+     "key": "0.7-0.8",
+     "n": 1341,
+     "agree": 1056,
+     "abstained": 0,
+     "p": 0.7874720357941835,
+     "ci": [
+      0.7647710451286545,
+      0.8085307332646623
+     ]
+    },
+    {
+     "key": "0.8-0.9",
+     "n": 1832,
+     "agree": 1590,
+     "abstained": 0,
+     "p": 0.8679039301310044,
+     "ci": [
+      0.85162641085362,
+      0.8826417872644261
+     ]
+    },
+    {
+     "key": "0.9-1.0",
+     "n": 11624,
+     "agree": 11431,
+     "abstained": 0,
+     "p": 0.9833964211975224,
+     "ci": [
+      0.9809086961568789,
+      0.9855647494776323
+     ]
+    }
+   ],
+   "overall": {
+    "key": "all",
+    "n": 18000,
+    "agree": 15878,
+    "abstained": 0,
+    "p": 0.8821111111111111,
+    "ci": [
+     0.8773184121078131,
+     0.8867407489030216
+    ]
+   },
+   "kappa": 0.5980697879268838,
+   "brier": null,
+   "ece": null,
+   "crate_version": "dqp-0.4.1"
+  }
+ },
+ "multitask_80_10_10_seed0_augc": {
+  "model": "multitask_80_10_10_seed0_augc",
+  "seed": 0,
+  "frac": [
+   0.8,
+   0.1,
+   0.1
+  ],
+  "draw": {
+   "n": 400,
+   "population": 2040,
+   "strata": {
+    "not": 200,
+    "hate": 200
+   },
+   "seed": 0
+  },
+  "reference": "claude-opus-5-5",
+  "note": "the reference is a model: agreement with the LLM's graph, not accuracy",
+  "wrong_per_post": {
+   "all": 5.168946078431373,
+   "all_ci": [
+    4.892887254901961,
+    5.456889093137254
+   ],
+   "hate": 5.935000000000001,
+   "not": 4.76,
+   "hate_ci": [
+    5.619875,
+    6.255
+   ],
+   "not_ci": [
+    4.394875,
+    5.1549999999999985
+   ]
+  },
+  "wrong_by_kind": {
+   "stated edge": 0.6076470588235294,
+   "implied edge": 0.5657352941176471,
+   "form / overtness / other": 1.5560784313725493,
+   "ordinal dimension": 2.4394852941176475
+  },
+  "posts_fully_agreeing": 0.03759803921568628,
+  "predicted_wrong_mean": 5.659902572631836,
+  "dqp": {
+   "schema": "dqp-calibration/1",
+   "family": "addresshate.graph.feature",
+   "measure": "agreement",
+   "method": "binned",
+   "by": [
+    "confidence"
+   ],
+   "model": {
+    "multitask_80_10_10_seed0_augc": 18000
+   },
+   "reference": {
+    "claude-opus-5-5": 18000
+   },
+   "joined": 18000,
+   "model_only": 0,
+   "reference_only": 0,
+   "reference_abstained": 0,
+   "bins": [
+    {
+     "key": "0.2-0.3",
+     "n": 5,
+     "agree": 2,
+     "abstained": 0,
+     "p": 0.4,
+     "ci": [
+      0.11762077420017036,
+      0.7692757187795287
+     ]
+    },
+    {
+     "key": "0.3-0.4",
+     "n": 167,
+     "agree": 65,
+     "abstained": 0,
+     "p": 0.38922155688622756,
+     "ci": [
+      0.3185575286196595,
+      0.4648674066681929
+     ]
+    },
+    {
+     "key": "0.4-0.5",
+     "n": 635,
+     "agree": 312,
+     "abstained": 0,
+     "p": 0.49133858267716535,
+     "ci": [
+      0.45262414943166074,
+      0.5301571809781173
+     ]
+    },
+    {
+     "key": "0.5-0.6",
+     "n": 1209,
+     "agree": 649,
+     "abstained": 0,
+     "p": 0.5368072787427626,
+     "ci": [
+      0.5086273243632601,
+      0.5647540721519998
+     ]
+    },
+    {
+     "key": "0.6-0.7",
+     "n": 1212,
+     "agree": 801,
+     "abstained": 0,
+     "p": 0.6608910891089109,
+     "ci": [
+      0.6337679411010682,
+      0.6869975642779822
+     ]
+    },
+    {
+     "key": "0.7-0.8",
+     "n": 1270,
+     "agree": 966,
+     "abstained": 0,
+     "p": 0.7606299212598425,
+     "ci": [
+      0.7363986305598443,
+      0.78328927519566
+     ]
+    },
+    {
+     "key": "0.8-0.9",
+     "n": 1840,
+     "agree": 1617,
+     "abstained": 0,
+     "p": 0.878804347826087,
+     "ci": [
+      0.8630980410310982,
+      0.8929322528588264
+     ]
+    },
+    {
+     "key": "0.9-1.0",
+     "n": 11662,
+     "agree": 11449,
+     "abstained": 0,
+     "p": 0.9817355513634025,
+     "ci": [
+      0.9791418353604702,
+      0.9840120048198777
+     ]
+    }
+   ],
+   "overall": {
+    "key": "all",
+    "n": 18000,
+    "agree": 15861,
+    "abstained": 0,
+    "p": 0.8811666666666667,
+    "ci": [
+     0.8763578766520524,
+     0.8858127984999303
+    ]
+   },
+   "kappa": 0.5978339227702416,
+   "brier": null,
+   "ece": null,
+   "crate_version": "dqp-0.4.1"
+  }
+ },
+ "multitask_80_10_10_seed0_nodes": {
+  "model": "multitask_80_10_10_seed0_nodes",
+  "seed": 0,
+  "frac": [
+   0.8,
+   0.1,
+   0.1
+  ],
+  "draw": {
+   "n": 400,
+   "population": 2040,
+   "strata": {
+    "not": 200,
+    "hate": 200
+   },
+   "seed": 0
+  },
+  "reference": "claude-opus-5-5",
+  "note": "the reference is a model: agreement with the LLM's graph, not accuracy",
+  "wrong_per_post": {
+   "all": 5.791495098039217,
+   "all_ci": [
+    5.550465073529412,
+    6.055716299019608
+   ],
+   "hate": 6.375000000000001,
+   "not": 5.4799999999999995,
+   "hate_ci": [
+    6.07,
+    6.69
+   ],
+   "not_ci": [
+    5.134999999999999,
+    5.829999999999998
+   ]
+  },
+  "wrong_by_kind": {
+   "form / overtness / other": 1.808700980392157,
+   "implied edge": 0.5691911764705884,
+   "stated edge": 0.7335049019607843,
+   "ordinal dimension": 2.6800980392156863
+  },
+  "posts_fully_agreeing": 0.003259803921568628,
+  "predicted_wrong_mean": 5.9437479972839355,
+  "dqp": {
+   "schema": "dqp-calibration/1",
+   "family": "addresshate.graph.feature",
+   "measure": "agreement",
+   "method": "binned",
+   "by": [
+    "confidence"
+   ],
+   "model": {
+    "multitask_80_10_10_seed0_nodes": 18000
+   },
+   "reference": {
+    "claude-opus-5-5": 18000
+   },
+   "joined": 18000,
+   "model_only": 0,
+   "reference_only": 0,
+   "reference_abstained": 0,
+   "bins": [
+    {
+     "key": "0.2-0.3",
+     "n": 5,
+     "agree": 3,
+     "abstained": 0,
+     "p": 0.6,
+     "ci": [
+      0.23072428122047123,
+      0.8823792257998295
+     ]
+    },
+    {
+     "key": "0.3-0.4",
+     "n": 226,
+     "agree": 84,
+     "abstained": 0,
+     "p": 0.37168141592920356,
+     "ci": [
+      0.31131383651194755,
+      0.4363383046764162
+     ]
+    },
+    {
+     "key": "0.4-0.5",
+     "n": 667,
+     "agree": 319,
+     "abstained": 0,
+     "p": 0.4782608695652174,
+     "ci": [
+      0.44058467359119424,
+      0.5161860363603008
+     ]
+    },
+    {
+     "key": "0.5-0.6",
+     "n": 1293,
+     "agree": 685,
+     "abstained": 0,
+     "p": 0.5297757153905646,
+     "ci": [
+      0.5025227788537661,
+      0.5568522507430778
+     ]
+    },
+    {
+     "key": "0.6-0.7",
+     "n": 1243,
+     "agree": 812,
+     "abstained": 0,
+     "p": 0.6532582461786002,
+     "ci": [
+      0.6263645716787484,
+      0.679207558044795
+     ]
+    },
+    {
+     "key": "0.7-0.8",
+     "n": 1355,
+     "agree": 1013,
+     "abstained": 0,
+     "p": 0.7476014760147601,
+     "ci": [
+      0.7237946120963538,
+      0.7700083960790477
+     ]
+    },
+    {
+     "key": "0.8-0.9",
+     "n": 1859,
+     "agree": 1601,
+     "abstained": 0,
+     "p": 0.8612157073695536,
+     "ci": [
+      0.8447536490892501,
+      0.8761880035884345
+     ]
+    },
+    {
+     "key": "0.9-1.0",
+     "n": 11352,
+     "agree": 11112,
+     "abstained": 0,
+     "p": 0.9788583509513742,
+     "ci": [
+      0.9760455428248557,
+      0.9813471822693648
+     ]
+    }
+   ],
+   "overall": {
+    "key": "all",
+    "n": 18000,
+    "agree": 15629,
+    "abstained": 0,
+    "p": 0.8682777777777778,
+    "ci": [
+     0.8632586031946607,
+     0.8731397943541652
+    ]
+   },
+   "kappa": 0.5434951476062844,
+   "brier": null,
+   "ece": null,
+   "crate_version": "dqp-0.4.1"
+  }
+ },
+ "multitask_80_10_10_seed0_soft": {
+  "model": "multitask_80_10_10_seed0_soft",
+  "seed": 0,
+  "frac": [
+   0.8,
+   0.1,
+   0.1
+  ],
+  "draw": {
+   "n": 400,
+   "population": 2040,
+   "strata": {
+    "hate": 200,
+    "not": 200
+   },
+   "seed": 0
+  },
+  "reference": "claude-opus-5-5",
+  "note": "the reference is a model: agreement with the LLM's graph, not accuracy",
+  "wrong_per_post": {
+   "all": 5.118406862745098,
+   "all_ci": [
+    4.87713112745098,
+    5.37815931372549
+   ],
+   "hate": 5.565,
+   "not": 4.88,
+   "hate_ci": [
+    5.235,
+    5.905
+   ],
+   "not_ci": [
+    4.519875,
+    5.245124999999999
+   ]
+  },
+  "wrong_by_kind": {
+   "form / overtness / other": 1.533259803921569,
+   "implied edge": 0.5826715686274511,
+   "ordinal dimension": 2.4550490196078436,
+   "stated edge": 0.5474264705882353
+  },
+  "posts_fully_agreeing": 0.02129901960784314,
+  "predicted_wrong_mean": 5.301852226257324,
+  "dqp": {
+   "schema": "dqp-calibration/1",
+   "family": "addresshate.graph.feature",
+   "measure": "agreement",
+   "method": "binned",
+   "by": [
+    "confidence"
+   ],
+   "model": {
+    "multitask_80_10_10_seed0_soft": 18000
+   },
+   "reference": {
+    "claude-opus-5-5": 18000
+   },
+   "joined": 18000,
+   "model_only": 0,
+   "reference_only": 0,
+   "reference_abstained": 0,
+   "bins": [
+    {
+     "key": "0.2-0.3",
+     "n": 7,
+     "agree": 4,
+     "abstained": 0,
+     "p": 0.5714285714285714,
+     "ci": [
+      0.25045836447486075,
+      0.8417801447859872
+     ]
+    },
+    {
+     "key": "0.3-0.4",
+     "n": 173,
+     "agree": 77,
+     "abstained": 0,
+     "p": 0.44508670520231214,
+     "ci": [
+      0.37302267078095785,
+      0.5195364602819053
+     ]
+    },
+    {
+     "key": "0.4-0.5",
+     "n": 531,
+     "agree": 245,
+     "abstained": 0,
+     "p": 0.4613935969868173,
+     "ci": [
+      0.41942188300605393,
+      0.5039198861786586
+     ]
+    },
+    {
+     "key": "0.5-0.6",
+     "n": 1170,
+     "agree": 607,
+     "abstained": 0,
+     "p": 0.5188034188034188,
+     "ci": [
+      0.49015893314787595,
+      0.5473248340757979
+     ]
+    },
+    {
+     "key": "0.6-0.7",
+     "n": 1091,
+     "agree": 725,
+     "abstained": 0,
+     "p": 0.6645279560036663,
+     "ci": [
+      0.6359769880891618,
+      0.6919243688672186
+     ]
+    },
+    {
+     "key": "0.7-0.8",
+     "n": 1202,
+     "agree": 926,
+     "abstained": 0,
+     "p": 0.7703826955074875,
+     "ci": [
+      0.7457669245717418,
+      0.7932757457928385
+     ]
+    },
+    {
+     "key": "0.8-0.9",
+     "n": 1767,
+     "agree": 1508,
+     "abstained": 0,
+     "p": 0.853423882286361,
+     "ci": [
+      0.8361663907335314,
+      0.8691480199819878
+     ]
+    },
+    {
+     "key": "0.9-1.0",
+     "n": 12059,
+     "agree": 11819,
+     "abstained": 0,
+     "p": 0.9800978522265528,
+     "ci": [
+      0.9774479342935295,
+      0.9824419920995074
+     ]
+    }
+   ],
+   "overall": {
+    "key": "all",
+    "n": 18000,
+    "agree": 15911,
+    "abstained": 0,
+    "p": 0.8839444444444444,
+    "ci": [
+     0.8791832589492314,
+     0.8885417863758454
+    ]
+   },
+   "kappa": 0.6071863031310769,
+   "brier": null,
+   "ece": null,
+   "crate_version": "dqp-0.4.1"
+  }
+ }
+}

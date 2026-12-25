@@ -149,3 +149,22 @@ predictor's soft graph lifts a graph-only query (+0.022 AUC) and adds nothing in
 relation text adds at most +0.006 to the linear query and nothing to the stack; the LLM's own 0-100 strength
 is a recoding of stated against implied and deniability and changes the query by -0.003. The graph's gain is
 the LLM's reading, not a weight on it. Item 5, the text-to-graph encoder, stays open.
+
+## A small model for the graph (Jesse, 2026-12-24)
+
+Jesse's goal: state of the art on a model that runs on a Lambda CPU, with the graph eventually drawn by a small
+model. Six steps, all run 2026-12-24 and 2026-12-25 (report/small-graph-model.md): an Opus-built node inventory
+(experiments/node_inventory.py, 637 nodes), a lexicon from the context notes with Opus canonizing each recurring
+term (src/ihl/notes.py, experiments/notes_lexicon.py; --augment on the multi-task fine-tune), a 5-way head per
+node (--nodes), soft targets from 3,000 re-graphed train posts (--regraph), the router (graph_router.py) and the
+dqp audit (graph_audit.py). The small model is at the LLM's self-disagreement on the edges and the form and three
+times above it on the ordinal dimensions, which nothing moved; its named edges are a high-precision sketch
+(recall 0.16 against the LLM's 0.67); the canonical lexicon is the one transfer that worked, cutting the coded-name
+loss to +15.8 from +32.7 at no cost on clean text.
+
+Open: (a) the ordinal dimensions, the whole distance to the floor: a longer context or a larger small model
+(the 8B class on CPU is the ceiling for Lambda), or the dimensions as the one thing the LLM fallback is routed
+for; (b) the named graph's tail wants span tagging plus inventory lookup, not a head per node; (c) the
+canonical lexicon's neutral-substitution loss (+48.5) is the dictionary's blind spot, worth a model that reads the
+gloss as evidence rather than as the trigger; (d) a three-seed replication of the lexicon and soft-target fits
+before any of the +0.002 to +0.005 label-head differences are read as real.
