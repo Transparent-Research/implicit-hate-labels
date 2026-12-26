@@ -65,8 +65,9 @@ class JointModel(torch.nn.Module):
     def __init__(self, *, n_nodes: int, d_rel: int, n_cat: int, d_x: int, n_raters: int, d_demog: int, item_levels: list[int],
                  hate_item: int, d_h: int = 32, d_z: int = 16, edge_mode: str = "full", use_edges: bool = True,
                  rater_bias: bool = True, demographics: bool = True, d_text: int = 0, x_hidden: int = 0, yes_from: int | None = None,
-                 comment_effect: str = "none", gh_nodes: int = 20):
+                 comment_effect: str = "none", gh_nodes: int = 20, encoder: torch.nn.Module | None = None):
         super().__init__()
+        self.encoder = encoder   # an ihl.edgeset.EdgeEncoder in place of the edge parts below; reads data["es"]
         self.comment_effect, self.gh_nodes = comment_effect, gh_nodes
         if comment_effect == "global":
             self.s_raw = torch.nn.Parameter(torch.tensor(-1.0))
@@ -78,7 +79,11 @@ class JointModel(torch.nn.Module):
         self.yes_from = item_levels[hate_item] - 1 if yes_from is None else yes_from
         self.use_edges, self.edge_mode, self.d_z, self.rater_bias, self.demographics = use_edges, edge_mode, d_z, rater_bias, demographics
         self.hate_item = hate_item
-        if use_edges:
+        if use_edges and encoder is not None:
+            self.w = torch.nn.Linear(d_h, 1)
+            if d_z:
+                self.M = torch.nn.Linear(d_h, d_z, bias=False)
+        elif use_edges:
             if edge_mode == "full":
                 self.node = torch.nn.Embedding(n_nodes + 1, d_h, padding_idx=0)
                 self.rel = torch.nn.Linear(d_rel, d_h, bias=False)
@@ -108,6 +113,19 @@ class JointModel(torch.nn.Module):
             h = h + self.node(en) + self.rel(er)
         return torch.tanh(h)
 
+    def edges(self, ci: Tensor, data: dict) -> tuple[Tensor, Tensor]:
+        """(B, E, d_h) edge embeddings and (B, E) mask of the comments ci."""
+        if self.encoder is not None:
+            es = data["es"]
+            mask = es["mask"][ci]
+            rel = es["rel"][ci]
+            relv = es["Z"][rel] if getattr(self.encoder, "phrase_encoder", None) is None else None
+            h = self.encoder(es["node"][ci], relv, es["canon"][ci], es["family"][ci], es["cat"][ci],
+                             es["struct"][ci], mask, data["x"][ci], rel_idx=rel)
+            return h, mask
+        en, er, ec = data["edge_node"][ci], data["rel"][data["edge_rel"][ci]], data["edge_cat"][ci]
+        return self.edge_h(en, er, ec), (en > 0).float()
+
     def rater_z(self, ri: Tensor, demog: Tensor, eps_z: Tensor | None = None) -> Tensor | None:
         if not self.d_z:
             return None
@@ -131,9 +149,7 @@ class JointModel(torch.nn.Module):
         z = z_override if z_override is not None else self.rater_z(ri, data["demog"], eps_z)
         parts = {}
         if self.use_edges:
-            en, er, ec = data["edge_node"][ci], data["rel"][data["edge_rel"][ci]], data["edge_cat"][ci]
-            mask = (data["edge_node"][ci] > 0).float()
-            h = self.edge_h(en, er, ec)
+            h, mask = self.edges(ci, data)
             w = self.w(h).squeeze(-1)
             if z is not None:
                 m = (self.M(h) * z[:, None, :]).sum(-1).clamp(-3.0, 3.0)
@@ -155,9 +171,7 @@ class JointModel(torch.nn.Module):
         x = data["x"][cc]
         u = self.a(x).squeeze(-1)[:, None] + b[None, :]
         if self.use_edges:
-            en, er, ec = data["edge_node"][cc], data["rel"][data["edge_rel"][cc]], data["edge_cat"][cc]
-            mask = (en > 0).float()
-            h = self.edge_h(en, er, ec)
+            h, mask = self.edges(cc, data)
             w = self.w(h).squeeze(-1) * mask                                  # (C, E)
             if z is not None:
                 factor = torch.exp((self.M(h) @ z.T).clamp(-3.0, 3.0))         # (C, E, R)
