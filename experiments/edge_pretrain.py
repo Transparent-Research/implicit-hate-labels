@@ -352,29 +352,45 @@ def cmd_curve(args):
         for n in sizes:
             sub = draw(trg, y, n, seed)
             nn = int(len(sub))
-            if any(r["seed"] == seed and r["n"] == nn for r in runs) and not args.force:
+            rec = next((r for r in runs if r["seed"] == seed and r["n"] == nn), None)
+            ft = [f"{e}_ft" for e in encoders if e != "scratch" and args.finetune and nn >= 2000]
+            have = set() if rec is None or args.force else set(rec["test"])
+            todo = [k for k in ["graph_probit", "all_probit", "graph_xgb", "all_xgb"] + encoders + ft if k not in have]
+            if not todo:   # resumed per model: a size run with fewer encoders, or a missing checkpoint, is completed later
                 print(f"seed {seed} n {nn}: done"); continue
             t0 = time.time()
             m = {}
-            m["graph_probit"], _, _ = probit_all(C.Xh[sub], y[sub], C.Xh)
-            m["all_probit"], _, _ = probit_all(X_all[sub], y[sub], X_all)
-            m["graph_xgb"], _ = xgb_all(C.Xh[sub], y[sub], C.Xh[vag], y[vag], C.Xh, seed, xdev)
-            m["all_xgb"], _ = xgb_all(X_all[sub], y[sub], X_all[vag], y[vag], X_all, seed, xdev)
+            if "graph_probit" in todo:
+                m["graph_probit"], _, _ = probit_all(C.Xh[sub], y[sub], C.Xh)
+            if "all_probit" in todo:
+                m["all_probit"], _, _ = probit_all(X_all[sub], y[sub], X_all)
+            if "graph_xgb" in todo:
+                m["graph_xgb"], _ = xgb_all(C.Xh[sub], y[sub], C.Xh[vag], y[vag], C.Xh, seed, xdev)
+            if "all_xgb" in todo:
+                m["all_xgb"], _ = xgb_all(X_all[sub], y[sub], X_all[vag], y[vag], X_all, seed, xdev)
             all_idx = torch.arange(len(y), device=device)
             for name in encoders:
-                frozen = name != "scratch"
+                if name not in todo and f"{name}_ft" not in todo:
+                    continue
                 try:
                     enc = get_encoder(C, name, args.encoder_config, seed)
                 except FileNotFoundError as e:
                     print(f"  {name}: {e}"); continue
-                model = fit_read(enc, t, y, sub, vag, seed, frozen=frozen)
-                m[name] = norm.cdf(L.predict(model, t, all_idx).cpu().numpy())
-                if name != "scratch" and args.finetune and nn >= 2000:
+                if name in todo:
+                    model = fit_read(enc, t, y, sub, vag, seed, frozen=name != "scratch")
+                    m[name] = norm.cdf(L.predict(model, t, all_idx).cpu().numpy())
+                if f"{name}_ft" in todo:
                     enc = get_encoder(C, name, args.encoder_config, seed)
                     model = fit_read(enc, t, y, sub, vag, seed, frozen=False, lr=1e-3)
                     m[f"{name}_ft"] = norm.cdf(L.predict(model, t, all_idx).cpu().numpy())
+            if not m:
+                continue
             sc = scores(m, teg, y)
-            runs.append({"seed": seed, "n": nn, "test": sc, "minutes": round((time.time() - t0) / 60, 1)})
+            if rec is None:
+                rec = {"seed": seed, "n": nn, "test": {}, "minutes": 0.0}
+                runs.append(rec)
+            rec["test"].update(sc)
+            rec["minutes"] = round(rec["minutes"] + (time.time() - t0) / 60, 1)
             runs[:] = sorted(runs, key=lambda r: (r["seed"], r["n"]))
             save(res)
             print(f"seed {seed} n {nn:6d}: " + "  ".join(f"{k} {v['auc']:.4f}" for k, v in sc.items()), flush=True)

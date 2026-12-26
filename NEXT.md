@@ -255,9 +255,18 @@ Expectations: beside the fine-tuned text model the 45 columns have held most of 
 per-rater votes on MHS, label efficiency and transfer across judges more than the Latent Hatred stack.
 
 In progress (report/relation-embeddings.md; experiments/relation_inventory.py, histogram_losses.py, edge_data.py,
-edge_set_lh.py, relation_joint.py, edge_pretrain.py; src/ihl/edgeset.py). Done 2026-12-26: the inventory's propose
-and map passes (371 relations in 49 families; 1.1 to 1.4% of each corpus's edges left in "other"), experiment 0
+edge_set_lh.py, relation_joint.py, edge_pretrain.py; src/ihl/edgeset.py). Done 2026-12-26: the relation inventory
+(propose, map, extend, remap, recheck: 439 relations in 56 families, 0.4 to 0.6% of each corpus's edges left in
+"other", 81% self-agreement on the relation and 86% on the family), experiment 0
 (everything the 45 columns drop: graph-only XGBoost +0.011 AUC, the stack +0.002), and the MHS arms without canonical
 relations (the phrase carries the edge weight, the node adds 0.002 beside it; a sentence-embedding phrase encoder
--0.005 nats, context -0.004, quoted speakers' edges -0.002). Next: extend, remap and recheck the inventory, then the
-canonical-relation arms, the Latent Hatred suite, D3CODE and experiment 4.
+-0.005 nats, context -0.004, quoted speakers' edges -0.002). Running: the canonical-relation arms on MHS and D3CODE,
+the Latent Hatred suite, the canonical arm of experiment 0; then experiment 4.
+
+Open: the target nodes are not canonized as completely as the relations. The 637-node inventory places 70% of Latent
+Hatred's edges, 65% of MHS's, 61% of D3CODE's and 54% of the re-graphs'; the rest (42,366 distinct target strings)
+never went through a map pass and fall to other:<target type>: individuals a third of them (stephen harper, david
+duke, roy moore), abstract ideas a quarter (white genocide, national socialism, religious freedom), generic
+pronoun targets ("unspecified 'they'"). A map pass over them against the node inventory, with an extend step for
+the frequent leftovers, in relation_inventory.py's pattern, would let the node embedding and the relation x target
+term see them.

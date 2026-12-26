@@ -34,9 +34,14 @@ VALENCE = {"hostile": 0, "supportive": 1, "neutral": 2}
 
 
 def edges() -> pd.DataFrame:
+    """Every edge with its canonical relation (relation_inventory.py export); all_edges() rebuilds its cache when a
+    graph campaign changed, and a relations table older than it is refused."""
+    E = all_edges()
     if EDGES_REL.exists():
+        if EDGES_REL.stat().st_mtime < EDGES_ALL.stat().st_mtime:
+            raise SystemExit(f"{EDGES_REL} predates {EDGES_ALL}: rerun relation_inventory.py export "
+                             "(and remap, for the new graphs' phrases)")
         return pd.read_parquet(EDGES_REL)
-    E = pd.read_parquet(EDGES_ALL) if EDGES_ALL.exists() else all_edges()
     return E.assign(rel_canon="other:" + E.valence, rel_family="other:" + E.valence)
 
 
@@ -85,23 +90,47 @@ ALT = {"e5": ("intfloat/multilingual-e5-large", "query: ")}
 
 def phrases_alt(name: str) -> np.ndarray:
     """The phrase table through another frozen encoder (ALT: a sentence-embedding model, the phrase prefixed as it
-    expects), rows aligned to phrases(), PCA to D_REL over every row; cached."""
+    expects), rows aligned to phrases(), PCA to D_REL; cached. As in phrases(), the PCA is fitted once and phrases
+    appended later go through the stored projection, so existing rows never move."""
     from sklearn.decomposition import PCA
 
     from ihl.embed import embed
     ph, _ = phrases()
+    model, prefix = ALT[name]
     path = REL / f"phrase_pca{D_REL}_{name}.npz"
+
+    def emb(rows):
+        return embed([prefix + p for p in rows], model_name=model, max_length=32)
     if path.exists():
         z = np.load(path, allow_pickle=False)
-        if len(z["Z"]) == len(ph):
-            return z["Z"]
-    model, prefix = ALT[name]
-    Z = embed([prefix + p for p in ph], model_name=model, max_length=32)
-    pca = PCA(D_REL, random_state=0).fit(Z)
-    Zr = pca.transform(Z).astype(np.float32)
-    Zr /= Zr[:, 0].std()
-    print(f"phrase table ({name}): PCA {D_REL} explains {pca.explained_variance_ratio_.sum():.2f}", flush=True)
-    np.savez(path, Z=Zr)
+        Zr = z["Z"]
+        if len(Zr) == len(ph):
+            return Zr
+        assert len(Zr) < len(ph), f"{path} has more rows than the phrase table"
+        if "components" in z:
+            mean, comp, scale = z["mean"], z["components"], float(z["scale"])
+        else:   # the first table kept no projection: refit it on the same rows and check it reproduces them
+            Z = emb(ph[: len(Zr)])
+            pca = PCA(D_REL, random_state=0).fit(Z)
+            mean, comp = pca.mean_, pca.components_
+            raw = (Z - mean) @ comp.T
+            scale = float(raw[:, 0].std())
+            err = float(np.abs(raw / scale - Zr).max())
+            assert err < 1e-3, f"refitted PCA does not reproduce the {name} phrase table (max difference {err:.2e})"
+        n_old = len(Zr)
+        Zr = np.vstack([Zr, (((emb(ph[n_old:]) - mean) @ comp.T) / scale).astype(np.float32)])
+        print(f"phrase table ({name}): {len(ph) - n_old} phrases appended through the stored projection", flush=True)
+    else:
+        Z = emb(ph)
+        pca = PCA(D_REL, random_state=0).fit(Z)
+        mean, comp = pca.mean_, pca.components_
+        Zr = pca.transform(Z).astype(np.float32)
+        scale = float(Zr[:, 0].std())
+        Zr /= scale
+        print(f"phrase table ({name}): PCA {D_REL} explains {pca.explained_variance_ratio_.sum():.2f}", flush=True)
+    tmp = path.with_suffix(".tmp.npz")   # a fit reading the table meanwhile never sees half a file
+    np.savez(tmp, Z=Zr, mean=mean, components=comp, scale=scale)
+    tmp.replace(path)
     return Zr
 
 

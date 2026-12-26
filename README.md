@@ -99,8 +99,9 @@ Coded substitution applies to the 101 harmful posts that name a group in the lex
   combination. Putting back what they drop lifts graph-only XGBoost from 0.851 to 0.862 AUC (supportive edges and
   the target most of it) and the text + graph stack by 0.002. In the MHS joint model the relation phrase carries the
   per-edge weight (dropping it costs 0.019 nats per vote, dropping the target node 0.002); reading the phrases
-  through a sentence-embedding model gains 0.005 and attention over a comment's edges 0.004. Opus canonized all
-  98,628 relation phrases into 371 relations in 49 families for the next arms. In progress
+  through a sentence-embedding model gains 0.005 and attention over a comment's edges 0.004. Opus canonized every
+  relation phrase into 439 relations in 56 families (0.5% of edges left over; 81% of a 500-phrase sample placed the
+  same way twice) for the next arms. In progress
   ([report/relation-embeddings.md](report/relation-embeddings.md)).
 - **Edge weights learned from the judges work where asking for them did not.** A joint model of 135,556 Measuring
   Hate Speech ratings gives every edge a continuous weight from its target, relation and carriage, and every

@@ -1,10 +1,9 @@
 # Relation embeddings and the graph's structure
 
 Status: in progress, started 2026-12-26 on the plan in NEXT.md ("Relation embeddings and the graph's structure").
-Done: the audit of what the models read, the relation inventory's propose and map passes, experiment 0, and the
-MHS joint-model arms that need no canonical relation (sources, context, phrase encoders, ablations). Pending: the
-inventory's extend, remap (which also places the re-graph phrases) and self-agreement passes; the canonical-relation
-and relation x target arms on MHS, D3CODE and Latent Hatred; the Latent Hatred edge-set suite on three seeds; the
+Done: the audit of what the models read, the relation inventory (all five passes), experiment 0, and the MHS
+joint-model arms that need no canonical relation (sources, context, phrase encoders, ablations). Pending: the
+canonical-relation and relation x target arms on MHS, D3CODE and Latent Hatred; the Latent Hatred edge-set suite on three seeds; the
 pretraining and label curves of experiment 4.
 
 ## The question
@@ -40,14 +39,30 @@ in the node inventory's pattern:
   in 15; 359 distinct names, a few listed under two valences with their own glosses). Three calls, $1.37 notional.
 - **map**: every (valence, phrase) of the three corpora, 99,271, in chunks of 100 phrases of one valence sorted so
   similar wordings share a chunk, the whole inventory in the system prompt, each phrase to one relation (of any
-  valence, its own preferred) or to "other". 992 calls, none failed, 82 minutes, $95.85 notional.
+  valence, its own preferred) or to "other". 992 calls, none failed, 82 minutes, $95.85 notional. It left 1.4% of
+  Latent Hatred's edges, 1.1% of MHS's and 1.2% of D3CODE's in "other".
+- **extend**: Opus read the 5,884 phrases left in "other" and added 68 relations (27 hostile, 11 supportive, 30
+  neutral: "accuses of crimes", "casts as a puppet of", "predicts the downfall of", "seeks contact with"), inside
+  existing families or in 7 new ones, appended after the proposed relations so no index moves. Three calls, $0.59.
+- **remap**: 7,550 phrases, those left in "other" and the re-graphs' new ones, against the extended inventory. 77
+  calls, none failed, $8.70.
+- **recheck**: 500 (valence, phrase) pairs drawn in proportion to their edges and mapped again, shuffled into new
+  chunks: the same relation for 81%, the same family for 86%. Six calls, $0.44.
 
-The map leaves 1.4% of Latent Hatred's edges, 1.1% of MHS's and 1.2% of D3CODE's in "other" (the 3,000 re-graphs'
-phrases are not mapped yet). Every one of the 371 relations is used. The largest families are hostile mockery and ridicule (14,016 edges), criticism and
-opposition (13,281), insult (9,951), stereotyping (9,841), exclusion and removal (7,267), slurs (7,250) and threat
-framing (6,305), then supportive defense (5,821). The corpora lean differently: "casts as a threat" and "casts as
-violent" are Latent Hatred's (1,188 and 1,076 edges against MHS's 792 and 779 on twice the comments), insults and
+The inventory ends at 439 relations in 56 families (424 distinct names), every name used, and leaves 0.55% of
+Latent Hatred's edges, 0.36% of MHS's, 0.40% of D3CODE's and 1.3% of the re-graphs' in "other" (neutral edges the
+most, 1.5%). The largest families are hostile mockery and ridicule (13,331 edges of the three corpora), criticism and
+opposition (12,366), insult (9,822), stereotyping (9,685), slurs (7,214), exclusion and removal (7,137) and threat
+framing (6,200), then supportive defense (5,622). The corpora lean differently: "casts as a threat" and "casts as
+violent" are Latent Hatred's (1,198 and 1,077 edges against MHS's 797 and 779 on twice the comments), insults and
 slurs MHS's.
+
+The target nodes are canonized less completely. The 637-node inventory of small-graph-model.md (with D3CODE's map
+pass) places 70% of Latent Hatred's edges on a named node, 65% of MHS's, 61% of D3CODE's and 54% of the re-graphs';
+the other 42,366 distinct target strings never went through a map pass and fall to other:<target type>. A third
+are individuals (stephen harper, david duke, roy moore), a quarter abstract ideas (white genocide, national
+socialism, religious freedom), and some generic pronoun targets ("unspecified 'they'"). A node map pass in the
+relation inventory's pattern is open in NEXT.md.
 
 ## 0. What the 45 columns drop
 

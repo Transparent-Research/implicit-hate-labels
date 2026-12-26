@@ -41,6 +41,8 @@ sys.path.insert(0, str(ROOT / "experiments"))
 EDGES = ROOT / "outputs" / "graphs" / "edges.parquet"
 EDGES_ALL = ROOT / "outputs" / "graphs" / "edges_all.parquet"
 EDGES_REL = ROOT / "outputs" / "graphs" / "edges_relations.parquet"
+D3CODE_GRAPHS = ROOT / "data" / "d3code" / "d3code_v8"
+REGRAPHS = ROOT / "data" / "exp2" / "regraph_v8_train"   # the 3,000 Latent Hatred train posts graphed a second time
 REL = ROOT / "outputs" / "relations"
 DATA = ROOT / "data" / "exp2"
 PROPOSE_DIR = DATA / "relation_inventory_propose"
@@ -133,22 +135,27 @@ def norm(s) -> str:
     return " ".join(str(s).lower().strip().strip("\"'.,;:!?()[]").split())
 
 
+def inputs_mtime() -> float:
+    """The newest of all_edges' inputs: edges.parquet and every graph of the D3CODE and re-graph campaigns."""
+    return max([EDGES.stat().st_mtime] + [p.stat().st_mtime for d in (D3CODE_GRAPHS, REGRAPHS) for p in d.glob("*.json")])
+
+
 def all_edges() -> pd.DataFrame:
     """Every edge of the three corpora (edges.parquet for Latent Hatred and MHS, the D3CODE campaign read as
     joint_d3code.graphs does) and of the Latent Hatred re-graphs (domain lh_regraph), with the normalized relation
-    phrase `r`. Cached at outputs/graphs/edges_all.parquet."""
-    if EDGES_ALL.exists() and EDGES_ALL.stat().st_mtime > EDGES.stat().st_mtime:
+    phrase `r`. Cached at outputs/graphs/edges_all.parquet, rebuilt when any input is newer."""
+    if EDGES_ALL.exists() and EDGES_ALL.stat().st_mtime > inputs_mtime():
         return pd.read_parquet(EDGES_ALL)
     from ihl import graph_features
     E = pd.read_parquet(EDGES)
     rows = []
-    for p in sorted((ROOT / "data" / "d3code" / "d3code_v8").glob("*.json")):
+    for p in sorted(D3CODE_GRAPHS.glob("*.json")):
         g = json.loads(p.read_text())
         own = {id(e) for e in graph_features.own_edges(g)}
         rows += [{"id": str(g["id"]), "domain": "d3code", "own": id(e) in own, **{k: e[k] for k in E.columns if k not in ("id", "domain", "own")}}
                  for e in g["edges"]]
-    # the 3,000 Latent Hatred train posts graphed a second time (regraph_agreement.py), for the encoder's invariance pairs
-    for p in sorted((ROOT / "data" / "exp2" / "regraph_v8_train").glob("*.json")):
+    # the re-graphs (regraph_agreement.py), for the encoder's invariance pairs
+    for p in sorted(REGRAPHS.glob("*.json")):
         g = json.loads(p.read_text())
         own = {id(e) for e in graph_features.own_edges(g)}
         rows += [{"id": str(g["id"]), "domain": "lh_regraph", "own": id(e) in own, **{k: e[k] for k in E.columns if k not in ("id", "domain", "own")}}
