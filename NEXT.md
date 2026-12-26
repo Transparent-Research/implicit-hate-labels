@@ -258,6 +258,6 @@ In progress (report/relation-embeddings.md; experiments/relation_inventory.py, h
 edge_set_lh.py, relation_joint.py, edge_pretrain.py; src/ihl/edgeset.py). Done 2026-12-26: the inventory's propose
 and map passes (371 relations in 49 families; 1.1 to 1.4% of each corpus's edges left in "other"), experiment 0
 (everything the 45 columns drop: graph-only XGBoost +0.011 AUC, the stack +0.002), and the MHS arms without canonical
-relations (the phrase carries the edge weight, the node adds nothing beside it; a sentence-embedding phrase encoder
+relations (the phrase carries the edge weight, the node adds 0.002 beside it; a sentence-embedding phrase encoder
 -0.005 nats, context -0.004, quoted speakers' edges -0.002). Next: extend, remap and recheck the inventory, then the
 canonical-relation arms, the Latent Hatred suite, D3CODE and experiment 4.

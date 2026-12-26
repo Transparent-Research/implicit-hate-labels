@@ -12,8 +12,9 @@ through PCA (R a linear map); canon_e and family_e the phrase's canonical relati
 interaction of the relation part r_e = R + K + F and the target part t_e = T + T', so a relation's contribution can
 depend on whom it targets. h_e = tanh(h0_e).
 
-With context > 0, attention layers over the post's edges (pre-norm, residual, output projections zero-initialized
-so the encoder starts as the independent one) let each edge's embedding depend on its neighbours. Every pair of
+With context > 0, attention layers over the post's edges (pre-norm, residual, output projections zero-initialized,
+so at initialization each edge's embedding is the independent one up to a final layer norm) let each edge's
+embedding depend on its neighbours. Every pair of
 edges carries a structural relation (none, same target, same source, one's target is the other's source, or the
 reverse) with a learned bias per head; with d_x > 0 a post token built from the non-edge features joins the
 attention and is never read as an edge. A judge's read stays a sum over edges, so every edge keeps a weight.
@@ -23,6 +24,7 @@ from __future__ import annotations
 
 import math
 
+import numpy as np
 import torch
 from torch import Tensor
 
@@ -32,6 +34,25 @@ STRUCT = ("none", "same_target", "same_source", "target_is_source", "source_is_t
 N_CARRIAGE, N_VALENCE, N_TYPE, N_SOURCE = 4, 3, 7, 2
 TYPE_SLICE = slice(N_CARRIAGE + N_VALENCE, N_CARRIAGE + N_VALENCE + N_TYPE)
 N_CAT = N_CARRIAGE + N_VALENCE + N_TYPE + N_SOURCE
+
+
+def struct_matrix(src: list[str], tgt: list[str]) -> np.ndarray:
+    """(n, n) indices into STRUCT for a post's n edges, from their normalized source and target names."""
+    n = len(src)
+    s = np.zeros((n, n), np.int64)
+    for i in range(n):
+        for j in range(n):
+            if i == j:
+                s[i, j] = STRUCT.index("self")
+            elif tgt[i] and tgt[i] == src[j]:
+                s[i, j] = STRUCT.index("target_is_source")
+            elif src[i] and src[i] == tgt[j]:
+                s[i, j] = STRUCT.index("source_is_target")
+            elif tgt[i] == tgt[j]:
+                s[i, j] = STRUCT.index("same_target")
+            elif src[i] == src[j]:
+                s[i, j] = STRUCT.index("same_source")
+    return s
 
 
 class StructAttention(torch.nn.Module):
@@ -151,6 +172,8 @@ class EdgeEncoder(torch.nn.Module):
         mask (B, E) 1 for a real edge; x (B, d_x) the post's non-edge features; rel_idx (B, E) the phrase rows, read
         by a fine-tuned phrase encoder in place of relv. Returns h (B, E, d_h)."""
         if self.phrase_encoder is not None:
+            if rel_idx is None:
+                raise ValueError("an encoder with a fine-tuned phrase encoder reads the phrase rows: pass rel_idx")
             relv = self.phrase_encoder(rel_idx)
         t = self.target_type(cat[..., TYPE_SLICE])
         if self.use_node:
@@ -194,7 +217,7 @@ class EdgeSetProbit(torch.nn.Module):
 
     def edge_weights(self, batch: dict) -> tuple[Tensor, Tensor]:
         h = self.encoder(batch["node"], batch["relv"], batch["canon"], batch["family"], batch["cat"], batch["struct"],
-                         batch["mask"], batch["x"])
+                         batch["mask"], batch["x"], rel_idx=batch.get("rel"))
         return self.w(h).squeeze(-1) * batch["mask"], h
 
     def forward(self, batch: dict) -> dict:

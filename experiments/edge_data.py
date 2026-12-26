@@ -21,9 +21,9 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "experiments"))
-from relation_inventory import EDGES_ALL, EDGES_REL, REL, all_edges, inventory, listing, norm  # noqa: E402
+from relation_inventory import EDGES_ALL, EDGES_REL, REL, VALENCES, all_edges, inventory, listing, norm  # noqa: E402
 
-from ihl.edgeset import N_CAT, STRUCT  # noqa: E402
+from ihl.edgeset import N_CAT, STRUCT, struct_matrix  # noqa: E402
 from ihl.graph_features import TARGET_TYPES  # noqa: E402
 
 E_MAX = 10
@@ -119,40 +119,30 @@ def nodes():
 
 def canon_tables():
     """The canonical relations (valence/name) and families (valence/family) of the exported inventory, indices from 1,
-    each relation's family index, and its name + gloss as text (for an encoder initialization)."""
+    each relation's family index, and its name + gloss as text (for an encoder initialization). The order is fixed:
+    the proposed inventory by valence, then the extension's additions after it, so extending the inventory never
+    moves an existing relation's index."""
     if not (REL / "relations.json").exists():
         return [], [], {}, {}, []
-    inv = inventory(extended=True)
+    base = inventory(extended=False)
+    full = inventory(extended=True)
     rels, fams, gloss = [], [], []
-    for v, fs in inv.items():
-        for f in fs:
-            fams.append(f"{v}/{f['family']}")
-            for r in f["relations"]:
-                key = f"{v}/{r['name']}"
-                if key not in rels:
-                    rels.append(key)
-                    gloss.append(f"{r['name']}: {r['gloss']}")
+
+    def add(inv):
+        for v in VALENCES:
+            for f in inv.get(v, []):
+                if f"{v}/{f['family']}" not in fams:
+                    fams.append(f"{v}/{f['family']}")
+                for r in f["relations"]:
+                    key = f"{v}/{r['name']}"
+                    if key not in rels:
+                        rels.append(key)
+                        gloss.append(f"{r['name']}: {r['gloss']}")
+    add(base)
+    add(full)
     rel_index = {k: i + 1 for i, k in enumerate(rels)}
-    fam_index = {k: i + 1 for i, k in enumerate(dict.fromkeys(fams))}
-    return rels, list(fam_index), rel_index, fam_index, gloss
-
-
-def struct_of(src: list[str], tgt: list[str]) -> np.ndarray:
-    n = len(src)
-    s = np.zeros((n, n), np.int64)
-    for i in range(n):
-        for j in range(n):
-            if i == j:
-                s[i, j] = STRUCT.index("self")
-            elif tgt[i] and tgt[i] == src[j]:
-                s[i, j] = STRUCT.index("target_is_source")
-            elif src[i] and src[i] == tgt[j]:
-                s[i, j] = STRUCT.index("source_is_target")
-            elif tgt[i] == tgt[j]:
-                s[i, j] = STRUCT.index("same_target")
-            elif src[i] == src[j]:
-                s[i, j] = STRUCT.index("same_source")
-    return s
+    fam_index = {k: i + 1 for i, k in enumerate(fams)}
+    return rels, fams, rel_index, fam_index, gloss
 
 
 def tables(domain: str, ids: list[str], own_only: bool = False, e_max: int = E_MAX) -> dict:
@@ -169,6 +159,13 @@ def tables(domain: str, ids: list[str], own_only: bool = False, e_max: int = E_M
     node_index = {n: k + 1 for k, n in enumerate(nodes())}
     _, _, rel_index, fam_index, _ = canon_tables()
     inv = inventory(extended=True) if rel_index else None
+    placed = {}   # (name, edge valence) -> (relation index, family index), through relation_inventory.listing
+
+    def canon_of(name, valence):
+        if (name, valence) not in placed:
+            v, fam = listing(inv, name, valence)
+            placed[(name, valence)] = (rel_index.get(f"{v}/{name}", 0), fam_index.get(f"{v}/{fam}", 0))
+        return placed[(name, valence)]
     pos = {str(i): k for k, i in enumerate(ids)}
     n = len(ids)
     out = {"node": np.zeros((n, e_max), np.int64), "rel": np.zeros((n, e_max), np.int64), "canon": np.zeros((n, e_max), np.int64),
@@ -188,9 +185,7 @@ def tables(domain: str, ids: list[str], own_only: bool = False, e_max: int = E_M
             out["node"][k, j] = node_index.get(node_of.get((typ, J.clean(row.target)), ""), node_index[f"other:{typ}"])
             out["rel"][k, j] = ph_index[row.r]
             if rel_index and not row.rel_canon.startswith("other:"):
-                v, fam = listing(inv, row.rel_canon, row.valence)
-                out["canon"][k, j] = rel_index.get(f"{v}/{row.rel_canon}", 0)
-                out["family"][k, j] = fam_index.get(f"{v}/{fam}", 0)
+                out["canon"][k, j], out["family"][k, j] = canon_of(row.rel_canon, row.valence)
             c = out["cat"][k, j]
             c[0 if row.stated else CARRIAGE.get(row.deniability, 2)] = 1
             c[4 + VALENCE.get(row.valence, 2)] = 1
@@ -199,7 +194,7 @@ def tables(domain: str, ids: list[str], own_only: bool = False, e_max: int = E_M
             c[7 + nt + 1] = float(tgt[j] in speakers)
             out["mask"][k, j] = 1.0
         m = len(g)
-        out["struct"][k, :m, :m] = struct_of(src, tgt)
+        out["struct"][k, :m, :m] = struct_matrix(src, tgt)
     out["n_edges"] = out["mask"].sum(1)
     return out
 

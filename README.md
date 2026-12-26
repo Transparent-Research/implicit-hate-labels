@@ -98,7 +98,7 @@ Coded substitution applies to the 101 harmful posts that name a group in the lex
   The Latent Hatred query saw 45 columns: no relation phrase, no named target, no supportive edge, no edges in
   combination. Putting back what they drop lifts graph-only XGBoost from 0.851 to 0.862 AUC (supportive edges and
   the target most of it) and the text + graph stack by 0.002. In the MHS joint model the relation phrase carries the
-  whole per-edge weight (without it +0.016 nats per vote, without the target node nothing); reading the phrases
+  per-edge weight (dropping it costs 0.019 nats per vote, dropping the target node 0.002); reading the phrases
   through a sentence-embedding model gains 0.005 and attention over a comment's edges 0.004. Opus canonized all
   98,628 relation phrases into 371 relations in 49 families for the next arms. In progress
   ([report/relation-embeddings.md](report/relation-embeddings.md)).

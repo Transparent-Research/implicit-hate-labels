@@ -115,14 +115,15 @@ class JointModel(torch.nn.Module):
 
     def edges(self, ci: Tensor, data: dict) -> tuple[Tensor, Tensor]:
         """(B, E, d_h) edge embeddings and (B, E) mask of the comments ci."""
-        if self.encoder is not None:
+        if self.encoder is not None:   # each distinct comment encoded once, then gathered for its ratings
             es = data["es"]
-            mask = es["mask"][ci]
-            rel = es["rel"][ci]
+            cu, inv = torch.unique(ci, return_inverse=True)
+            mask = es["mask"][cu]
+            rel = es["rel"][cu]
             relv = es["Z"][rel] if getattr(self.encoder, "phrase_encoder", None) is None else None
-            h = self.encoder(es["node"][ci], relv, es["canon"][ci], es["family"][ci], es["cat"][ci],
-                             es["struct"][ci], mask, data["x"][ci], rel_idx=rel)
-            return h, mask
+            h = self.encoder(es["node"][cu], relv, es["canon"][cu], es["family"][cu], es["cat"][cu],
+                             es["struct"][cu], mask, data["x"][cu], rel_idx=rel)
+            return h[inv], mask[inv]
         en, er, ec = data["edge_node"][ci], data["rel"][data["edge_rel"][ci]], data["edge_cat"][ci]
         return self.edge_h(en, er, ec), (en > 0).float()
 

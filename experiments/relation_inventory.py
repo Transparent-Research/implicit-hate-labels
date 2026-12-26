@@ -396,21 +396,23 @@ def cmd_export(args):
     A = assignments([MAP_DIR, REMAP_DIR], inv)
     E = all_edges()
     rel = [A.get((v, r), "other") for v, r in zip(E.valence, E.r)]
+    placed = {(x, v): listing(inv, x, v) for x, v in set(zip(rel, E.valence)) if x in idx}   # as edge_data.tables places them
     E["rel_canon"] = [x if x != "other" else f"other:{v}" for x, v in zip(rel, E.valence)]
-    E["rel_family"] = [idx[x][1] if x in idx else f"other:{v}" for x, v in zip(rel, E.valence)]
+    E["rel_family"] = [placed[(x, v)][1] if x in idx else f"other:{v}" for x, v in zip(rel, E.valence)]
     E.to_parquet(EDGES_REL)
     other = E.rel_canon.str.startswith("other:")
     stats = {"prompt_version": PROMPT_VERSION, "edges": int(len(E)), "phrases": int(E[["valence", "r"]].drop_duplicates().shape[0]),
              "assigned_phrases": int(sum(1 for x in A.values() if x != "other")), "other_edge_share": float(other.mean()),
              "other_edge_share_by_valence": E.assign(o=other).groupby("valence").o.mean().round(4).to_dict(),
              "other_edge_share_by_domain": E.assign(o=other).groupby("domain").o.mean().round(4).to_dict(),
-             "relations_used": int(E.rel_canon[~other].nunique()), "relations_in_inventory": len(idx),
+             "relations_used": int(E.rel_canon[~other].nunique()), "distinct_relation_names": len(idx),
+             "relations_in_inventory": sum(len(f["relations"]) for fs in inv.values() for f in fs),
              "families": int(E.rel_family[~other].nunique())}
     G = E[~other].groupby(["rel_canon", "rel_family"])
     rows = []
     for (name, fam), g in G:
-        v, _ = idx[name]
-        gloss = next(r["gloss"] for f in inv[v] for r in f["relations"] if r["name"] == name)
+        v = next(vv for vv in VALENCES if any(f["family"] == fam and any(r["name"] == name for r in f["relations"]) for f in inv.get(vv, [])))
+        gloss = next(r["gloss"] for f in inv[v] for r in f["relations"] if r["name"] == name and f["family"] == fam)
         rows.append({"relation": name, "family": fam, "valence": v, "gloss": gloss, "edges": int(len(g)),
                      "by_domain": g.domain.value_counts().to_dict(), "phrases": int(g.r.nunique()),
                      "top_phrases": g.r.value_counts().head(12).index.tolist()})

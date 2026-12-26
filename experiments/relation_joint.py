@@ -243,7 +243,9 @@ def cmd_compare(args):
     print(S.round(4).to_string())
     out = {"summary": S.round(5).reset_index().to_dict("records"), "paired": {}}
     load_pc = lambda c, s: dict(np.load(WORK / f"{c}_seed{s}.npz"))  # noqa: E731
-    pairs_ = [("base", c) for c in CONFIGS if c != "base"] + [("es_full", "es_canon"), ("es_full", "es_context"), ("es_canon", "es_canon_bilinear"),
+    pairs_ = [("base", c) for c in CONFIGS if c != "base"] + [("es_full", "es_phrase_only"), ("es_full", "es_node_only"), ("es_full", "es_types_only"),
+                                                             ("es_full", "es_full_e5"), ("es_full", "es_full_ft"),
+                                                             ("es_full", "es_canon"), ("es_full", "es_context"), ("es_canon", "es_canon_bilinear"),
                                                              ("es_canon", "es_canon_only"), ("es_canon_bilinear", "es_canon_bilinear_context"),
                                                              ("es_canon", "es_canon_context"), ("es_own", "es_full")]
     for a, b in pairs_:
@@ -265,31 +267,34 @@ def cmd_weights(args):
     and the rater axis's amplification M h_e, for one saved fit (seed 0)."""
     device = pick_device()
     cfg = {**BASE, **CONFIGS[args.config]}
+    if cfg.get("encoder") is None:
+        raise SystemExit(f"{args.config} has no edge encoder: joint_rater_edges.py weights reads the original model")
     own = cfg["encoder"].get("own_only", False)
     d = load(device, own)
+    if cfg.get("phrase_model"):   # as cmd_fit: the phrase rows through the configuration's encoder
+        Za = edge_data.phrases_alt(cfg["phrase_model"])
+        d = {**d, "es": {**d["es"], "Z": torch.as_tensor(Za[: len(d["es"]["Z"])], device=device)}}
     model = builder(cfg, d, device)
     model.load_state_dict(torch.load(WORK / f"{args.config}_seed{args.seed}.pt"))
     model.eval()
     sp = J.rating_splits(d, args.seed)
     tr_c = np.unique(d["rating_c"][torch.as_tensor(sp["tr"], device=device)].cpu().numpy())
-    rels, fams = d["es_meta"]["rels"], d["es_meta"]["fams"]
-    rows = []
+    rels, fams = np.array(["other"] + d["es_meta"]["rels"]), np.array(["other"] + d["es_meta"]["fams"])
+    parts = []
     with torch.no_grad():
         for s in range(0, len(tr_c), 4096):
             cc = torch.as_tensor(tr_c[s: s + 4096], device=device)
             h, mask = model.edges(cc, d)
             w = model.w(h).squeeze(-1)
             m = model.M(h).squeeze(-1) if model.d_z == 1 else torch.zeros_like(w)
-            es = d["es"]
-            for k in range(len(cc)):
-                for j in range(int(mask[k].sum().item())):
-                    cat = es["cat"][cc[k], j].cpu().numpy()
-                    rows.append({"canon": rels[int(es["canon"][cc[k], j]) - 1] if es["canon"][cc[k], j] > 0 else "other",
-                                 "family": fams[int(es["family"][cc[k], j]) - 1] if es["family"][cc[k], j] > 0 else "other",
-                                 "valence": ("hostile", "supportive", "neutral")[int(cat[4:7].argmax())], "own": bool(cat[14]),
-                                 "carriage": ("stated", "implied_none", "implied_plausible", "implied_high")[int(cat[:4].argmax())],
-                                 "w": float(w[k, j]), "m": float(m[k, j])})
-    W = pd.DataFrame(rows)
+            keep = (mask > 0).cpu().numpy()
+            cat = d["es"]["cat"][cc].cpu().numpy()[keep]
+            parts.append(pd.DataFrame({
+                "canon": rels[d["es"]["canon"][cc].cpu().numpy()[keep]], "family": fams[d["es"]["family"][cc].cpu().numpy()[keep]],
+                "valence": np.array(["hostile", "supportive", "neutral"])[cat[:, 4:7].argmax(1)], "own": cat[:, 14] > 0,
+                "carriage": np.array(["stated", "implied_none", "implied_plausible", "implied_high"])[cat[:, :4].argmax(1)],
+                "w": w.cpu().numpy()[keep], "m": m.cpu().numpy()[keep]}))
+    W = pd.concat(parts, ignore_index=True)
     by_rel = W.groupby("canon").agg(edges=("w", "size"), w=("w", "mean"), w_sd=("w", "std"), m=("m", "mean")).query("edges >= 30").sort_values("w")
     by_fam = W.groupby("family").agg(edges=("w", "size"), w=("w", "mean"), w_sd=("w", "std"), m=("m", "mean")).sort_values("w")
     print(by_fam.round(3).to_string())

@@ -95,17 +95,20 @@ comment, the comment's votes together, and each vote alone; paired over test com
 | es_node_only: no phrase | 0.4055 | 0.4243 | +0.0160 [+0.0136, +0.0182] | |
 | es_types_only: neither (carriage, valence, type, source) | 0.4195 | 0.4442 | +0.0300 [+0.0274, +0.0327] | |
 
-Context against es_full: -0.0015 [-0.0033, +0.0003] with the votes together, -0.0038 [-0.0059, -0.0017] each vote
-alone. Quoted speakers' edges against own edges only: -0.0017 [-0.0026, -0.0009].
+Matched against es_full (the same encoder, one part changed), votes together: no target node +0.0016 [+0.0003,
++0.0030], no phrase +0.0188 [+0.0167, +0.0210], neither +0.0328 [+0.0303, +0.0354]; e5 phrases -0.0024 [-0.0039,
+-0.0008]; the fine-tuned phrase encoder -0.0035 [-0.0068, -0.0002] (seed 0); context -0.0015 [-0.0033, +0.0003]
+(-0.0038 [-0.0059, -0.0017] each vote alone). Quoted speakers' edges against own edges only: -0.0017 [-0.0026,
+-0.0009].
 
-1. **The relation phrase carries the edge weight; the target node adds nothing beside it.** Without the phrase the
-   model loses 0.016 nats; without the node it loses nothing (-0.001, interval across zero). The phrase usually
-   names its target's role ("casts as invaders", "insults with an anti-gay slur"), and the target's type is still
-   there. The phrase alone recovers all of the 0.030 nats that the edges' content is worth over their type; the
-   node alone recovers half of it.
+1. **The relation phrase carries the edge weight; the target node adds a little beside it.** Of the 0.033 nats the
+   edges' content is worth over their type, the phrase alone recovers 0.031 and the node alone 0.014; dropping the
+   node from the full encoder costs 0.0016, dropping the phrase 0.019. The phrase usually names its target's role
+   ("casts as invaders", "insults with an anti-gay slur"), and the target's type is still there.
 2. **A better phrase embedding helps more than context does.** The same encoder reading the phrases through a
    sentence-embedding model (e5-large, trained for similarity) in place of ModernBERT-large's mean pool gains
-   0.005 nats, every seed; the phrase encoder fine-tuned through the ratings gains 0.003 on its one seed so far.
+   0.0024 nats over the same encoder (0.005 over the base), four seeds of five; the phrase encoder fine-tuned
+   through the ratings gains 0.0035 on its one seed so far.
 3. **Edges in context help a little.** Attention over the comment's edges gains 0.004 over the base and 0.0015 over
    the same encoder without it (0.004 when each vote is scored alone); quoted speakers' edges and the source add
    0.002.

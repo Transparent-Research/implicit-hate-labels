@@ -78,18 +78,25 @@ class Corpora:
     """Latent Hatred (with its x and labels), MHS (x from the joint data) and the re-graphs, as edge-set tensors on
     one device, plus the stage-3 statements."""
 
-    def __init__(self, device, enc_cfg):
+    def __init__(self, device, cfg):
+        """cfg: a relation_joint.CONFIGS entry; its phrase_model picks the phrase table, as relation_joint.cmd_fit does."""
+        enc_cfg = cfg["encoder"]
+        if enc_cfg.get("phrase_ft"):
+            raise SystemExit("edge_pretrain reads frozen phrase tables; a fine-tuned phrase encoder configuration is not supported here")
         self.device = device
         df, Xh, feats, has_graph = corpus()
         self.df, self.Xh, self.feats, self.has_graph = df, Xh, feats, has_graph
         self.y = df.y.to_numpy()
         self.ids = df.id.astype(str).tolist()
         _, Z = edge_data.phrases()
+        if cfg.get("phrase_model"):
+            Z = edge_data.phrases_alt(cfg["phrase_model"])
         self.Z = torch.as_tensor(Z, device=device)
         own = enc_cfg.get("own_only", False)
         self.T_lh = edge_data.tables("lh", self.ids, own_only=own)
-        mhs_ids = [str(i) for i in torch.load(RJ.J.DATA, weights_only=False)["ids"]]
-        self.mhs_x = torch.load(RJ.J.DATA, weights_only=False)["x"].numpy()
+        mhs = torch.load(RJ.J.DATA, weights_only=False)
+        mhs_ids, self.mhs_x = [str(i) for i in mhs["ids"]], mhs["x"].numpy()
+        del mhs
         self.T_mhs = edge_data.tables("mhs", mhs_ids, own_only=own)
         rg = sorted(edge_data.edges().query("domain == 'lh_regraph'").id.astype(str).unique())
         pos = {i: k for k, i in enumerate(self.ids)}
@@ -108,6 +115,7 @@ class Corpora:
         S = embed(self.s3_text, max_length=64)
         self.s3_emb = torch.as_tensor((S - S.mean(0)) / (S.std(0) + 1e-6), dtype=torch.float32, device=device)
         rels, fams, _, _, gloss = edge_data.canon_tables()
+        self.rels, self.fams = rels, fams
         self.n_canon, self.n_family = len(rels), len(fams)
         self.canon_init = None
         if gloss:
@@ -146,7 +154,7 @@ def encode(enc, t, idx, mask_edges=None):
         b["relv"] = b["relv"] * keep[..., None]
         b["canon"] = b["canon"] * (~mask_edges).long()
         b["family"] = b["family"] * (~mask_edges).long()
-    return enc(b["node"], b["relv"], b["canon"], b["family"], b["cat"], b["struct"], b["mask"], b["x"]), b["mask"]
+    return enc(b["node"], b["relv"], b["canon"], b["family"], b["cat"], b["struct"], b["mask"], b["x"], rel_idx=b["rel"]), b["mask"]
 
 
 def pooled(h, mask):
@@ -220,7 +228,7 @@ def pretrain(C, enc, tr, seed, steps=6000, batch=256, lr=2e-3, tau=0.1, log_ever
         # implied statements, one statement per post in the batch
         pick = gen.choice(s3_idx, batch * 2, replace=False)
         _, first = np.unique(C.s3_rows[pick], return_index=True)
-        pick = pick[first][:batch]
+        pick = gen.permutation(pick[first])[:batch]   # np.unique sorts by row: shuffle before keeping `batch`
         rows = torch.as_tensor(C.s3_rows[pick], device=device)
         h, m = encode(enc, t_lh, rows)
         sc = heads.align(h, m, C.s3_emb[torch.as_tensor(pick, device=device)]) / tau
@@ -242,6 +250,9 @@ def encoder_path(name, seed):
 
 def mhs_encoder(C, enc_cfg_name, seed):
     """The encoder of a saved MHS joint fit (relation_joint.py fit --save)."""
+    meta = torch.load(RJ.ES, weights_only=False)
+    if meta["rels"] != C.rels or meta["fams"] != C.fams or meta["nodes"] != edge_data.nodes():
+        raise SystemExit(f"{RJ.ES} was built on another inventory: rerun relation_joint.py data and refit {enc_cfg_name}")
     enc = make_encoder(C, RJ.CONFIGS[enc_cfg_name]["encoder"]).to(C.device)
     sd = torch.load(RJ.WORK / f"{enc_cfg_name}_seed{seed}.pt", map_location=C.device)
     enc.load_state_dict({k[len("encoder."):]: v for k, v in sd.items() if k.startswith("encoder.")})
@@ -261,7 +272,7 @@ def get_encoder(C, name, enc_cfg_name, seed):
 def cmd_pretrain(args):
     device = pick_device()
     enc_cfg = RJ.CONFIGS[args.encoder_config]["encoder"]
-    C = Corpora(device, enc_cfg)
+    C = Corpora(device, RJ.CONFIGS[args.encoder_config])
     res = load_res()
     for seed in range(args.seeds):
         tr, _, _ = splits(C.y, seed)
@@ -325,8 +336,7 @@ def fit_read(enc, t, y, tr, va, seed, frozen, x_hidden=0, lr=3e-3, epochs=200, p
 def cmd_curve(args):
     device = pick_device()
     xdev = "cuda" if device.type == "cuda" else "cpu"
-    enc_cfg = RJ.CONFIGS[args.encoder_config]["encoder"]
-    C = Corpora(device, enc_cfg)
+    C = Corpora(device, RJ.CONFIGS[args.encoder_config])
     y = C.y
     sizes = [int(s) if s != "all" else 10 ** 9 for s in args.sizes.split(",")]
     encoders = args.encoders.split(",")
@@ -399,7 +409,7 @@ def fit_align(H, M, S, rows_tr, s_tr, device, d_a=64, steps=3000, batch=256, tau
     for _ in range(steps):
         pick = gen.choice(len(s_tr), min(batch * 2, len(s_tr)), replace=False)
         _, first = np.unique(rows_tr[pick], return_index=True)
-        pick = pick[first][:batch]
+        pick = gen.permutation(pick[first])[:batch]   # np.unique sorts by row: shuffle before keeping `batch`
         r = torch.as_tensor(rows_tr[pick], device=device)
         sc = heads.align(H[r], M[r], S[torch.as_tensor(s_tr[pick], device=device)]) / tau
         lab = torch.arange(len(pick), device=device)
@@ -412,8 +422,7 @@ def cmd_retrieve(args):
     """Stage 3 as the human reference for the graph's edges: retrieve each test implicit post's own implied
     statements among all test statements."""
     device = pick_device()
-    enc_cfg = RJ.CONFIGS[args.encoder_config]["encoder"]
-    C = Corpora(device, enc_cfg)
+    C = Corpora(device, RJ.CONFIGS[args.encoder_config])
     from ihl.embed import embed
     res = load_res()
     out = {}

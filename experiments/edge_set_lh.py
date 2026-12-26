@@ -36,6 +36,7 @@ from pathlib import Path  # noqa: E402
 import edge_data  # noqa: E402
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
+from scipy.stats import norm  # noqa: E402
 from stack_lib import PREDS, combine, corpus, pairs, print_pairs, print_part, probit_all, scores, splits, summarize, summarize_pairs, text_preds, xgb_all  # noqa: E402,E501
 
 from ihl.device import describe, pick_device, seed_everything  # noqa: E402
@@ -82,7 +83,7 @@ def to_device(T, x, Zrel, device):
 
 
 def batch_of(t, idx):
-    b = {k: t[k][idx] for k in ("node", "canon", "family", "cat", "struct", "mask", "x")}
+    b = {k: t[k][idx] for k in ("node", "rel", "canon", "family", "cat", "struct", "mask", "x")}
     b["relv"] = t["Z"][t["rel"][idx]]
     return b
 
@@ -196,7 +197,6 @@ def main():
                 aux_y = torch.as_tensor(a, device=device)
             model, info = fit(cfg, t, y, trg, vag, seed, sizes, canon_init if cfg["use_canon"] else None, aux_y=aux_y)
             u = predict(model, t, all_idx).cpu().numpy()
-            from scipy.stats import norm
             models[c] = norm.cdf(u)
             models[f"stack_{c}"], weights[f"stack_{c}"] = combine([p_text, models[c]], vag, y)
             models[f"stack3_{c}"], weights[f"stack3_{c}"] = combine([p_text, models["graph_xgb"], models[c]], vag, y)
