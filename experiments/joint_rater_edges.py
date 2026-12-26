@@ -313,21 +313,24 @@ def evaluate(model, d, idx, weights, te_comments, eps_z=None, eps_b=None):
             "severity_rho": float(spearmanr(u_c.to_numpy(), irt).correlation)}
 
 
-def fit(cfg, d, seed, device, *, epochs=40, batch=2048, lr=3e-3, patience=6, min_epochs=12, holdout_raters=0.0, verbose=True):
+def fit(cfg, d, seed, device, *, epochs=40, batch=2048, lr=3e-3, patience=6, min_epochs=12, holdout_raters=0.0, verbose=True, builder=None):
     """Early stopping on validation vote NLL, but never before min_epochs: the curve is non-monotone (good at epoch 1,
     worse while the rater offsets fit, better again from epoch 10 or so), and a short patience stops at the first dip."""
     seed_everything(seed)
     sp = rating_splits(d, seed, holdout_raters)
-    model = build(cfg, d, device)
+    model = (builder or build)(cfg, d, device)
     weights = item_weights(cfg, device, d["items"].shape[1])
     offset_params = [getattr(model, n) for n in ("eps_z", "eps_b") if hasattr(model, n)]
     if cfg["freeze_offsets"]:
         for q in offset_params:
             q.requires_grad_(False)
     offsets = {id(q) for q in offset_params}
-    globals_ = [p for p in model.parameters() if id(p) not in offsets and p.requires_grad]
+    # a fine-tuned phrase encoder (ihl.edgeset.PhraseEncoder) trains at its own small rate and outside the L2 penalty
+    phrase = {id(p) for n, p in model.named_parameters() if n.startswith("encoder.phrase_encoder.model.")}
+    globals_ = [p for p in model.parameters() if id(p) not in offsets and id(p) not in phrase and p.requires_grad]
     offs = [p for p in model.parameters() if id(p) in offsets and p.requires_grad]
-    groups = [{"params": globals_, "lr": lr, "weight_decay": 0.0}] + ([{"params": offs, "lr": lr * 3}] if offs else [])
+    groups = ([{"params": globals_, "lr": lr, "weight_decay": 0.0}] + ([{"params": offs, "lr": lr * 3}] if offs else [])
+              + ([{"params": [p for p in model.parameters() if id(p) in phrase], "lr": cfg.get("lr_phrase", 2e-5), "weight_decay": 0.01}] if phrase else []))
     opt = torch.optim.Adam(groups)
     tr = torch.tensor(sp["tr"], device=device)
     n_tr = len(tr)

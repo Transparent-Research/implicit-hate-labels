@@ -197,3 +197,76 @@ one axis misses; (b) Social Bias Frames (44,671 posts to graph) and CREHate (1,5
 sampler with the comment draw (rater and comment draws alternating). Answered: D3CODE's coarse model reads Latent
 Hatred's crowd at 0.805 AUC with no label but adds nothing to the Latent Hatred stack (81.1 against 80.9).
 
+
+## Relation embeddings and the graph's structure (2026-12-26)
+
+What the models read of the graph today. The Latent Hatred crowd query (probit, XGBoost, the stack) reads the 45
+columns of ihl.graph_features: 28 indicators of (target type x carriage) over hostile own edges, their count, and the
+dimensions. It never sees the relation phrase, the named target, supportive or neutral edges (25% and 7% of own
+edges; on MHS a supportive edge weighs -0.18 to -0.27), how many edges of a type a post has, which edges co-occur
+(37% of Latent Hatred posts carry hostile and supportive edges together, the in-group/out-group contrast), the
+quoted speakers' edges, or the free text (community_function, rhetorical_frame, speaker notes, context notes). The
+MHS joint model (ihl.joint) reads each own edge as tanh(node + relation + carriage/valence/type), the relation a
+frozen ModernBERT embedding through PCA-128 and a linear map, and sums the edges' weights independently. No model
+learns a weight per edge from Latent Hatred's labels. Relation phrases are nearly all unique (98,628 distinct over
+147,898 edges in the three corpora; 60% of edges carry a phrase seen once), so a relation cannot have its own
+embedding until the phrases are canonized or encoded.
+
+The architecture. Keep the joint model's read (a sum of per-edge weights, scaled per rater) and replace what goes
+into it:
+
+    edge token   e = role(source) + R(relation) + T(target node) + emb(carriage, valence, target type)
+    post tokens  = edge tokens + dimension tokens (+ community_function / rhetorical_frame as a separate arm)
+    context      h~_e = a two-layer transformer over the post's tokens, attention biased for edges sharing a node
+    read         u_ij = sum_e w(h~_e) * exp(z_j . M h~_e) + a . pooled + b_j
+
+- R: a canonical relation inventory built by Opus on the subscription lane, as the node inventory was: families and
+  a few hundred relations per valence, every phrase mapped; a learned embedding per relation (family plus relation,
+  initialized from the encoder's embedding of its name and gloss), plus a residual from the phrase's own embedding
+  (frozen, or a fine-tuned phrase encoder), shrunk toward the canonical one.
+- Relation x target: a low-rank bilinear term r_e^T D t_e beside the additive one, so a relation's weight can depend
+  on whom it targets (within a node the MHS weights vary almost as much as between nodes, sd 0.16 against 0.19).
+- Context: attention over a post's edges with the read still additive per edge, so each edge keeps a weight that
+  now depends on its neighbours (the in-group/out-group contrast; the author against a quoted speaker).
+
+Training signal. MHS ratings through the joint read; Latent Hatred crowd labels through a probit read, with the
+stage-2 implicit category as an auxiliary head; Latent Hatred stage 3's 12,036 human-written (target, implied
+statement) pairs, unused so far, as a contrastive target for the edge embeddings and as a human reference for the
+LLM's edges; the 3,000 re-graphed posts as positive pairs (invariance to the LLM's own variation); masked-relation
+prediction over every graph. One shared encoder with a read per judge (MHS, D3CODE, the Latent Hatred crowd) tests
+whether the embedding carries where the weights did not.
+
+Experiments, in order:
+
+0. The histogram's losses: supportive and neutral edge indicators, edge counts by type and the most frequent target
+   nodes added to the 45 columns; Latent Hatred graph-only and stacked on the 80/10/10 protocol.
+1. An edge-set model on Latent Hatred's labels: joint.py's edge encoder with no raters, a probit fitted on the
+   crowd, against the 45-column probit and XGBoost, alone and stacked.
+2. The relation inventory (lane: propose, map, extend from "other", remap), then canonical relations and the
+   bilinear term on the MHS joint harness against the relation PCA (the bar: the 0.027 to 0.048 nats the per-edge
+   weight already gives).
+3. Contextualized against independent edge weights, on MHS and Latent Hatred.
+4. Pretraining (stage-3 alignment, re-graph pairs, masked relations), then label curves on Latent Hatred: the frozen
+   encoder with a linear read at 500, 2,000 and every label against the 45 columns; and the shared encoder across
+   judges.
+
+Expectations: beside the fine-tuned text model the 45 columns have held most of what the crowd's verdict needs
+(relation text and soft graphs added nothing to the stack), so the gains to look for are graph-only models,
+per-rater votes on MHS, label efficiency and transfer across judges more than the Latent Hatred stack.
+
+In progress (report/relation-embeddings.md; experiments/relation_inventory.py, histogram_losses.py, edge_data.py,
+edge_set_lh.py, relation_joint.py, edge_pretrain.py; src/ihl/edgeset.py). Done 2026-12-26: the relation inventory
+(propose, map, extend, remap, recheck: 439 relations in 56 families, 0.4 to 0.6% of each corpus's edges left in
+"other", 81% self-agreement on the relation and 86% on the family), experiment 0
+(everything the 45 columns drop: graph-only XGBoost +0.011 AUC, the stack +0.002), and the MHS arms without canonical
+relations (the phrase carries the edge weight, the node adds 0.002 beside it; a sentence-embedding phrase encoder
+-0.005 nats, context -0.004, quoted speakers' edges -0.002). Running: the canonical-relation arms on MHS and D3CODE,
+the Latent Hatred suite, the canonical arm of experiment 0; then experiment 4.
+
+Open: the target nodes are not canonized as completely as the relations. The 637-node inventory places 70% of Latent
+Hatred's edges, 65% of MHS's, 61% of D3CODE's and 54% of the re-graphs'; the rest (42,366 distinct target strings)
+never went through a map pass and fall to other:<target type>: individuals a third of them (stephen harper, david
+duke, roy moore), abstract ideas a quarter (white genocide, national socialism, religious freedom), generic
+pronoun targets ("unspecified 'they'"). A map pass over them against the node inventory, with an extend step for
+the frequent leftovers, in relation_inventory.py's pattern, would let the node embedding and the relation x target
+term see them.
