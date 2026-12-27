@@ -94,6 +94,12 @@ Coded substitution applies to the 101 harmful posts that name a group in the lex
   look-alike characters, spacing and leet at no clean-text cost. Every system leans on the group being named:
   replacing it with "people" raises misses by 36 to 48 points across the bench. Paraphrase is not an attack
   but a distribution shift: the fine-tuned model's false flags on benign posts triple on cleaner prose.
+- **A parser trained against the graph predicts the votes from the words nearly as well as the graph.** A
+  word-to-graph parser over frozen ModernBERT-large token states (each position a topic or a relation, an arc to
+  its topic; each rater's embedding a query over the resulting soft graph), aligned to Opus's graph during training
+  only, reaches 0.361 nats per MHS vote with no Opus call at test time: 0.013 below the text residual (every seed),
+  0.010 below the same parser trained without the graph, 0.003 above the joint model that reads Opus's graph
+  ([report/word-graph.md](report/word-graph.md); grammar arms running).
 - **The crowd query read the graph through a histogram; re-embedding the edges does not get past it.** The
   Latent Hatred query saw 45 columns: no relation phrase, no named target, no supportive edge, no edges in
   combination. Putting back what they drop, with the relations Opus canonized (every relation phrase into 439

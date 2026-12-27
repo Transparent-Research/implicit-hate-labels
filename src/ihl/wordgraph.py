@@ -8,6 +8,9 @@ be a topic or a relation:
               valence, a carriage (stated, or implied at deniability none / plausible / high), and an arc to the
               position of the topic it is said of
 
+The positions can be words instead of tokens (the frozen states mean-pooled per word), and ihl.wordstruct's parsers put
+a grammar between the words through the structure hook (a dependency tree, a CYK chart).
+
 Relation positions, each with the topic its arc points to, are the soft graph. ihl.joint.JointModel reads them as its
 edges, u_ij = sum_i gate_i * w(h_i) * exp(z_j . M h_i) + ..., so a rater's embedding z_j is a query over them.
 
@@ -46,6 +49,7 @@ def gather_tokens(wg: dict, cu: Tensor) -> tuple[Tensor, Tensor]:
 
 class WordGraphParser(torch.nn.Module):
     reads_tokens = True   # ihl.joint.JointModel.edges calls encode(cu, data) for a model that reads the words
+    eval_chunk = 1024     # comments per forward at evaluation
 
     def __init__(self, d_in: int, node_init: Tensor, n_types: int = 7, d: int = 256, layers: int = 2, heads: int = 4,
                  d_rel: int = 128, d_h: int = 32, dropout: float = 0.1, kappa: float = 10.0, lex_prior: float = 2.0,
@@ -83,12 +87,24 @@ class WordGraphParser(torch.nn.Module):
         valid = torch.cat([valid_tok, torch.ones(B, self.n_types, dtype=torch.bool, device=H.device)], 1)
         x = torch.cat([self.inp(H), self.slots.expand(B, -1, -1)], 1)
         h = self.norm(self.layers(x, src_key_padding_mask=~valid))
-        topic = self.topic(h).squeeze(-1)
+        h, topic_w, rel_w, arc_w, extra = self.structure(h, valid, L, lens)
+        topic, rel = self.topic(h).squeeze(-1), self.rel(h).squeeze(-1)
+        if topic_w is not None:
+            topic = torch.cat([topic_w, topic[:, L:]], 1)
+        if rel_w is not None:
+            rel = torch.cat([rel_w, rel[:, L:]], 1)
         link = self.node_q(h) @ self.nodes().T / math.sqrt(self.d) if need_link else None           # (B, P, N)
-        arc = self.arc_s(h) @ self.arc_t(h).transpose(1, 2) / math.sqrt(self.d) + F.logsigmoid(topic)[:, None, :]
-        arc = arc.masked_fill(~valid[:, None, :], NEG)                                               # (B, P, P)
-        return {"h": h, "valid": valid, "n_tok": L, "topic": topic, "link": link, "rel": self.rel(h).squeeze(-1),
-                "rho": F.normalize(self.rho(h), dim=-1), "valence": self.valence(h), "carriage": self.carriage(h), "arc": arc}
+        arc = self.arc_s(h) @ self.arc_t(h).transpose(1, 2) / math.sqrt(self.d)
+        if arc_w is not None:   # word to word from the structure; to and from the slots stay free
+            arc = torch.cat([torch.cat([arc_w, arc[:, :L, L:]], 2), arc[:, L:]], 1)
+        arc = (arc + F.logsigmoid(topic)[:, None, :]).masked_fill(~valid[:, None, :], NEG)            # (B, P, P)
+        return {"h": h, "valid": valid, "n_tok": L, "topic": topic, "link": link, "rel": rel,
+                "rho": F.normalize(self.rho(h), dim=-1), "valence": self.valence(h), "carriage": self.carriage(h), "arc": arc, **extra}
+
+    def structure(self, h: Tensor, valid: Tensor, L: int, lens: Tensor):
+        """The hook for a grammar between the L word positions: (h, word topic logits, word relation logits, word-to-word
+        arc log-weights, extra outputs); None keeps the free heads. The v1 parser has none."""
+        return h, None, None, None, {}
 
     def edge_features(self, out: dict) -> tuple[Tensor, Tensor]:
         """(B, P, d_h) edge embeddings (the position, the topic its arc points to, its relation embedding, valence and
@@ -97,7 +113,8 @@ class WordGraphParser(torch.nn.Module):
         f = torch.cat([out["h"], ctx, out["rho"], torch.softmax(out["valence"], -1), torch.softmax(out["carriage"], -1)], -1)
         return torch.tanh(self.out(f)), torch.sigmoid(out["rel"]) * out["valid"].float()
 
-    def encode(self, cu: Tensor, data: dict, chunk: int = 1024) -> tuple[Tensor, Tensor]:
+    def encode(self, cu: Tensor, data: dict, chunk: int | None = None) -> tuple[Tensor, Tensor]:
+        chunk = chunk or self.eval_chunk
         if self.training:
             out = self(*gather_tokens(data["wg"], cu), need_link=self.need_graph)
             self.last = (cu, out) if self.need_graph else None

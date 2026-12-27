@@ -329,6 +329,28 @@ Questions: does graph supervision improve word-only vote prediction (lambda > 0 
 word-only come to Opus's graph? Diagnostics: node-set recall and precision against Opus on test comments, the
 aligned position's relation retrieval, the share of edges aligned to implied slots, attention per reviewer.
 
+v1 results (2026-12-27, report/word-graph.md): graph supervision helps the word-only model, most at lambda 0.1.
+Vote NLL, five seeds: text 0.3744, parser without the graph 0.3708, lambda 0.1 0.3611, 0.3 0.3643, 1 0.3693;
+Opus's graph at test time with the text residual 0.3582. Lambda 0.1 is 0.0133 below the text baseline (every seed)
+and 0.0097 below the same parser without the graph, 0.0029 above the model that reads Opus's graph.
+
+Grammar arms (running; experiments/word_graph.py, ihl.wordstruct), lambda 0.1, over words (frozen token states
+mean-pooled per word), five seeds against v1 and a word-level v1 control (words_l01):
+
+1. tree_l01: a labeled non-projective dependency tree over the words, marginals by the matrix-tree theorem; a
+   relation word's topic is a word directly attached to it under the "of" label; one structured-attention step
+   reads each word's expected parent and children.
+2. chart_l01: a CYK chart with a small grammar (T topic, R relation, P predication, C compound, S stance, O other;
+   P -> R T | T R | P T | ..., C -> P P | ...); a word's topic and relation gates are its preterminal marginals,
+   a relation word's topic a topic word in the same predication; one structured-attention step reads the words
+   that share a predication.
+
+`word_graph.py show --config <arm>` prints the best tree or chart on eight test comments next to Opus's edges.
+
+3. After the network labels: UBL-style lexicon induction (Kwiatkowski et al. 2010) as a teacher. The labels tie
+   topics, predicates and modifiers to words; the lexicon pairs words with a category (T, R, S) and a meaning (a
+   node, a relation), and the tree and chart arms train against derivations instead of bare graphs.
+
 After v1: fine-tune the encoder's top layers; a reviewer-type mixture prior (K reviewer-type queries plus a small
 per-rater offset: MHS raters have about 17 ratings each, a free query per rater overfits, and more rater dimensions
 have added nothing so far); typed arcs between topic positions (the topic-to-topic DAG), latent at first, then
@@ -340,8 +362,12 @@ Lane, the night of 2026-12-28 (approved):
 
 1. Target map pass: the 42,366 target strings never placed on a node, against the 637-node inventory, with an
    extend step for the frequent leftovers (about $40 notional). Supplies the node memory's labels.
-2. Word-marking pilot: 1,000 posts (500 Latent Hatred, 500 MHS). For each edge of the post's graph, the words that
-   carry its topic and the words that carry its relation (verbatim, or implied), and the relations between the
-   post's topics; 200 posts marked twice for self-agreement (about $10 notional). Measures how much of the graph
-   is in the words, benchmarks the weak alignment, and decides whether to mark all 65k posts (on the order of
-   $600 notional).
+2. Network-labels pilot (experiments/network_labels.py; replaces the word-marking pilot). Each post as a network:
+   topics (with every word that refers to each, the author's in-group among them), predicates between two topics
+   or of one (with the words that express each and the words that hedge or ironize it, carriage, deniability,
+   device), the author's stance toward each topic derived from the predicates, and voice. The old graph is the
+   stance layer. 1,000 posts (500 Latent Hatred, 500 MHS) with their earlier edges given (each stance lists the
+   edges it accounts for); the first 100 of each corpus again for self-agreement and again without the earlier
+   edges for what they steer: 1,400 items, 140 calls (roughly $20 notional, about twice the marks' output per
+   post). Measures how much of the network is in the words, how often posts relate two topics, agreement, and
+   decides whether to relabel all 65k posts this way.

@@ -19,14 +19,25 @@ reference arm opus_text (the joint model with Opus's graph and the text residual
   wg_l1_text  wg_l1 + the text residual
   opus_text   reference: Opus's graph at test time, with the text residual
 
+The grammar arms (ihl.wordstruct), at the best lam_graph of v1 (0.1), over words (the frozen token states mean-pooled
+per word, punctuation its own word, the special tokens dropped):
+
+  words_l01   wg_l01 over words: the control for the two below
+  tree_l01    a labeled dependency tree over the words (matrix-tree marginals); a relation word's topic is a word it
+              is attached to
+  chart_l01   a CYK chart over the words with a small grammar (topic, relation, predication, compound, stance,
+              other); a word's gates are its preterminal marginals, a relation word's topic a word in its predication
+
 Five seeds of the 70/10/20 comment split; vote NLL per rating averaged per test comment (votes together, and each
 vote alone), paired over test comments. Per-comment scores in outputs/word_graph/<config>_seed<k>.npz; results in
 results/exp6/word_graph.json.
 
     uv run python experiments/word_graph.py data
-    uv run python experiments/word_graph.py fit --configs text,wg_l0,wg_l1 [--seeds 5] [--save]
+    uv run python experiments/word_graph.py words                             # the word tables, after data
+    uv run python experiments/word_graph.py fit --configs text,wg_l0,wg_l1 [--seeds 5 | --only 0,1] [--save]
     uv run python experiments/word_graph.py compare
     uv run python experiments/word_graph.py parse --config wg_l1 [--seed 0]   # the parser's graph against Opus's
+    uv run python experiments/word_graph.py show --config chart_l01 [--seed 0] [--n 8]   # trees and charts, by comment
 """
 
 import argparse
@@ -49,9 +60,11 @@ import relation_joint as RJ  # noqa: E402
 from ihl.device import describe, pick_device  # noqa: E402
 from ihl.joint import JointModel  # noqa: E402
 from ihl.wordgraph import WordGraphParser, gather_tokens  # noqa: E402
+from ihl.wordstruct import ChartParser, TreeParser  # noqa: E402
 
 WORK = ROOT / "outputs" / "word_graph"
 WG = WORK / "mhs_wordgraph.pt"
+WORDS = WORK / "mhs_words.pt"
 OUT = ROOT / "results" / "exp6" / "word_graph.json"
 MODEL = "answerdotai/ModernBERT-large"
 MAX_LEN = 192
@@ -68,9 +81,16 @@ CONFIGS = {
     "wg_l1_dz4": {**WG_ARM, "lam_graph": 1.0, "d_z": 4},
     "wg_l1_text": {**WG_ARM, "lam_graph": 1.0, "text": True},
     "opus_text": {"word_only": False, "comment_effect": "graph", "text": True},
+    "words_l01": {**WG_ARM, "lam_graph": 0.1, "words": True},
+    "tree_l01": {**WG_ARM, "lam_graph": 0.1, "words": True, "structure": "tree"},
+    "chart_l01": {**WG_ARM, "lam_graph": 0.1, "words": True, "structure": "chart"},
 }
-PAIRS = [("text", "wg_l0"), ("wg_l0", "wg_l01"), ("wg_l0", "wg_l03"), ("wg_l0", "wg_l1"), ("text", "wg_l1"), ("wg_l1", "wg_l1_dz4"), ("text", "wg_l1_text"),
-         ("wg_l1", "wg_l1_text"), ("opus_text", "text"), ("opus_text", "wg_l1"), ("opus_text", "wg_l1_text")]
+STRUCTURES = {None: WordGraphParser, "tree": TreeParser, "chart": ChartParser}
+PAIRS = [("text", "wg_l0"), ("wg_l0", "wg_l01"), ("wg_l0", "wg_l03"), ("wg_l0", "wg_l1"), ("text", "wg_l01"), ("text", "wg_l1"),
+         ("opus_text", "wg_l0"), ("opus_text", "wg_l01"), ("wg_l01", "wg_l03"), ("wg_l1", "wg_l1_dz4"), ("text", "wg_l1_text"),
+         ("wg_l1", "wg_l1_text"), ("opus_text", "text"), ("opus_text", "wg_l1"), ("opus_text", "wg_l1_text"),
+         ("wg_l01", "words_l01"), ("words_l01", "tree_l01"), ("words_l01", "chart_l01"), ("tree_l01", "chart_l01"),
+         ("wg_l01", "tree_l01"), ("wg_l01", "chart_l01"), ("opus_text", "tree_l01"), ("opus_text", "chart_l01")]
 
 # a word counts as matching an edge when its stem is among the content words of the edge's target / relation phrase
 STOP = set("the a an of and or to in on for who that people with by from at is are be as its their them they his her it this these those than".split())
@@ -162,15 +182,72 @@ def cmd_data(args):
     print(f"wrote {WG}", flush=True)
 
 
+def cmd_words(args):
+    """Word tables from the token tables of data: each word's frozen state the mean over its tokens (the tokenizer's
+    pre-tokenized words, so punctuation is a word of its own; the special tokens dropped), the lexical masks by
+    word, and each word's character span in the comment (for show)."""
+    from transformers import AutoTokenizer
+
+    from ihl import mhs
+    wg = torch.load(WG, weights_only=False)
+    c = mhs.comments(mhs.load_ratings())
+    assert [str(i) for i in c.index] == wg["ids"]
+    tok = AutoTokenizer.from_pretrained(MODEL)
+    enc = tok(c.text.tolist(), truncation=True, max_length=MAX_LEN, return_offsets_mapping=True)
+    lens, start = wg["len"].numpy(), wg["start"].numpy()
+    n = len(lens)
+    wid = np.full(int(lens.sum()), -1, np.int64)
+    wlen = np.zeros(n, np.int64)
+    spans = []
+    for k in range(n):
+        assert len(enc["input_ids"][k]) == lens[k], k
+        local = np.array([-1 if w is None else w for w in enc.word_ids(k)])
+        nw = int(local.max()) + 1
+        assert nw >= 1 and set(local[local >= 0]) == set(range(nw)), k
+        wlen[k] = nw
+        offs = np.array(enc["offset_mapping"][k])
+        for j in range(nw):
+            t = local == j
+            spans.append((int(offs[t, 0].min()), int(offs[t, 1].max())))
+        wid[start[k]: start[k] + lens[k]] = np.where(local >= 0, len(spans) - nw + local, -1)
+    wstart = np.concatenate([[0], np.cumsum(wlen)[:-1]])
+    keep = torch.as_tensor(wid >= 0)
+    idx = torch.as_tensor(wid)[keep]
+    Hw = torch.zeros(int(wlen.sum()), wg["H"].shape[1])
+    for s in range(0, len(idx), 200_000):
+        Hw.index_add_(0, idx[s: s + 200_000], wg["H"][keep][s: s + 200_000].float())
+    Hw /= torch.bincount(idx, minlength=len(Hw)).clamp_min(1)[:, None].float()
+    W = int(wlen.max())
+    lex = {}
+    for key in ("lex_t", "lex_r"):
+        a = wg[key].numpy()
+        out = np.zeros((n, a.shape[1], W), np.uint8)
+        for k in range(n):
+            loc = wid[start[k]: start[k] + lens[k]] - wstart[k]
+            t = loc >= 0
+            np.maximum.at(out[k], (slice(None), loc[t]), a[k][:, : lens[k]][:, t])
+        lex[key] = torch.as_tensor(out)
+    em = wg["emask"].numpy() > 0
+    print(f"{int(wlen.sum())} words (mean {wlen.mean():.1f}, max {W}); own edges: target shares a word "
+          f"{lex['lex_t'].numpy().any(-1)[em].mean():.2f}, relation {lex['lex_r'].numpy().any(-1)[em].mean():.2f}", flush=True)
+    torch.save({"H": Hw.half(), "start": torch.as_tensor(wstart), "len": torch.as_tensor(wlen), **lex,
+                "span": torch.as_tensor(np.array(spans, np.int64)), "ids": wg["ids"]}, WORDS)
+    print(f"wrote {WORDS}", flush=True)
+
+
 TENSORS = ("H", "start", "len", "node", "rel", "family", "val", "car", "emask", "lex_t", "lex_r", "Z")
 
 
-def load(device):
+def load(device, words=False):
+    """The joint model's data with the parser's tables; words: the word tables in place of the token tables."""
     d = J.load_data(device)
     wg = torch.load(WG, weights_only=False)
+    if words:
+        ww = torch.load(WORDS, weights_only=False)
+        wg.update({k: ww[k] for k in ("H", "start", "len", "lex_t", "lex_r")})
     d["wg"] = {k: wg[k].to(device) for k in TENSORS}
     d["wg"]["node_init"] = wg["node_init"]
-    d["wg_meta"] = {k: wg[k] for k in ("node_names", "model", "layer", "max_len")}
+    d["wg_meta"] = {k: wg[k] for k in ("node_names", "model", "layer", "max_len")} | {"words": words}
     return d
 
 
@@ -185,7 +262,8 @@ def builder(cfg, d, device):
     if cfg.get("parser") is None:
         return J.build(cfg, d, device)
     p = {**PARSER, **cfg["parser"]}
-    enc = WordGraphParser(d_in=d["wg"]["H"].shape[1], node_init=d["wg"]["node_init"], d=p["d"], layers=p["layers"], heads=p["heads"],
+    assert bool(cfg.get("words")) == d["wg_meta"]["words"], "word arms need load(words=True), token arms the token tables"
+    enc = STRUCTURES[cfg.get("structure")](d_in=d["wg"]["H"].shape[1], node_init=d["wg"]["node_init"], d=p["d"], layers=p["layers"], heads=p["heads"],
                           d_rel=d["wg"]["Z"].shape[1], d_h=p["d_h"], dropout=p["dropout"], kappa=p["kappa"], lex_prior=p["lex_prior"],
                           lex_weight=p["lex_weight"])
     enc.need_graph = bool(cfg.get("lam_graph"))
@@ -200,11 +278,13 @@ def builder(cfg, d, device):
 
 def cmd_fit(args):
     device = pick_device()
-    d0 = load(device)
+    words = {bool(CONFIGS[c].get("words")) for c in args.configs.split(",")}
+    assert len(words) == 1, "fit word arms and token arms in separate runs"
+    d0 = load(device, words=words.pop())
     for name in args.configs.split(","):
         cfg = {**BASE, **CONFIGS[name]}
         d = run_data(d0, cfg)
-        for seed in range(args.seeds):
+        for seed in ([int(s) for s in args.only.split(",")] if args.only else range(args.seeds)):
             rec_path = WORK / f"{name}_seed{seed}.json"
             if rec_path.exists() and not args.force:
                 print(f"{name} seed {seed}: done"); continue
@@ -269,7 +349,7 @@ def cmd_parse(args):
     training, how much of the alignment lands on an implied slot and on words that share a word with the phrase."""
     device = pick_device()
     cfg = {**BASE, **CONFIGS[args.config]}
-    d = run_data(load(device), cfg)
+    d = run_data(load(device, words=bool(cfg.get("words"))), cfg)
     model = builder(cfg, d, device)
     model.load_state_dict(torch.load(WORK / f"{args.config}_seed{args.seed}.pt", map_location=device))
     model.eval()
@@ -330,14 +410,146 @@ def cmd_parse(args):
     OUT.write_text(json.dumps(out, indent=1, default=str))
 
 
+# ----------------------------------------------------------------------------------------------------------- show
+
+VALENCES = ("hostile", "supportive", "neutral")
+CARRIAGES = ("stated", "implied", "implied, plausible", "implied, high")
+TREE_LABELS = ("of", "l1", "l2")
+
+
+def fmt_chart(t, ws):
+    """A CYK tree as brackets: a span of one label (and filler) printed flat, filler alone as bare words, a predication
+    or compound inlining its own label's children."""
+    lab, i, j, ch = t
+    labels = set()
+
+    def collect(u):
+        labels.add(u[0]); [collect(c) for c in u[3]]
+    collect(t)
+    text = " ".join(ws[i: j + 1])
+    if labels <= {"O"}:
+        return text
+    if lab in "TRS" and labels <= {lab, "O"}:
+        return f"({lab} {text})"
+    parts = []
+    for c in ch:
+        s = fmt_chart(c, ws)
+        parts.append(s[len(lab) + 2: -1] if c[0] == lab and lab in "PC" and s.startswith(f"({lab} ") else s)
+    return f"({lab} " + " ".join(parts) + ")"
+
+
+def fmt_tree(triples, ws, gate, topic):
+    kids = {}
+    for hh, dd, lab in triples:
+        kids.setdefault(hh, []).append((dd, lab))
+    lines = []
+
+    def walk(x, depth):
+        for dd, lab in sorted(kids.get(x, [])):
+            tag = ("root" if x < 0 else TREE_LABELS[lab]) + f" {ws[dd]}"
+            marks = (f" [rel {gate[dd]:.2f}]" if gate[dd] > 0.3 else "") + (f" [topic {topic[dd]:.2f}]" if topic[dd] > 0.5 else "")
+            lines.append("    " + "  " * depth + tag + marks)
+            walk(dd, depth + 1)
+    walk(-1, 0)
+    return lines
+
+
+def cmd_show(args):
+    """A handful of test comments (6 to 30 words, two or more own Opus edges; the same comments for every config at
+    a seed): Opus's edges, the parser's soft graph (relation positions with gate > 0.3: the word or slot its arc
+    points to, the nearest training phrase, valence, carriage; topic words with the node they link to) and, for the
+    tree and chart parsers, the best tree. Prints comment text: written under outputs/, never results/."""
+    from transformers import AutoTokenizer
+
+    from ihl import mhs
+    device = pick_device()
+    cfg = {**BASE, **CONFIGS[args.config]}
+    words = bool(cfg.get("words"))
+    d = run_data(load(device, words=words), cfg)
+    model = builder(cfg, d, device)
+    model.load_state_dict(torch.load(WORK / f"{args.config}_seed{args.seed}.pt", map_location=device))
+    model.eval()
+    parser, wg = model.encoder, d["wg"]
+    ww = torch.load(WORDS, weights_only=False)
+    c = mhs.comments(mhs.load_ratings())
+    texts = c.text.tolist()
+    sp = J.rating_splits(d, args.seed)
+    rc = d["rating_c"].cpu().numpy()
+    tr_c, te_c = np.unique(rc[sp["tr"]]), np.unique(rc[sp["te"]])
+    em = (wg["emask"] > 0).cpu().numpy()
+    nw = ww["len"].numpy()
+    cand = [k for k in te_c if 6 <= nw[k] <= 30 and em[k].sum() >= 2]
+    pick = sorted(np.random.default_rng(args.seed).choice(cand, args.n, replace=False))
+    E = edge_data.edges()
+    E = E[(E.domain == "mhs") & E.own]
+    by = {str(k): g for k, g in E.groupby("id")}
+    ph, _ = edge_data.phrases()
+    rel = wg["rel"].cpu().numpy()
+    tr_rows = np.unique(rel[tr_c][em[tr_c]])
+    Zt = wg["Z"][torch.as_tensor(tr_rows, device=device)]
+    names = d["wg_meta"]["node_names"]
+    tok = AutoTokenizer.from_pretrained(MODEL)
+    cu = torch.as_tensor(pick, device=device)
+    with torch.no_grad():
+        out = parser(*gather_tokens(wg, cu))
+    L = out["n_tok"]
+    lines = [f"{args.config} seed {args.seed}: {len(pick)} test comments", ""]
+    for b, k in enumerate(pick):
+        text = texts[k]
+        if words:
+            s0 = int(ww["start"][k])
+            ws = [text[a: e].strip() for a, e in ww["span"][s0: s0 + nw[k]].tolist()]
+        else:
+            enc = tok(text, truncation=True, max_length=MAX_LEN, return_offsets_mapping=True)
+            ws = [text[a: e].strip() or tok.convert_ids_to_tokens(t) for t, (a, e) in zip(enc["input_ids"], enc["offset_mapping"])]
+        n = len(ws)
+        pos = ws + [""] * (L - n) + [f"<implied {s + 1}>" for s in range(parser.n_types)]
+        lines += [f"[{d['ids'][k]}] {text}", "  Opus:"]
+        for r in by[str(d["ids"][k])].itertuples(index=False):
+            car = "stated" if r.stated else f"implied, deniability {r.deniability}"
+            lines.append(f"    -> {r.target} ({r.target_type}): {r.relation}   [{r.valence}; {car}]")
+        gate = (torch.sigmoid(out["rel"][b]) * out["valid"][b]).cpu().numpy()
+        topic = (torch.sigmoid(out["topic"][b]) * out["valid"][b]).cpu().numpy()
+        link = torch.softmax(out["link"][b], -1) if out.get("link") is not None else None
+        arc = torch.softmax(out["arc"][b], -1).cpu().numpy()
+        near = (out["rho"][b] @ Zt.T).argmax(-1).cpu().numpy()
+        val, car = out["valence"][b].argmax(-1).cpu().numpy(), out["carriage"][b].argmax(-1).cpu().numpy()
+        lines.append("  parser, relations:")
+        for i in np.argsort(-gate)[:6]:
+            if gate[i] <= 0.3:
+                break
+            j = int(arc[i].argmax())
+            node = names[int(link[j].argmax())] if link is not None else "?"
+            lines.append(f"    {pos[i]!r} gate {gate[i]:.2f} -> {pos[j]!r} ({arc[i, j]:.2f}, node {node})   "
+                         f"~ \"{ph[tr_rows[near[i]]]}\"   [{VALENCES[val[i]]}; {CARRIAGES[car[i]]}]")
+        tw = [i for i in np.argsort(-topic) if topic[i] > 0.5][:6]
+        if tw and link is not None:
+            lines.append("  parser, topics: " + "; ".join(f"{pos[i]!r} {topic[i]:.2f} -> {names[int(link[i].argmax())]}" for i in tw))
+        if isinstance(parser, TreeParser):
+            lines.append("  tree:")
+            lines += fmt_tree(parser.decode(out, b, n), ws, gate, topic)
+        if isinstance(parser, ChartParser):
+            pre = out["chart_pre"][b, :n].cpu().numpy()
+            lines.append("  chart: " + fmt_chart(parser.decode(out, b, n), ws))
+            lines.append("  preterminals: " + " ".join(f"{w}/{'TRPCSO'[int(p.argmax())]}" for w, p in zip(ws, pre)))
+        lines.append("")
+    txt = "\n".join(lines)
+    print(txt)
+    path = WORK / f"show_{args.config}_seed{args.seed}.txt"
+    path.write_text(txt)
+    print(f"wrote {path}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("data")
     p.add_argument("--layer", type=int, default=-1)
+    sub.add_parser("words")
     p = sub.add_parser("fit")
     p.add_argument("--configs", required=True)
     p.add_argument("--seeds", type=int, default=5)
+    p.add_argument("--only", default="", help="these seeds only, comma-separated (to split a config's seeds over processes)")
     p.add_argument("--save", action="store_true")
     p.add_argument("--force", action="store_true")
     p.add_argument("--verbose", action="store_true")
@@ -345,8 +557,12 @@ def main():
     p = sub.add_parser("parse")
     p.add_argument("--config", required=True)
     p.add_argument("--seed", type=int, default=0)
+    p = sub.add_parser("show")
+    p.add_argument("--config", required=True)
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--n", type=int, default=8)
     args = ap.parse_args()
-    {"data": cmd_data, "fit": cmd_fit, "compare": cmd_compare, "parse": cmd_parse}[args.cmd](args)
+    {"data": cmd_data, "words": cmd_words, "fit": cmd_fit, "compare": cmd_compare, "parse": cmd_parse, "show": cmd_show}[args.cmd](args)
 
 
 if __name__ == "__main__":

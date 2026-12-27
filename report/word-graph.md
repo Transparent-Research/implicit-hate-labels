@@ -1,0 +1,100 @@
+# The word-to-graph parser with a reviewer query
+
+Status: in progress, started 2026-12-27 on the plan in NEXT.md ("Word-to-graph parser with a reviewer query"). Done:
+v1 on MHS (five seeds, four graph weights). Running: the grammar arms (a dependency tree, a CYK chart). Planned: the
+network-labels pilot (experiments/network_labels.py), then a lexicon induced from it as a teacher.
+
+## The question
+
+Every model so far reads Opus's graph as finished features and meets the text only in a late sum. The relation
+embeddings of relation-embeddings.md ended within 0.005 nats of the joint model as reported, while the frozen text
+residual is worth 0.03. Can a model build the graph from the words itself (some words are topics, some are
+relations), with each rater reading that graph through a query, and does training it against Opus's graph help a
+model that sees only the words at test time?
+
+## v1
+
+ihl.wordgraph.WordGraphParser reads the frozen ModernBERT-large token states (the backbone of the text residual)
+through two trainable layers. Every position (the tokens, plus one implied-topic slot per target type for a topic no
+word names) has a topic gate and a link into the node memory, a relation gate, a relation embedding in the e5 phrase
+space (open-ended), a valence, a carriage, and an arc to the position of the topic it is said of. The relation
+positions, each with its topic, are ihl.joint's edges: u_ij = sum_i gate_i * w(h_i) * exp(z_j . M h_i) + ..., so a
+rater's embedding is a query over the soft graph. Ten survey items share the utility, one rater dimension, a global
+comment effect.
+
+The graph loss aligns the parser to Opus's graph without word-level labels: each of the comment's Opus target nodes
+must be referred to by some position (noisy-OR), and each Opus edge is scored over whichever position carries it (its
+phrase against the batch's phrases, valence, carriage, an arc to a position linked to its node), with words that
+share a word with the edge as a prior. Lambda weighs it against the ratings. Word-only: the 45 graph features zeroed
+at test time; Opus's graph is used only in training.
+
+Vote NLL per rating averaged per test comment, MHS 70/10/20 by comment, five seeds, paired over test comments
+(experiments/word_graph.py, results/exp6/word_graph.json):
+
+| Arm | Votes together | Each vote alone | Rating AUC |
+|---|---|---|---|
+| text: rater scalar + the mean-pooled text residual | 0.3744 | 0.3822 | 0.899 |
+| parser, lambda 0 (the architecture without the graph) | 0.3708 | 0.3770 | 0.905 |
+| parser, lambda 0.1 | **0.3611** | **0.3661** | 0.916 |
+| parser, lambda 0.3 | 0.3643 | 0.3696 | 0.910 |
+| parser, lambda 1 | 0.3693 | 0.3751 | 0.909 |
+| reference: Opus's graph at test time + the text residual | 0.3582 | 0.3628 | 0.919 |
+
+| Paired | Together | Per seed |
+|---|---|---|
+| lambda 0.1 - text | -0.0133 [-0.0153, -0.0114] | -0.013 -0.011 -0.014 -0.013 -0.015 |
+| lambda 0.1 - lambda 0 | -0.0097 [-0.0115, -0.0079] | -0.003 -0.029 -0.001 -0.009 -0.005 |
+| lambda 0.3 - lambda 0.1 | +0.0032 [+0.0020, +0.0045] | +0.002 +0.002 +0.001 +0.002 +0.009 |
+| lambda 1 - lambda 0 | -0.0015 [-0.0036, +0.0007] | +0.002 -0.023 +0.006 -0.001 +0.008 |
+| lambda 0 - text | -0.0036 [-0.0058, -0.0015] | -0.010 +0.019 -0.013 -0.004 -0.010 |
+| lambda 0.1 - Opus's graph | +0.0029 [+0.0004, +0.0054] | +0.003 +0.005 +0.002 +0.003 +0.001 |
+| text - Opus's graph | +0.0162 [+0.0139, +0.0184] | +0.015 +0.016 +0.017 +0.017 +0.016 |
+
+What the parser finds of Opus's graph on seed 0's 3,471 test comments (experiments/word_graph.py parse): with the
+graph weighted 0.1, 0.3 and 1, topic nodes at precision 0.66 / 0.67 / 0.61 and recall 0.37 / 0.37 / 0.40 (0.54 /
+0.55 / 0.53 of the Opus nodes among the parser's top k, k the number of Opus nodes); 10 to 12% of the edge alignment
+on implied slots, 67 to 68% on words sharing a word with the relation phrase where any does. The relation gates are
+soft: 0.16 positions per comment above 0.5 at lambda 0.1, 1.1 at lambda 1, against 2.3 Opus edges, so the family
+recall of gated positions (0.04 / 0.08 / 0.18) understates what the joint model reads through gate x weight.
+
+1. **Graph supervision helps a model that reads only the words.** Weighted 0.1, it lowers vote NLL by 0.013 against
+   the text residual (every seed) and by 0.010 against the same parser trained without the graph (four seeds of five
+   by 0.001 to 0.009, one by 0.029 where the unsupervised parser trained badly).
+2. **Word-only comes within 0.003 nats of reading Opus's graph.** The text residual alone is 0.016 behind the joint
+   model with Opus's graph; the supervised parser closes 82% of that gap with no Opus call at test time.
+3. **Too much graph costs.** Lambda 0.3 is 0.003 worse than 0.1, lambda 1 no better than none: at the start the
+   graph loss is about 50 nats per comment against 2 per rating, and a heavy weight trades the ratings for the
+   alignment.
+4. **The architecture without the graph gains a little** (0.004 against the text residual), from reading the tokens
+   through trained layers and a rater query instead of one mean.
+
+## The grammar arms (running)
+
+ihl.wordstruct, at lambda 0.1, over words (the frozen token states mean-pooled per word, punctuation its own word),
+against v1 over words (words_l01) and v1 over tokens (wg_l01):
+
+- tree_l01: a labeled non-projective dependency tree over the words, multi-root, its marginals in closed form from
+  the matrix-tree theorem. A relation word's topic is a word attached to it, either direction, under the "of" label;
+  one structured-attention step reads each word's expected parent and children.
+- chart_l01: a weighted context-free grammar over labeled spans, parsed by CYK (inside algorithm, marginals by
+  autograd): T topic, R relation, P predication (P -> R T | T R | P T | T P | R O | ...), C compound (C -> P P |
+  ...), S stance, O other. A word's topic and relation gates are its preterminal marginals; a relation word's topic
+  is a topic word in a predication with it; one structured-attention step reads the words that share a predication.
+
+Both are checked against brute-force enumeration (tests/test_wordstruct.py). `word_graph.py show` prints each arm's
+best tree or chart on eight test comments beside Opus's edges.
+
+## Reproduce
+
+```
+uv run python experiments/word_graph.py data
+uv run python experiments/word_graph.py words
+uv run python experiments/word_graph.py fit --configs text,opus_text --seeds 5
+uv run python experiments/word_graph.py fit --configs wg_l0,wg_l01,wg_l03,wg_l1 --seeds 5 --save
+uv run python experiments/word_graph.py fit --configs words_l01 --seeds 5 --save
+uv run python experiments/word_graph.py fit --configs tree_l01 --seeds 5 --save
+uv run python experiments/word_graph.py fit --configs chart_l01 --seeds 5 --save
+uv run python experiments/word_graph.py compare
+uv run python experiments/word_graph.py parse --config wg_l01 --seed 0
+uv run python experiments/word_graph.py show --config chart_l01 --seed 0
+```
