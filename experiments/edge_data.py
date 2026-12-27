@@ -141,9 +141,11 @@ def node_of_all() -> dict:
 
 
 def nodes():
+    """The proposed inventory's nodes and other:<type>, sorted, then the extension's new nodes, sorted: extending the
+    inventory never moves an existing node's index."""
     import joint_rater_edges as J
-    node_of = J.node_map()
-    return sorted({n for n in node_of.values()} | {f"other:{t}" for t in TARGET_TYPES})
+    base = sorted({n["name"] for v in json.loads((J.INV / "proposed.json").read_text()).values() for n in v} | {f"other:{t}" for t in TARGET_TYPES})
+    return base + [n for n in J.extended_nodes() if n not in base]
 
 
 def canon_tables():
