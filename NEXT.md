@@ -260,8 +260,10 @@ edge_set_lh.py, relation_joint.py, edge_pretrain.py; src/ihl/edgeset.py). Done 2
 "other", 81% self-agreement on the relation and 86% on the family), experiment 0
 (everything the 45 columns drop: graph-only XGBoost +0.011 AUC, the stack +0.002), and the MHS arms without canonical
 relations (the phrase carries the edge weight, the node adds 0.002 beside it; a sentence-embedding phrase encoder
--0.005 nats, context -0.004, quoted speakers' edges -0.002). Running: the canonical-relation arms on MHS and D3CODE,
-the Latent Hatred suite, the canonical arm of experiment 0; then experiment 4.
+-0.005 nats, context -0.004, quoted speakers' edges -0.002). Done 2026-12-27: the canonical-relation arms on MHS and
+D3CODE (nothing beside the phrase; the relation x target term costs 0.004), the Latent Hatred edge-set suite (no
+better than XGBoost on the 45 columns), the canonical arm of experiment 0 (+0.007 AUC for XGBoost). Not run:
+experiment 4; the word-to-graph parser below takes up its question.
 
 Open: the target nodes are not canonized as completely as the relations. The 637-node inventory places 70% of Latent
 Hatred's edges, 65% of MHS's, 61% of D3CODE's and 54% of the re-graphs'; the rest (42,366 distinct target strings)
@@ -270,3 +272,76 @@ duke, roy moore), abstract ideas a quarter (white genocide, national socialism, 
 pronoun targets ("unspecified 'they'"). A map pass over them against the node inventory, with an extend step for
 the frequent leftovers, in relation_inventory.py's pattern, would let the node embedding and the relation x target
 term see them.
+
+## Word-to-graph parser with a reviewer query (2026-12-27)
+
+Why. The relation-embeddings arms ended within 0.005 nats of the joint model as reported: the edge
+representation is not where the remaining loss is. The graph and the text meet only in a late sum (the text
+residual, frozen mean-pooled ModernBERT-large, is worth 0.032 nats per vote on MHS, more than anything done to
+the edges). The redesign moves the graph into the token representations: the model reads the words, builds the
+graph from them (some words are topics, some are relations), and each reviewer reads that graph through a query.
+
+What the labels are (measured 2026-12-27, the three corpora's graphs of record):
+
+- An edge's source is the author 96.5% of the time (the rest: sharers, retweeted accounts, quoted public figures).
+  The author is the vantage point, not an entity; the entities are the topics, mostly groups.
+- Topics per post: 2.16 Latent Hatred, 2.04 MHS, 2.32 D3CODE; two or more topics in 73 / 66 / 79% of posts, two or
+  more groups in 39 / 27 / 34%, hostile and supportive edges together in 37 / 23 / 35%. Own targets: protected
+  groups 34%, individuals 27%, abstract ideas 13%, political groups 10%, institutions 9%.
+- The schema stores author-to-topic stance edges. A relation between topics ("immigrants are replacing white
+  people") is flattened into two stance edges or folded into a phrase ("casts as replacing"); explicit
+  topic-to-topic edges are essentially absent.
+- Words: on Latent Hatred's own edges (stemmed, generic verbs such as "casts as" dropped) the target shares a word
+  with the post for 64% (stated 70%, implied 54%), the relation phrase shares a content word for 38% (43%, 31%),
+  both for 25%. A lower bound: Opus paraphrases ("casts as violent" from "thugs").
+
+Architecture:
+
+```
+words -> encoder -> token states, plus one implied-topic slot per target type
+  per position: topic gate and a link into the node memory (637 nodes + other:<type>);
+                relation gate and a relation embedding in the e5 phrase space (open-ended),
+                valence, carriage; an arc to the position of the topic it is said of
+  -> a soft graph: relation positions, each with its topic (a word or an implied slot)
+  -> the reviewer query: u_ij = sum_i gate_i * w(h_i) * exp(z_j . M h_i) + b_j  (+ the comment's shared draw)
+  -> an ordered probit per survey item (ihl.joint)
+```
+
+Training: vote NLL + lambda x graph loss. The graph loss is weak alignment, with no word-level labels:
+
+- node presence by noisy-OR over positions, against the post's Opus target nodes (some word, or an implied slot,
+  must refer to each);
+- each Opus edge's likelihood marginalized over the position that carries it: its relation phrase (against the
+  batch's phrases), valence, carriage, and an arc to a position linked to its node. Lexical matches of the target
+  and the relation enter as a prior on the alignment.
+
+v1 (frozen backbone, MHS): ModernBERT-large token states frozen (the backbone of the text residual), two trainable
+layers, the heads above, trained and evaluated inside ihl.joint with the parser in place of the edge encoder.
+Word-only: no Opus feature at test time (the graph features zeroed, a global comment effect). Arms, five seeds,
+paired over test comments:
+
+- text baseline: rater scalar + the mean-pooled text residual, word-only;
+- the parser with lambda = 0 (the architecture without the graph);
+- the parser with lambda > 0 (graph supervision), and with d_z = 4 (a wider reviewer query);
+- reference: the joint model with Opus's graph at test time (0.390 graph only, 0.358 with the text residual).
+
+Questions: does graph supervision improve word-only vote prediction (lambda > 0 against 0)? How close does
+word-only come to Opus's graph? Diagnostics: node-set recall and precision against Opus on test comments, the
+aligned position's relation retrieval, the share of edges aligned to implied slots, attention per reviewer.
+
+After v1: fine-tune the encoder's top layers; a reviewer-type mixture prior (K reviewer-type queries plus a small
+per-rater offset: MHS raters have about 17 ratings each, a free query per rater overfits, and more rater dimensions
+have added nothing so far); typed arcs between topic positions (the topic-to-topic DAG), latent at first, then
+supervised by the pilot's topic relations if they hold up; every label source as a reviewer in one utility space
+(MHS and D3CODE raters, Latent Hatred's crowd, Opus's dimensions as heads); layer-wise probes of ModernBERT and e5
+for the graph's parts.
+
+Lane, the night of 2026-12-28 (approved):
+
+1. Target map pass: the 42,366 target strings never placed on a node, against the 637-node inventory, with an
+   extend step for the frequent leftovers (about $40 notional). Supplies the node memory's labels.
+2. Word-marking pilot: 1,000 posts (500 Latent Hatred, 500 MHS). For each edge of the post's graph, the words that
+   carry its topic and the words that carry its relation (verbatim, or implied), and the relations between the
+   post's topics; 200 posts marked twice for self-agreement (about $10 notional). Measures how much of the graph
+   is in the words, benchmarks the weak alignment, and decides whether to mark all 65k posts (on the order of
+   $600 notional).

@@ -1,10 +1,12 @@
 # Relation embeddings and the graph's structure
 
 Status: in progress, started 2026-12-26 on the plan in NEXT.md ("Relation embeddings and the graph's structure").
-Done: the audit of what the models read, the relation inventory (all five passes), experiment 0, and the MHS
-joint-model arms that need no canonical relation (sources, context, phrase encoders, ablations). Pending: the
-canonical-relation and relation x target arms on MHS, D3CODE and Latent Hatred; the Latent Hatred edge-set suite on three seeds; the
-pretraining and label curves of experiment 4.
+Closed 2026-12-27 except experiment 4. Done: the audit of what the models read, the relation inventory (all five
+passes), experiment 0 with the canonical relations, the MHS joint-model arms (sources, context, phrase encoders,
+canonical relations, the relation x target term, ablations; five seeds each), the same arms on D3CODE, and the
+Latent Hatred edge-set suite of experiments 1 and 3 (three seeds). Not run: experiment 4 (pretraining on masked
+relations, re-graph pairs and stage-3 statements, label curves, retrieval); the word-to-graph parser of NEXT.md
+takes up its question, an encoder trained against the graph, at the level of the words.
 
 ## The question
 
@@ -78,20 +80,22 @@ experiments/histogram_losses.py. Each arm adds to the 45 columns one thing they 
 | + counts per hostile edge type | 28 | 0.838 | 0.851 | -0.0002 | straddle 0 |
 | + quoted speakers' hostile edges by type | 7 | 0.838 | 0.852 | +0.0010 | straddle 0 |
 | + the 100 most frequent target nodes (train split) | 100 | 0.845 | 0.856 | +0.0047 | [+0.002, +0.011] [-0.002, +0.008] [+0.000, +0.010] |
-| all of the above | 191 | 0.852 | 0.862 | +0.0112 | [+0.003, +0.016] [+0.005, +0.018] [+0.006, +0.020] |
+| + canonical relations: hostile own edges by relation family, and the 100 most frequent relations (train split) | 136 | 0.846 | 0.858 | +0.0066 | [+0.001, +0.012] [+0.001, +0.011] [+0.002, +0.013] |
+| all of the above | 327 | 0.856 | 0.867 | +0.0157 | [+0.007, +0.021] [+0.008, +0.022] [+0.011, +0.025] |
 
-The probit gains more (+0.016 with everything, every seed above zero). In the stack with the fine-tuned text model,
-text + the all-columns XGBoost reaches 0.907 AUC and 81.0 macro-F1 against 0.905 and 80.9, +0.002 [-0.002, +0.003],
-[-0.000, +0.005], [-0.000, +0.005]. The arm with the canonical relations runs once the inventory's remap is in.
+The probit gains more (+0.019 with everything, every seed above zero). In the stack with the fine-tuned text model,
+text + the all-columns XGBoost reaches 0.908 AUC and 81.2 macro-F1 against 0.905 and 80.9, +0.003 [-0.000, +0.005],
+[+0.001, +0.007], [+0.001, +0.006]; with the canonical columns alone +0.001, the intervals across zero.
 
-1. **The histogram loses graph-only signal, and the supportive edges and the target are most of it.** Everything put
-   back raises XGBoost by 0.011 AUC and the probit by 0.016. Supportive edges are worth half a point by themselves:
-   the 45 columns score "casts as unfairly accused" at white people as nothing. Neutral edges, counts beyond presence
-   and the quoted speakers' edges add nothing.
-2. **Beside the text model it is a fifth of a point.** The fine-tuned model reads the words the dropped columns
-   describe.
+1. **The histogram loses graph-only signal; the canonical relations, the supportive edges and the target are most of
+   it.** Everything put back raises XGBoost by 0.016 AUC and the probit by 0.019. The canonical relations are the
+   largest single part (+0.007, every seed above zero), then supportive edges (+0.006: the 45 columns score "casts
+   as unfairly accused" at white people as nothing) and the target nodes (+0.005). Neutral edges, counts beyond
+   presence and the quoted speakers' edges add nothing.
+2. **Beside the text model it is a third of a point.** The fine-tuned model reads most of the words the dropped
+   columns describe.
 
-## 2 and 3. The edge encoder in the MHS joint model (arms without canonical relations)
+## 2 and 3. The edge encoder in the MHS joint model
 
 experiments/relation_joint.py: the joint model of joint-rater-edges.md with one rater dimension and the comment
 effect read from the graph (rater_scalar+comment, its priors), its edge embedding replaced by ihl.edgeset's
@@ -105,16 +109,25 @@ comment, the comment's votes together, and each vote alone; paired over test com
 | es_full: + quoted speakers' edges, source one-hot | 0.3867 | 0.3986 | -0.0028 [-0.0043, -0.0014] | +0.000 -0.006 -0.001 -0.007 -0.001 |
 | es_context: es_full + two attention layers over the edges and a post token | 0.3851 | 0.3948 | -0.0044 [-0.0064, -0.0023] | -0.006 -0.005 -0.004 -0.005 -0.001 |
 | es_full_e5: es_full, phrases through multilingual-e5-large | **0.3843** | 0.3951 | **-0.0052 [-0.0070, -0.0033]** | -0.002 -0.005 -0.006 -0.010 -0.003 |
-| es_full_ft: es_full, ModernBERT-base fine-tuned on the phrases (one seed so far) | 0.3773 (seed 0) | 0.3860 | -0.0032 (seed 0) | |
-| es_phrase_only: no target node | 0.3883 | 0.4015 | -0.0012 [-0.0029, +0.0004] | |
-| es_node_only: no phrase | 0.4055 | 0.4243 | +0.0160 [+0.0136, +0.0182] | |
-| es_types_only: neither (carriage, valence, type, source) | 0.4195 | 0.4442 | +0.0300 [+0.0274, +0.0327] | |
+| es_full_ft: es_full, ModernBERT-base fine-tuned on the phrases through the ratings | 0.3852 | 0.3952 | -0.0043 [-0.0061, -0.0025] | -0.003 -0.004 -0.004 -0.010 -0.000 |
+| es_phrase_only: no target node | 0.3883 | 0.4015 | -0.0012 [-0.0029, +0.0004] | -0.001 -0.002 -0.000 -0.004 +0.002 |
+| es_node_only: no phrase | 0.4055 | 0.4243 | +0.0160 [+0.0136, +0.0182] | +0.018 +0.012 +0.016 +0.014 +0.019 |
+| es_types_only: neither (carriage, valence, type, source) | 0.4195 | 0.4442 | +0.0300 [+0.0274, +0.0327] | +0.029 +0.032 +0.028 +0.024 +0.037 |
+| es_canon: es_full + the canonical relation and family | 0.3882 | 0.3997 | -0.0013 [-0.0034, +0.0007] | -0.000 -0.004 +0.003 -0.008 +0.003 |
+| es_canon_no_node: es_canon without the node | 0.3883 | 0.4016 | -0.0012 [-0.0034, +0.0009] | -0.001 -0.001 -0.000 -0.008 +0.005 |
+| es_canon_only: node + canonical relation, no phrase | 0.3898 | 0.4021 | +0.0003 [-0.0019, +0.0025] | -0.001 -0.002 +0.006 -0.007 +0.006 |
+| es_canon_bilinear: es_canon + the factorized relation x target term | 0.3922 | 0.4038 | +0.0027 [+0.0005, +0.0049] | +0.002 +0.001 +0.005 -0.002 +0.007 |
+| es_canon_context: es_canon + attention | 0.3891 | 0.3991 | -0.0004 [-0.0028, +0.0022] | -0.000 -0.002 +0.003 -0.009 +0.007 |
+| es_canon_bilinear_context | 0.3901 | 0.4003 | +0.0006 [-0.0020, +0.0031] | -0.002 -0.002 +0.005 -0.005 +0.007 |
+| es_canon_e5: es_canon, e5 phrases | 0.3876 | 0.3985 | -0.0019 [-0.0041, +0.0002] | +0.000 -0.004 -0.000 -0.008 +0.003 |
 
 Matched against es_full (the same encoder, one part changed), votes together: no target node +0.0016 [+0.0003,
 +0.0030], no phrase +0.0188 [+0.0167, +0.0210], neither +0.0328 [+0.0303, +0.0354]; e5 phrases -0.0024 [-0.0039,
--0.0008]; the fine-tuned phrase encoder -0.0035 [-0.0068, -0.0002] (seed 0); context -0.0015 [-0.0033, +0.0003]
-(-0.0038 [-0.0059, -0.0017] each vote alone). Quoted speakers' edges against own edges only: -0.0017 [-0.0026,
--0.0009].
+-0.0008]; the fine-tuned phrase encoder -0.0015 [-0.0031, +0.0001]; context -0.0015 [-0.0033, +0.0003] (-0.0038
+[-0.0059, -0.0017] each vote alone); the canonical relation and family +0.0015 [-0.0006, +0.0036]. Against es_canon:
+the relation x target term +0.0040 [+0.0025, +0.0056], the canonical relation in place of the phrase +0.0016
+[+0.0002, +0.0030], context +0.0009 [-0.0010, +0.0031]. Quoted speakers' edges against own edges only: -0.0017
+[-0.0026, -0.0009].
 
 1. **The relation phrase carries the edge weight; the target node adds a little beside it.** Of the 0.033 nats the
    edges' content is worth over their type, the phrase alone recovers 0.031 and the node alone 0.014; dropping the
@@ -122,20 +135,75 @@ Matched against es_full (the same encoder, one part changed), votes together: no
    ("casts as invaders", "insults with an anti-gay slur"), and the target's type is still there.
 2. **A better phrase embedding helps more than context does.** The same encoder reading the phrases through a
    sentence-embedding model (e5-large, trained for similarity) in place of ModernBERT-large's mean pool gains
-   0.0024 nats over the same encoder (0.005 over the base), four seeds of five; the phrase encoder fine-tuned
-   through the ratings gains 0.0035 on its one seed so far.
+   0.0024 nats over the same encoder (0.005 over the base), four seeds of five. ModernBERT-base fine-tuned on the
+   phrases through the ratings gains 0.0015 over the same encoder (the interval touches zero) and 0.0043 over the
+   base: no better than the frozen sentence-embedding model, at 3,700 times the parameters.
 3. **Edges in context help a little.** Attention over the comment's edges gains 0.004 over the base and 0.0015 over
    the same encoder without it (0.004 when each vote is scored alone); quoted speakers' edges and the source add
    0.002.
+4. **Canonical relations add nothing beside the phrase, and the relation x target term costs.** The canonical
+   relation and family on top of the phrase are 0.0015 worse (interval across zero); in place of the phrase, 0.0016
+   worse; on top of e5 phrases, 0.003 worse on average (0.3876 against 0.3843). The 439 relations are a coarser copy
+   of what the phrase embedding carries, and their embeddings add parameters to fit. The factorized relation x target
+   term costs 0.004: the interaction is not there to find at this sample size, or the node embedding is too thin to
+   carry it (54 to 70% of edges sit on a named node).
 
-## Pending
+## D3CODE
 
-The canonical-relation arms (es_canon, es_canon_only, es_canon_bilinear, the context combinations, e5 with canonical
-relations) on MHS and D3CODE; the Latent Hatred edge-set suite of experiments 1 and 3 on three seeds (seed-0
-validation chose a nonlinear read of the non-edge features, x_hidden 64; on seed 0 the edge-set model reached the
-45-column XGBoost, 0.855 to 0.857 test AUC, and attention overfit by epoch 3); the canonical arm of experiment 0;
-and experiment 4 (pretraining on masked relations, re-graph pairs and Latent Hatred stage 3's implied statements,
-label curves, and retrieval of the human statements as the human reference for the edges).
+The same arms on D3CODE's offensiveness ratings (relation_joint.py --corpus d3code, its priors; base 0.4918):
+
+| Arm | Votes together | Paired against base, together |
+|---|---|---|
+| es_types_only | 0.4899 | -0.0019 [-0.0027, -0.0010] |
+| es_full_e5 | 0.4903 | -0.0015 [-0.0024, -0.0006] |
+| es_full | 0.4905 | -0.0013 [-0.0021, -0.0004] |
+| es_context | 0.4923 | +0.0005 [-0.0006, +0.0016] |
+| es_canon | 0.4929 | +0.0012 [+0.0001, +0.0023] |
+| es_canon_bilinear | 0.4949 | +0.0031 [+0.0019, +0.0043] |
+
+The edge types alone (carriage, valence, type, source) do as well as anything: the edges' content adds nothing for
+offensiveness, as joint-d3code.md found, and canonical relations and the relation x target term cost.
+
+## 1 and 3 on Latent Hatred: the edge-set probit
+
+experiments/edge_set_lh.py: ihl.edgeset.EdgeSetProbit (the edge encoder, a nonlinear read of the non-edge features
+chosen on seed-0 validation, a probit) learned from Latent Hatred's labels; 80/10/10, three seeds, graphed test
+posts, paired against the 45-column XGBoost. "Stacked" adds the model to the text + XGBoost stack as a third member.
+
+| Model | AUC | Against XGBoost (45 columns) | Stacked, against the stack (0.905) |
+|---|---|---|---|
+| 45-column probit / XGBoost | 0.837 / 0.851 | | |
+| types (carriage, valence, type, source) | 0.851 | +0.0002 | +0.0007 |
+| own_full (+ node, phrase; own edges) | 0.854 | +0.0028 | +0.0010 |
+| full (+ quoted speakers' edges) | 0.856 | +0.0045, every seed's interval across zero | +0.0011 |
+| context (full + attention) | 0.853 | +0.0020 | +0.0015 |
+| canon | 0.845 | -0.0066 | +0.0006 |
+| canon_only | 0.845 | -0.0067 | +0.0009 |
+| canon_bilinear | 0.842 | -0.0091 | +0.0008 |
+| canon_bilinear_context | 0.848 | -0.0032 | +0.0015 |
+| canon_aux (+ a stage-2 implicit-class head) | 0.845 | -0.0066 | +0.0007 |
+| canon_bilinear_aux | 0.841 | -0.0100 | +0.0005 |
+
+Learned from the labels, the edge-set model reads the graph better than the 45-column probit (+0.019 AUC for full)
+but no better than XGBoost on the 45 columns, and canonical relations make it worse, the opposite of experiment 0,
+where the same relations counted as columns help XGBoost by 0.007. With 17,000 training posts a learned embedding per
+relation overfits where a count does not. Beside the fine-tuned text model no edge-set model adds more than 0.0015.
+
+## What it adds up to
+
+Every way of re-embedding the edges, learned from the votes or from the labels, ends within 0.005 nats of the joint
+model on MHS and within a point of XGBoost on Latent Hatred. The one gain beside the text model is Latent Hatred's
+XGBoost reading the counted canonical relations, supportive edges and nodes (+0.003 AUC in the stack). Discrete
+relation labels help a tree model with few examples per phrase and hurt a learned embedding; continuous phrase
+embeddings carry the MHS edge weight, and their quality matters more than context or interaction terms. The edge
+representation is not where the remaining loss is: the graph and the text meet only in a late sum. NEXT.md's
+word-to-graph parser moves the graph into the token representations.
+
+## Not run
+
+Experiment 4: pretraining the encoder on masked canonical relations, the 3,000 re-graph pairs and Latent Hatred
+stage 3's implied statements, label curves, and retrieval of the human statements as the human reference for the
+edges (experiments/edge_pretrain.py is in place). The per-relation weight readout (relation_joint.py weights).
 
 ## Reproduce
 
@@ -146,10 +214,11 @@ OMP_NUM_THREADS=1 uv run python experiments/histogram_losses.py --seeds 3
 uv run python experiments/relation_joint.py data
 uv run python experiments/relation_joint.py fit --configs base,es_own,es_full,es_context,es_full_e5,es_node_only,es_phrase_only,es_types_only --seeds 5 --save
 uv run python experiments/relation_joint.py fit --configs es_full_ft --seeds 5
+uv run python experiments/relation_joint.py data      # again after the inventory's export: the canonical relations
+uv run python experiments/relation_joint.py fit --configs es_canon,es_canon_bilinear,es_canon_only,es_canon_no_node,es_canon_context,es_canon_bilinear_context,es_canon_e5 --seeds 5 --save
 uv run python experiments/relation_joint.py compare
-uv run python experiments/edge_set_lh.py --configs types,own_full,full,canon,canon_only,canon_bilinear,context,canon_bilinear_context,canon_aux --seeds 3
-uv run python experiments/relation_joint.py --corpus d3code data      # then fit, compare
-uv run python experiments/edge_pretrain.py pretrain --encoders ssl,mhs_ssl --seeds 3
-uv run python experiments/edge_pretrain.py curve --seeds 3
-uv run python experiments/edge_pretrain.py retrieve --seeds 3
+uv run python experiments/edge_set_lh.py --configs types,own_full,full,canon,canon_only,canon_bilinear,context,canon_bilinear_context,canon_aux,canon_bilinear_aux --seeds 3
+uv run python experiments/relation_joint.py --corpus d3code data
+uv run python experiments/relation_joint.py --corpus d3code fit --configs base,es_full,es_canon,es_canon_bilinear,es_context,es_full_e5,es_types_only --seeds 5
+uv run python experiments/relation_joint.py --corpus d3code compare
 ```
