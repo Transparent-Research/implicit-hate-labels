@@ -99,6 +99,11 @@ the LLM's keeps +0.001 of the stack's +0.025 AUC over text.*
 | **Our text + graph** | **80.0** |
 | AmpleHate, bert-base-ner / bert-large-ner | 81.5 / 81.9 |
 
+Added 2026-12-28: AmpleHate retrained from its released code on its own refined split gives 78.5 macro-F1 and 82.2
+weighted F1, the metric its test script computes; with its target attention off it scores 78.7
+([amplehate.md](amplehate.md)). Our 80.0 is on a different post set (all 20,391 implicit and not-hate posts);
+one protocol for both is open.
+
 Three readings:
 
 1. **The graph's gain holds on the literature's protocol**: +2.2 macro-F1 on the graphed test posts and +1.7 on

@@ -29,7 +29,9 @@ majority label (34.8% implicit hate). Paired bootstrap intervals are in [report/
 On the literature's 80/10/10 protocol (three seeds, macro-F1, every post graphed): fine-tuned ModernBERT-large
 78.3, text + graph **80.9**, the same encoder fine-tuned with the 45 graph features as auxiliary heads 79.4 and
 that model + graph **81.9**, against published 77.7 to 78.5 for BERT-based systems (ImpCon, LAHN, SharedCon)
-and 81.9 for AmpleHate (EMNLP 2025) ([report/edge-weights.md](report/edge-weights.md)).
+([report/edge-weights.md](report/edge-weights.md)). AmpleHate (EMNLP 2025) publishes 81.9; retrained here from its
+released code on its own split, it gives 78.5 macro-F1, no better than its own BERT control (78.7), and 82.2
+weighted F1, the metric its released test script computes ([report/amplehate.md](report/amplehate.md)).
 
 Measuring Hate Speech, test comments with three or more raters, five seeds, a comment's votes scored together
 ([report/mhs-graph-heads.md](report/mhs-graph-heads.md), [report/joint-rater-edges.md](report/joint-rater-edges.md);
@@ -75,7 +77,7 @@ Coded substitution applies to the 101 harmful posts that name a group in the lex
   a multi-task fine-tune with the 45 features as auxiliary heads. The first three add nothing to text + graph
   (0.000, -0.001 and -0.003 AUC), and the LLM's strength turns out to be stated-against-implied and deniability
   recoded. The fourth moved the text model, not the graph: the auxiliary heads lift the fine-tune by 0.010 AUC
-  on the 80/10/10 splits, the LLM's graph still adds 0.02 on top, and the stack reaches AmpleHate's 81.9. The
+  on the 80/10/10 splits, the LLM's graph still adds 0.02 on top, and the stack reaches 81.9 macro-F1. The
   predictor's graph in place of the LLM's keeps +0.001 of the graph's +0.025 over text.
 - **A small model gets the graph's edges to the LLM's own noise floor, not its dimensions, and a lexicon carries
   the coded-name reading.** Two LLM graphs of the same post differ on 3.3 of 45 features; the multi-task model's
@@ -100,6 +102,12 @@ Coded substitution applies to the 101 harmful posts that name a group in the lex
   only, reaches 0.361 nats per MHS vote with no Opus call at test time: 0.013 below the text residual (every seed),
   0.010 below the same parser trained without the graph, 0.003 above the joint model that reads Opus's graph
   ([report/word-graph.md](report/word-graph.md); grammar arms running).
+- **AmpleHate's published 81.9 is a weighted F1; on macro-F1 it is BERT.** Retrained from its released code on its
+  own split (three seeds), it gives 82.2 weighted F1, the metric its test script computes, and 78.5 macro-F1, the
+  metric its paper reports, beside 77.7 to 78.5 for the BERT baselines. Its target attention adds nothing: with
+  lambda 0 the model is BERT's [CLS] and scores 78.7. The NER tagger gives a target to 2.5% of training posts and
+  runs only in training, and the attention mixes a post with its batchmates, so 3 to 4% of test labels change with
+  the batch a post is scored in ([report/amplehate.md](report/amplehate.md)).
 - **The crowd query read the graph through a histogram; re-embedding the edges does not get past it.** The
   Latent Hatred query saw 45 columns: no relation phrase, no named target, no supportive edge, no edges in
   combination. Putting back what they drop, with the relations Opus canonized (every relation phrase into 439

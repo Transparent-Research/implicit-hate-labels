@@ -14,6 +14,7 @@ publication: the sections marked *core* are the paper, the rest are its appendic
 | [joint-rater-edges.md](joint-rater-edges.md) | Can edge weights be learned from the judges, jointly with a rater embedding that masks or amplifies edges, and integrated over the population of judges? (Yes: best vote model; one rater axis; weights are judge-specific.) | complete 2026-12-25 |
 | [joint-d3code.md](joint-d3code.md) | Does the joint rater-edge model hold on a second corpus, another question and another population of judges (D3CODE, offensiveness, 21 countries)? (The model holds; the edges add nothing for offensiveness; region places raters and reweights verdicts.) | complete 2026-12-25 |
 | [word-graph.md](word-graph.md) | Can a model build the graph from the words, read by each rater through a query, and does training it against Opus's graph help when it sees only words at test time? (Yes: 0.361 nats per MHS vote word-only, 0.013 below the text residual, 0.003 above reading Opus's graph; grammar arms running.) | 2026-12-27 (in progress) |
+| [amplehate.md](amplehate.md) | Does AmpleHate's released code give its published 81.9, and does its target attention carry it? (It gives 82.2 weighted F1 and 78.5 macro-F1; BERT's [CLS] alone scores 78.7.) | 2026-12-28 (large tagger; base running) |
 | [relation-embeddings.md](relation-embeddings.md) | How much of the graph do the models read, and does a learned, modeled embedding of the relations use more of it? (The 45 columns drop 0.016 of graph-only AUC, a third of a point beside the text model; the relation phrase carries the MHS edge weight; canonical relations and a relation x target term add nothing to a learned encoder.) | 2026-12-27 (experiment 4 not run) |
 | [per-rater-datasets.md](per-rater-datasets.md) | Which public corpora release per-rater labels with rater ids and demographics, and could host the joint model? | reference, 2026-12-24 |
 | [red-team.md](red-team.md) | How easily each system is fooled: character attacks, paraphrase, coded group names, adaptive attacks, a normalizer | *core*, first draft complete 2026-12-23; augmentation training and a learned normalizer open |
@@ -38,7 +39,8 @@ They are kept whole here because the front page compresses them.
 put a strength on the edges, run 2026-12-24 on Latent Hatred's 80/10/10 protocol with the corpus fully graphed: a
 multi-task fine-tune with the 45 feature heads beside the label head equals the plain fine-tune on the red team's
 split (AUC 0.876 against 0.880) and beats it on the 80/10/10 splits (0.890 against 0.880; macro-F1 79.4 against 78.3,
-its stack with the LLM graph 81.9, AmpleHate's published 81.9), a gain to the text model, and is fooled by the same attacks; a local predictor's feature probabilities placed
+its stack with the LLM graph 81.9, AmpleHate's published 81.9, which its released code gives as weighted F1:
+amplehate.md), a gain to the text model, and is fooled by the same attacks; a local predictor's feature probabilities placed
 beside the LLM's 0/1 graph lift a graph-only XGBoost by 0.022 AUC but add nothing once the fine-tuned text model is
 in the stack (0.9049 against 0.9048), and alone keep +0.001 of the LLM graph's +0.025 over text; the free-text
 relations of the edges, embedded and pooled, add at most +0.006 to the linear query and nothing to the stack; and
@@ -179,7 +181,8 @@ On the 3,985 graphed test posts (implicit hate against not hate), AUC / macro-F1
 With equal training data the graph matches a fine-tuned encoder; stacked on the fine-tuned model it adds
 0.017 AUC [0.012, 0.023] and 0.02 macro-F1. On the literature's 80/10/10 protocol (three seeds, graph models
 trained on 7,200 to 9,000 train-split graphs from the routed rounds), text + graph reaches 80.0 macro-F1 (sd 0.3)
-against 78.3 for the text model, above every published system on that protocol except AmpleHate's 81.9; the graph
+against 78.3 for the text model, above every published system on that protocol except AmpleHate's 81.9 (a weighted
+F1 by its released code, 78.5 macro-F1 retrained here: amplehate.md); the graph
 alone with that many graphs stays 0.04 AUC below the text model.
 
 **Predicting the graph from text needs fine-tuning, and follows a curve, not a threshold**
