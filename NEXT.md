@@ -351,6 +351,41 @@ mean-pooled per word), five seeds against v1 and a word-level v1 control (words_
    topics, predicates and modifiers to words; the lexicon pairs words with a category (T, R, S) and a meaning (a
    node, a relation), and the tree and chart arms train against derivations instead of bare graphs.
 
+Red team, after the grammar arms: AmpleHate (Lee, Hahn, Ahn and Han, EMNLP 2025) trained here, first as a
+reproduction check, then as a fifth system in experiments/red_team.py. The code is public
+(github.com/leeyejin1231/AmpleHate, MIT, commit 7280e0e); no weights are released. The released code against the
+paper (read 2026-12-27):
+
+- Post set: the paper's IHC is ImpCon's refined set (18,666 posts: implicit-hate posts with stage-2 and stage-3
+  annotations, and not-hate posts) at 14,932 / 1,867 / 1,867. Our 80/10/10 splits cut all 20,391 implicit and
+  not-hate posts, so report/graph-vs-text.md and the README's "on this protocol" rows put AmpleHate on a different
+  post set. The split files are not released; ImpCon's prepare_ihc_pure.py shuffle (random_state 42, which it cuts
+  60/20/20) cut at 80/90 gives the paper's sizes.
+- Threshold: tuned on validation (0.05 to 0.95, the best positive-class F1); our protocol is macro-F1 at 0.5.
+- Metric: the paper reports macro-F1; the released test.py computes weighted F1 (train.py's validation uses macro).
+- NER runs only in training: the validation and test loaders set use_ner=False, so every test post's target is
+  [CLS] and the target attention reads [CLS] alone.
+- The target attention softmaxes over the batch (Q (B, d) times K^T (d, B)): a post's score depends on the other
+  15 posts in its batch, in training and at test.
+- The NER taggers are CoNLL-03 (PER, ORG, LOC, MISC). Of the kept labels {ORG, NORP, GPE, LOC, EVENT} only ORG and
+  LOC exist; group names ("Muslims", "Jews") are MISC. Entities are matched as whole strings against the uncased
+  word pieces, so a capitalized or multi-piece name cannot match.
+
+1. Reproduction (experiments/amplehate.py: the released code fetched at that commit and driven through its own
+   train and test functions, unmodified): the refined 80/10/10 split, bert-base-uncased, both NER taggers, lambda
+   in {0.5, ..., 1.5} picked on validation, 6 epochs (the paper; the released config says 4), three seeds. Macro-F1
+   and weighted F1 at the tuned threshold and macro-F1 at 0.5, against the published 81.46 and 81.94; NER coverage
+   (training posts with a matched target); how far test scores move between batches of 16 and batches of 1.
+2. AmpleHate as described: attention per post over its own targets, NER at test, entities aligned to word pieces
+   by character offsets, MISC kept. Same protocol.
+3. One protocol for the comparison: both versions on our 80/10/10 splits (macro-F1 at 0.5 and tuned), and our
+   fine-tune and stack on the refined split, then the README and report rows corrected.
+4. Red team: trained on a split that holds out the drawn red-team posts (as graph_pred's rt_seed0), scored raw and
+   behind the normalizer on every attack set, adaptive attacks picked against it. The design predicts that attacks
+   hiding the group name (coded names, character attacks on group names, pronouns for names, the group-dropping
+   attack) cost the described version more than the plain fine-tune, if its targets carry weight; the released
+   version never runs NER at test, so they should cost it what they cost a fine-tuned BERT.
+
 After v1: fine-tune the encoder's top layers; a reviewer-type mixture prior (K reviewer-type queries plus a small
 per-rater offset: MHS raters have about 17 ratings each, a free query per rater overfits, and more rater dimensions
 have added nothing so far); typed arcs between topic positions (the topic-to-topic DAG), latent at first, then
@@ -358,7 +393,7 @@ supervised by the pilot's topic relations if they hold up; every label source as
 (MHS and D3CODE raters, Latent Hatred's crowd, Opus's dimensions as heads); layer-wise probes of ModernBERT and e5
 for the graph's parts.
 
-Lane, the night of 2026-12-28 (approved):
+Lane (approved; started the evening of 2026-12-27):
 
 1. Target map pass: the 42,366 target strings never placed on a node, against the 637-node inventory, with an
    extend step for the frequent leftovers (about $40 notional). Supplies the node memory's labels.
