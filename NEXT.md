@@ -421,3 +421,139 @@ Lane (approved; started the evening of 2026-12-27):
    about 11 hours (`network_labels.py label --domain mhs`, `check --run mhs`). MHS first because the grammar arms
    train on it: the words of topics, predicates and modifiers supervise the next round's preterminals and close
    the implied-slot escape hatch. Latent Hatred and D3CODE after, if the round shows the labels help.
+
+## Graph heads inside the encoder (2026-12-28)
+
+Why. The grammar arms (report/word-graph.md) showed where the word-to-graph parser is limited: its graph loss is a
+weak alignment, so under a grammar the cheapest fit leaves the words unparsed and routes the graph through the
+implied slots; the tree's gain over the word control looks like its normalization, not a syntax; and the parser
+reads frozen token states through two layers, meeting the backbone only at its output. The network labels change
+the first limit: every topic, predicate and modifier now comes with the words that carry it (spans verbatim
+99.99%; all of MHS, Latent Hatred next), so the graph can be supervised per token and per token pair instead of
+aligned per post. The design below moves that supervision inside the encoder.
+
+What the labels give, per post (data/exp2/network_labels_<domain>/<id>.json):
+
+- topics: a name, a type, a node of the 950-node inventory (or other:<type>), implied or not, and their words
+  (9% of topics have none);
+- predicates: a relation phrase, one or two argument topics (30% binary), their words (stated ones always, implied
+  ones 80%), their modifier words (hedges, irony), carriage, deniability, device;
+- stance: the author's valence toward each topic, derived from the predicates, with the old edges it accounts for;
+- voice: own, reporting, quoting (93% own on MHS).
+
+Supervision targets: a tag per token (topic k / predicate k / modifier of predicate k / other), a node per topic
+span, arcs predicate -> argument topic and modifier -> predicate (and topic -> topic through a binary predicate),
+the predicate's relation phrase (in the e5 space, against the batch's phrases), valence, carriage, deniability,
+device. The noise floor is the pilot's repeat with the edges given: topic F1 0.89, valence 0.99, binary predicate
+F1 0.68, words Jaccard 0.70. The 2,000 blind labelings are a second test of the same heads, and of how much the
+given-edge labels inherit from the old graph.
+
+Architecture:
+
+    backbone      ModernBERT-large (28 layers; the text residual's backbone) or BERT-large (24; AmpleHate's class),
+                  the top k layers trainable (full or LoRA), the rest frozen; one implied slot per target type
+                  appended, for topics with no words only
+    graph head    shared across the supervised layers l in S (e.g. 16, 20, 24, 28), reading the layer's token states:
+      tags        per token: topic / predicate / modifier / other, B/I for spans (softmax; a CRF if spans fragment)
+      link        topic span, mean-pooled -> node memory (950 nodes + other:<type>)
+      arcs        biaffine over token pairs: predicate -> argument, modifier -> predicate, topic -> topic
+      attributes  per predicate span: relation embedding (e5), valence, carriage / deniability, device
+    attention     at the supervised layers, one or two heads' attention rows from predicate tokens are trained toward
+                  their argument tokens (Strubell et al. 2018, LISA): the attention matrix is the arc matrix, no new
+                  parameters; a second variant feeds all heads' attention logits for a token pair to a small MLP
+                  that outputs the arc type (the "MLP over the KV matrix")
+    deep          the graph loss at every layer in S, weighted toward the top; the per-layer scores say where in
+                  the network the graph forms, and whether the later layers can use it
+    read          ihl.joint: the edges are the predicate spans gated by their tag marginal, each with its argument's
+                  state through the arc; u_ij = sum_e gate_e w(h_e) exp(z_j . M h_e) + b_j, the comment effect as
+                  before; every judge in one utility space (MHS raters, D3CODE raters, Latent Hatred's crowd through
+                  a probit on the pooled read)
+
+Training: vote NLL + lambda x graph loss (tags CE, link CE, arcs per predicate softmax over tokens, attributes CE,
+relation InfoNCE against the batch's phrases), the graph heads warmed up on the labels first. The GB10 (128 GB
+unified) fits a full fine-tune of ModernBERT-large on 39,565 comments of about 60 tokens in minutes per epoch.
+
+Arms, five seeds, paired over test comments, MHS 70/10/20 as before:
+
+0. Controls: the same trainable layers without the graph loss; v1 (0.3611), the tree (0.3587), Opus's graph at
+   test time (0.3582).
+1. Supervised tags and arcs at the top layer only, backbone frozen, two adapter layers: the v1 setting with the
+   weak alignment replaced by the labels. Isolates what word-level supervision is worth.
+2. The same with the top k layers trainable.
+3. Deep supervision at the layers in S; attention supervision; the MLP over heads. Layer-wise tag and arc F1.
+4. The CYK chart with supervised spans: P is the smallest span covering a predicate's words and its arguments,
+   the preterminals come from the tags. Tests whether a grammar helps once the words are pinned, which the
+   grammar arms could not test.
+5. Latent Hatred: the encoder with a crowd probit on the 80/10/10 protocol (macro-F1 against the stack's 81.9 and
+   AmpleHate), its labels once the lane has them; then the red team.
+
+Scores: vote NLL; tag, arc and node F1 against the labels and against their noise floor; the blind labels; the
+per-layer curves; Latent Hatred macro-F1; red-team miss rates. Risks: the predicate words are sparse (two or three
+per predicate), so the tags are imbalanced; implied topics keep a slot, which must stay closed to topics with words;
+attention supervision can cost the language model (LISA found one head at one layer harmless; more is a test);
+the given-edge labels carry the old graph's stance, so a gain over Opus's graph must also show on the blind labels.
+
+## Datasets to capture, and when to label them (2026-12-28)
+
+Why. AmpleHate's table covers seven corpora (IHC, SBIC, DYNA, HatEval, ToxiGen, White, Ethos); every number here
+is on IHC alone, and the White column (75.17 against BERT's 44.78) is being rerun (report/amplehate.md, "White").
+Several of those corpora fix the speaker or the target by construction, so a classifier trained on one learns a
+prior about who is talking and about whom rather than a reading of the text. The graph separates the two: who
+speaks and about whom are nodes, the relation is the edge. A corpus that fixes a node is a test of the rest of
+the graph, and of whether a text model's number on it is the prior.
+
+What each corpus fixes, and what it offers the graph heads (NEXT.md, "Graph heads inside the encoder"):
+
+| Corpus | Items | Fixed by construction | Own annotation that maps to the graph | Access |
+|---|---|---|---|---|
+| Latent Hatred (IHC), in use | 21,480 | speaker population: hate-group accounts and their followers | target and implied statement for implicit posts (stage 3) | survey-gated; have it |
+| Measuring Hate Speech, in use | 39,565 | nothing; three platforms | ten ordinal items per rater, target groups | CC BY 4.0; labeled |
+| D3CODE, in use | 4,554 | nothing | per-rater offensiveness | CC BY 4.0; graphed |
+| Social Bias Frames (SBIC) | 44,671 | nothing; Reddit, Twitter, Gab, Stormfront with the source kept | implied statement (free text), target group, intent, in-group speaker, per-worker ids and demographics | CC BY 4.0, Hugging Face allenai/social_bias_frames; 17,501 / 16,738 / 112,900 worker-post rows |
+| DynaHate (DYNA) | 41,144 | the speaker is an annotator writing to beat a model | type (derogation, animosity, dehumanization, threat, support), target, original-perturbation pairs by id, round | CC BY 4.0, GitHub |
+| White (de Gibert 2018) | 10,944 sentences | speaker population: Stormfront; user id and subforum kept | how much context the annotator needed per sentence (num_contexts; 9% needed some) | CC BY-SA 3.0; cloned, data/white/raw |
+| Ethos | 998 binary, 433 multi-label | nothing; YouTube and Reddit | violence, directed against generalized, eight target categories | GPL-3.0, GitHub |
+| HatEval (SemEval 2019 Task 5) | 13,000 English | target: immigrants and women; the test set is a known shift from train | target type (individual or group), aggressiveness | request form to the organizers |
+| ToxiGen | 274k generated, 9,900 annotated | speaker: a prompted model; target: one of 13 groups, a generation parameter | prompted intent, per-rater harm for the annotated set | Hugging Face, agreement; license unstated on the card |
+
+Principle: capture now, label later. Capturing a corpus is fetching it, building a split, and running the
+text baselines on it (the fine-tuned encoder, AmpleHate from its released code with the lambda 0 control), which
+costs GPU hours and no labels. Labeling a corpus is the network-label lane (about $0.02 a post notional at the
+MHS rate, $747 for 39,565), and its schema, topics and predicates with their words, stance, voice, is what the
+graph heads are supervised on. A schema change after labeling is a relabel, so no corpus is labeled until the
+graph heads design is fixed and the MHS round has shown the labels help (the gate already set for Latent Hatred
+and D3CODE under "Network labels"). Two schema questions the capture should settle first:
+
+- Whether the labeler is told the source. A Stormfront sentence read blind and read as Stormfront can get
+  different speakers and stances; the AmpleHate README's White example ("The German men sound so sexy") is hate
+  only under the forum's reading. A pilot of a few hundred White sentences, labeled blind and with the source,
+  measures how much the speaker prior moves the graph. If it moves it, the source becomes a given context node in
+  the schema (as the edges were given in the MHS round), never something the heads must infer from the text.
+- Whether the human implied statement in SBIC and Latent Hatred's stage 3 can serve as a predicate label
+  directly, so that part of the supervision is human rather than Opus's. The relation head is trained against
+  phrases in the e5 space, so the free text fits as it is; the question is coverage (SBIC gives a statement only
+  for offensive posts) and agreement with the network labels on an overlap.
+
+Order:
+
+1. White, now: AmpleHate's grid and control on white_full and white_bal (running). Then our encoder on the same
+   splits, and held out by user and by subforum, which the metadata allows and which tests whether the speaker
+   carries the number.
+2. SBIC: fetch, the published split, the encoder and AmpleHate baselines; its SBIC column (84.03, within 0.3 of
+   BERT) is the one AmpleHate did not win. The per-worker rows go to the joint rater model as the third host
+   (report/per-rater-datasets.md). First corpus to label once the gate opens: the implied statements are the
+   human check on our predicates, and the kept source lets the source-context question be measured on Reddit,
+   Gab and Stormfront within one corpus.
+3. DynaHate: fetch, its split, the baselines. Its perturbation pairs are a red-team set made by hand (the same
+   content flipped between hate and not hate); the type field maps to carriage and device. Label its test split
+   and the pairs only, after SBIC.
+4. Ethos: fetch; test-only. Too small to train; its violence, directed and target fields check the graph heads'
+   attribute predictions zero-shot.
+5. HatEval and ToxiGen: test-only if at all. Both fix the target; ToxiGen's speaker is a prompt, so it never
+   trains the graph. HatEval needs the organizers' form.
+
+Scores for the capture: per corpus, the encoder and the AmpleHate control against the published column, so the
+seven-column table has our numbers beside it; per corpus, the drop when training and testing cross corpora
+(train on MHS or Latent Hatred, test on each), which is the measure of how much of a within-corpus number is the
+corpus's prior. The speaker-fixed corpora (White, Latent Hatred, ToxiGen) are reported as a group, since on them
+the graph's speaker node is a constant and only the target and relation are being read.
