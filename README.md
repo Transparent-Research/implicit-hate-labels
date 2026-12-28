@@ -104,6 +104,17 @@ Coded substitution applies to the 101 harmful posts that name a group in the lex
   Under a dependency tree (matrix-tree theorem) it reaches 0.359, level with reading Opus's graph (+0.0005
   [-0.002, +0.003]), though its best trees are stars or flat, not syntax; a CYK chart is within noise of the word
   model and routes the graph through its implied slots ([report/word-graph.md](report/word-graph.md)).
+- **The graph is already in the encoder's middle layers, in the states more than in the attention, and routing
+  along its arcs is not where its value lies.** With the network labels tying every topic, predicate and modifier to
+  its words, frozen probes of ModernBERT-large at every layer recover the topic and predicate words at F1 0.77 and
+  0.73 and a predicate's argument at 0.77 (chance 0.19) from the token states of layers 15 to 19, falling by two to
+  five points to the final norm that every model here had read; an MLP over all 16 heads' attention logits reaches
+  0.72, and one untrained head at layer 17 puts its own argmax on the argument 0.48 of the time. A topic's node is
+  settled by its words (0.75 at every layer). Replacing that head's attention rows with the gold arcs, in training and
+  at test, moves the vote NLL by +0.002 [-0.001, +0.005], the same as making the rows uniform, and the model trained
+  with the gold rows predicts the same votes without them; the arc matrix is a probe target, not a mechanism. The
+  fine-tuned backbone alone (no graph) reaches 0.3555 nats per vote on seed 0, level with reading Opus's graph
+  ([report/encoder-probes.md](report/encoder-probes.md)).
 - **AmpleHate's published 81.9 is a weighted F1; on macro-F1 it is BERT.** Retrained from its released code on its
   own split (three seeds), it gives 82.2 weighted F1, the metric its test script computes, and 78.5 macro-F1, the
   metric its paper reports, beside 77.7 to 78.5 for the BERT baselines. Its target attention adds nothing: with
@@ -170,7 +181,10 @@ perturbations (`perturb`, `normalize`). Experiments are scripts in `experiments/
 `results/` that its report reads from. Labeling runs through
 llm-labeling's campaigns (private until its release) on the Anthropic Batch API or
 the Claude Code subscription lane. Every LLM output is judged against human labels only; agreement between two
-model outputs is never reported as accuracy.
+model outputs is never reported as accuracy. `experiments/amplehate.py` retrains AmpleHate from its released code
+ten times faster than the code runs as released (19 minutes a run against three hours; the NER tagger's answers
+kept across epochs, padding capped at the longest post) and is reusable on its own
+([report/amplehate.md](report/amplehate.md), "Reusing the driver").
 
 ## Setup
 

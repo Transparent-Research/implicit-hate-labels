@@ -488,7 +488,17 @@ Arms, five seeds, paired over test comments, MHS 70/10/20 as before:
    AmpleHate), its labels once the lane has them; then the red team.
 
 Scores: vote NLL; tag, arc and node F1 against the labels and against their noise floor; the blind labels; the
-per-layer curves; Latent Hatred macro-F1; red-team miss rates. Risks: the predicate words are sparse (two or three
+per-layer curves; Latent Hatred macro-F1; red-team miss rates.
+
+Order (2026-12-28, report/encoder-probes.md): the frozen probes first (experiments/encoder_probes.py), then the
+panel B ceiling (experiments/encoder_ceiling.py), then the heads. Done so far, seed 0: the probes peak at layers 15 to
+19 (tags 0.77 / 0.73 / 0.52, biaffine arcs 0.77 on arguments, the attention MLP 0.72, the best untrained head 0.48,
+nodes 0.75 at every layer) and fall to the final norm; the ceiling is flat (gold rows at layer 16 head 7 in training
+and at test +0.002 [-0.001, +0.005] against the control, the same as uniform rows; the gold-trained model needs no
+gold at test). So: the biaffine head is the arc head, the attention variant is dropped, the supervised layers S are
+15 to 19 and the top, and the fine-tuned backbone (0.3555 on seed 0, level with Opus's graph) is the control the
+graph heads must beat. Remaining seeds of the ceiling and control are running; then arms 1 to 3 as biaffine +
+token heads on the fine-tuned backbone. Risks: the predicate words are sparse (two or three
 per predicate), so the tags are imbalanced; implied topics keep a slot, which must stay closed to topics with words;
 attention supervision can cost the language model (LISA found one head at one layer harmless; more is a test);
 the given-edge labels carry the old graph's stance, so a gain over Opus's graph must also show on the blind labels.

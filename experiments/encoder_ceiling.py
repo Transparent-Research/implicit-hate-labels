@@ -352,6 +352,22 @@ def cmd_compare(args):
         print(f"  {b + ' - ' + a:34s} together {p['together']['mean']:+.4f} [{p['together']['lo']:+.4f}, {p['together']['hi']:+.4f}]  "
               f"alone {p['alone']['mean']:+.4f} [{p['alone']['lo']:+.4f}, {p['alone']['hi']:+.4f}]  per seed "
               + " ".join(f"{v:+.3f}" for v in p["per_seed_together"]))
+    # the fine-tuned text model against the word-graph arms (experiments/word_graph.py), the same split and test comments
+    WG = ROOT / "outputs" / "word_graph"
+    res["vs_word_graph"] = {}
+    for other in ("text", "wg_l01", "tree_l01", "opus_text"):
+        seeds = sorted(s for s in set(R[R.config == "control@none"].seed) if (WG / f"{other}_seed{s}.npz").exists())
+        if not seeds:
+            continue
+        pa = [np.load(WG / f"{other}_seed{s}.npz") for s in seeds]
+        pb = [np.load(WORK / f"control@none_seed{s}.npz") for s in seeds]
+        for x, y in zip(pa, pb):
+            assert np.array_equal(x["comments"], y["comments"])
+        p = RJ.paired(pa, pb)
+        res["vs_word_graph"][f"control@none - {other}"] = {**p, "seeds": seeds, "other_vote": float(np.mean([x["vote"].mean() for x in pa]))}
+        print(f"  {'control@none - ' + other:34s} together {p['together']['mean']:+.4f} [{p['together']['lo']:+.4f}, {p['together']['hi']:+.4f}]  "
+              f"alone {p['alone']['mean']:+.4f} [{p['alone']['lo']:+.4f}, {p['alone']['hi']:+.4f}]  per seed "
+              + " ".join(f"{v:+.3f}" for v in p["per_seed_together"]))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(res, indent=1, default=str))
 
