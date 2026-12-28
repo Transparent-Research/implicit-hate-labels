@@ -3,7 +3,10 @@
 The released code (github.com/leeyejin1231/AmpleHate, MIT) is fetched at a pinned commit into outputs/amplehate/src
 and driven through its own functions, unmodified: train.train(log) for training, its model and data loader for
 scoring. One change from outside, for speed: posts are padded to MAXLEN word pieces instead of 512 (the longest
-post has 189; padding is masked, so the outputs are the same up to float rounding). Its paths are relative (./data/<dataset>/, ./save/<dataset>/seed_<k>/lambda_<e>/), so each NER tagger gets
+post has 189; padding is masked, so the outputs are the same up to float rounding). One more, for speed: the
+released NERTagger's answers are kept per post (outputs/amplehate/ner_<tagger>.json). train() tags every training post
+in every epoch of every run, 1.6 s of a 2.0 s step, and the tagger is deterministic, so each post is tagged once per
+tagger. Its paths are relative (./data/<dataset>/, ./save/<dataset>/seed_<k>/lambda_<e>/), so each NER tagger gets
 a run directory with data/ linked to data/amplehate/. NEXT.md lists where the released code departs from the paper;
 `score` measures each departure:
 
@@ -203,9 +206,29 @@ def params(TR, dataset, seed, lam, epochs=EPOCHS, batch=16):
     return p
 
 
+def cached_tagger(base, tagger):
+    """The released NERTagger for `tagger`, each post's answer kept and saved in WORK/ner_<tagger>.json."""
+    path = WORK / f"ner_{tagger}.json"
+    cache = json.loads(path.read_text()) if path.exists() else {}
+
+    class Cached(base):
+        def __init__(self):
+            self.ner_pipeline = None
+
+        def extract_named_entities(self, text):
+            if text not in cache:
+                if self.ner_pipeline is None:
+                    super().__init__(model_name=TAGGERS[tagger])
+                cache[text] = super().extract_named_entities(text)
+            return cache[text]
+
+    Cached.save = staticmethod(lambda: path.write_text(json.dumps(cache)))
+    return Cached
+
+
 def cmd_fit(args):
     TR, T, M, U = released()
-    base_tagger = TR.NERTagger
+    taggers = {t: cached_tagger(TR.NERTagger, t) for t in TAGGERS}
     lambdas = [float(x) for x in args.lambdas.split(",")] if args.lambdas else None
     for tagger, lam in RUNS:
         if tagger not in args.taggers.split(",") or (lambdas and lam not in lambdas):
@@ -215,10 +238,11 @@ def cmd_fit(args):
             if (d / "save" / args.dataset / f"seed_{seed}" / f"lambda_{lam}" / "log.json").exists():
                 continue
             os.chdir(d)
-            TR.NERTagger = lambda name=TAGGERS[tagger]: base_tagger(model_name=name)
+            TR.NERTagger = taggers[tagger]
             t0 = time.time()
             print(f"\n=== {args.dataset} tagger {tagger} seed {seed} lambda {lam}", flush=True)
             TR.train(AttrDict(param=params(TR, args.dataset, seed, lam, args.epochs, args.batch)))
+            taggers[tagger].save()
             print(f"=== done in {(time.time() - t0) / 60:.1f} min", flush=True)
 
 
