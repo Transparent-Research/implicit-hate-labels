@@ -29,25 +29,33 @@ from ihl.wordgraph import NEG, WordGraphParser
 # ----------------------------------------------------------------------------------------------------- dependency
 
 
+FLOOR = 20.0
+
+
 def matrix_tree(s: Tensor, r: Tensor, lens: Tensor) -> tuple[Tensor, Tensor, Tensor]:
     """Multi-root non-projective dependency trees over the first lens[b] words. s (B, n, n) arc scores [head,
     dependent], r (B, n) root scores. Returns the arc marginals (B, n, n), the root marginals (B, n) and log Z (B,);
-    padding words get no arc. In float64: the Laplacian of exponentiated scores is badly conditioned in float32."""
+    padding words get no arc. In float64: the Laplacian of exponentiated scores is badly conditioned in float32.
+
+    Every word has exactly one parent (a head or the root), so each word's incoming scores shift by their own maximum
+    without changing the distribution; each Laplacian column then has a largest entry of 1. Scores more than FLOOR
+    below that maximum are raised to it (a weight of e^-20), which bounds the condition number: a cycle of strong
+    arcs among words with weak root scores otherwise leaves the Laplacian singular in float64."""
     B, n, _ = s.shape
     valid = torch.arange(n, device=s.device)[None, :] < lens[:, None]
     pair = valid[:, :, None] & valid[:, None, :] & ~torch.eye(n, dtype=torch.bool, device=s.device)[None]
     s, r = s.double(), r.double()
-    c = torch.maximum(s.masked_fill(~pair, -math.inf).amax((1, 2)), r.masked_fill(~valid, -math.inf).amax(1))
-    c = torch.where(torch.isfinite(c), c, torch.zeros_like(c)).detach()    # a shift per comment, so exp stays <= 1
+    c = torch.maximum(s.masked_fill(~pair, -math.inf).amax(1), r.masked_fill(~valid, -math.inf))
+    c = torch.where(valid, c, torch.zeros_like(c)).detach()                 # (B, n) a shift per dependent word
     # clamped at 0 above: c bounds every real score, and an unbounded padding score would give inf * 0 in the backward
-    A = torch.exp((s - c[:, None, None]).clamp(-50.0, 0.0)) * pair
-    rr = torch.where(valid, torch.exp((r - c[:, None]).clamp(-50.0, 0.0)), torch.ones_like(r))   # padding: identity rows
+    A = torch.exp((s - c[:, None, :]).clamp(-FLOOR, 0.0)) * pair
+    rr = torch.where(valid, torch.exp((r - c).clamp(-FLOOR, 0.0)), torch.ones_like(r))   # padding: identity rows
     lap = torch.diag_embed(A.sum(1) + rr) - A
     inv = torch.linalg.inv(lap)
     dg = inv.diagonal(0, 1, 2)
     mu = A * (dg[:, None, :] - inv.transpose(1, 2))          # mu[h, d] = A[h, d] (inv[d, d] - inv[d, h])
     mu_root = rr * dg * valid
-    logz = torch.linalg.slogdet(lap)[1] + c * lens
+    logz = torch.linalg.slogdet(lap)[1] + c.sum(1)
     return mu.float(), mu_root.float(), logz.float()
 
 

@@ -447,7 +447,7 @@ def fmt_tree(triples, ws, gate, topic):
     def walk(x, depth):
         for dd, lab in sorted(kids.get(x, [])):
             tag = ("root" if x < 0 else TREE_LABELS[lab]) + f" {ws[dd]}"
-            marks = (f" [rel {gate[dd]:.2f}]" if gate[dd] > 0.3 else "") + (f" [topic {topic[dd]:.2f}]" if topic[dd] > 0.5 else "")
+            marks = (f" [rel {gate[dd]:.2f}]" if gate[dd] > 0.1 else "") + (f" [topic {topic[dd]:.2f}]" if topic[dd] > 0.5 else "")
             lines.append("    " + "  " * depth + tag + marks)
             walk(dd, depth + 1)
     walk(-1, 0)
@@ -456,7 +456,7 @@ def fmt_tree(triples, ws, gate, topic):
 
 def cmd_show(args):
     """A handful of test comments (6 to 30 words, two or more own Opus edges; the same comments for every config at
-    a seed): Opus's edges, the parser's soft graph (relation positions with gate > 0.3: the word or slot its arc
+    a seed): Opus's edges, the parser's soft graph (the five strongest relation positions with gate > 0.1: the word or slot its arc
     points to, the nearest training phrase, valence, carriage; topic words with the node they link to) and, for the
     tree and chart parsers, the best tree. Prints comment text: written under outputs/, never results/."""
     from transformers import AutoTokenizer
@@ -515,8 +515,8 @@ def cmd_show(args):
         near = (out["rho"][b] @ Zt.T).argmax(-1).cpu().numpy()
         val, car = out["valence"][b].argmax(-1).cpu().numpy(), out["carriage"][b].argmax(-1).cpu().numpy()
         lines.append("  parser, relations:")
-        for i in np.argsort(-gate)[:6]:
-            if gate[i] <= 0.3:
+        for i in np.argsort(-gate)[:5]:
+            if gate[i] <= 0.1:
                 break
             j = int(arc[i].argmax())
             node = names[int(link[j].argmax())] if link is not None else "?"

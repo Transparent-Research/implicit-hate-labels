@@ -51,6 +51,16 @@ def test_matrix_tree_matches_enumeration_and_pads():
     assert torch.allclose(mp[0].sum(0)[:3] + rp[0, :3], torch.ones(3), atol=1e-5)
 
 
+
+def test_matrix_tree_survives_a_sharp_cycle():
+    # two words that each want the other as head and a root score far below: singular in float64 without the floor
+    s = torch.tensor([[[0.0, 80.0, 0.0], [80.0, 0.0, 0.0], [0.0, 0.0, 0.0]]])
+    r = torch.tensor([[0.0, 0.0, 75.0]])
+    m, m_root, logz = matrix_tree(s, r, torch.tensor([3]))
+    assert torch.isfinite(m).all() and torch.isfinite(logz).all()
+    assert torch.allclose(m[0].sum(0) + m_root[0], torch.ones(3), atol=1e-4)
+    assert m[0, 1, 0] + m[0, 0, 1] > 0.99 and m_root[0, 2] > 0.99
+
 def labeled_trees(i, j, L, rules):
     """(score function, spans) of every binary labeled tree over words i..j."""
     for a in range(L):
