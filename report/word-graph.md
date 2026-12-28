@@ -68,7 +68,7 @@ recall of gated positions (0.04 / 0.08 / 0.18) understates what the joint model 
 4. **The architecture without the graph gains a little** (0.004 against the text residual), from reading the tokens
    through trained layers and a rater query instead of one mean.
 
-## The grammar arms (running)
+## The grammar arms (running; seed 0 below)
 
 ihl.wordstruct, at lambda 0.1, over words (the frozen token states mean-pooled per word, punctuation its own word),
 against v1 over words (words_l01) and v1 over tokens (wg_l01):
@@ -83,6 +83,23 @@ against v1 over words (words_l01) and v1 over tokens (wg_l01):
 
 Both are checked against brute-force enumeration (tests/test_wordstruct.py). `word_graph.py show` prints each arm's
 best tree or chart on eight test comments beside Opus's edges.
+
+Seed 0 (2026-12-27; five seeds and the paired comparison when the runs finish). Test vote NLL: words_l01 0.3540,
+tree_l01 0.3529, chart_l01 0.3559. The scores match; the structures do not. On the eight `show` comments:
+
+- **The tree is a star.** Nearly every word hangs off one hub, a function word or punctuation ("of", "have",
+  "and", "'s"), under one latent label; the supervised "of" label is not used. Topic words are found (Germany,
+  Hitler, gay), but the relations come from the implied slots: 34 of the 40 relation rows shown, against 2 of 29
+  for words_l01.
+- **The chart is all O.** Every word's preterminal is O, and topics and relations alike go to the implied slots
+  (all 40 relation rows), with relations that drift from the comment ("nobody cares what Hitler's offspring has to say.
+  Germany should learn to stfu": words_l01 reads 'stfu' -> Germany, "tells to sit down and shut up"; the chart's
+  slots read tropes about Jews and Israel).
+
+The implied slots keep the free arcs of v1 and sit outside the grammar, so the cheapest way to fit the
+weak-alignment loss under a grammar is to leave the words unparsed and align the graph to the slots. Next round:
+close that route (an edge whose words are in the comment aligns to words, the slots take the rest, as the lexical
+prior already marks), and supervise the preterminals with the network labels' topic, predicate and modifier words.
 
 ## The network-labels pilot
 
