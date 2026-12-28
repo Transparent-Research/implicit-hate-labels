@@ -141,6 +141,39 @@ The first blind pass was invalid: each post's blind copy shared a call with its 
 (binary predicates identical in 199 of 200 posts). posts() now puts the blind copies after every repeat; the 200
 blind items were labeled again in their own calls (55 of 200 identical) and the table above uses those.
 
+## The network labels on MHS
+
+*experiments/network_labels.py label --domain mhs, 2026-12-28 on the subscription lane (4,108 calls, $747 notional,
+$18 per 1,000 posts, 12 hours at six workers; check --run mhs, results/exp6/network_labels_mhs.json).*
+
+Every MHS comment (39,565) labeled the pilot's way, earlier edges given, in a seeded random order; the pilot's 500
+reused; the 825 comments with no own edge shown "earlier edges: none". Then 2,000 of them again without the edges,
+in calls of their own.
+
+| | Pilot (500 MHS) | All of MHS |
+|---|---|---|
+| Topics, predicates per post | 2.66, 3.34 | 2.64, 3.23 |
+| Predicates between two topics | 28% (56% of posts) | 30% (57% of posts) |
+| Implied predicates with words in the post | 81% | 80% |
+| Topics with no words (implied) | 10% | 9% |
+| Predicates with hedging or irony words | 29% | 32% |
+| Earlier edges accounted for; valence agrees | 99.3%; 99.6% | 99.2%; 99.6% (85,359 edges) |
+| Voice: the author's own | 94% | 93% |
+
+Word spans verbatim: 99.99%. Topics: protected groups 28%, individuals 28%, abstract ideas 10%, institutions 7%,
+political groups 5%, places 5%, the author's in-group 5% (in 13% of comments). Devices: literal 67%, irony 6%,
+metaphor 5%, joke 4%, question 4%, coded term 3%, other 10%.
+
+| Without the edges against with them | Topic F1 | Stance valence | Binary predicates F1 | Their words (Jaccard) |
+|---|---|---|---|---|
+| All of MHS (2,000 comments) | 0.82 | 0.91 | 0.63 | 0.73 |
+| Pilot, MHS (100 comments) | 0.79 | 0.91 | 0.58 | 0.81 |
+| Pilot, MHS, a repeat with the edges (the noise floor) | 0.89 | 0.99 | 0.68 | 0.70 |
+
+The pilot holds at scale. The edges steer which topics are named and how the author stands toward them (0.82 and
+0.91 against a repeat's 0.89 and 0.99) more than the predicates between topics (0.63 against 0.68). These labels
+are the next grammar round's word-level teacher.
+
 ## The target map pass
 
 *experiments/node_inventory.py map_all and extend, 2026-12-27 on the subscription lane (956 calls, $48 notional).*
