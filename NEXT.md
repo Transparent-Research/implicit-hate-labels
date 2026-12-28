@@ -396,7 +396,8 @@ for the graph's parts.
 Lane (approved; started the evening of 2026-12-27):
 
 1. Target map pass: the 42,366 target strings never placed on a node, against the 637-node inventory, with an
-   extend step for the frequent leftovers (about $40 notional). Supplies the node memory's labels.
+   extend step for the frequent leftovers (about $40 notional). Supplies the node memory's labels. Done 2026-12-27
+   ($48; report/word-graph.md): 950 nodes, 79 to 87% of each corpus's edges on a named node, from 54 to 70%.
 2. Network-labels pilot (experiments/network_labels.py; replaces the word-marking pilot). Done 2026-12-27
    (report/word-graph.md): $17 per 1,000 posts; the earlier edges steer the labeling (topic agreement 0.91 given,
    0.80 blind). Each post as a network:

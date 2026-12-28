@@ -141,6 +141,24 @@ The first blind pass was invalid: each post's blind copy shared a call with its 
 (binary predicates identical in 199 of 200 posts). posts() now puts the blind copies after every repeat; the 200
 blind items were labeled again in their own calls (55 of 200 identical) and the table above uses those.
 
+## The target map pass
+
+*experiments/node_inventory.py map_all and extend, 2026-12-27 on the subscription lane (956 calls, $48 notional).*
+
+Every target string no node held and no map pass had seen (37,883 names, 43,531 edges, every edge of the three
+corpora and the re-graphs, not only hostile own edges) was assigned against the inventory; the names still on no
+node with five or more edges went to the extend step, which added 341 nodes (233 individuals, 48 abstract ideas, 23
+institutions, 14 protected groups, 14 of type none, 9 political groups). The inventory has 950 nodes with the nine
+other:<type> buckets. Edges on a named node, before 54 to 70%:
+
+| Latent Hatred | re-graphs | MHS | D3CODE |
+|---|---|---|---|
+| 86.5% | 84.3% | 83.0% | 78.9% |
+
+By type: protected groups 98%, criminal categories 96%, political groups 86%, institutions 83%, individuals 81%,
+abstract ideas 70%, none 30%. Neutral edges are placed least (71 to 75%). These are the node memory's labels for the
+parser (the link head's targets).
+
 ## Reproduce
 
 ```
