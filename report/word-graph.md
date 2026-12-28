@@ -84,6 +84,46 @@ against v1 over words (words_l01) and v1 over tokens (wg_l01):
 Both are checked against brute-force enumeration (tests/test_wordstruct.py). `word_graph.py show` prints each arm's
 best tree or chart on eight test comments beside Opus's edges.
 
+## The network-labels pilot
+
+*experiments/network_labels.py; results/exp6/network_labels_pilot.json. Run 2026-12-27 on the subscription lane
+(Opus, 160 calls, $24 notional for the first pass, $17 per 1,000 posts).*
+
+Each post labeled as a network: topics (with every word that refers to each, the author's in-group among them),
+predicates of one topic or between two (with the words that express each and the words that hedge or ironize it,
+carriage, deniability, device), the author's stance toward each topic derived from the predicates, and voice.
+1,000 posts (500 Latent Hatred, 500 MHS) with their earlier edges given; the first 100 of each corpus again with
+the edges (self-agreement) and again without them (what the edges steer).
+
+| | Latent Hatred | MHS |
+|---|---|---|
+| Topics, predicates per post | 2.78, 2.83 | 2.66, 3.34 |
+| Predicates between two topics | 41% (73% of posts have one) | 28% (56% of posts) |
+| Implied predicates with words in the post | 70% | 81% |
+| Topics with no words (implied) | 15% | 10% |
+| Predicates with hedging or irony words | 25% | 29% |
+| Earlier edges accounted for; valence agrees | 98.1%; 99.2% | 99.3%; 99.6% |
+| Voice: the author's own | 84% (reporting 9%) | 94% |
+
+Every word span is verbatim (100%).
+
+| First labeling against | Topic F1 | Stance valence | Binary predicates F1 |
+|---|---|---|---|
+| a repeat, edges given | 0.91 | 0.98 | 0.68 |
+| a labeling without the edges | 0.80 | 0.91 | 0.55 |
+
+1. **Most of the network is in the words.** Stated predicates always have words, implied ones 70 to 81% of the
+   time; one topic in seven to ten has none. The parser's word-level supervision exists for most of the graph.
+2. **Posts relate two topics often**: 28 to 41% of predicates, in most posts. The topic-to-topic arcs the parser
+   leaves latent can be supervised.
+3. **The earlier edges steer the labeling.** Without them topic agreement falls from 0.91 to 0.80 and valence from
+   0.98 to 0.91, so the 98 to 99% agreement with the earlier edges is partly anchoring. A relabel with the edges
+   given keeps the old graph as its stance layer; a blind relabel is a second, independent reading.
+
+The first blind pass was invalid: each post's blind copy shared a call with its repeat and was copied from it
+(binary predicates identical in 199 of 200 posts). posts() now puts the blind copies after every repeat; the 200
+blind items were labeled again in their own calls (55 of 200 identical) and the table above uses those.
+
 ## Reproduce
 
 ```
@@ -97,4 +137,6 @@ uv run python experiments/word_graph.py fit --configs chart_l01 --seeds 5 --save
 uv run python experiments/word_graph.py compare
 uv run python experiments/word_graph.py parse --config wg_l01 --seed 0
 uv run python experiments/word_graph.py show --config chart_l01 --seed 0
+uv run --extra llm python experiments/network_labels.py pilot
+uv run python experiments/network_labels.py check
 ```

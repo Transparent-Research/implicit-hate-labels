@@ -114,7 +114,8 @@ KEEP = ("id", "topics", "predicates", "stance", "voice", "unmatched_edges")
 
 def posts() -> list[dict]:
     """The pilot's items: post text and own edges, 500 per corpus; the first 100 of each again (~r2) and without the
-    edges (~blind), both after every first labeling so they land in other packs."""
+    edges (~blind), after every first labeling and the blind ones after every repeat, so no pack holds two copies of
+    a post (a post's blind copy beside its repeat is copied from the repeat, edges seen)."""
     import edge_data
 
     from ihl import latent, mhs
@@ -123,7 +124,7 @@ def posts() -> list[dict]:
     lb = latent.load_binary()
     texts = {"lh": dict(zip(lb.id.astype(str), lb.post)),
              "mhs": {str(k): v for k, v in mhs.comments(mhs.load_ratings()).text.items()}}
-    first, later = [], []
+    first, r2, blind = [], [], []
     for dom in ("lh", "mhs"):
         g = E[E.domain == dom]
         ids = sorted(set(g.id.astype(str)) & set(texts[dom]))
@@ -136,8 +137,9 @@ def posts() -> list[dict]:
             it = {"id": f"{dom}_{pid}", "domain": dom, "post": texts[dom][pid], "edges": edges}
             first.append(it)
             if j < N_REPEAT:
-                later += [{**it, "id": f"{dom}_{pid}~r2"}, {**it, "id": f"{dom}_{pid}~blind", "edges": []}]
-    return first + later
+                r2.append({**it, "id": f"{dom}_{pid}~r2"})
+                blind.append({**it, "id": f"{dom}_{pid}~blind", "edges": []})
+    return first + r2 + blind
 
 
 def render(it):
