@@ -100,8 +100,10 @@ Coded substitution applies to the 101 harmful posts that name a group in the lex
   word-to-graph parser over frozen ModernBERT-large token states (each position a topic or a relation, an arc to
   its topic; each rater's embedding a query over the resulting soft graph), aligned to Opus's graph during training
   only, reaches 0.361 nats per MHS vote with no Opus call at test time: 0.013 below the text residual (every seed),
-  0.010 below the same parser trained without the graph, 0.003 above the joint model that reads Opus's graph
-  ([report/word-graph.md](report/word-graph.md); grammar arms running).
+  0.010 below the same parser trained without the graph, 0.003 above the joint model that reads Opus's graph.
+  Under a dependency tree (matrix-tree theorem) it reaches 0.359, level with reading Opus's graph (+0.0005
+  [-0.002, +0.003]), though its best trees are stars or flat, not syntax; a CYK chart is within noise of the word
+  model and routes the graph through its implied slots ([report/word-graph.md](report/word-graph.md)).
 - **AmpleHate's published 81.9 is a weighted F1; on macro-F1 it is BERT.** Retrained from its released code on its
   own split (three seeds), it gives 82.2 weighted F1, the metric its test script computes, and 78.5 macro-F1, the
   metric its paper reports, beside 77.7 to 78.5 for the BERT baselines. Its target attention adds nothing: with

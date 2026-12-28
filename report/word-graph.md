@@ -1,8 +1,9 @@
 # The word-to-graph parser with a reviewer query
 
 Status: in progress, started 2026-12-27 on the plan in NEXT.md ("Word-to-graph parser with a reviewer query"). Done:
-v1 on MHS (five seeds, four graph weights). Running: the grammar arms (a dependency tree, a CYK chart). Planned: the
-network-labels pilot (experiments/network_labels.py), then a lexicon induced from it as a teacher.
+v1 on MHS (five seeds, four graph weights); the grammar arms (a dependency tree, a CYK chart; five seeds); the
+network-labels pilot and the labels on all of MHS; the target map pass. Next: the grammar arms supervised by the
+network labels' words, then a lexicon induced from them as a teacher.
 
 ## The question
 
@@ -68,7 +69,7 @@ recall of gated positions (0.04 / 0.08 / 0.18) understates what the joint model 
 4. **The architecture without the graph gains a little** (0.004 against the text residual), from reading the tokens
    through trained layers and a rater query instead of one mean.
 
-## The grammar arms (running; seed 0 below)
+## The grammar arms
 
 ihl.wordstruct, at lambda 0.1, over words (the frozen token states mean-pooled per word, punctuation its own word),
 against v1 over words (words_l01) and v1 over tokens (wg_l01):
@@ -84,22 +85,57 @@ against v1 over words (words_l01) and v1 over tokens (wg_l01):
 Both are checked against brute-force enumeration (tests/test_wordstruct.py). `word_graph.py show` prints each arm's
 best tree or chart on eight test comments beside Opus's edges.
 
-Seed 0 (2026-12-27; five seeds and the paired comparison when the runs finish). Test vote NLL: words_l01 0.3540,
-tree_l01 0.3529, chart_l01 0.3559. The scores match; the structures do not. On the eight `show` comments:
+Five seeds, 2026-12-28 (word_graph.py compare; parse on every test comment; show on eight):
 
-- **The tree is a star.** Nearly every word hangs off one hub, a function word or punctuation ("of", "have",
-  "and", "'s"), under one latent label; the supervised "of" label is not used. Topic words are found (Germany,
-  Hitler, gay), but the relations come from the implied slots: 34 of the 40 relation rows shown, against 2 of 29
-  for words_l01.
-- **The chart is all O.** Every word's preterminal is O, and topics and relations alike go to the implied slots
-  (all 40 relation rows), with relations that drift from the comment ("nobody cares what Hitler's offspring has to say.
-  Germany should learn to stfu": words_l01 reads 'stfu' -> Germany, "tells to sit down and shut up"; the chart's
-  slots read tropes about Jews and Israel).
+| Arm | Votes together | Each vote alone | Rating AUC | Minutes per seed |
+|---|---|---|---|---|
+| v1 over tokens (wg_l01) | 0.3611 | 0.3661 | 0.916 | 28 |
+| v1 over words (words_l01, the control) | 0.3609 | 0.3658 | 0.917 | 36 |
+| dependency tree (tree_l01) | **0.3587** | **0.3636** | 0.918 | 58 |
+| CYK chart (chart_l01) | 0.3597 | 0.3647 | 0.918 | 182 |
+| reference: Opus's graph at test time + the text residual | 0.3582 | 0.3628 | 0.919 | 13 |
 
-The implied slots keep the free arcs of v1 and sit outside the grammar, so the cheapest way to fit the
-weak-alignment loss under a grammar is to leave the words unparsed and align the graph to the slots. Next round:
-close that route (an edge whose words are in the comment aligns to words, the slots take the rest, as the lexical
-prior already marks), and supervise the preterminals with the network labels' topic, predicate and modifier words.
+| Paired | Together | Per seed |
+|---|---|---|
+| tree - words | -0.0022 [-0.0036, -0.0006] | -0.001 -0.003 +0.001 -0.004 -0.004 |
+| chart - words | -0.0012 [-0.0028, +0.0004] | +0.002 +0.002 -0.001 -0.001 -0.008 |
+| chart - tree | +0.0010 [-0.0005, +0.0025] | +0.003 +0.005 -0.002 +0.003 -0.004 |
+| words - tokens | -0.0002 [-0.0017, +0.0012] | -0.002 -0.003 -0.002 +0.002 +0.004 |
+| tree - Opus's graph | +0.0005 [-0.0020, +0.0029] | -0.001 -0.000 +0.001 +0.001 +0.000 |
+| chart - Opus's graph | +0.0014 [-0.0011, +0.0039] | +0.002 +0.005 -0.001 +0.005 -0.004 |
+
+Where the graph loss lands, on all 3,471 test comments per seed (parse), and the best tree on the eight `show`
+comments:
+
+| | Alignment on implied slots, seeds 0-4 | On words sharing a word with the relation | Topic nodes: precision, recall at k |
+|---|---|---|---|
+| words | 0.12 0.73 0.11 0.15 0.27 | 0.67 0.10 0.69 0.68 0.66 | 0.67, 0.54 |
+| tree | 0.65 0.19 0.24 0.25 0.24 | 0.20 0.63 0.62 0.64 0.63 | 0.69, 0.54 |
+| chart | 1.00 0.74 0.97 1.00 0.98 | 0.00 0.09 0.01 0.00 0.01 | 0.67, 0.51 |
+
+Words that are roots in the tree's best parse, seeds 0-4: 6% (a star around one word), 92%, 95%, 75%, 67%; the
+supervised "of" label appears on 12 arcs on seed 1 and at most once on the others.
+
+1. **Under a dependency tree, the word-only parser is level with reading Opus's graph.** 0.0022 below the
+   word-level control (four seeds of five) and 0.0005 from the joint model with Opus's graph at test time, an
+   interval that includes zero; v1 was 0.0029 from it, an interval that did not. The chart's 0.0012 is within noise
+   and costs five times the time.
+2. **Neither learns a grammar.** The tree's best parse is a star on seed 0 and nearly flat on the others; the
+   arcs that carry relations to topics are soft marginals, not the best tree's arcs. The chart marks group words as
+   T, leaves most other words S or O, and aligns 74 to 100% of the graph to the implied slots on every seed.
+   Seed 0 misled about the tree: on seeds 1 to 4 it aligns 75 to 81% of the edges to words, as the word control
+   does on four of its seeds.
+3. **The tree's gain is likely its normalization, not a syntax.** Every word takes one parent or the root, and the
+   parse is normalized over trees, so heads compete for each word; the arcs that carry relations to topics are
+   constrained even when the best tree is flat. That reading fits the scores and the structures; an arm with the
+   per-word competition but no tree constraint would test it.
+4. **The chart's implied slots are its escape hatch.** They sit outside the grammar, so the cheapest way to fit
+   the weak-alignment loss under a CFG is to leave the words unparsed. Next round, with the MHS network labels
+   done: an edge whose words are in the comment aligns to those words (the slots take implied edges only), the
+   preterminals and the tree's "of" arcs are supervised by the labels' topic, predicate and modifier words.
+
+Seed 0's `show` (2026-12-27) is what first suggested the escape hatch: the tree a star around a function word with
+34 of 40 relation rows from the slots, the chart all O with all 40.
 
 ## The network-labels pilot
 
