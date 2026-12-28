@@ -19,12 +19,19 @@ teacher (the lexicon of option 3: word, category, meaning) and what the reviewer
           earlier edges given; the first 100 of each corpus a second time (ids ~r2, in later packs) for
           self-agreement, and the same 100 without the earlier edges (ids ~blind) for what the edges steer. 1,400
           items, 140 calls. Writes data/exp2/network_labels_pilot/<id>.json (post text stays under data/).
+  label   every post of a corpus (--domain mhs or lh) with its own edges given, in a seeded random order (a partial
+          run is a random sample); the few posts with no own edge are shown "earlier edges: none". Then --blind
+          posts with edges again without them (ids ~blind, after every given item). The pilot's labelings of the
+          same posts are reused (same prompt, model and edges). Writes data/exp2/network_labels_<domain>/<id>.json.
   check   verbatim rate; topics, predicates, binary and implied shares by corpus; how much of the earlier graph the
           stance layer accounts for and agrees with; self-agreement on the repeats and agreement of the blind labels
-          with the given-edges labels on the same posts. Aggregates to results/exp6/network_labels_pilot.json.
+          with the given-edges labels on the same posts. --run pilot (default) or a labeled domain. Aggregates to
+          results/exp6/network_labels_<run>.json.
 
     uv run --extra llm python experiments/network_labels.py pilot [--dry-run] [--limit N]
     uv run python experiments/network_labels.py check
+    nohup uv run --extra llm python experiments/network_labels.py label --domain mhs > logs/network_labels_mhs.log 2>&1 &
+    uv run python experiments/network_labels.py check --run mhs
 """
 
 import argparse
@@ -42,7 +49,7 @@ sys.path.insert(0, str(ROOT / "experiments"))
 OUT_DIR = ROOT / "data" / "exp2" / "network_labels_pilot"
 RESULT = ROOT / "results" / "exp6" / "network_labels_pilot.json"
 PROMPT_VERSION = "v2-network"
-N_PER, N_REPEAT, E_MAX = 500, 100, 10
+N_PER, N_REPEAT, E_MAX, N_BLIND = 500, 100, 10, 2000
 TYPES = ["protected_group", "individual", "institution", "political_group", "abstract_idea", "criminal_category", "place", "ingroup", "other"]
 DEVICES = ["literal", "metaphor", "irony", "coded_term", "question", "joke", "other"]
 
@@ -112,10 +119,8 @@ SCHEMA = obj({"items": {"type": "array", "items": obj({
 KEEP = ("id", "topics", "predicates", "stance", "voice", "unmatched_edges")
 
 
-def posts() -> list[dict]:
-    """The pilot's items: post text and own edges, 500 per corpus; the first 100 of each again (~r2) and without the
-    edges (~blind), after every first labeling and the blind ones after every repeat, so no pack holds two copies of
-    a post (a post's blind copy beside its repeat is copied from the repeat, edges seen)."""
+def corpus():
+    """Post text and own edges (the first E_MAX, as shown to the labeler) by post id, per corpus."""
     import edge_data
 
     from ihl import latent, mhs
@@ -124,27 +129,54 @@ def posts() -> list[dict]:
     lb = latent.load_binary()
     texts = {"lh": dict(zip(lb.id.astype(str), lb.post)),
              "mhs": {str(k): v for k, v in mhs.comments(mhs.load_ratings()).text.items()}}
-    first, r2, blind = [], [], []
+    edges = {}
     for dom in ("lh", "mhs"):
         g = E[E.domain == dom]
-        ids = sorted(set(g.id.astype(str)) & set(texts[dom]))
+        edges[dom] = {str(pid): [{"k": k + 1, "target": r.target, "target_type": r.target_type, "relation": r.relation,
+                                  "valence": r.valence, "carriage": "stated" if r.stated else f"implied, deniability {r.deniability}"}
+                                 for k, r in enumerate(v.head(E_MAX).itertuples(index=False))]
+                      for pid, v in g.groupby(g.id.astype(str))}
+    return texts, edges
+
+
+def posts() -> list[dict]:
+    """The pilot's items: post text and own edges, 500 per corpus; the first 100 of each again (~r2) and without the
+    edges (~blind), after every first labeling and the blind ones after every repeat, so no pack holds two copies of
+    a post (a post's blind copy beside its repeat is copied from the repeat, edges seen)."""
+    texts, edges = corpus()
+    first, r2, blind = [], [], []
+    for dom in ("lh", "mhs"):
+        ids = sorted(set(edges[dom]) & set(texts[dom]))
         pick = np.random.default_rng(0).choice(ids, N_PER, replace=False)
-        by = {str(k): v.head(E_MAX) for k, v in g.groupby(g.id.astype(str))}
         for j, pid in enumerate(pick):
-            edges = [{"k": k + 1, "target": r.target, "target_type": r.target_type, "relation": r.relation, "valence": r.valence,
-                      "carriage": "stated" if r.stated else f"implied, deniability {r.deniability}"}
-                     for k, r in enumerate(by[pid].itertuples(index=False))]
-            it = {"id": f"{dom}_{pid}", "domain": dom, "post": texts[dom][pid], "edges": edges}
+            it = {"id": f"{dom}_{pid}", "domain": dom, "post": texts[dom][pid], "edges": edges[dom][pid]}
             first.append(it)
             if j < N_REPEAT:
                 r2.append({**it, "id": f"{dom}_{pid}~r2"})
-                blind.append({**it, "id": f"{dom}_{pid}~blind", "edges": []})
+                blind.append({**it, "id": f"{dom}_{pid}~blind", "edges": [], "blind": True})
     return first + r2 + blind
 
 
+def label_items(dom, n_blind=N_BLIND) -> list[dict]:
+    """Every post of a corpus with its own edges given, in a seeded random order; then n_blind posts with edges
+    again without them (~blind), after every given item."""
+    texts, edges = corpus()
+    ids = sorted(texts[dom])
+    given = [{"id": f"{dom}_{ids[i]}", "domain": dom, "post": texts[dom][ids[i]], "edges": edges[dom].get(ids[i], [])}
+             for i in np.random.default_rng(0).permutation(len(ids))]
+    pick = np.random.default_rng(1).choice(sorted(set(edges[dom]) & set(texts[dom])), n_blind, replace=False)
+    return given + [{"id": f"{dom}_{pid}~blind", "domain": dom, "post": texts[dom][pid], "edges": [], "blind": True} for pid in pick]
+
+
+def run_dir(run):
+    return OUT_DIR if run == "pilot" else ROOT / "data" / "exp2" / f"network_labels_{run}"
+
+
 def render(it):
-    if not it["edges"]:
+    if it.get("blind"):
         return f"post: {it['post']}\nedges: none given"
+    if not it["edges"]:
+        return f"post: {it['post']}\nearlier edges: none (the earlier annotation drew no edge from the author)"
     return f"post: {it['post']}\nearlier edges:\n" + "\n".join(
         f"{e['k']}. author -> {e['target']} ({e['target_type']}): {e['relation']}; {e['valence']}; {e['carriage']}" for e in it["edges"])
 
@@ -160,6 +192,27 @@ def cmd_pilot(args):
                             pack=10, workers=args.workers, model=args.model, extra_args=("--effort", args.effort) if args.effort else (),
                             limit=args.limit, dry_run=args.dry_run, timeout=1800)
     print(json.dumps({**stats, "usage": graph_local.usage(OUT_DIR)}, indent=1))
+    sys.exit(stats["exit"])
+
+
+def cmd_label(args):
+    import shutil
+
+    import graph_local
+    its = label_items(args.domain, args.blind)
+    out = run_dir(args.domain)
+    out.mkdir(parents=True, exist_ok=True)
+    ids = {it["id"] for it in its}
+    reused = [p for p in OUT_DIR.glob(f"{args.domain}_*.json") if p.stem in ids and not (out / p.name).exists()]
+    for p in reused:
+        shutil.copy(p, out / p.name)
+    print(f"{len(its)} items ({sum(bool(it.get('blind')) for it in its)} blind, {sum(not it['edges'] and not it.get('blind') for it in its)} "
+          f"with no own edge), {len(reused)} labelings reused from the pilot")
+    meta = {"model_id": args.model, "prompt_version": PROMPT_VERSION, "effort": args.effort or "default", "lane": "cli"}
+    stats = graph_local.run(its, out, system=SYSTEM, schema=SCHEMA, render=render, keep=KEEP, meta=meta,
+                            pack=10, workers=args.workers, model=args.model, extra_args=("--effort", args.effort) if args.effort else (),
+                            limit=args.limit, dry_run=args.dry_run, timeout=1800)
+    print(json.dumps({**stats, "usage": graph_local.usage(out)}, indent=1))
     sys.exit(stats["exit"])
 
 
@@ -208,9 +261,9 @@ def agreement(x, y):
 
 
 def cmd_check(args):
-    items = {it["id"]: it for it in posts()}
+    items = {it["id"]: it for it in (posts() if args.run == "pilot" else label_items(args.run))}
     recs = {}
-    for p in OUT_DIR.glob("*.json"):
+    for p in run_dir(args.run).glob("*.json"):
         r = json.loads(p.read_text())
         if r.get("id") in items:
             recs[r["id"]] = r
@@ -243,7 +296,7 @@ def cmd_check(args):
     allv = [x for D in (T, P) for v in first(D).verbatim for x in v]
     res = {"prompt_version": PROMPT_VERSION, "labeled": {k: int((V.kind == k).sum()) for k in ("first", "r2", "blind")},
            "verbatim": float(np.mean(allv)) if allv else np.nan, "by": {}}
-    for dom in ("lh", "mhs"):
+    for dom in sorted(set(V.domain)):
         t, p, v, e = (first(T)[first(T).domain == dom], first(P)[first(P).domain == dom], first(V)[first(V).domain == dom],
                       EDG[EDG.domain == dom])
         res["by"][dom] = {
@@ -263,22 +316,27 @@ def cmd_check(args):
             A = pd.DataFrame(rows)
             res["self_agreement" if k == "r2" else "blind_vs_given"] = {"posts": int(len(A)), **{c: float(A[c].mean()) for c in A.columns if c != "domain"}}
     print(json.dumps(res, indent=1, default=float))
-    RESULT.parent.mkdir(parents=True, exist_ok=True)
-    RESULT.write_text(json.dumps(res, indent=1, default=float))
+    result = RESULT.with_name(f"network_labels_{args.run}.json")
+    result.parent.mkdir(parents=True, exist_ok=True)
+    result.write_text(json.dumps(res, indent=1, default=float))
 
 
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    p = sub.add_parser("pilot")
-    p.add_argument("--model", default="claude-opus-5-5")
-    p.add_argument("--effort", choices=("low", "medium", "high"))
-    p.add_argument("--workers", type=int, default=6)
-    p.add_argument("--limit", type=int, default=0)
-    p.add_argument("--dry-run", action="store_true")
-    sub.add_parser("check")
+    for name in ("pilot", "label"):
+        p = sub.add_parser(name)
+        p.add_argument("--model", default="claude-opus-5-5")
+        p.add_argument("--effort", choices=("low", "medium", "high"))
+        p.add_argument("--workers", type=int, default=6)
+        p.add_argument("--limit", type=int, default=0)
+        p.add_argument("--dry-run", action="store_true")
+        if name == "label":
+            p.add_argument("--domain", choices=("mhs", "lh"), required=True)
+            p.add_argument("--blind", type=int, default=N_BLIND)
+    sub.add_parser("check").add_argument("--run", default="pilot")
     args = ap.parse_args()
-    {"pilot": cmd_pilot, "check": cmd_check}[args.cmd](args)
+    {"pilot": cmd_pilot, "label": cmd_label, "check": cmd_check}[args.cmd](args)
 
 
 if __name__ == "__main__":

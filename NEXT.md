@@ -412,3 +412,10 @@ Lane (approved; started the evening of 2026-12-27):
    edges for what they steer: 1,400 items, 140 calls (roughly $20 notional, about twice the marks' output per
    post). Measures how much of the network is in the words, how often posts relate two topics, agreement, and
    decides whether to relabel all 65k posts this way.
+3. Network labels for all of MHS (approved 2026-12-28; started that night): 39,565 comments with their earlier
+   edges given (the pilot showed the given labeling is the steadier one, topic agreement 0.91 against 0.80, and
+   it keeps the old graph as the stance layer), in a seeded random order, the pilot's 500 reused; then 2,000 of
+   them blind in their own calls, to measure how far the edges steer at scale. 4,107 calls, about $700 notional,
+   about 11 hours (`network_labels.py label --domain mhs`, `check --run mhs`). MHS first because the grammar arms
+   train on it: the words of topics, predicates and modifiers supervise the next round's preterminals and close
+   the implied-slot escape hatch. Latent Hatred and D3CODE after, if the round shows the labels help.
