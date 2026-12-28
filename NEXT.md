@@ -369,7 +369,10 @@ paper (read 2026-12-27):
   15 posts in its batch, in training and at test.
 - The NER taggers are CoNLL-03 (PER, ORG, LOC, MISC). Of the kept labels {ORG, NORP, GPE, LOC, EVENT} only ORG and
   LOC exist; group names ("Muslims", "Jews") are MISC. Entities are matched as whole strings against the uncased
-  word pieces, so a capitalized or multi-piece name cannot match.
+  word pieces, so a capitalized or multi-piece name cannot match. Measured on the refined train split
+  (results/exp7/amplehate_coverage_ihc_refined.json): the large tagger matches a target in 376 of 14,932 posts
+  (2.5%; 1,646 have an ORG or LOC, and 2,953 MISC entities are dropped); the base tagger's hub config names its
+  labels LABEL_0 to LABEL_8, so it keeps none.
 
 1. Reproduction (experiments/amplehate.py: the released code fetched at that commit and driven through its own
    train and test functions, unmodified): the refined 80/10/10 split, bert-base-uncased, both NER taggers, lambda

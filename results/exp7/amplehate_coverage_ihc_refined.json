@@ -1,0 +1,25 @@
+{
+ "large": {
+  "posts": 14932,
+  "entity_labels": {
+   "MISC": 2953,
+   "LOC": 1498,
+   "ORG": 468,
+   "PER": 661
+  },
+  "posts_with_kept_label": 1646,
+  "posts_with_matched_target": 376
+ },
+ "base": {
+  "posts": 14932,
+  "entity_labels": {
+   "LABEL_0": 18169,
+   "LABEL_8": 1241,
+   "LABEL_4": 581,
+   "LABEL_2": 1476,
+   "LABEL_6": 305
+  },
+  "posts_with_kept_label": 0,
+  "posts_with_matched_target": 0
+ }
+}
