@@ -1,7 +1,7 @@
 # Frozen probes of the encoder against the network labels, and the routing ceiling
 
 Status: in progress, started 2026-12-28 on the plan in NEXT.md ("Graph heads inside the encoder"). Done: the three
-probes at every layer of ModernBERT-large on MHS (seed 0); the panel B ceiling (control over five seeds, gold over three, uniform over two).
+probes at every layer of ModernBERT-large on MHS (seed 0); the panel B ceiling (control over five seeds, gold and uniform over three).
 
 ## The question
 
@@ -26,7 +26,9 @@ a token can be in a topic's words and a predicate's words at once.
 | topic spans | 95,237 | a topic's tokens -> its node (the label's node string, normalized; the inventory's name where it matches, 52% of spans) |
 
 Predicates with no words of their own (implied, 4.5%) have no row; of the rest, those whose arguments are all implied or
-whose words fall beyond the 192-token truncation have none either (3.9%). The 2,000 blind labelings (the same comments labeled without the earlier edges) give the same
+whose words fall beyond the 192-token truncation have none either (3.9%). A label gives word strings, not positions:
+every occurrence of a string is tagged, and a row sits on the first token of the earliest occurrence, which for a
+repeated common word can be a different mention than the labeler meant. The 2,000 blind labelings (the same comments labeled without the earlier edges) give the same
 tables for a second test on the test comments among them.
 
 ## The probes (experiments/encoder_probes.py fit)
@@ -107,7 +109,9 @@ validation vote NLL). At attention layer 16, head 7 (state layer 17, the attenti
 untrained head), the attention rows of the tokens that have an arc in the labels (a predicate's first token, a
 modifier's first token; about four rows per comment) are replaced by the gold distribution over the arc's targets,
 uniform over the target tokens; a token that heads a predicate and a modifier at once (5.6% of rows) takes the
-predicate's row. Every other row and head keeps the model's own attention.
+predicate's row. Every other row and head keeps the model's own attention. Layer 16 is one of ModernBERT's
+sliding-window layers (every third layer is global), so for the few comments longer than its 64-token half-window
+the replaced rows also reach tokens the head could not see; 87% of test comments fit inside the window.
 
 | Arm (training @ test) | Seeds | Vote NLL | Each vote alone | Rating AUC |
 |---|---|---|---|---|
@@ -170,7 +174,8 @@ A longer or gentler schedule may close part of the gap before any head is added.
     uv run python experiments/encoder_probes.py targets                 # the labels as token tags, arc rows, topic spans
     uv run python experiments/encoder_probes.py fit --seed 0 --epochs 3   # every layer's probes, one frozen pass per epoch (~30 min)
     uv run python experiments/encoder_probes.py report
-    HF_HUB_OFFLINE=1 uv run python experiments/encoder_ceiling.py fit --arms control,gold,uniform --seeds 3 --save   # ~45 min an arm and seed
+    HF_HUB_OFFLINE=1 uv run python experiments/encoder_ceiling.py fit --arms control --seeds 5 --save       # 10 to 45 min a seed, GPU sharing
+    HF_HUB_OFFLINE=1 uv run python experiments/encoder_ceiling.py fit --arms gold,uniform --seeds 3 --save
     uv run python experiments/encoder_ceiling.py eval --arm control --layer L --head H   # a saved arm re-scored at another layer and head
     uv run python experiments/encoder_ceiling.py compare
 

@@ -7,8 +7,10 @@ Panels A and C of the arc readouts, as probes on the frozen backbone, at every l
   nodes   per topic span, from the mean of the layer's states over the topic's words: which node (the label's node
           string, the inventory's name where it matches; classes with 20+ training spans)
   arcs A  biaffine over token pairs from the layer's token states (Dozat and Manning): for a row token (the first
-          token of a predicate's words; the first token of a modifier) a softmax over the comment's tokens, scored on
-          the gold set (the argument topics' words; the modifier's predicate's words); loss -log of the gold mass
+          token of a predicate's words; the first token of a modifier) a softmax over the comment's other tokens, scored
+          on the gold set (the argument topics' words; the modifier's predicate's words); loss -log of the gold mass.
+          The row token is never its own target, so a modifier inside its predicate's words is scored on the rest of
+          them. A label gives word strings, not positions: every occurrence is tagged and the row sits on the earliest
   arcs C  the same rows and loss, the score of a pair an MLP over the layer's attention logits for the pair in both
           directions, across the layer's heads (Clark et al. 2019, as a probe): does the attention already carry the arcs?
   heads   no parameters: each head's attention row at the row token, its argmax among the comment's tokens (the row
@@ -266,7 +268,8 @@ class LayerProbes(nn.Module):
 
 
 def row_loss(scores, valid, gold):
-    """Row softmax over the valid columns; -log of the gold mass. Returns per-row loss and hit (argmax in gold)."""
+    """Row softmax over the valid columns (the row token itself already excluded); -log of the gold mass. Returns per-row
+    loss and hit (argmax in gold)."""
     s = scores.masked_fill(~valid, -1e4)
     logp = F.log_softmax(s, -1)
     nll = -torch.logsumexp(logp.masked_fill(~gold, -1e4), -1)
@@ -414,16 +417,18 @@ def cmd_fit(args):
             skeep = scls >= 0
             smeta, smask, scls = smeta[skeep].to(device), smask[skeep, :Tb].to(device).float(), scls[skeep].to(device)
             bidx, ridx, ty = rmeta[:, 0], rmeta[:, 1], rmeta[:, 2]
-            row_valid = valid[bidx]
+            row_valid = valid[bidx].clone()
+            row_valid[torch.arange(len(ty)), ridx] = False        # the row token is never its own target (as for the heads)
+            rgold = rgold & row_valid
+            keep = rgold.any(-1)                                  # rows whose gold was only the token itself drop out
+            bidx, ridx, ty, row_valid, rgold = bidx[keep], ridx[keep], ty[keep], row_valid[keep], rgold[keep]
             if not train:
                 acc["n_tok"] += int(valid.sum())
                 acc["chance"] += np.array([(rgold & row_valid).sum(-1).float().div(row_valid.sum(-1).float()).sum().item(), len(ty)])
                 for la in range(n_attn):
                     L = logits[la].float()
                     a = L[bidx, :, ridx, :]                                           # R H T
-                    excl = row_valid.clone()
-                    excl[torch.arange(len(ty)), ridx] = False
-                    a = a.masked_fill(~excl[:, None, :], -1e9)
+                    a = a.masked_fill(~row_valid[:, None, :], -1e9)
                     hit = rgold[:, None, :].expand(-1, n_heads, -1).gather(2, a.argmax(-1, keepdim=True)).squeeze(2)   # R H
                     for t in range(2):
                         sel = ty == t
@@ -513,7 +518,7 @@ def cmd_fit(args):
         out["test"], out["blind"] = test, blind
         print(f"epoch {ep} ({time.time() - t0:.0f}s): " + layer_table(test, n_attn), flush=True)
         WORK.mkdir(parents=True, exist_ok=True)
-        torch.save(probes.state_dict(), WORK / f"probes_seed{args.seed}.pt")
+        torch.save(probes.state_dict(), WORK / f"probes_seed{args.seed}{'_limit' if args.limit else ''}.pt")
         OUT.parent.mkdir(parents=True, exist_ok=True)
         res = json.loads(OUT.read_text()) if OUT.exists() else {}
         res[f"seed{args.seed}" + ("_limit" if args.limit else "")] = out

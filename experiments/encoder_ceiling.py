@@ -89,19 +89,26 @@ class Inject:
         mm.eager_attention_forward = eager
 
 
+def rows_by_comment(T):
+    """comment index -> list of (row token, type, gold token indices), built once from the arc-row table."""
+    out = {}
+    for (k, i, ty), g in zip(T["rows"]["meta"].tolist(), T["rows"]["gold"]):
+        out.setdefault(k, []).append((i, ty, g.nonzero().flatten()))
+    return out
+
+
 def gold_rows(T, comments, Tb):
     """(B, T, T) row-stochastic gold matrix over the arc rows of the given comments, and the row mask. A row token's
     distribution is uniform over its arc's gold tokens; a token that heads a predicate and a modifier at once (5.6% of
     rows) takes the predicate's row (its arguments), as the probes score the two types apart and one head holds one row."""
-    meta, gold = T["rows"]["meta"], T["rows"]["gold"]
-    pos = {int(k): b for b, k in enumerate(comments)}
+    if "rows_by_comment" not in T:
+        T["rows_by_comment"] = rows_by_comment(T)
     M = {ty: torch.zeros(len(comments), Tb, Tb) for ty in (0, 1)}
-    keep = torch.isin(meta[:, 0], torch.as_tensor(np.asarray(comments)))
-    for (k, i, ty), g in zip(meta[keep].tolist(), gold[keep]):
-        if i < Tb:
-            g = g[:Tb].float()
-            if g.sum() > 0:
-                M[ty][pos[k], i] += g / g.sum()
+    for b, k in enumerate(comments):
+        for i, ty, g in T["rows_by_comment"].get(int(k), ()):
+            g = g[g < Tb]
+            if i < Tb and len(g):
+                M[ty][b, i, g] += 1.0 / len(g)
     for ty in M:   # several rows of one type on a token (two predicates starting at the same word): their mean
         s = M[ty].sum(-1, keepdim=True)
         M[ty] = torch.where(s > 0, M[ty] / s.clamp_min(1e-9), M[ty])
@@ -200,8 +207,9 @@ def fit_arm(arm, seed, d, T, device, args, inj):
             if train_mode != "none":
                 M, rows = gold_rows(T, idx, Tb)
                 inj.gold, inj.rows, inj.valid = M.to(device), rows.to(device), valid
+            hits = inj.hits
             text = model.encode(input_ids, attn, valid, dtype)                      # B d
-            assert train_mode == "none" or inj.hits > 0, "the patched attention made no replacement: check the dispatch in ModernBertAttention"
+            assert train_mode == "none" or inj.hits > hits, "the patched attention made no replacement: check the dispatch in ModernBertAttention"
             st = torch.as_tensor([first[int(k)][0] for k in idx], device=device)
             cnt = torch.as_tensor([first[int(k)][1] for k in idx], device=device)
             rc_local = torch.repeat_interleave(torch.arange(len(idx), device=device), cnt)
@@ -229,6 +237,8 @@ def fit_arm(arm, seed, d, T, device, args, inj):
             bad += 1
             if bad >= args.patience and ep + 1 >= args.min_epochs:
                 break
+    if best_state is None:
+        raise RuntimeError(f"{arm} seed {seed}: no epoch had a finite validation vote NLL (the fit diverged)")
     model.load_state_dict(best_state)
     WORK.mkdir(parents=True, exist_ok=True)
     recs = score(model, arm, seed, d, T, device, cfg, sp, best_epoch, round((time.time() - t0) / 60, 1), ARMS[arm]["tests"], inj)
@@ -280,28 +290,29 @@ def cmd_eval(args):
         torch.cuda.empty_cache()
 
 
-def peak_from_probes():
-    """The layer where the frozen arc C probe peaks on arguments, and the best head there (attention layer index)."""
+def peak_from_probes(layer=None):
+    """The attention layer where the frozen arc C probe peaks on arguments (or the given one), and the best untrained
+    head there on arguments."""
     res = json.loads(PROBES.read_text())
     full = [k for k in res if not k.endswith("_limit")]
     if not full:
         raise FileNotFoundError(f"{PROBES} holds only smoke-test runs; run encoder_probes.py fit first or pass --layer and --head")
     key = "seed0" if "seed0" in full else sorted(full)[0]
     layers = [e for e in res[key]["test"]["layers"] if "arc_C" in e]
-    best = max(layers, key=lambda e: e["arc_C"]["arg"]["hit"])
+    best = max(layers, key=lambda e: e["arc_C"]["arg"]["hit"]) if layer is None else next(e for e in layers if e["layer"] == layer + 1)
     return best["layer"] - 1, best["heads"]["arg"]["best_head"], best
 
 
 def cmd_fit(args):
     device = pick_device()
     if args.layer is None or args.head is None:
-        layer, head, e = peak_from_probes()
+        layer, head, e = peak_from_probes(args.layer)
         args.layer = layer if args.layer is None else args.layer
         args.head = head if args.head is None else args.head
         print(f"from the probes: state layer {e['layer']} (attention layer {layer}), arc C arg hit {e['arc_C']['arg']['hit']:.3f}, "
               f"best head {head} at {e['heads']['arg']['best_hit']:.3f}", flush=True)
     if args.train_from is None:
-        args.train_from = min(args.layer, 20)
+        args.train_from = min(args.layer, 14)        # the reported runs: layers 14 to 27 trainable
     d, T = load_data(device)
     inj = Inject()
     inj.install()
@@ -371,7 +382,7 @@ def main():
     p.add_argument("--only", default="", help="these seeds only, comma-separated")
     p.add_argument("--layer", type=int, default=None, help="attention layer index (0-based); default from the probes")
     p.add_argument("--head", type=int, default=None)
-    p.add_argument("--train-from", type=int, default=None, help="first trainable layer; default min(layer, 20)")
+    p.add_argument("--train-from", type=int, default=None, help="first trainable layer; default min(layer, 14)")
     p.add_argument("--lr-encoder", type=float, default=2e-5)
     p.add_argument("--comments", type=int, default=64, help="comments per batch (with all their training ratings)")
     p.add_argument("--epochs", type=int, default=8)
