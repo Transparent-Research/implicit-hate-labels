@@ -114,29 +114,30 @@ predicate's row. Every other row and head keeps the model's own attention.
 | control @ none: no replacement | 5 | 0.3640 | 0.3708 | 0.908 |
 | control @ gold: fine-tuned on votes only, gold rows at test (the plan's literal reading) | 5 | 0.3640 | 0.3708 | 0.908 |
 | control @ uniform | 5 | 0.3640 | 0.3708 | 0.908 |
-| gold @ gold: the arcs for free in training and at test (the ceiling) | 3 | 0.3648 | 0.3716 | 0.907 |
-| gold @ none: trained with the gold rows, tested without them | 3 | 0.3650 | 0.3718 | 0.907 |
-| uniform @ uniform: the same rows made uniform, both times | 2 | 0.3622 | 0.3687 | 0.903 |
+| gold @ gold: the arcs for free in training and at test (the ceiling) | 3 | 0.3663 | 0.3732 | 0.901 |
+| gold @ none: trained with the gold rows, tested without them | 3 | 0.3665 | 0.3735 | 0.901 |
+| uniform @ uniform: the same rows made uniform, both times | 3 | 0.3667 | 0.3735 | 0.902 |
 
-Paired over test comments within each seed, votes together (seed means differ across rows because the arms have
-different numbers of seeds; the pairs below use the seeds the two arms share):
+Paired over test comments within each seed, votes together (the pairs use the seeds the two arms share):
 
 | Paired | Difference | 95% interval | Per seed |
 |---|---|---|---|
-| gold @ gold - control @ none | +0.0008 | [-0.0010, +0.0025] | +0.002 +0.005 -0.004 |
-| uniform @ uniform - control @ none | +0.0032 | [+0.0012, +0.0054] | +0.002 +0.004 |
-| gold @ gold - uniform @ uniform | -0.0000 | [-0.0021, +0.0020] | -0.000 +0.000 |
-| gold @ none - gold @ gold | +0.0002 | [+0.0001, +0.0003] | +0.000 +0.000 +0.000 |
+| gold @ gold - control @ none | +0.0023 | [+0.0008, +0.0037] | +0.004 +0.004 -0.001 |
+| uniform @ uniform - control @ none | +0.0027 | [+0.0012, +0.0042] | +0.002 +0.004 +0.001 |
+| gold @ gold - uniform @ uniform | -0.0004 | [-0.0020, +0.0012] | +0.002 -0.000 -0.003 |
+| gold @ none - gold @ gold | +0.0002 | [+0.0001, +0.0002] | three seeds at 0.000 |
 | control @ gold - control @ none | +0.0000 | [-0.0000, +0.0001] | five seeds at 0.000 |
 
-The ceiling is flat. Given the arcs for free in training and at test, the model is no better than without them
-(+0.0008 [-0.0010, +0.0025] over three seeds), and no better than with the same rows made uniform; and a model trained
-with the gold rows in place predicts the same votes when they are taken away (+0.0002, consistent across seeds and
-negligible), so nothing it learned runs through them. Replacing a head's rows at test time in a model never trained
-with them changes nothing either (+0.0000 on five seeds): four rows of one head out of 16 at one layer are too small
-a perturbation to register. By the plan's reading, the arc matrix is a probe target and not a
-mechanism; the biaffine head of panel A is the arc head for the reviewer read, and the deep-supervision question
-moves to the token heads (tags, nodes, attributes) at layers 15 to 19.
+The ceiling is flat, and slightly below the floor. Given the arcs for free in training and at test, the model is a
+little worse than without them (+0.0023 [+0.0008, +0.0037] over three seeds), by the same amount as with the rows made
+uniform (+0.0027), and the two replacements are level with each other (-0.0004 [-0.0020, +0.0012]): what the replaced
+rows cost is the head's pretrained use of them, and the gold routing buys nothing back. A model trained with the gold
+rows in place predicts the same votes when they are taken away (+0.0002, consistent across seeds and negligible), so
+nothing it learned runs through them. Replacing a head's rows at test time in a model never trained with them changes
+nothing either (+0.0000 on five seeds): four rows of one head out of 16 at one layer are too small a perturbation to
+register. By the plan's reading, the arc matrix is a probe target and not a mechanism; the biaffine head of panel A
+is the arc head for the reviewer read, and the deep-supervision question moves to the token heads (tags, nodes,
+attributes) at layers 15 to 19.
 
 What this does and does not test. LISA's gold-parse gains came from a head whose every row was the parse and whose
 values flowed through it at every token; here the gold covers only the rows with arcs (predicates and modifiers)

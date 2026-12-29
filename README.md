@@ -113,7 +113,7 @@ Coded substitution applies to the 101 harmful posts that name a group in the lex
   five points to the final norm that every model here had read; an MLP over all 16 heads' attention logits reaches
   0.72, and one untrained head at layer 17 puts its own argmax on the argument 0.48 of the time. A topic's node is
   settled by its words (0.75 at every layer). Replacing that head's attention rows with the gold arcs, in training and
-  at test, moves the vote NLL by +0.001 [-0.001, +0.003] over three seeds, no better than making the rows uniform, and the model trained
+  at test, moves the vote NLL by +0.002 [+0.001, +0.004] over three seeds, the same as making the rows uniform, and the model trained
   with the gold rows predicts the same votes without them; the arc matrix is a probe target, not a mechanism. The
   fine-tuned backbone alone (no graph) reaches 0.364 nats per vote over five seeds: 0.010 below the frozen text
   residual, 0.003 above the parser trained against the graph and 0.006 above reading Opus's graph, so it is the

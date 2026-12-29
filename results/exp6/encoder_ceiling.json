@@ -78,50 +78,50 @@
   {
    "config": "gold@gold",
    "n": 3,
-   "vote": 0.36479,
-   "vote_sd": 0.00664,
-   "alone": 0.37159,
-   "auc": 0.90654,
-   "epoch": 3.0,
-   "minutes": 49.93333
+   "vote": 0.36631,
+   "vote_sd": 0.00677,
+   "alone": 0.37323,
+   "auc": 0.90069,
+   "epoch": 1.33333,
+   "minutes": 10.3
   },
   {
    "config": "gold@none",
    "n": 3,
-   "vote": 0.36498,
-   "vote_sd": 0.00669,
-   "alone": 0.37183,
-   "auc": 0.90647,
-   "epoch": 3.0,
-   "minutes": 50.16667
+   "vote": 0.36648,
+   "vote_sd": 0.00668,
+   "alone": 0.37346,
+   "auc": 0.90051,
+   "epoch": 1.33333,
+   "minutes": 10.3
   },
   {
    "config": "uniform@uniform",
-   "n": 2,
-   "vote": 0.36222,
-   "vote_sd": 0.00627,
-   "alone": 0.36869,
-   "auc": 0.90272,
-   "epoch": 3.0,
-   "minutes": 57.8
+   "n": 3,
+   "vote": 0.36669,
+   "vote_sd": 0.00893,
+   "alone": 0.37349,
+   "auc": 0.90204,
+   "epoch": 2.33333,
+   "minutes": 41.66667
   }
  ],
  "pairs": {
   "gold@gold - control@none": {
    "together": {
-    "mean": 0.0007670567501696846,
-    "lo": -0.0009926513602999659,
-    "hi": 0.0024611379031918867
+    "mean": 0.0022875421092680612,
+    "lo": 0.0007944619472104821,
+    "hi": 0.003732226325779885
    },
    "alone": {
-    "mean": 0.0010969291207682838,
-    "lo": -0.0009807314284969975,
-    "hi": 0.003081727136234109
+    "mean": 0.002745675136104145,
+    "lo": 0.0009537692859604308,
+    "hi": 0.004431579096889778
    },
    "per_seed_together": [
-    0.001797536727079975,
-    0.004618414805504494,
-    -0.004125912357130763
+    0.004019909545471451,
+    0.0038954957078827703,
+    -0.001067253646634836
    ],
    "seeds": [
     0,
@@ -131,22 +131,24 @@
   },
   "uniform@uniform - control@none": {
    "together": {
-    "mean": 0.0032430351574463485,
-    "lo": 0.001227918858133292,
-    "hi": 0.005353086084762461
+    "mean": 0.0026588203730770464,
+    "lo": 0.001231723989309221,
+    "hi": 0.004156113448211349
    },
    "alone": {
-    "mean": 0.0036491834642918145,
-    "lo": 0.001280163253217012,
-    "hi": 0.006092344362301406
+    "mean": 0.0029962218893871085,
+    "lo": 0.0013268923733298554,
+    "hi": 0.004720582998004561
    },
    "per_seed_together": [
     0.002261753131239013,
-    0.004230862858422469
+    0.004230862858422469,
+    0.0014854728859794533
    ],
    "seeds": [
     0,
-    1
+    1,
+    2
    ]
   },
   "control@gold - control@none": {
@@ -203,19 +205,19 @@
   },
   "gold@none - gold@gold": {
    "together": {
-    "mean": 0.0001851076612445313,
-    "lo": 0.00010622496577427118,
-    "hi": 0.0002636068060513795
+    "mean": 0.00017126159873491446,
+    "lo": 0.00010023107501972091,
+    "hi": 0.00023960822886345194
    },
    "alone": {
-    "mean": 0.0002395163371804814,
-    "lo": 0.00014748283392013558,
-    "hi": 0.00033117815377535243
+    "mean": 0.00022132132485645182,
+    "lo": 0.0001374394252460495,
+    "hi": 0.00030445304446995625
    },
    "per_seed_together": [
-    8.218847643844575e-05,
-    0.000405498886352423,
-    6.822044681489778e-05
+    0.0001777003478471554,
+    0.000334708321123007,
+    1.1851990360082999e-06
    ],
    "seeds": [
     0,
@@ -225,22 +227,24 @@
   },
   "gold@gold - uniform@uniform": {
    "together": {
-    "mean": -3.974794411001546e-05,
-    "lo": -0.0020580356134739883,
-    "hi": 0.0019819397938946664
+    "mean": -0.00037127826380898427,
+    "lo": -0.0020319253028259422,
+    "hi": 0.0012484362959406029
    },
    "alone": {
-    "mean": 0.0002636323228485986,
-    "lo": -0.002189664977647725,
-    "hi": 0.0026546557746851924
+    "mean": -0.00025054675328296377,
+    "lo": -0.0022025989517938252,
+    "hi": 0.0016827972877361584
    },
    "per_seed_together": [
-    -0.00046421640415903777,
-    0.00038755194708202536
+    0.001758156414232438,
+    -0.00033536715053969935,
+    -0.002552726532614289
    ],
    "seeds": [
     0,
-    1
+    1,
+    2
    ]
   }
  },
@@ -980,17 +984,16 @@
     "min_epochs": 4
    },
    "best_epoch": 2,
-   "val_vote_nll_per_rating": 0.3446618186984976,
-   "minutes": 44.8,
+   "minutes": 11.2,
    "test": {
     "n_ratings": 20058,
     "n_comments": 3471,
-    "vote_nll": 0.357317711860441,
-    "vote_nll_marginal": 0.36362034040722935,
-    "vote_nll_per_rating": 0.3277840210654726,
-    "item_nll_per_rating": 1.0598462700356466,
-    "rating_auc": 0.9172385569909633,
-    "severity_rho": 0.7710080957074491
+    "vote_nll": 0.3595400850215364,
+    "vote_nll_marginal": 0.36648963083002134,
+    "vote_nll_per_rating": 0.32987719402794397,
+    "item_nll_per_rating": 1.0613122335851033,
+    "rating_auc": 0.9151342195543812,
+    "severity_rho": 0.7666795096313838
    },
    "device": "cuda",
    "torch": "2.14.1+cu130",
@@ -1026,18 +1029,17 @@
     "epochs": 8,
     "min_epochs": 4
    },
-   "best_epoch": 3,
-   "val_vote_nll_per_rating": 0.32206736224189303,
-   "minutes": 64.8,
+   "best_epoch": 1,
+   "minutes": 10.0,
    "test": {
     "n_ratings": 20405,
     "n_comments": 3448,
-    "vote_nll": 0.367036795938832,
-    "vote_nll_marginal": 0.37428498771574137,
-    "vote_nll_per_rating": 0.35447605902352364,
-    "item_nll_per_rating": 1.0912508040308748,
-    "rating_auc": 0.88821989769023,
-    "severity_rho": 0.7781028954929954
+    "vote_nll": 0.3663138772873564,
+    "vote_nll_marginal": 0.37307858774684166,
+    "vote_nll_per_rating": 0.3543833801075104,
+    "item_nll_per_rating": 1.1036574790186229,
+    "rating_auc": 0.8806366421696515,
+    "severity_rho": 0.7803948183279117
    },
    "device": "cuda",
    "torch": "2.14.1+cu130",
@@ -1073,18 +1075,17 @@
     "epochs": 8,
     "min_epochs": 4
    },
-   "best_epoch": 4,
-   "val_vote_nll_per_rating": 0.3891715960859055,
-   "minutes": 40.2,
+   "best_epoch": 1,
+   "minutes": 9.7,
    "test": {
     "n_ratings": 25311,
     "n_comments": 3445,
-    "vote_nll": 0.3700205626369557,
-    "vote_nll_marginal": 0.3768589697044689,
-    "vote_nll_per_rating": 0.32329249912340485,
-    "item_nll_per_rating": 1.0239590586849592,
-    "rating_auc": 0.9141516230873197,
-    "severity_rho": 0.7699621300271728
+    "vote_nll": 0.3730792209694278,
+    "vote_nll_marginal": 0.38013559197970725,
+    "vote_nll_per_rating": 0.32580437637045156,
+    "item_nll_per_rating": 1.0394132923926356,
+    "rating_auc": 0.9062970136229138,
+    "severity_rho": 0.7761735132422051
    },
    "device": "cuda",
    "torch": "2.14.1+cu130",
@@ -1121,17 +1122,16 @@
     "min_epochs": 4
    },
    "best_epoch": 2,
-   "val_vote_nll_per_rating": 0.3446618186984976,
-   "minutes": 45.0,
+   "minutes": 11.2,
    "test": {
     "n_ratings": 20058,
     "n_comments": 3471,
-    "vote_nll": 0.3573999001744797,
-    "vote_nll_marginal": 0.36373837500651957,
-    "vote_nll_per_rating": 0.3278990196009697,
-    "item_nll_per_rating": 1.0599507521936384,
-    "rating_auc": 0.9170823305694634,
-    "severity_rho": 0.7708306287442852
+    "vote_nll": 0.35971778489313205,
+    "vote_nll_marginal": 0.36672776352541303,
+    "vote_nll_per_rating": 0.3300090869291554,
+    "item_nll_per_rating": 1.0615093182894606,
+    "rating_auc": 0.9147353831765708,
+    "severity_rho": 0.7664713383160368
    },
    "device": "cuda",
    "torch": "2.14.1+cu130",
@@ -1167,18 +1167,17 @@
     "epochs": 8,
     "min_epochs": 4
    },
-   "best_epoch": 3,
-   "val_vote_nll_per_rating": 0.32206736224189303,
-   "minutes": 65.0,
+   "best_epoch": 1,
+   "minutes": 10.0,
    "test": {
     "n_ratings": 20405,
     "n_comments": 3448,
-    "vote_nll": 0.36744229511997806,
-    "vote_nll_marginal": 0.37478720410626964,
-    "vote_nll_per_rating": 0.35475431113697625,
-    "item_nll_per_rating": 1.0916096506677284,
-    "rating_auc": 0.8883443967106872,
-    "severity_rho": 0.7775762624732967
+    "vote_nll": 0.36664858500768394,
+    "vote_nll_marginal": 0.3734948520059762,
+    "vote_nll_per_rating": 0.35457359562607205,
+    "item_nll_per_rating": 1.1040257060156824,
+    "rating_auc": 0.8804083852951486,
+    "severity_rho": 0.7801999653752548
    },
    "device": "cuda",
    "torch": "2.14.1+cu130",
@@ -1214,18 +1213,17 @@
     "epochs": 8,
     "min_epochs": 4
    },
-   "best_epoch": 4,
-   "val_vote_nll_per_rating": 0.3891715960859055,
-   "minutes": 40.5,
+   "best_epoch": 1,
+   "minutes": 9.7,
    "test": {
     "n_ratings": 25311,
     "n_comments": 3445,
-    "vote_nll": 0.3700887823147171,
-    "vote_nll_marginal": 0.3769579558031222,
-    "vote_nll_per_rating": 0.32332259349936787,
-    "item_nll_per_rating": 1.0240312080222038,
-    "rating_auc": 0.9139880113896595,
-    "severity_rho": 0.7695471964927442
+    "vote_nll": 0.3730804066029739,
+    "vote_nll_marginal": 0.3801448623598558,
+    "vote_nll_per_rating": 0.325809970837778,
+    "item_nll_per_rating": 1.039370311450555,
+    "rating_auc": 0.9063731434526356,
+    "severity_rho": 0.7760506159768154
    },
    "device": "cuda",
    "torch": "2.14.1+cu130",
@@ -1320,6 +1318,53 @@
     "item_nll_per_rating": 1.0898780170301396,
     "rating_auc": 0.886418553138265,
     "severity_rho": 0.7771942831161173
+   },
+   "device": "cuda",
+   "torch": "2.14.1+cu130",
+   "gpu": "NVIDIA GB10",
+   "cuda": "13.0"
+  },
+  {
+   "config": "uniform@uniform",
+   "arm": "uniform",
+   "test_mode": "uniform",
+   "seed": 2,
+   "cfg": {
+    "d_z": 1,
+    "d_h": 32,
+    "edge_mode": "full",
+    "use_edges": false,
+    "rater_bias": true,
+    "demographics": true,
+    "text": true,
+    "aux_weight": 0.5,
+    "freeze_offsets": false,
+    "lam_z": 300.0,
+    "lam_b": 10.0,
+    "lr": 0.003,
+    "comment_effect": "global",
+    "word_only": true,
+    "arm": "uniform",
+    "layer": 16,
+    "head": 7,
+    "train_from": 14,
+    "lr_encoder": 2e-05,
+    "comments_per_batch": 64,
+    "epochs": 8,
+    "min_epochs": 4
+   },
+   "best_epoch": 1,
+   "val_vote_nll_per_rating": 0.39056682026310896,
+   "minutes": 9.4,
+   "test": {
+    "n_ratings": 25311,
+    "n_comments": 3445,
+    "vote_nll": 0.3756319482205281,
+    "vote_nll_marginal": 0.38310232015316414,
+    "vote_nll_per_rating": 0.3272021058038007,
+    "item_nll_per_rating": 1.0414688154359764,
+    "rating_auc": 0.9006779594519885,
+    "severity_rho": 0.7711915605476706
    },
    "device": "cuda",
    "torch": "2.14.1+cu130",
