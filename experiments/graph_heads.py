@@ -25,9 +25,7 @@ reads the tokens, as ihl.wordgraph did over frozen states).
 Arms (--arms), five seeds of the word-graph protocol, paired over test comments:
 
   control   lambda 0, text residual only
-  aux03     lambda 0.3
-  aux1      lambda 1
-  aux3      lambda 3
+  aux01 / aux03 / aux1 / aux3   lambda 0.1 / 0.3 / 1 / 3
   read0     the read, lambda 0 (the architecture without the labels)
   read1     the read, lambda 1
 
@@ -76,10 +74,10 @@ DEVICE = {"literal": 0, "metaphor": 1, "irony": 2, "coded_term": 3, "question": 
 VALENCE = {"hostile": 0, "supportive": 1, "neutral": 2}
 ATTRS = (("carriage", 2), ("deniability", 3), ("device", 7), ("valence", 3))
 TAU = 0.05
-CONFIGS = {"control": {"lam": 0.0}, "aux03": {"lam": 0.3}, "aux1": {"lam": 1.0}, "aux3": {"lam": 3.0},
+CONFIGS = {"control": {"lam": 0.0}, "aux01": {"lam": 0.1}, "aux03": {"lam": 0.3}, "aux1": {"lam": 1.0}, "aux3": {"lam": 3.0},
            "read0": {"lam": 0.0, "read": True}, "read1": {"lam": 1.0, "read": True}, "read03": {"lam": 0.3, "read": True}}
-PAIRS = [("control", "aux03"), ("control", "aux1"), ("control", "aux3"), ("control", "read0"), ("control", "read1"), ("read0", "read1"),
-         ("control", "read03")]
+PAIRS = [("control", "aux01"), ("control", "aux03"), ("control", "aux1"), ("control", "aux3"), ("control", "read0"), ("control", "read1"),
+         ("read0", "read1"), ("control", "read03")]
 D_H = 32
 
 

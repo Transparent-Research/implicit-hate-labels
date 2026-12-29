@@ -21,6 +21,9 @@
    "control": {
     "lam": 0.0
    },
+   "aux01": {
+    "lam": 0.1
+   },
    "aux03": {
     "lam": 0.3
    },
@@ -46,6 +49,16 @@
  },
  "summary": [
   {
+   "config": "aux1",
+   "n": 5,
+   "vote": 0.36576,
+   "vote_sd": 0.00533,
+   "alone": 0.37207,
+   "auc": 0.90676,
+   "epoch": 4.8,
+   "minutes": 50.56
+  },
+  {
    "config": "control",
    "n": 5,
    "vote": 0.36201,
@@ -57,6 +70,20 @@
   }
  ],
  "heads": [
+  {
+   "config": "aux1",
+   "tag_topic": 0.77256,
+   "tag_predicate": 0.73351,
+   "tag_modifier": 0.54192,
+   "node": 0.77871,
+   "arc_arg": 0.80008,
+   "arc_mod": 0.70147,
+   "rel_top1": 0.68805,
+   "carriage": 0.83155,
+   "deniability": 0.83031,
+   "device": 0.75619,
+   "valence": 0.80465
+  },
   {
    "config": "control",
    "tag_topic": 0.3707,
@@ -73,6 +100,44 @@
   }
  ],
  "pairs": {
+  "aux1 - control": {
+   "together": {
+    "mean": 0.0037601496517451365,
+    "lo": 0.002699133597681258,
+    "hi": 0.004814006629627258
+   },
+   "alone": {
+    "mean": 0.004876578834437814,
+    "lo": 0.0036885214273928864,
+    "hi": 0.006092703225704244
+   },
+   "per_seed_together": [
+    0.005628205042334031,
+    0.002625086092882057,
+    0.004690199810895813,
+    0.002219831592779151,
+    0.0036134146822351617
+   ]
+  },
+  "aux1 - control@none": {
+   "together": {
+    "mean": 0.0017907262279911653,
+    "lo": 0.0002090001303931088,
+    "hi": 0.0034600299112879747
+   },
+   "alone": {
+    "mean": 0.001320969601409676,
+    "lo": -0.0005304503170748417,
+    "hi": 0.0032452701001957724
+   },
+   "per_seed_together": [
+    0.006487904890764343,
+    0.0022403558270135634,
+    0.0006023356977031319,
+    -0.0021776210935583037,
+    0.0017351383808811075
+   ]
+  },
   "control - control@none": {
    "together": {
     "mean": -0.001969423423753971,
@@ -90,6 +155,25 @@
     -0.00408786411319268,
     -0.0043974526863374535,
     -0.0018782763013540542
+   ]
+  },
+  "aux1 - wg_l01": {
+   "together": {
+    "mean": 0.00466838492609614,
+    "lo": 0.0026806531930505207,
+    "hi": 0.006689474697431213
+   },
+   "alone": {
+    "mean": 0.005937489184470967,
+    "lo": 0.003713004749750611,
+    "hi": 0.00817568173654292
+   },
+   "per_seed_together": [
+    0.005924140984600717,
+    0.0014183093227982707,
+    0.00280669951298183,
+    0.0045894353841437405,
+    0.008576809574627541
    ]
   },
   "control - wg_l01": {
@@ -111,6 +195,25 @@
     0.004963394892392378
    ]
   },
+  "aux1 - opus_text": {
+   "together": {
+    "mean": 0.007526414653241447,
+    "lo": 0.005121033844017609,
+    "hi": 0.009866564438409463
+   },
+   "alone": {
+    "mean": 0.009286685546020438,
+    "lo": 0.0066348536937303115,
+    "hi": 0.011965551536185072
+   },
+   "per_seed_together": [
+    0.008574548366437541,
+    0.006689907440442857,
+    0.005210106496328837,
+    0.007860557518675173,
+    0.009283622017444773
+   ]
+  },
   "control - opus_text": {
    "together": {
     "mean": 0.0037662650014963104,
@@ -128,6 +231,25 @@
     0.0005199066854330247,
     0.005640725925896023,
     0.005670207335209611
+   ]
+  },
+  "aux1 - text": {
+   "together": {
+    "mean": -0.008643087172891301,
+    "lo": -0.010222796136938004,
+    "hi": -0.0070924345407873506
+   },
+   "alone": {
+    "mean": -0.010093334886503354,
+    "lo": -0.011897297772598948,
+    "hi": -0.008312362476134674
+   },
+   "per_seed_together": [
+    -0.006785328567379797,
+    -0.00924812832035094,
+    -0.01168229167320388,
+    -0.008880553925684088,
+    -0.006644282988002281
    ]
   },
   "control - text": {
@@ -151,6 +273,436 @@
   }
  },
  "runs": [
+  {
+   "config": "aux1",
+   "seed": 0,
+   "cfg": {
+    "d_z": 1,
+    "d_h": 32,
+    "edge_mode": "full",
+    "use_edges": false,
+    "rater_bias": true,
+    "demographics": true,
+    "text": true,
+    "aux_weight": 0.5,
+    "freeze_offsets": false,
+    "lam_z": 300.0,
+    "lam_b": 10.0,
+    "lr": 0.003,
+    "comment_effect": "global",
+    "word_only": true,
+    "lam": 1.0,
+    "arm": "aux1",
+    "layers": "17,29",
+    "train_from": 14,
+    "lr_encoder": 1e-05,
+    "comments_per_batch": 64,
+    "epochs": 8,
+    "min_epochs": 5,
+    "patience": 3,
+    "warmup": 0.06,
+    "lower_weight": 0.5,
+    "tau": 0.05
+   },
+   "best_epoch": 6,
+   "val_vote_nll_per_rating": 0.34630195436053773,
+   "minutes": 50.6,
+   "test": {
+    "n_ratings": 20058,
+    "n_comments": 3471,
+    "vote_nll": 0.3620080809355873,
+    "vote_nll_marginal": 0.36737943003949414,
+    "vote_nll_per_rating": 0.3298165301095573,
+    "item_nll_per_rating": 1.0563485034026323,
+    "rating_auc": 0.9207756040161396,
+    "severity_rho": 0.7813475703334452
+   },
+   "heads": {
+    "17": {
+     "tag_f1": {
+      "topic": 0.7706449767561135,
+      "predicate": 0.7339753034035416,
+      "modifier": 0.532239717416033
+     },
+     "node_top1": 0.7559256232120964,
+     "arc_hit": {
+      "arg": 0.7909572863238653,
+      "mod": 0.7057158410451824
+     },
+     "relation_top1_in_batch": 0.6613418530351438,
+     "carriage_acc": 0.8351765380519374,
+     "deniability_acc": 0.8332923732284755,
+     "device_acc": 0.7560825755713935,
+     "valence_acc": 0.7981012658227848
+    },
+    "29": {
+     "tag_f1": {
+      "topic": 0.7713092380044069,
+      "predicate": 0.73015532685344,
+      "modifier": 0.5310659377170991
+     },
+     "node_top1": 0.7845320800980793,
+     "arc_hit": {
+      "arg": 0.8035429507348821,
+      "mod": 0.7102885138813283
+     },
+     "relation_top1_in_batch": 0.6857950356352912,
+     "carriage_acc": 0.8345621364790694,
+     "deniability_acc": 0.8335381338576227,
+     "device_acc": 0.7598918653231752,
+     "valence_acc": 0.8035021097046413
+    }
+   },
+   "node_classes": 243,
+   "device": "cuda",
+   "torch": "2.14.1+cu130",
+   "gpu": "NVIDIA GB10",
+   "cuda": "13.0"
+  },
+  {
+   "config": "aux1",
+   "seed": 1,
+   "cfg": {
+    "d_z": 1,
+    "d_h": 32,
+    "edge_mode": "full",
+    "use_edges": false,
+    "rater_bias": true,
+    "demographics": true,
+    "text": true,
+    "aux_weight": 0.5,
+    "freeze_offsets": false,
+    "lam_z": 300.0,
+    "lam_b": 10.0,
+    "lr": 0.003,
+    "comment_effect": "global",
+    "word_only": true,
+    "lam": 1.0,
+    "arm": "aux1",
+    "layers": "17,29",
+    "train_from": 14,
+    "lr_encoder": 1e-05,
+    "comments_per_batch": 64,
+    "epochs": 8,
+    "min_epochs": 5,
+    "patience": 3,
+    "warmup": 0.06,
+    "lower_weight": 0.5,
+    "tau": 0.05
+   },
+   "best_epoch": 4,
+   "val_vote_nll_per_rating": 0.32270924637957316,
+   "minutes": 68.3,
+   "test": {
+    "n_ratings": 20405,
+    "n_comments": 3448,
+    "vote_nll": 0.3646587373823567,
+    "vote_nll_marginal": 0.37084037871508596,
+    "vote_nll_per_rating": 0.35323076834721884,
+    "item_nll_per_rating": 1.0901869946091645,
+    "rating_auc": 0.8899504819348134,
+    "severity_rho": 0.7860015371621066
+   },
+   "heads": {
+    "17": {
+     "tag_f1": {
+      "topic": 0.7748335371653758,
+      "predicate": 0.7337445518811075,
+      "modifier": 0.5387550679704269
+     },
+     "node_top1": 0.7498723838693211,
+     "arc_hit": {
+      "arg": 0.7930441511542926,
+      "mod": 0.6939432989690721
+     },
+     "relation_top1_in_batch": 0.6595587934351083,
+     "carriage_acc": 0.832439733147792,
+     "deniability_acc": 0.8325625179061106,
+     "device_acc": 0.7545532681209839,
+     "valence_acc": 0.801455126587602
+    },
+    "29": {
+     "tag_f1": {
+      "topic": 0.7780553727404587,
+      "predicate": 0.7314566435453406,
+      "modifier": 0.5384199783887621
+     },
+     "node_top1": 0.778662582950485,
+     "arc_hit": {
+      "arg": 0.8036197927862087,
+      "mod": 0.6911512027491409
+     },
+     "relation_top1_in_batch": 0.6893545614537715,
+     "carriage_acc": 0.8335857242254329,
+     "deniability_acc": 0.8328080874227479,
+     "device_acc": 0.7556583309458519,
+     "valence_acc": 0.8055345277146942
+    }
+   },
+   "node_classes": 247,
+   "device": "cuda",
+   "torch": "2.14.1+cu130",
+   "gpu": "NVIDIA GB10",
+   "cuda": "13.0"
+  },
+  {
+   "config": "aux1",
+   "seed": 2,
+   "cfg": {
+    "d_z": 1,
+    "d_h": 32,
+    "edge_mode": "full",
+    "use_edges": false,
+    "rater_bias": true,
+    "demographics": true,
+    "text": true,
+    "aux_weight": 0.5,
+    "freeze_offsets": false,
+    "lam_z": 300.0,
+    "lam_b": 10.0,
+    "lr": 0.003,
+    "comment_effect": "global",
+    "word_only": true,
+    "lam": 1.0,
+    "arm": "aux1",
+    "layers": "17,29",
+    "train_from": 14,
+    "lr_encoder": 1e-05,
+    "comments_per_batch": 64,
+    "epochs": 8,
+    "min_epochs": 5,
+    "patience": 3,
+    "warmup": 0.06,
+    "lower_weight": 0.5,
+    "tau": 0.05
+   },
+   "best_epoch": 5,
+   "val_vote_nll_per_rating": 0.38885178911770174,
+   "minutes": 73.0,
+   "test": {
+    "n_ratings": 25311,
+    "n_comments": 3445,
+    "vote_nll": 0.37474881058156606,
+    "vote_nll_marginal": 0.38182588566986786,
+    "vote_nll_per_rating": 0.326983535752736,
+    "item_nll_per_rating": 1.0278443969519182,
+    "rating_auc": 0.8963570253133359,
+    "severity_rho": 0.7830819842667699
+   },
+   "heads": {
+    "17": {
+     "tag_f1": {
+      "topic": 0.7719339468703088,
+      "predicate": 0.7419278452101778,
+      "modifier": 0.5413158527784461
+     },
+     "node_top1": 0.7568878340728511,
+     "arc_hit": {
+      "arg": 0.7952128804511602,
+      "mod": 0.706029603831084
+     },
+     "relation_top1_in_batch": 0.6615409715707469,
+     "carriage_acc": 0.8323612187461761,
+     "deniability_acc": 0.8308520618346453,
+     "device_acc": 0.7499286209568871,
+     "valence_acc": 0.7995050543181913
+    },
+    "29": {
+     "tag_f1": {
+      "topic": 0.7722279738766368,
+      "predicate": 0.7396422204275679,
+      "modifier": 0.548562874251497
+     },
+     "node_top1": 0.778763801465277,
+     "arc_hit": {
+      "arg": 0.8010676309785182,
+      "mod": 0.706247279059643
+     },
+     "relation_top1_in_batch": 0.6869926989435902,
+     "carriage_acc": 0.8329730391157156,
+     "deniability_acc": 0.8315046702288208,
+     "device_acc": 0.7544153036668434,
+     "valence_acc": 0.805125623925171
+    }
+   },
+   "node_classes": 247,
+   "device": "cuda",
+   "torch": "2.14.1+cu130",
+   "gpu": "NVIDIA GB10",
+   "cuda": "13.0"
+  },
+  {
+   "config": "aux1",
+   "seed": 3,
+   "cfg": {
+    "d_z": 1,
+    "d_h": 32,
+    "edge_mode": "full",
+    "use_edges": false,
+    "rater_bias": true,
+    "demographics": true,
+    "text": true,
+    "aux_weight": 0.5,
+    "freeze_offsets": false,
+    "lam_z": 300.0,
+    "lam_b": 10.0,
+    "lr": 0.003,
+    "comment_effect": "global",
+    "word_only": true,
+    "lam": 1.0,
+    "arm": "aux1",
+    "layers": "17,29",
+    "train_from": 14,
+    "lr_encoder": 1e-05,
+    "comments_per_batch": 64,
+    "epochs": 8,
+    "min_epochs": 5,
+    "patience": 3,
+    "warmup": 0.06,
+    "lower_weight": 0.5,
+    "tau": 0.05
+   },
+   "best_epoch": 5,
+   "val_vote_nll_per_rating": 0.3875794387022266,
+   "minutes": 32.2,
+   "test": {
+    "n_ratings": 19516,
+    "n_comments": 3419,
+    "vote_nll": 0.3615624874879018,
+    "vote_nll_marginal": 0.3674109720016164,
+    "vote_nll_per_rating": 0.3259264333591668,
+    "item_nll_per_rating": 1.0400014331189793,
+    "rating_auc": 0.914237519182362,
+    "severity_rho": 0.7955924742305611
+   },
+   "heads": {
+    "17": {
+     "tag_f1": {
+      "topic": 0.7688469886934267,
+      "predicate": 0.7398124421325197,
+      "modifier": 0.5409532759684004
+     },
+     "node_top1": 0.7456677389229013,
+     "arc_hit": {
+      "arg": 0.7886287914845744,
+      "mod": 0.6957462928888408
+     },
+     "relation_top1_in_batch": 0.6636554017985464,
+     "carriage_acc": 0.8317250441424054,
+     "deniability_acc": 0.8313144171149345,
+     "device_acc": 0.7532131564899601,
+     "valence_acc": 0.8018444876893138
+    },
+    "29": {
+     "tag_f1": {
+      "topic": 0.769893477612134,
+      "predicate": 0.7384387972366465,
+      "modifier": 0.5498776366390864
+     },
+     "node_top1": 0.7748261907232541,
+     "arc_hit": {
+      "arg": 0.7966769071005149,
+      "mod": 0.7052711332395281
+     },
+     "relation_top1_in_batch": 0.6900587196649284,
+     "carriage_acc": 0.8305752884654868,
+     "deniability_acc": 0.8287274668418675,
+     "device_acc": 0.756621360817969,
+     "valence_acc": 0.8073864117099585
+    }
+   },
+   "node_classes": 245,
+   "device": "cuda",
+   "torch": "2.14.1+cu130",
+   "gpu": "NVIDIA GB10",
+   "cuda": "13.0"
+  },
+  {
+   "config": "aux1",
+   "seed": 4,
+   "cfg": {
+    "d_z": 1,
+    "d_h": 32,
+    "edge_mode": "full",
+    "use_edges": false,
+    "rater_bias": true,
+    "demographics": true,
+    "text": true,
+    "aux_weight": 0.5,
+    "freeze_offsets": false,
+    "lam_z": 300.0,
+    "lam_b": 10.0,
+    "lr": 0.003,
+    "comment_effect": "global",
+    "word_only": true,
+    "lam": 1.0,
+    "arm": "aux1",
+    "layers": "17,29",
+    "train_from": 14,
+    "lr_encoder": 1e-05,
+    "comments_per_batch": 64,
+    "epochs": 8,
+    "min_epochs": 5,
+    "patience": 3,
+    "warmup": 0.06,
+    "lower_weight": 0.5,
+    "tau": 0.05
+   },
+   "best_epoch": 4,
+   "val_vote_nll_per_rating": 0.3389216537309368,
+   "minutes": 28.7,
+   "test": {
+    "n_ratings": 17024,
+    "n_comments": 3462,
+    "vote_nll": 0.3658408863023278,
+    "vote_nll_marginal": 0.3728908213518733,
+    "vote_nll_per_rating": 0.31252951371042353,
+    "item_nll_per_rating": 1.0537540751292294,
+    "rating_auc": 0.9124923509656143,
+    "severity_rho": 0.7940588933089908
+   },
+   "heads": {
+    "17": {
+     "tag_f1": {
+      "topic": 0.7706475190778247,
+      "predicate": 0.7346248189280541,
+      "modifier": 0.5368666347992352
+     },
+     "node_top1": 0.7552125919869174,
+     "arc_hit": {
+      "arg": 0.785025817555938,
+      "mod": 0.6967547818611648
+     },
+     "relation_top1_in_batch": 0.6613028068603088,
+     "carriage_acc": 0.8277997311280401,
+     "deniability_acc": 0.8258442986923046,
+     "device_acc": 0.7497861245773414,
+     "valence_acc": 0.796353094407798
+    },
+    "29": {
+     "tag_f1": {
+      "topic": 0.7713221601489758,
+      "predicate": 0.7278561295497923,
+      "modifier": 0.5416579910169844
+     },
+     "node_top1": 0.776778413736713,
+     "arc_hit": {
+      "arg": 0.7954819277108434,
+      "mod": 0.6943907156673114
+     },
+     "relation_top1_in_batch": 0.6880270501486944,
+     "carriage_acc": 0.826047989571027,
+     "deniability_acc": 0.8249887970016703,
+     "device_acc": 0.7543488002607244,
+     "valence_acc": 0.8016890046636695
+    }
+   },
+   "node_classes": 246,
+   "device": "cuda",
+   "torch": "2.14.1+cu130",
+   "gpu": "NVIDIA GB10",
+   "cuda": "13.0"
+  },
   {
    "config": "control",
    "seed": 0,
