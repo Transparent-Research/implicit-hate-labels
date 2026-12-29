@@ -269,7 +269,15 @@ def cmd_baseline(args):
     d = torch.load(DATA, weights_only=False)
     I = d3code.items()
     full = graphs()[0].reindex(d["ids"]).fillna(0.0).to_numpy(np.float32)       # all 45 features, as the MHS booster
-    feats = {"graph": full, "emb+graph": np.hstack([embed(I.text.tolist()), full])}
+    emb = embed(I.text.tolist())
+    feats = {"graph": full, "emb+graph": np.hstack([emb, full]), "emb": emb}
+    soft_path = ROOT / "outputs" / "graph_heads" / "export_d3code.npz"      # the soft graph of graph_export.py (no D3CODE labels of any kind)
+    if soft_path.exists():
+        z = np.load(soft_path, allow_pickle=True)
+        soft = pd.DataFrame(z["F"], index=z["ids"].astype(str)).reindex([str(i) for i in d["ids"]])
+        assert not soft.isna().any().any(), "export_d3code.npz does not cover every D3CODE item"
+        feats["soft"] = soft.to_numpy(np.float32)
+        feats["emb+soft"] = np.hstack([emb, feats["soft"]])
     rc, rr = d["rating_c"].numpy(), d["rating_r"].numpy()
     y = (d["items"].numpy()[:, 0] >= 2).astype(float)
     rt = pd.DataFrame({"c": rc, "annotator": rr, "y": y})

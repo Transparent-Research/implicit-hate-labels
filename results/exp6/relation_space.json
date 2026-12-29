@@ -1,0 +1,159 @@
+{
+ "lh_aux1_seed0": {
+  "n_test_predicates": 5387,
+  "n_with_family": 3486,
+  "families": [
+   "accusations of bigotry",
+   "accusations of hypocrisy and dishonesty",
+   "accusations of wrongdoing",
+   "blame",
+   "criticism and opposition",
+   "defense",
+   "dehumanization and demonization",
+   "describing and characterizing",
+   "dismissal and delegitimization",
+   "endorsement and agreement",
+   "exclusion and removal",
+   "in-group supremacy and ethnonationalism",
+   "insult and name-calling",
+   "mockery and ridicule",
+   "praise",
+   "promotion and advocacy",
+   "reporting and sharing",
+   "stereotyping",
+   "threat framing",
+   "victim framing"
+  ],
+  "majority": 0.12392426850258176,
+  "arm": "aux1",
+  "control": "control",
+  "layer": 29,
+  "spaces": {
+   "rel": {
+    "acc": 0.39557949953340765,
+    "macro_f1": 0.3293066438002911,
+    "kmeans_ami": 0.16072102243514985
+   },
+   "state": {
+    "acc": 0.35197715958282116,
+    "macro_f1": 0.3176028345623084,
+    "kmeans_ami": 0.14697506469937646
+   },
+   "control": {
+    "acc": 0.2989089548741434,
+    "macro_f1": 0.2629137669569084,
+    "kmeans_ami": 0.09747585935965965
+   },
+   "gold_e5": {
+    "acc": 0.35484618894731,
+    "macro_f1": 0.22724188403695972,
+    "kmeans_ami": 0.12307653583782506
+   }
+  }
+ },
+ "lh_aux1_seed1": {
+  "n_test_predicates": 5453,
+  "n_with_family": 3586,
+  "families": [
+   "accusations of bigotry",
+   "accusations of hypocrisy and dishonesty",
+   "accusations of wrongdoing",
+   "argument and disagreement",
+   "blame",
+   "criticism and opposition",
+   "defense",
+   "dehumanization and demonization",
+   "describing and characterizing",
+   "dismissal and delegitimization",
+   "endorsement and agreement",
+   "exclusion and removal",
+   "in-group supremacy and ethnonationalism",
+   "insult and name-calling",
+   "mockery and ridicule",
+   "praise",
+   "promotion and advocacy",
+   "reporting and sharing",
+   "stereotyping",
+   "threat framing",
+   "victim framing",
+   "violence"
+  ],
+  "majority": 0.11851645287228109,
+  "arm": "aux1",
+  "control": "control",
+  "layer": 29,
+  "spaces": {
+   "rel": {
+    "acc": 0.35861897491482225,
+    "macro_f1": 0.27217715400789183,
+    "kmeans_ami": 0.14611077999254518
+   },
+   "state": {
+    "acc": 0.31651262805794805,
+    "macro_f1": 0.2732627338908601,
+    "kmeans_ami": 0.14684631324271072
+   },
+   "control": {
+    "acc": 0.28416296624359466,
+    "macro_f1": 0.23524596398991182,
+    "kmeans_ami": 0.09433444943505183
+   },
+   "gold_e5": {
+    "acc": 0.3393748324611601,
+    "macro_f1": 0.21851165989559984,
+    "kmeans_ami": 0.11854004299663431
+   }
+  }
+ },
+ "lh_aux1_seed2": {
+  "n_test_predicates": 5386,
+  "n_with_family": 3414,
+  "families": [
+   "accusations of bigotry",
+   "accusations of hypocrisy and dishonesty",
+   "accusations of wrongdoing",
+   "blame",
+   "criticism and opposition",
+   "defense",
+   "dismissal and delegitimization",
+   "endorsement and agreement",
+   "exclusion and removal",
+   "in-group supremacy and ethnonationalism",
+   "insult and name-calling",
+   "mockery and ridicule",
+   "praise",
+   "promotion and advocacy",
+   "reporting and sharing",
+   "stereotyping",
+   "threat framing",
+   "victim framing",
+   "violence"
+  ],
+  "majority": 0.1256590509666081,
+  "arm": "aux1",
+  "control": "control",
+  "layer": 29,
+  "spaces": {
+   "rel": {
+    "acc": 0.40275221873483813,
+    "macro_f1": 0.34510285529769463,
+    "kmeans_ami": 0.15188388543300477
+   },
+   "state": {
+    "acc": 0.3646775696319927,
+    "macro_f1": 0.33321485753581415,
+    "kmeans_ami": 0.15121539345136972
+   },
+   "control": {
+    "acc": 0.26801458117757176,
+    "macro_f1": 0.23444078457408404,
+    "kmeans_ami": 0.08495216018773726
+   },
+   "gold_e5": {
+    "acc": 0.372581289206236,
+    "macro_f1": 0.2682984342616347,
+    "kmeans_ami": 0.11342436447271466
+   }
+  }
+ }
+}
