@@ -219,7 +219,7 @@ def build_targets(ids, texts, labels_dir, prefix, inventory, node_of, out_path, 
     in_inv = sum(cnt for nm, cnt in node_counter.items() if nm in inventory) / max(1, sum(node_counter.values()))
     print(f"node classes: {len(names)} strings, {in_inv:.3f} of given spans on an inventory name, "
           f"{sum(1 for nm in names if node_counter[nm] >= MIN_NODE_TRAIN)} with {MIN_NODE_TRAIN}+ spans overall", flush=True)
-    WORK.mkdir(parents=True, exist_ok=True)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     torch.save({"ids": ids, "input_ids": torch.as_tensor(input_ids), "len": torch.as_tensor(lens), "special": torch.as_tensor(special),
                 "tags": torch.as_tensor(rec["tags"]["given"]), "have_given": torch.as_tensor(rec["have_given"]),
                 "blind_tags": torch.as_tensor(blind_tags), "blind_idx": torch.as_tensor(blind_idx),

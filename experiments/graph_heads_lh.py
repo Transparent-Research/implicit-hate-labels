@@ -119,14 +119,19 @@ def score(p, y):
             "auc": float(roc_auc_score(y, p)), "nll": float(-(y * np.log(p) + (1 - y) * np.log(1 - p)).mean())}
 
 
-def paired(pa, pb, y, n=2000, seed=0):
-    """b - a in macro-F1, AUC and NLL with 95% intervals, resampling test posts (one draw per seed, the seeds pooled)."""
+def paired(pa, pb, y, n=2000, seed=0, shared=False):
+    """b - a in macro-F1, AUC and NLL with 95% intervals, resampling test posts (one draw per seed, the seeds pooled).
+    shared: every seed scores the same test posts in the same order (White), so one draw per replicate serves all seeds
+    and the seeds' correlated errors stay in the interval; otherwise each seed's split is its own sample (Latent Hatred)."""
     rng = np.random.default_rng(seed)
+    if shared:
+        assert all(len(yy) == len(y[0]) and (yy == y[0]).all() for yy in y)
     d = {"macro_f1": [], "auc": [], "nll": []}
     for _ in range(n):
         diffs = {k: 0.0 for k in d}
+        i0 = rng.integers(0, len(y[0]), len(y[0])) if shared else None
         for a, b, yy in zip(pa, pb, y):
-            i = rng.integers(0, len(yy), len(yy))
+            i = i0 if shared else rng.integers(0, len(yy), len(yy))
             if yy[i].min() == yy[i].max():
                 continue
             sa, sb = score(a[i], yy[i]), score(b[i], yy[i])

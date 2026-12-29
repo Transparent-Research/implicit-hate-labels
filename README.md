@@ -127,8 +127,8 @@ Coded substitution applies to the 101 harmful posts that name a group in the lex
   puts the model level with the earlier text fine-tune (78.3) and 2.4 below the stack that reads Opus's graph at
   test time. The soft graph transfers: a text-to-graph encoder trained on both corpora's labels and no task, run
   over Stormfront sentences it never saw (White), gives XGBoost 74.9 macro-F1 against 68.8 from the same encoder's
-  frozen embedding (+6.1, which also carries the export encoder's in-domain fine-tuning), and a stack of its graph with the fine-tuned encoder 77.4 against 76.0 (AUC +0.006, clear
-  of zero), level with AmpleHate's 77.6 on that split; on D3CODE the soft graph equals the embedding and trails
+  frozen embedding (+6.1, which also carries the export encoder's in-domain fine-tuning), and a stack of its graph with the fine-tuned encoder 77.4 against 76.0 (AUC +0.006, its
+  interval just reaching zero), level with AmpleHate's 77.6 on that split; on D3CODE the soft graph equals the embedding and trails
   Opus's graph by 0.024. The relation head's vectors separate the canonical relation families, which they were
   never shown, better than the token states and as well as or better than the gold phrase's own e5 embedding
   ([report/graph-heads.md](report/graph-heads.md)).

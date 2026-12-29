@@ -124,12 +124,14 @@ split, test 1,071 sentences, 11.7% hate; three seeds; macro-F1 at 0.5):
 | stack: probit on the fine-tune's logit and the soft-graph XGBoost's, fitted on validation | 77.4 (0.8) | 0.936 |
 | AmpleHate on this split, at 0.5 (amplehate.md) | 77.6 | 0.921 |
 
-Paired over the test sentences: the soft graph against the text embedding +6.1 macro-F1 [+3.5, +8.6] and +0.026
-AUC [+0.015, +0.037]; the stack against the recalibrated fine-tune +1.4 [-0.3, +3.2] and +0.006 AUC [+0.001, +0.011].
+Paired over the test sentences, one resample of them shared by the three seeds (they score the same sentences): the
+soft graph against the text embedding +6.1 macro-F1 [+2.1, +10.2] and +0.027 AUC [+0.007, +0.046]; the stack against
+the recalibrated fine-tune +1.5 [-0.3, +3.3] and +0.006 AUC [-0.001, +0.013].
 
 Reading: a graph read off a model that never saw a Stormfront sentence or a White label beats the same encoder's
-frozen embedding by six points on its own, and adds to the fine-tuned encoder (the AUC interval clear of zero, the
-macro-F1 one not). The stack lands level with AmpleHate's number on this split.
+frozen embedding by six points on its own, and may add to the fine-tuned encoder (both intervals reach just below
+zero; an earlier draw resampled each seed on its own and put the AUC clear of zero, which the seeds' shared test
+sentences do not allow). The stack lands level with AmpleHate's number on this split.
 
 Caveats. The export encoder is ModernBERT-large with every layer fine-tuned on about 57,000 MHS and Latent Hatred
 posts, the baseline the same model frozen, so the +6.1 mixes the graph supervision with in-domain fine-tuning; an
@@ -137,7 +139,7 @@ export model trained on those corpora's task labels with no graph heads would se
 The White split is by sentence, and 829 of the 1,071 test sentences share a forum post with a training or validation
 sentence (amplehate.md), which every arm shares, so the paired differences stand and the absolute scores are likely
 high. The stack and the recalibration are fitted on the validation split that also chose the booster's stopping
-round and the fine-tune's epoch, a mild optimism both sides of the +1.4 share.
+round and the fine-tune's epoch, a mild optimism both sides of the +1.5 share.
 
 **D3CODE** (4,554 Jigsaw comments rated for offensiveness; joint-d3code.md's rating-level booster with the rater's
 severity, 70/10/20 by comment, five seeds, vote NLL per rating averaged per test comment):

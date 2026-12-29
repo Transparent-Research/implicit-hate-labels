@@ -512,8 +512,8 @@ graph); the labels as an auxiliary loss cost the votes in proportion to their we
 at 0.3, +0.004 at 1, the heads learning the graph the same at each); the read arms not run (the fit hung in read1's first
 seed and was stopped, the GPU released until the labels, the architecture or the loss show more promise).
 On Latent Hatred +1.3 macro-F1 over the same recipe (one control seed of three carries it), level with the text fine-tune, 2.4 below the Opus-graph stack.
-The soft graph transfers to White (+6.1 macro-F1 over the frozen embedding alone, +1.4 in a stack with the
-fine-tune, level with AmpleHate there) and not to D3CODE's offensiveness ratings. The relation space recovers the
+The soft graph transfers to White (+6.1 macro-F1 over the frozen embedding alone, +1.5 in a stack with the
+fine-tune, its interval reaching zero, level with AmpleHate there) and not to D3CODE's offensiveness ratings. The relation space recovers the
 canonical families untold. What this says: the labels are worth most where no LLM graph exists at test time and the
 text model is weak (White), least where a rater model already reads the backbone's states (MHS). Next: the MHS arms at
 lambda 0.1 and 0.3 and the read arms; then the soft graph as the joint rater model's edges on MHS and D3CODE (the

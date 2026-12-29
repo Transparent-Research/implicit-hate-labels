@@ -293,13 +293,15 @@ def cmd_downstream(args):
         runs.append(rec)
         preds[seed] = {k: p[te] for k, p in P.items()}
         print(f"seed {seed}: " + "  ".join(f"{k} {100 * s['macro_f1']:.1f}/{s['auc']:.3f}" for k, s in rec["test"].items()), flush=True)
+    np.savez(WORK / f"downstream_{args.corpus}_preds.npz", ids=df.ID.astype(str).to_numpy()[te], y=y[te],
+             **{f"{k}_seed{s}": p for s, P_ in preds.items() for k, p in P_.items()})   # test predictions, so intervals can be redrawn without refitting
     models = list(preds[0])
     summary = {k: {"macro_f1": float(np.mean([r["test"][k]["macro_f1"] for r in runs])), "macro_f1_sd": float(np.std([r["test"][k]["macro_f1"] for r in runs], ddof=1)) if len(runs) > 1 else None,
                    "auc": float(np.mean([r["test"][k]["auc"] for r in runs])), "nll": float(np.mean([r["test"][k]["nll"] for r in runs]))} for k in models}
     pairs = {}
     for a, b in (("xgb_text", "xgb_text_graph"), ("xgb_text", "xgb_graph"), ("finetune_recal", "stack"), ("finetune", "xgb_text_graph")):
         if a in models and b in models:
-            pairs[f"{b} - {a}"] = paired([preds[s][a] for s in preds], [preds[s][b] for s in preds], [y[te]] * len(preds))
+            pairs[f"{b} - {a}"] = paired([preds[s][a] for s in preds], [preds[s][b] for s in preds], [y[te]] * len(preds), shared=True)
             p = pairs[f"{b} - {a}"]
             print(f"  {b} - {a}: macro-f1 {100 * p['macro_f1']['mean']:+.2f} [{100 * p['macro_f1']['lo']:+.2f}, {100 * p['macro_f1']['hi']:+.2f}]  "
                   f"auc {p['auc']['mean']:+.4f} [{p['auc']['lo']:+.4f}, {p['auc']['hi']:+.4f}]", flush=True)
