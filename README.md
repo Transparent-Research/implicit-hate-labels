@@ -137,7 +137,9 @@ Coded substitution applies to the 101 harmful posts that name a group in the lex
   metric its paper reports, beside 77.7 to 78.5 for the BERT baselines. Its target attention adds nothing: with
   lambda 0 the model is BERT's [CLS] and scores 78.7. The NER tagger gives a target to 2.5% of training posts and
   runs only in training, and the attention mixes a post with its batchmates, so 3 to 4% of test labels change with
-  the batch a post is scored in ([report/amplehate.md](report/amplehate.md)).
+  the batch a post is scored in. The base tagger gives no target at all and the same 79.0 macro-F1 (82.5 weighted
+  against its published 81.46), with 5 to 11% of test labels changing with the batch
+  ([report/amplehate.md](report/amplehate.md)).
 - **AmpleHate's largest gain, +27 points on the White supremacy forum corpus, is the baseline.** The corpus is 11%
   hate, a classifier that answers noHate for every sentence scores 47.0 macro-F1, and the published BERT, SharedCon
   and LAHN (44.8, 46.2, 47.9) sit at that floor. Retrained from the released code with the target attention

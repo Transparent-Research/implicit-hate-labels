@@ -1,8 +1,8 @@
 # AmpleHate reproduced
 
-Status: the large-tagger reproduction complete 2026-12-28; the base tagger running (relaunched after a reboot the same
-afternoon; the fit skips finished runs); the White check (lambda 1.0 and the control, both splits) complete the
-same day. Then AmpleHate as described, one protocol for it and our models, and the red team (NEXT.md).
+Status: the large-tagger reproduction and the White check (lambda 1.0 and the control, both splits) complete
+2026-12-28; the base tagger scored 2026-12-29. Then AmpleHate as described, one protocol for it and our models, and
+the red team (NEXT.md).
 
 ## The question
 
@@ -65,6 +65,26 @@ minus control +0.7, -0.4, -1.0. Validation macro-F1 by lambda (mean of three see
 4. **Our README's comparison was against a weighted F1.** Our stack's 81.9 is macro-F1 at 0.5 on our 80/10/10
    splits of all 20,391 implicit and not-hate posts, a different post set; on macro-F1 the retrained AmpleHate is
    78.5. Both on one protocol is the next step.
+
+The base tagger (bert-base-ner), the same grid and seeds, lambda picked on validation (0.5, 1.5, 1.0):
+
+| Base tagger | Macro-F1, tuned threshold | Weighted F1, tuned (the released test script) | Macro-F1 at 0.5 | AUC |
+|---|---|---|---|---|
+| Published: AmpleHate (bert-base-ner) | 81.46 | | | |
+| AmpleHate, released code, lambda picked on validation | 79.0 | 82.5 | 78.4 | 0.889 |
+| AmpleHate, each test post scored alone | 77.3 | 81.7 | 70.4 | 0.886 |
+
+Per seed, macro-F1 tuned: 78.6, 78.7, 79.6; validation 78.2, 79.3, 79.1.
+
+5. **The base tagger gives the same reading.** 82.5 weighted F1 against the published 81.46, 79.0 macro-F1 beside
+   the BERT baselines and level with the large tagger's control (78.7). The tagger emits LABEL_0 to LABEL_8, so no
+   training post gets a target: this run is the target attention with nothing to attend to but [CLS], a second
+   control, and it scores what the large tagger does.
+6. **The batch dependence is the attention's, not the targets'.** With no targets at all, 89 to 198 of 1,867 test
+   labels (4.8 to 10.6%) flip between batches of 16 and each post alone, more than with the large tagger, and
+   macro-F1 at 0.5 falls from 78.4 to 70.4 scored one post at a time. The mixing over batchmates' [CLS] vectors is
+   what the model learns to lean on when it has no target, and a deployed filter scoring posts one at a time pays
+   for it.
 
 ## Reproduce
 

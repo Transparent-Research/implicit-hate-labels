@@ -380,7 +380,8 @@ paper (read 2026-12-27):
    and weighted F1 at the tuned threshold and macro-F1 at 0.5, against the published 81.46 and 81.94; NER coverage
    (training posts with a matched target); how far test scores move between batches of 16 and batches of 1.
    Large tagger done 2026-12-28 (report/amplehate.md): 78.5 macro-F1 and 82.2 weighted F1 (published 81.94), the
-   lambda 0 control 78.7 and 82.1; 3 to 4% of test labels flip between batch 16 and batch 1. Base tagger running.
+   lambda 0 control 78.7 and 82.1; 3 to 4% of test labels flip between batch 16 and batch 1. Base tagger (no
+   targets) 2026-12-29: 79.0 macro-F1, 82.5 weighted against the published 81.46, 5 to 11% of test labels flip.
 2. AmpleHate as described: attention per post over its own targets, NER at test, entities aligned to word pieces
    by character offsets, MISC kept. Same protocol.
 3. One protocol for the comparison: both versions on our 80/10/10 splits (macro-F1 at 0.5 and tuned), and our
