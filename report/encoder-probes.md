@@ -55,39 +55,39 @@ test comments' given-edges labels (7,914 comments) the test, their blind labels 
 ## Results: where the graph already is
 
 Test comments' given-edges labels, seed 0, after three epochs (results/exp6/encoder_probes.json; the full 30-layer
-table from `encoder_probes.py report`). Arc "hit": the row's argmax falls in the gold set; chance 0.188.
+table from `encoder_probes.py report`). Arc "hit": the row's argmax falls in the gold set, the row token itself excluded; chance 0.190.
 
 | Layer | Tag F1 topic / predicate / modifier | Node top-1 / top-5 | Arc A (states) arg / mod | Arc C (attention) arg / mod | Best head arg / mod |
 |---|---|---|---|---|---|
-| 0 (embeddings) | 0.648 / 0.658 / 0.427 | 0.736 / 0.915 | 0.570 / 0.351 | - | - |
-| 4 | 0.718 / 0.709 / 0.468 | 0.745 / 0.923 | 0.694 / 0.546 | 0.592 / 0.548 | 0.332 / 0.383 |
-| 8 | 0.735 / 0.716 / 0.454 | 0.746 / 0.925 | 0.710 / 0.556 | 0.607 / 0.641 | 0.198 / 0.272 |
-| 12 | 0.755 / 0.727 / 0.488 | 0.745 / 0.927 | 0.733 / 0.615 | 0.667 / 0.634 | 0.212 / 0.288 |
-| 15 | 0.763 / 0.733 / 0.498 | 0.747 / 0.931 | **0.769** / 0.644 | 0.694 / 0.657 | 0.237 / 0.444 |
-| 17 | 0.767 / 0.733 / **0.518** | 0.747 / 0.931 | 0.766 / 0.648 | **0.721** / **0.669** | **0.475** / 0.354 |
-| 18 | **0.768** / **0.735** / 0.515 | 0.746 / 0.932 | 0.762 / 0.635 | 0.712 / 0.635 | 0.441 / 0.379 |
-| 19 | 0.766 / 0.732 / 0.511 | 0.747 / 0.930 | 0.762 / **0.650** | 0.705 / 0.662 | 0.329 / 0.431 |
-| 21 | 0.766 / 0.728 / 0.513 | 0.747 / 0.934 | 0.751 / 0.635 | 0.703 / 0.675 | 0.137 / 0.227 |
-| 24 | 0.762 / 0.719 / 0.504 | 0.752 / 0.937 | 0.751 / 0.598 | 0.600 / 0.571 | 0.150 / 0.172 |
-| 28 | 0.749 / 0.715 / 0.480 | 0.752 / 0.938 | 0.726 / 0.580 | 0.602 / 0.621 | 0.231 / 0.257 |
-| 29n (final norm) | 0.749 / 0.716 / 0.484 | 0.749 / 0.938 | 0.719 / 0.584 | - | - |
+| 0 (embeddings) | 0.648 / 0.658 / 0.427 | 0.735 / 0.914 | 0.559 / 0.358 | - | - |
+| 4 | 0.718 / 0.709 / 0.460 | 0.743 / 0.922 | 0.679 / 0.560 | 0.590 / 0.548 | 0.336 / 0.383 |
+| 8 | 0.735 / 0.716 / 0.456 | 0.746 / 0.926 | 0.696 / 0.559 | 0.598 / 0.638 | 0.200 / 0.272 |
+| 12 | 0.756 / 0.727 / 0.494 | 0.744 / 0.927 | 0.732 / 0.612 | 0.674 / 0.638 | 0.214 / 0.288 |
+| 15 | 0.763 / 0.733 / 0.500 | 0.748 / 0.932 | 0.739 / 0.643 | 0.694 / 0.658 | 0.240 / 0.444 |
+| 17 | 0.767 / 0.733 / 0.512 | 0.747 / 0.931 | 0.760 / 0.633 | 0.719 / 0.666 | 0.481 / 0.354 |
+| 18 | 0.768 / 0.735 / 0.515 | 0.746 / 0.931 | 0.751 / 0.647 | 0.712 / 0.633 | 0.447 / 0.379 |
+| 19 | 0.766 / 0.732 / 0.513 | 0.747 / 0.930 | 0.757 / 0.636 | 0.696 / 0.667 | 0.333 / 0.431 |
+| 21 | 0.766 / 0.727 / 0.519 | 0.747 / 0.932 | 0.747 / 0.649 | 0.702 / 0.678 | 0.139 / 0.227 |
+| 24 | 0.762 / 0.719 / 0.501 | 0.753 / 0.939 | 0.734 / 0.618 | 0.593 / 0.571 | 0.152 / 0.172 |
+| 28 | 0.749 / 0.715 / 0.480 | 0.749 / 0.938 | 0.720 / 0.562 | 0.594 / 0.616 | 0.234 / 0.257 |
+| 29n (final norm) | 0.749 / 0.716 / 0.487 | 0.750 / 0.937 | 0.717 / 0.576 | - | - |
 
-Arc NLL (-log gold mass per row) follows the hits: A reaches 0.742 nats on arguments at layer 15 (1.164 at the
-embeddings, 0.909 at the final norm), C 0.834 at layer 17. On the 421 test comments with blind labels every probe
-scores higher (layer 17: tags 0.792 / 0.747 / 0.492, arc A 0.806 / 0.681, arc C 0.755 / 0.708, nodes 0.757), the
+Arc NLL (-log gold mass per row) follows the hits: A reaches 0.776 nats on arguments at layer 17 (1.207 at the
+embeddings, 0.939 at the final norm), C 0.850 at layer 17. On the 421 test comments with blind labels every probe
+scores higher (layer 17: tags 0.791 / 0.747 / 0.486, arc A 0.801 / 0.645, arc C 0.749 / 0.712, nodes 0.762), the
 rows the blind labeler draws being closer to the text; the layer curve is the same.
 
-- The graph lives in the middle. Tags peak at layers 17 to 18, the biaffine arcs at 15 to 17, the attention probe at
-  17, and all fall by two to five points through the top layers to the final norm, which is what the text residual
+- The graph lives in the middle. Tags peak at layers 17 to 18, the biaffine arcs at 17 (arguments) and 18 to 21
+  (modifiers), the attention probe at 17, and all fall by two to five points through the top layers to the final norm, which is what the text residual
   and the word-graph parser have read so far. The deep-supervision layers of the design should sit at 15 to 19, not
   only at 28.
 - The states carry more of the arcs than the attention does, and most of what the attention carries is in a few
-  heads. The biaffine probe beats the MLP over all 16 heads' logits at every layer (0.769 against 0.721 on arguments
-  at their peaks; on modifiers the two are close, 0.650 against 0.675). One head at layer 17 (head 7) puts its own
-  argmax on the argument 0.475 of the time with no training at all, against a mean head of 0.20 and chance 0.19; the
+  heads. The biaffine probe beats the MLP over all 16 heads' logits on arguments at every layer (0.760 against 0.719
+  at their peaks); on modifiers the two are close (0.649 against 0.678). One head at layer 17 (head 7) puts its own
+  argmax on the argument 0.481 of the time with no training at all, against a mean head of 0.20 and chance 0.19; the
   best modifier head (layer 7, head 11) 0.447. So the arcs are partly a routing the pretrained encoder already does,
   but a readout of the states recovers them better than any reading of the attention.
-- Node identity is lexical. The node probe is flat across layers (0.736 at the embeddings, 0.754 at the top; top-5
+- Node identity is lexical. The node probe is flat across layers (0.735 at the embeddings, 0.755 at the top; top-5
   0.92 to 0.94): which of the 242 frequent nodes a topic span names is settled by its words, not by context, so the
   link head of the design needs no depth and the question for the nodes is coverage of the long tail (half the
   training spans name a string used fewer than 20 times), not the layer.
@@ -95,8 +95,8 @@ rows the blind labeler draws being closer to the text; the layer curve is the sa
   sparse (one to two tokens, in a third of predicates), and which words count as hedging a predicate is a judgment
   the labels do not repeat exactly (the pilot measured the predicate words' Jaccard at 0.70 on a repeat; modifiers
   were not measured separately).
-- The probes are close to converged: layer 17's arc A went 0.739 / 0.771 / 0.766 over the three epochs, arc C 0.702
-  / 0.715 / 0.721, tags within 0.005.
+- The probes are close to converged: layer 17's arc A went 0.733 / 0.753 / 0.760 over the three epochs, arc C 0.700
+  / 0.710 / 0.719, tags within 0.005.
 
 ## The routing ceiling (experiments/encoder_ceiling.py)
 

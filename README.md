@@ -109,7 +109,7 @@ Coded substitution applies to the 101 harmful posts that name a group in the lex
 - **The graph is already in the encoder's middle layers, in the states more than in the attention, and routing
   along its arcs is not where its value lies.** With the network labels tying every topic, predicate and modifier to
   its words, frozen probes of ModernBERT-large at every layer recover the topic and predicate words at F1 0.77 and
-  0.73 and a predicate's argument at 0.77 (chance 0.19) from the token states of layers 15 to 19, falling by two to
+  0.73 and a predicate's argument at 0.76 (chance 0.19) from the token states of layers 15 to 19, falling by two to
   five points to the final norm that every model here had read; an MLP over all 16 heads' attention logits reaches
   0.72, and one untrained head at layer 17 puts its own argmax on the argument 0.48 of the time. A topic's node is
   settled by its words (0.75 at every layer). Replacing that head's attention rows with the gold arcs, in training and

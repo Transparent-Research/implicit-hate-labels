@@ -492,7 +492,7 @@ per-layer curves; Latent Hatred macro-F1; red-team miss rates.
 
 Order (2026-12-28, report/encoder-probes.md): the frozen probes first (experiments/encoder_probes.py), then the
 panel B ceiling (experiments/encoder_ceiling.py), then the heads. Done so far, seed 0: the probes peak at layers 15 to
-19 (tags 0.77 / 0.73 / 0.52, biaffine arcs 0.77 on arguments, the attention MLP 0.72, the best untrained head 0.48,
+19 (tags 0.77 / 0.73 / 0.52, biaffine arcs 0.76 on arguments, the attention MLP 0.72, the best untrained head 0.48,
 nodes 0.75 at every layer) and fall to the final norm; the ceiling is flat (gold rows at layer 16 head 7 in training
 and at test +0.002 [+0.001, +0.004] against the control over three seeds, the same as uniform rows; the
 gold-trained model needs no gold at test). So: the biaffine head is the arc head, the attention variant is dropped, the supervised layers S are
