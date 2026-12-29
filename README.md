@@ -31,7 +31,9 @@ On the literature's 80/10/10 protocol (three seeds, macro-F1, every post graphed
 that model + graph **81.9**, against published 77.7 to 78.5 for BERT-based systems (ImpCon, LAHN, SharedCon)
 ([report/edge-weights.md](report/edge-weights.md)). AmpleHate (EMNLP 2025) publishes 81.9; retrained here from its
 released code on its own split, it gives 78.5 macro-F1, no better than its own BERT control (78.7), and 82.2
-weighted F1, the metric its released test script computes ([report/amplehate.md](report/amplehate.md)).
+weighted F1, the metric its released test script computes; its largest published gain, 75.2 against BERT's 44.8 on
+the White supremacy forum corpus, is a baseline at the all-noHate floor: BERT's [CLS] with its threshold tuning
+scores 77.7 there and AmpleHate 78.1 ([report/amplehate.md](report/amplehate.md)).
 
 Measuring Hate Speech, test comments with three or more raters, five seeds, a comment's votes scored together
 ([report/mhs-graph-heads.md](report/mhs-graph-heads.md), [report/joint-rater-edges.md](report/joint-rater-edges.md);
@@ -111,16 +113,23 @@ Coded substitution applies to the 101 harmful posts that name a group in the lex
   five points to the final norm that every model here had read; an MLP over all 16 heads' attention logits reaches
   0.72, and one untrained head at layer 17 puts its own argmax on the argument 0.48 of the time. A topic's node is
   settled by its words (0.75 at every layer). Replacing that head's attention rows with the gold arcs, in training and
-  at test, moves the vote NLL by +0.002 [-0.001, +0.005], the same as making the rows uniform, and the model trained
+  at test, moves the vote NLL by +0.001 [-0.001, +0.003] over three seeds, no better than making the rows uniform, and the model trained
   with the gold rows predicts the same votes without them; the arc matrix is a probe target, not a mechanism. The
-  fine-tuned backbone alone (no graph) reaches 0.3555 nats per vote on seed 0, level with reading Opus's graph
-  ([report/encoder-probes.md](report/encoder-probes.md)).
+  fine-tuned backbone alone (no graph) reaches 0.364 nats per vote over five seeds: 0.010 below the frozen text
+  residual, 0.003 above the parser trained against the graph and 0.006 above reading Opus's graph, so it is the
+  control the graph heads must beat ([report/encoder-probes.md](report/encoder-probes.md)).
 - **AmpleHate's published 81.9 is a weighted F1; on macro-F1 it is BERT.** Retrained from its released code on its
   own split (three seeds), it gives 82.2 weighted F1, the metric its test script computes, and 78.5 macro-F1, the
   metric its paper reports, beside 77.7 to 78.5 for the BERT baselines. Its target attention adds nothing: with
   lambda 0 the model is BERT's [CLS] and scores 78.7. The NER tagger gives a target to 2.5% of training posts and
   runs only in training, and the attention mixes a post with its batchmates, so 3 to 4% of test labels change with
   the batch a post is scored in ([report/amplehate.md](report/amplehate.md)).
+- **AmpleHate's largest gain, +27 points on the White supremacy forum corpus, is the baseline.** The corpus is 11%
+  hate, a classifier that answers noHate for every sentence scores 47.0 macro-F1, and the published BERT, SharedCon
+  and LAHN (44.8, 46.2, 47.9) sit at that floor. Retrained from the released code with the target attention
+  multiplied by zero, BERT's [CLS] scores 77.7, with the attention 78.1, both above the published AmpleHate (75.2);
+  the released training tunes the decision threshold on validation after every epoch, which lifts a collapsed
+  classifier on its own ([report/amplehate.md](report/amplehate.md), "White").
 - **The crowd query read the graph through a histogram; re-embedding the edges does not get past it.** The
   Latent Hatred query saw 45 columns: no relation phrase, no named target, no supportive edge, no edges in
   combination. Putting back what they drop, with the relations Opus canonized (every relation phrase into 439

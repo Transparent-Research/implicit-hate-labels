@@ -494,11 +494,12 @@ Order (2026-12-28, report/encoder-probes.md): the frozen probes first (experimen
 panel B ceiling (experiments/encoder_ceiling.py), then the heads. Done so far, seed 0: the probes peak at layers 15 to
 19 (tags 0.77 / 0.73 / 0.52, biaffine arcs 0.77 on arguments, the attention MLP 0.72, the best untrained head 0.48,
 nodes 0.75 at every layer) and fall to the final norm; the ceiling is flat (gold rows at layer 16 head 7 in training
-and at test +0.002 [-0.001, +0.005] against the control, the same as uniform rows; the gold-trained model needs no
-gold at test). So: the biaffine head is the arc head, the attention variant is dropped, the supervised layers S are
-15 to 19 and the top, and the fine-tuned backbone (0.3555 on seed 0, level with Opus's graph) is the control the
-graph heads must beat. Remaining seeds of the ceiling and control are running; then arms 1 to 3 as biaffine +
-token heads on the fine-tuned backbone. Risks: the predicate words are sparse (two or three
+and at test +0.001 [-0.001, +0.003] against the control over three seeds, no better than uniform rows; the
+gold-trained model needs no gold at test). So: the biaffine head is the arc head, the attention variant is dropped, the supervised layers S are
+15 to 19 and the top, and the fine-tuned backbone (0.3640 over five seeds: 0.010 below the frozen text residual, 0.003
+above the parser, 0.006 above Opus's graph; its recipe untuned, best epochs 1 to 4) is the control the graph heads
+must beat. Next: arms 1 to 3 as biaffine + token heads on the fine-tuned backbone, after a steadier fine-tuning
+schedule for the control. Risks: the predicate words are sparse (two or three
 per predicate), so the tags are imbalanced; implied topics keep a slot, which must stay closed to topics with words;
 attention supervision can cost the language model (LISA found one head at one layer harmless; more is a test);
 the given-edge labels carry the old graph's stance, so a gain over Opus's graph must also show on the blind labels.
@@ -546,9 +547,11 @@ and D3CODE under "Network labels"). Two schema questions the capture should sett
 
 Order:
 
-1. White, now: AmpleHate's grid and control on white_full and white_bal (running). Then our encoder on the same
-   splits, and held out by user and by subforum, which the metadata allows and which tests whether the speaker
-   carries the number.
+1. White: AmpleHate lambda 1.0 and the control on white_full, done 2026-12-28 (report/amplehate.md, "White"): the
+   control 77.7 macro-F1, AmpleHate 78.1, the published baselines at the all-noHate floor; on the authors' balanced
+   sample the control 81.8 and AmpleHate 81.0.
+   Next our encoder on the same splits, and held out by user and by subforum, which the metadata allows and which
+   tests whether the speaker carries the number.
 2. SBIC: fetch, the published split, the encoder and AmpleHate baselines; its SBIC column (84.03, within 0.3 of
    BERT) is the one AmpleHate did not win. The per-worker rows go to the joint rater model as the third host
    (report/per-rater-datasets.md). First corpus to label once the gate opens: the implied statements are the

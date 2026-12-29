@@ -1,8 +1,7 @@
 # Frozen probes of the encoder against the network labels, and the routing ceiling
 
 Status: in progress, started 2026-12-28 on the plan in NEXT.md ("Graph heads inside the encoder"). Done: the three
-probes at every layer of ModernBERT-large on MHS (seed 0); the panel B ceiling on seed 0. Running: seeds 1 to 2 of the
-ceiling arms and 1 to 4 of the control.
+probes at every layer of ModernBERT-large on MHS (seed 0); the panel B ceiling (control over five seeds, gold over three, uniform over two).
 
 ## The question
 
@@ -109,30 +108,32 @@ untrained head), the attention rows of the tokens that have an arc in the labels
 modifier's first token; about four rows per comment) are replaced by the gold distribution over the arc's targets.
 Every other row and head keeps the model's own attention.
 
-| Arm (training @ test) | Vote NLL | Each vote alone | Rating AUC |
+| Arm (training @ test) | Seeds | Vote NLL | Each vote alone | Rating AUC |
+|---|---|---|---|---|
+| control @ none: no replacement | 5 | 0.3640 | 0.3708 | 0.908 |
+| control @ gold: fine-tuned on votes only, gold rows at test (the plan's literal reading) | 5 | 0.3640 | 0.3708 | 0.908 |
+| control @ uniform | 5 | 0.3640 | 0.3708 | 0.908 |
+| gold @ gold: the arcs for free in training and at test (the ceiling) | 3 | 0.3648 | 0.3716 | 0.907 |
+| gold @ none: trained with the gold rows, tested without them | 3 | 0.3650 | 0.3718 | 0.907 |
+| uniform @ uniform: the same rows made uniform, both times | 2 | 0.3622 | 0.3687 | 0.903 |
+
+Paired over test comments within each seed, votes together (seed means differ across rows because the arms have
+different numbers of seeds; the pairs below use the seeds the two arms share):
+
+| Paired | Difference | 95% interval | Per seed |
 |---|---|---|---|
-| control @ none: no replacement | 0.3555 | 0.3613 | 0.919 |
-| control @ gold: fine-tuned on votes only, gold rows at test (the plan's literal reading) | 0.3556 | 0.3614 | 0.919 |
-| control @ uniform | 0.3556 | 0.3614 | 0.919 |
-| gold @ gold: the arcs for free in training and at test (the ceiling) | 0.3573 | 0.3636 | 0.917 |
-| gold @ none: trained with the gold rows, tested without them | 0.3574 | 0.3637 | 0.917 |
-| uniform @ uniform: the same rows made uniform, both times | 0.3578 | 0.3637 | 0.919 |
+| gold @ gold - control @ none | +0.0008 | [-0.0010, +0.0025] | +0.002 +0.005 -0.004 |
+| uniform @ uniform - control @ none | +0.0032 | [+0.0012, +0.0054] | +0.002 +0.004 |
+| gold @ gold - uniform @ uniform | -0.0000 | [-0.0021, +0.0020] | -0.000 +0.000 |
+| gold @ none - gold @ gold | +0.0002 | [+0.0001, +0.0003] | +0.000 +0.000 +0.000 |
+| control @ gold - control @ none | +0.0000 | [-0.0000, +0.0001] | five seeds at 0.000 |
 
-Seed 0, 3,471 test comments; paired over test comments, votes together:
-
-| Paired | Difference | 95% interval |
-|---|---|---|
-| gold @ gold - control @ none | +0.0018 | [-0.0011, +0.0047] |
-| uniform @ uniform - control @ none | +0.0023 | [-0.0004, +0.0049] |
-| gold @ gold - uniform @ uniform | -0.0005 | [-0.0039, +0.0030] |
-| gold @ none - gold @ gold | +0.0001 | [-0.0000, +0.0002] |
-| control @ gold - control @ none | +0.0000 | [-0.0001, +0.0002] |
-
-The ceiling is flat. Given the arcs for free in training and at test, the model is no better than without them, and
-no better than with the same rows made uniform; and a model trained with the gold rows in place predicts the same
-votes when they are taken away (+0.0001), so nothing it learned runs through them. Replacing a head's rows at test
-time in a model never trained with them changes nothing either (+0.0000): four rows of one head out of 16 at one
-layer are too small a perturbation to register. By the plan's reading, the arc matrix is a probe target and not a
+The ceiling is flat. Given the arcs for free in training and at test, the model is no better than without them
+(+0.0008 [-0.0010, +0.0025] over three seeds), and no better than with the same rows made uniform; and a model trained
+with the gold rows in place predicts the same votes when they are taken away (+0.0002, consistent across seeds and
+negligible), so nothing it learned runs through them. Replacing a head's rows at test time in a model never trained
+with them changes nothing either (+0.0000 on five seeds): four rows of one head out of 16 at one layer are too small
+a perturbation to register. By the plan's reading, the arc matrix is a probe target and not a
 mechanism; the biaffine head of panel A is the arc head for the reviewer read, and the deep-supervision question
 moves to the token heads (tags, nodes, attributes) at layers 15 to 19.
 
@@ -142,9 +143,22 @@ and one head, so the routed signal is a few vectors per comment added to a 1024-
 designed says that this routing is not where the labels' value lies, not that no attention-shaped use of the arcs
 could matter. A wider test (several heads, or the argument tokens' rows pointed back at their predicates) is open.
 
-The fine-tuned encoder alone. The control arm is the first model here that trains the backbone, and on seed 0 it
-reaches the Opus graph: vote NLL 0.3555 against 0.3688 for the frozen text residual (paired -0.0133 [-0.0180,
--0.0086]), 0.3561 for the word-graph parser at lambda 0.1 (-0.0006 [-0.0056, +0.0043]), 0.3534 for Opus's graph at
-test time with the text residual (+0.0021 [-0.0034, +0.0076]) and 0.3529 for the dependency-tree arm. Seed 0 is an
-easy seed for every model (the five-seed means in word-graph.md are 0.005 to 0.006 higher), so the five-seed run
-of the control decides whether word-level supervision has anything left to add over fine-tuning alone.
+The fine-tuned encoder alone. The control arm is the first model here that trains the backbone. Over the five seeds of
+the word-graph protocol it reaches 0.3640 nats per vote (sd 0.0067 across seeds; 0.3708 with each vote alone, AUC
+0.908), paired over the same test comments against the word-graph arms:
+
+| Paired, five seeds | Difference | 95% interval | Per seed |
+|---|---|---|---|
+| control - frozen text residual (0.3744) | -0.0104 | [-0.0125, -0.0085] | -0.013 -0.011 -0.012 -0.007 -0.008 |
+| control - word-graph parser, lambda 0.1 (0.3611) | +0.0029 | [+0.0009, +0.0048] | -0.001 -0.001 +0.002 +0.007 +0.007 |
+| control - dependency tree, lambda 0.1 (0.3587) | +0.0053 | [+0.0033, +0.0073] | +0.003 +0.004 +0.003 +0.009 +0.007 |
+| control - Opus's graph at test time + text (0.3582) | +0.0057 | [+0.0033, +0.0082] | +0.002 +0.004 +0.005 +0.010 +0.008 |
+
+Fine-tuning the top half of the encoder on the votes takes back two thirds of what Opus's graph adds over the frozen
+text residual, and the parser trained against the graph (frozen states, two adapter layers) keeps 0.003 on it, the
+graph itself 0.006. So word-level structure still has something to add over fine-tuning alone, and the fine-tuned
+backbone, not the frozen text residual, is the control the graph heads must beat. Two caveats. The fine-tune's recipe
+was not tuned (2e-5 on layers 14 to 27, early stopping on the validation vote NLL with a floor of four epochs; the
+best epoch fell between 1 and 4 and the validation curve is not smooth), and its seed-to-seed spread (0.3555 to
+0.3741) is wider than the frozen arms'; seeds 3 and 4, where it trails the parser by 0.007, stopped at epochs 2 and 4.
+A longer or gentler schedule may close part of the gap before any head is added.
