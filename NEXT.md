@@ -507,7 +507,8 @@ the given-edge labels carry the old graph's stance, so a gain over Opus's graph 
 Done (2026-12-29, report/graph-heads.md): the heads on the fine-tuned backbone (experiments/graph_heads.py,
 graph_heads_lh.py), the text-to-graph encoder and its transfer (graph_export.py), the family check (relation_space.py).
 The control on a steadier schedule 0.3620 over five seeds (level with the word-graph parser, 0.004 above Opus's
-graph); the labels as an auxiliary loss at lambda 1 cost +0.004 on every seed, lower lambdas and the read arms running.
+graph); the labels as an auxiliary loss cost the votes in proportion to their weight (level at lambda 0.1, +0.001
+at 0.3, +0.004 at 1, the heads learning the graph the same at each), the read arms running.
 On Latent Hatred +1.3 macro-F1 over the same recipe, level with the text fine-tune, 2.4 below the Opus-graph stack.
 The soft graph transfers to White (+6.1 macro-F1 over the frozen embedding alone, +1.4 in a stack with the
 fine-tune, level with AmpleHate there) and not to D3CODE's offensiveness ratings. The relation space recovers the

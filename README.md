@@ -120,9 +120,10 @@ Coded substitution applies to the 101 harmful posts that name a group in the lex
   control the graph heads must beat ([report/encoder-probes.md](report/encoder-probes.md)).
 - The graph heads themselves (2026-12-29): heads on the token states that predict the network labels' graph (tags,
   nodes, biaffine arcs, a relation vector trained toward the e5 embedding of the relation phrase, the predicate's
-  attributes), trained beside the task. On Measuring Hate Speech the labels as an auxiliary loss at lambda 1 make the
-  rater model's vote NLL worse, +0.004 on every one of five seeds against the same backbone fine-tuned on the votes
-  alone (0.362). On Latent Hatred they are worth +1.3 macro-F1 [+0.4, +2.4] over the same recipe without them, which
+  attributes), trained beside the task. On Measuring Hate Speech the labels as an auxiliary loss buy the rater
+  model nothing at any weight and cost it in proportion: against the same backbone fine-tuned on the votes alone
+  (0.362 over five seeds) the vote NLL is level at lambda 0.1, +0.001 at 0.3 and +0.004 at 1 (worse on every seed),
+  while the heads learn the graph the same at every weight. On Latent Hatred they are worth +1.3 macro-F1 [+0.4, +2.4] over the same recipe without them, which
   puts the model level with the earlier text fine-tune (78.3) and 2.4 below the stack that reads Opus's graph at
   test time. The soft graph transfers: a text-to-graph encoder trained on both corpora's labels and no task, run
   over Stormfront sentences it never saw (White), gives XGBoost 74.9 macro-F1 against 68.8 from the same encoder's

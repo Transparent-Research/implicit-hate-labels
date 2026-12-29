@@ -60,12 +60,16 @@ The backbone is trainable from layer 14 (172M parameters) on a steadier schedule
 | control, encoder-probes.md's schedule | 0.3640 (0.0067) | | +0.0020 [+0.0005, +0.0033] |
 | word-graph parser (frozen states, wg_l01) | 0.3611 | | -0.0009 [-0.0027, +0.0009] |
 | reading Opus's graph (opus_text) | 0.3582 | | -0.0038 [-0.0061, -0.0013] |
-| aux1 (lambda 1) | 0.3658 (0.0052) | 0.3721 | +0.0038 [+0.0027, +0.0048], worse on every seed |
+| aux01 (lambda 0.1) | 0.3614 (0.0048) | 0.3666 | -0.0006 [-0.0014, +0.0001] |
+| aux03 (lambda 0.3) | 0.3633 (0.0051) | 0.3690 | +0.0013 [+0.0004, +0.0022] |
+| aux1 (lambda 1) | 0.3658 (0.0053) | 0.3721 | +0.0038 [+0.0027, +0.0048], worse on every seed |
 
-The heads at the final norm learn the graph as well as on Latent Hatred (aux1: tags 0.77 / 0.73 / 0.54, arcs 0.84 /
-0.77, relation top-1 0.68), and the votes get worse for it: +0.004 nats, every seed, against a seed spread of
-0.005. The labels as an auxiliary loss at lambda 1 cost the rater model what the probes said the backbone already
-held. aux03, aux01, read1 and read0 are running; this table is filled as they finish.
+The heads at the final norm learn the graph the same at every lambda (tags 0.77 / 0.73 / 0.54, nodes 0.78, arcs
+0.80 / 0.70, relation top-1 0.68, attributes 0.75 to 0.83; the same as on Latent Hatred), and the votes get worse
+in proportion to the weight: level at 0.1, +0.001 at 0.3, +0.004 at 1, against a seed spread of 0.005. The labels
+as an auxiliary loss buy the rater model nothing at any weight and cost it at the weights that make the heads matter
+to the encoder; the probes already said the backbone held this graph. read1 and read0 are running; this table is
+filled as they finish.
 
 ### 2. Latent Hatred: macro-F1 on the 80/10/10 protocol
 
