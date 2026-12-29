@@ -105,8 +105,9 @@ feature at test time, the "text" arm of word-graph.md with the backbone trainabl
 parameters at 2e-5, the head at 3e-3, batches of 64 comments with all their training ratings, early stopping on the
 validation vote NLL). At attention layer 16, head 7 (state layer 17, the attention probe's peak and the best
 untrained head), the attention rows of the tokens that have an arc in the labels (a predicate's first token, a
-modifier's first token; about four rows per comment) are replaced by the gold distribution over the arc's targets.
-Every other row and head keeps the model's own attention.
+modifier's first token; about four rows per comment) are replaced by the gold distribution over the arc's targets,
+uniform over the target tokens; a token that heads a predicate and a modifier at once (5.6% of rows) takes the
+predicate's row. Every other row and head keeps the model's own attention.
 
 | Arm (training @ test) | Seeds | Vote NLL | Each vote alone | Rating AUC |
 |---|---|---|---|---|

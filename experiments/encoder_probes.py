@@ -46,6 +46,8 @@ import torch.nn.functional as F  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "experiments"))
 
+import joint_rater_edges as J  # noqa: E402
+
 from ihl.device import autocast_dtype, describe, pick_device, seed_everything  # noqa: E402
 
 WORK = ROOT / "outputs" / "encoder_probes"
@@ -67,15 +69,16 @@ def norm_node(s):
     return re.sub(r"^(the|a|an) ", "", s.strip().lower())
 
 
-def char_spans(text_lower, s):
-    """Every occurrence of the label's word string in the comment, whole-word where any exists, else as a substring."""
-    s = s.strip().lower()
+def char_spans(text, s):
+    """Every occurrence of the label's word string in the comment (case-insensitive, matched on the original text so
+    the offsets agree with the tokenizer's), whole-word where any exists, else as a substring."""
+    s = s.strip()
     if not s:
         return []
     pat = re.escape(s)
-    out = [(m.start(), m.end()) for m in re.finditer(r"(?<!\w)" + pat + r"(?!\w)", text_lower)]
+    out = [(m.start(), m.end()) for m in re.finditer(r"(?<!\w)" + pat + r"(?!\w)", text, re.IGNORECASE)]
     if not out:
-        out = [(m.start(), m.end()) for m in re.finditer(pat, text_lower)]
+        out = [(m.start(), m.end()) for m in re.finditer(pat, text, re.IGNORECASE)]
     return out
 
 
@@ -131,7 +134,7 @@ def cmd_targets(args):
                 continue
             lab = json.loads(p.read_text())
             have[k] = True
-            tl, offs = texts[k].lower(), enc["offset_mapping"][k]
+            tl, offs = texts[k], enc["offset_mapping"][k]
             L = lens[k]
             tg = np.zeros((MAX_LEN, 3), np.uint8)
             topic_tokens = {}
@@ -145,7 +148,7 @@ def cmd_targets(args):
                 if m.any():
                     tg[:L, 0] |= m
                     nm = norm_node(t["node"])
-                    cls = nm if nm in inventory else node_of.get(f"{t['type']}\t{t['name'].strip().lower()}", nm)
+                    cls = nm if nm in inventory else node_of.get(f"{t['type']}\t{J.clean(t['name'])}", nm)   # the joint model's key
                     node_counter[cls] += source == "given"
                     spans.append((k, np.flatnonzero(m), cls))
             for pr in lab["predicates"]:
@@ -324,6 +327,18 @@ def batches(idx, lens, bs, rng):
     return chunks
 
 
+def batch_tensors(T, idx, device):
+    """One batch of comments from the target tables: its padded length, the comment indices, input ids, attention mask and
+    the mask of real word tokens (pads and special tokens excluded)."""
+    lens = T["len"]
+    ib = torch.as_tensor(np.asarray(idx))
+    Tb = int(lens[ib].max())
+    input_ids = T["input_ids"][ib, :Tb].long().to(device)
+    attn = (torch.arange(Tb)[None] < lens[ib, None]).long().to(device)
+    valid = ~T["special"][ib, :Tb].to(device)
+    return Tb, ib, input_ids, attn, valid
+
+
 def gather(tab, key, comment_set, pos):
     """Rows/spans of the given comments, their comment index replaced by the batch position."""
     meta = tab["meta"]
@@ -382,12 +397,7 @@ def cmd_fit(args):
                "n_tok": 0}
         t0 = time.time()
         for bi, idx in enumerate(batches(comments, lens, args.batch, rng if train else None)):
-            Tb = int(lens[idx].max())
-            ib = torch.as_tensor(idx)
-            input_ids = T["input_ids"][ib, :Tb].long().to(device)
-            attn = (torch.arange(Tb)[None] < T["len"][ib, None]).long().to(device)
-            special = T["special"][ib, :Tb].to(device)
-            valid = ~special                                           # real word tokens
+            Tb, ib, input_ids, attn, valid = batch_tensors(T, idx, device)
             hs, logits = forward(model, cap, states, input_ids, attn, dtype)
             assert len(logits) == n_attn, len(logits)
             pos = torch.full((n,), -1, dtype=torch.long)

@@ -43,7 +43,7 @@ sys.path.insert(0, str(ROOT / "experiments"))
 
 import joint_rater_edges as J  # noqa: E402
 import relation_joint as RJ  # noqa: E402
-from encoder_probes import MODEL, OUT as PROBES, TARGETS  # noqa: E402
+from encoder_probes import MODEL, OUT as PROBES, TARGETS, batch_tensors, batches  # noqa: E402
 
 from ihl import mhs  # noqa: E402
 from ihl.device import autocast_dtype, describe, pick_device, seed_everything  # noqa: E402
@@ -66,6 +66,7 @@ class Inject:
     def __init__(self):
         self.layer, self.head, self.mode = None, None, "none"
         self.rows, self.gold, self.valid = None, None, None     # (B, T) bool, (B, T, T) float, (B, T) bool
+        self.hits = 0                                           # replacements made: checked, so a dispatch change cannot make the arms silent copies
 
     def install(self):
         import transformers.models.modernbert.modeling_modernbert as mm
@@ -77,6 +78,7 @@ class Inject:
                 w = w + attention_mask
             p = F.softmax(w, dim=-1, dtype=torch.float32).to(query.dtype)
             if inj.mode != "none" and module.layer_idx == inj.layer and inj.rows is not None:
+                inj.hits += 1
                 rep = inj.gold if inj.mode == "gold" else (inj.valid.float() / inj.valid.sum(-1, keepdim=True).clamp_min(1))[:, None, :].expand_as(inj.gold)
                 head = p[:, inj.head]                                                      # B T T
                 head = torch.where(inj.rows[:, :, None], rep.to(head.dtype), head)
@@ -88,30 +90,37 @@ class Inject:
 
 
 def gold_rows(T, comments, Tb):
-    """(B, T, T) row-stochastic gold matrix over the arc rows of the given comments, and the row mask."""
+    """(B, T, T) row-stochastic gold matrix over the arc rows of the given comments, and the row mask. A row token's
+    distribution is uniform over its arc's gold tokens; a token that heads a predicate and a modifier at once (5.6% of
+    rows) takes the predicate's row (its arguments), as the probes score the two types apart and one head holds one row."""
     meta, gold = T["rows"]["meta"], T["rows"]["gold"]
     pos = {int(k): b for b, k in enumerate(comments)}
-    M = torch.zeros(len(comments), Tb, Tb)
-    rows = torch.zeros(len(comments), Tb, dtype=torch.bool)
-    keep = torch.isin(meta[:, 0], torch.as_tensor(comments))
+    M = {ty: torch.zeros(len(comments), Tb, Tb) for ty in (0, 1)}
+    keep = torch.isin(meta[:, 0], torch.as_tensor(np.asarray(comments)))
     for (k, i, ty), g in zip(meta[keep].tolist(), gold[keep]):
         if i < Tb:
             g = g[:Tb].float()
             if g.sum() > 0:
-                M[pos[k], i] += g / g.sum()
-                rows[pos[k], i] = True
-    s = M.sum(-1, keepdim=True)
-    M = torch.where(s > 0, M / s.clamp_min(1e-9), M)
-    return M, rows
+                M[ty][pos[k], i] += g / g.sum()
+    for ty in M:   # several rows of one type on a token (two predicates starting at the same word): their mean
+        s = M[ty].sum(-1, keepdim=True)
+        M[ty] = torch.where(s > 0, M[ty] / s.clamp_min(1e-9), M[ty])
+    has_arg = M[0].sum(-1) > 0
+    out = torch.where(has_arg[:, :, None], M[0], M[1])
+    rows = out.sum(-1) > 0
+    return out, rows
 
 
 # ------------------------------------------------------------------------------------------------------ the model
 
 class EncoderVotes(nn.Module):
-    def __init__(self, cfg, d, device, train_from):
+    def __init__(self, cfg, d, device, train_from, pretrained=True):
         super().__init__()
-        from transformers import AutoModel
-        self.backbone = AutoModel.from_pretrained(MODEL, attn_implementation="eager")
+        from transformers import AutoConfig, AutoModel
+        if pretrained:
+            self.backbone = AutoModel.from_pretrained(MODEL, attn_implementation="eager")
+        else:   # the weights come from a checkpoint
+            self.backbone = AutoModel.from_config(AutoConfig.from_pretrained(MODEL), attn_implementation="eager")
         for name, p in self.backbone.named_parameters():
             layer = int(name.split(".")[1]) if name.startswith("layers.") else None
             p.requires_grad_(layer is not None and layer >= train_from or name.startswith("final_norm"))
@@ -132,31 +141,21 @@ def load_data(device):
     return d, T
 
 
-def batches(idx, lens, bs, rng):
-    order = idx[np.argsort(lens[idx], kind="stable")]
-    chunks = [order[i: i + bs] for i in range(0, len(order), bs)]
-    if rng is not None:
-        rng.shuffle(chunks)
-    return chunks
-
-
 def encode_all(model, T, inj, mode, comments, device, dtype, bs=128):
     """The text residual of the given comments under a test condition, into a full (n, d) table (zeros elsewhere)."""
     model.eval()
     lens = T["len"].numpy()
     out = torch.zeros(len(T["ids"]), model.backbone.config.hidden_size, device=device)
     inj.mode = mode
+    hits = inj.hits
     with torch.no_grad():
         for idx in batches(np.asarray(comments), lens, bs, None):
-            Tb = int(lens[idx].max())
-            ib = torch.as_tensor(idx)
-            input_ids = T["input_ids"][ib, :Tb].long().to(device)
-            attn = (torch.arange(Tb)[None] < T["len"][ib, None]).long().to(device)
-            valid = ~T["special"][ib, :Tb].to(device)
+            Tb, ib, input_ids, attn, valid = batch_tensors(T, idx, device)
             if mode != "none":
                 M, rows = gold_rows(T, idx, Tb)
                 inj.gold, inj.rows, inj.valid = M.to(device), rows.to(device), valid
             out[ib.to(device)] = model.encode(input_ids, attn, valid, dtype)
+    assert mode == "none" or inj.hits > hits, "the patched attention made no replacement: check the dispatch in ModernBertAttention"
     inj.mode = "none"
     return out
 
@@ -197,15 +196,12 @@ def fit_arm(arm, seed, d, T, device, args, inj):
         model.train()
         inj.mode = train_mode
         for bi, idx in enumerate(batches(tr_comments, lens, args.comments, rng)):
-            Tb = int(lens[idx].max())
-            ib = torch.as_tensor(idx)
-            input_ids = T["input_ids"][ib, :Tb].long().to(device)
-            attn = (torch.arange(Tb)[None] < T["len"][ib, None]).long().to(device)
-            valid = ~T["special"][ib, :Tb].to(device)
+            Tb, ib, input_ids, attn, valid = batch_tensors(T, idx, device)
             if train_mode != "none":
                 M, rows = gold_rows(T, idx, Tb)
                 inj.gold, inj.rows, inj.valid = M.to(device), rows.to(device), valid
             text = model.encode(input_ids, attn, valid, dtype)                      # B d
+            assert train_mode == "none" or inj.hits > 0, "the patched attention made no replacement: check the dispatch in ModernBertAttention"
             st = torch.as_tensor([first[int(k)][0] for k in idx], device=device)
             cnt = torch.as_tensor([first[int(k)][1] for k in idx], device=device)
             rc_local = torch.repeat_interleave(torch.arange(len(idx), device=device), cnt)
@@ -235,19 +231,7 @@ def fit_arm(arm, seed, d, T, device, args, inj):
                 break
     model.load_state_dict(best_state)
     WORK.mkdir(parents=True, exist_ok=True)
-    recs = []
-    for mode in ARMS[arm]["tests"]:
-        dt = {**d, "text": encode_all(model, T, inj, mode, sp["te_comments"], device, dtype)}
-        res = J.evaluate(head, dt, sp["te"], weights, sp["te_comments"])
-        pc = RJ.per_comment(head, dt, sp, cfg, device)
-        name = f"{arm}@{mode}"
-        np.savez(WORK / f"{name}_seed{seed}.npz", **pc)
-        rec = {"config": name, "arm": arm, "test_mode": mode, "seed": seed, "cfg": cfg, "best_epoch": best_epoch, "val_vote_nll_per_rating": best,
-               "minutes": round((time.time() - t0) / 60, 1), "test": res, **describe(device)}
-        (WORK / f"{name}_seed{seed}.json").write_text(json.dumps(rec, indent=1))
-        print(f"{name} seed {seed}: test vote nll {res['vote_nll']:.4f} marginal {res['vote_nll_marginal']:.4f} auc {res['rating_auc']:.4f} "
-              f"best epoch {best_epoch} ({rec['minutes']} min)", flush=True)
-        recs.append(rec)
+    recs = score(model, arm, seed, d, T, device, cfg, sp, best_epoch, round((time.time() - t0) / 60, 1), ARMS[arm]["tests"], inj)
     if args.save:
         torch.save(model.state_dict(), WORK / f"{arm}_seed{seed}.pt")
     del model, opt
@@ -286,7 +270,7 @@ def cmd_eval(args):
         path = WORK / f"{args.arm}_seed{seed}.pt"
         rec = json.loads((WORK / f"{args.arm}@{ARMS[args.arm]['tests'][0]}_seed{seed}.json").read_text())
         cfg = {**rec["cfg"], "layer": args.layer, "head": args.head}
-        model = EncoderVotes(cfg, d, device, cfg["train_from"])
+        model = EncoderVotes(cfg, d, device, cfg["train_from"], pretrained=False)
         model.load_state_dict(torch.load(path, map_location=device))
         inj.layer, inj.head = args.layer, args.head
         sp = J.rating_splits(d, seed)
@@ -299,7 +283,10 @@ def cmd_eval(args):
 def peak_from_probes():
     """The layer where the frozen arc C probe peaks on arguments, and the best head there (attention layer index)."""
     res = json.loads(PROBES.read_text())
-    key = "seed0" if "seed0" in res else sorted(res)[0]
+    full = [k for k in res if not k.endswith("_limit")]
+    if not full:
+        raise FileNotFoundError(f"{PROBES} holds only smoke-test runs; run encoder_probes.py fit first or pass --layer and --head")
+    key = "seed0" if "seed0" in full else sorted(full)[0]
     layers = [e for e in res[key]["test"]["layers"] if "arc_C" in e]
     best = max(layers, key=lambda e: e["arc_C"]["arg"]["hit"])
     return best["layer"] - 1, best["heads"]["arg"]["best_head"], best
@@ -328,7 +315,9 @@ def cmd_fit(args):
 
 
 def cmd_compare(args):
-    recs = [json.loads(p.read_text()) for p in sorted(WORK.glob("*_seed*.json"))]
+    import re
+    fitted = re.compile(r"^[a-z]+@[a-z]+_seed\d+\.json$")       # the arms as fitted; eval's <arm>@<mode>_L<l>H<h>_seed<k> records stay out
+    recs = [json.loads(p.read_text()) for p in sorted(WORK.glob("*_seed*.json")) if fitted.match(p.name)]
     R = pd.DataFrame([{"config": r["config"], "seed": r["seed"], "vote": r["test"]["vote_nll"], "alone": r["test"]["vote_nll_marginal"],
                        "auc": r["test"]["rating_auc"], "epoch": r["best_epoch"], "minutes": r["minutes"]} for r in recs])
     S = R.groupby("config").agg(n=("seed", "size"), vote=("vote", "mean"), vote_sd=("vote", "std"), alone=("alone", "mean"),
@@ -338,7 +327,8 @@ def cmd_compare(args):
     res = {"meta": {"protocol": "MHS 70/10/20 by comment, test comments with 3+ raters; ihl.joint rater scalar + global comment effect + the "
                                 "mean-pooled text residual of ModernBERT-large fine-tuned on the votes; one head's arc rows replaced",
                     "layer": cfg0.get("layer"), "head": cfg0.get("head"), "train_from": cfg0.get("train_from"), "base_cfg": BASE, "arms": ARMS},
-           "summary": S.round(5).reset_index().to_dict("records"), "pairs": {}, "runs": recs}
+           "summary": [{k: (None if isinstance(v, float) and np.isnan(v) else v) for k, v in row.items()} for row in S.round(5).reset_index().to_dict("records")],
+           "pairs": {}, "runs": recs}
     for a, b in PAIRS:
         seeds = sorted(set(R[R.config == a].seed) & set(R[R.config == b].seed))
         if not seeds:
