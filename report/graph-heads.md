@@ -68,8 +68,10 @@ The heads at the final norm learn the graph the same at every lambda (tags 0.77 
 0.80 / 0.70, relation top-1 0.68, attributes 0.75 to 0.83; the same as on Latent Hatred), and the votes get worse
 in proportion to the weight: level at 0.1, +0.001 at 0.3, +0.004 at 1, against a seed spread of 0.005. The labels
 as an auxiliary loss buy the rater model nothing at any weight and cost it at the weights that make the heads matter
-to the encoder; the probes already said the backbone held this graph. read1 and read0 are running; this table is
-filled as they finish.
+to the encoder; the probes already said the backbone held this graph. read1 and read0 were not run: the fit hung
+(idle on a lock) in read1's first seed on 2026-12-29 and was stopped, with the GPU released for other work until the
+labels, the architecture or the loss show more promise; `graph_heads.py fit --arms read1,read0 --seeds 5 --save`
+resumes them.
 
 ### 2. Latent Hatred: macro-F1 on the 80/10/10 protocol
 
