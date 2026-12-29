@@ -104,16 +104,21 @@ def first_token(offs, spans):
 
 
 def cmd_targets(args):
-    from transformers import AutoTokenizer
-
     from ihl import mhs
     d = torch.load(JOINT_DATA, weights_only=False)
     ids = [str(i) for i in d["ids"]]
     c = mhs.comments(mhs.load_ratings())
     assert ids == [str(i) for i in c.index]
-    texts = c.text.tolist()
     inventory = {n.lower() for n in d["nodes"]}
     node_of = {k: v for k, v in d["node_of"].items()}
+    build_targets(ids, c.text.tolist(), LABELS, "mhs", inventory, node_of, TARGETS, MAX_LEN)
+
+
+def build_targets(ids, texts, labels_dir, prefix, inventory, node_of, out_path, MAX_LEN):
+    """The token-level targets of one corpus from its network labels (<labels_dir>/<prefix>_<id>.json, blind copies
+    with ~blind): tags, arc rows, topic spans with their node class, for the given and the blind labelings."""
+    from transformers import AutoTokenizer
+    LABELS = labels_dir
     tok = AutoTokenizer.from_pretrained(MODEL)
     enc = tok(texts, truncation=True, max_length=MAX_LEN, return_offsets_mapping=True)
     n = len(ids)
@@ -131,7 +136,7 @@ def cmd_targets(args):
         tag_list, rows, spans = [], [], []
         have = np.zeros(n, bool)
         for k, cid in enumerate(ids):
-            p = LABELS / f"mhs_{cid}{suffix}.json"
+            p = LABELS / f"{prefix}_{cid}{suffix}.json"
             if not p.exists():
                 continue
             lab = json.loads(p.read_text())
@@ -214,14 +219,14 @@ def cmd_targets(args):
     in_inv = sum(cnt for nm, cnt in node_counter.items() if nm in inventory) / max(1, sum(node_counter.values()))
     print(f"node classes: {len(names)} strings, {in_inv:.3f} of given spans on an inventory name, "
           f"{sum(1 for nm in names if node_counter[nm] >= MIN_NODE_TRAIN)} with {MIN_NODE_TRAIN}+ spans overall", flush=True)
-    WORK.mkdir(parents=True, exist_ok=True)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     torch.save({"ids": ids, "input_ids": torch.as_tensor(input_ids), "len": torch.as_tensor(lens), "special": torch.as_tensor(special),
                 "tags": torch.as_tensor(rec["tags"]["given"]), "have_given": torch.as_tensor(rec["have_given"]),
                 "blind_tags": torch.as_tensor(blind_tags), "blind_idx": torch.as_tensor(blind_idx),
                 "rows": pack_rows(rec["rows"]["given"]), "blind_rows": pack_rows(rec["rows"]["blind"]),
                 "spans": pack_spans(rec["spans"]["given"]), "blind_spans": pack_spans(rec["spans"]["blind"]),
-                "node_names": names, "stats": dict(stats), "model": MODEL, "max_len": MAX_LEN}, TARGETS)
-    print(f"wrote {TARGETS}", flush=True)
+                "node_names": names, "stats": dict(stats), "model": MODEL, "max_len": MAX_LEN}, out_path)
+    print(f"wrote {out_path}", flush=True)
 
 
 # ---------------------------------------------------------------- probes

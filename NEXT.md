@@ -380,7 +380,8 @@ paper (read 2026-12-27):
    and weighted F1 at the tuned threshold and macro-F1 at 0.5, against the published 81.46 and 81.94; NER coverage
    (training posts with a matched target); how far test scores move between batches of 16 and batches of 1.
    Large tagger done 2026-12-28 (report/amplehate.md): 78.5 macro-F1 and 82.2 weighted F1 (published 81.94), the
-   lambda 0 control 78.7 and 82.1; 3 to 4% of test labels flip between batch 16 and batch 1. Base tagger running.
+   lambda 0 control 78.7 and 82.1; 3 to 4% of test labels flip between batch 16 and batch 1. Base tagger (no
+   targets) 2026-12-29: 79.0 macro-F1, 82.5 weighted against the published 81.46, 5 to 11% of test labels flip.
 2. AmpleHate as described: attention per post over its own targets, NER at test, entities aligned to word pieces
    by character offsets, MISC kept. Same protocol.
 3. One protocol for the comparison: both versions on our 80/10/10 splits (macro-F1 at 0.5 and tuned), and our
@@ -503,6 +504,21 @@ schedule for the control. Risks: the predicate words are sparse (two or three
 per predicate), so the tags are imbalanced; implied topics keep a slot, which must stay closed to topics with words;
 attention supervision can cost the language model (LISA found one head at one layer harmless; more is a test);
 the given-edge labels carry the old graph's stance, so a gain over Opus's graph must also show on the blind labels.
+
+Done (2026-12-29, report/graph-heads.md): the heads on the fine-tuned backbone (experiments/graph_heads.py,
+graph_heads_lh.py), the text-to-graph encoder and its transfer (graph_export.py), the family check (relation_space.py).
+The control on a steadier schedule 0.3620 over five seeds (level with the word-graph parser, 0.004 above Opus's
+graph); the labels as an auxiliary loss cost the votes in proportion to their weight (level at lambda 0.1, +0.001
+at 0.3, +0.004 at 1, the heads learning the graph the same at each); the read arms not run (the fit hung in read1's first
+seed and was stopped, the GPU released until the labels, the architecture or the loss show more promise).
+On Latent Hatred +1.3 macro-F1 over the same recipe (one control seed of three carries it), level with the text fine-tune, 2.4 below the Opus-graph stack.
+The soft graph transfers to White (+6.1 macro-F1 over the frozen embedding alone, +1.5 in a stack with the
+fine-tune, its interval reaching zero, level with AmpleHate there) and not to D3CODE's offensiveness ratings. The relation space recovers the
+canonical families untold. What this says: the labels are worth most where no LLM graph exists at test time and the
+text model is weak (White), least where a rater model already reads the backbone's states (MHS). Next: the MHS arms at
+lambda 0.1 and 0.3 and the read arms; then the soft graph as the joint rater model's edges on MHS and D3CODE (the
+export model's edges in place of Opus's, the test of the design's promise at test time without an LLM call); then
+SBIC capture and label (the human implied statements as predicate labels).
 
 ## Datasets to capture, and when to label them (2026-12-28)
 
