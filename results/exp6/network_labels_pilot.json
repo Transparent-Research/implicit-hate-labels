@@ -1,0 +1,121 @@
+{
+ "prompt_version": "v2-network",
+ "labeled": {
+  "first": 1000,
+  "r2": 200,
+  "blind": 200
+ },
+ "verbatim": 1.0,
+ "by": {
+  "lh": {
+   "posts": 500,
+   "topics_per_post": 2.776,
+   "predicates_per_post": 2.826,
+   "topic_types": {
+    "protected_group": 0.2637,
+    "individual": 0.1765,
+    "abstract_idea": 0.1556,
+    "political_group": 0.1477,
+    "institution": 0.0922,
+    "other": 0.0569,
+    "ingroup": 0.0533,
+    "place": 0.0389,
+    "criminal_category": 0.0151
+   },
+   "topics_implied": 0.14697406340057637,
+   "posts_with_ingroup": 0.148,
+   "binary_share": 0.41118188251946214,
+   "posts_with_binary": 0.728,
+   "predicate_in_words": {
+    "implied": 0.6996197718631179,
+    "stated": 1.0
+   },
+   "modifier_share": 0.2526539278131635,
+   "devices": {
+    "literal": 0.5598,
+    "other": 0.1578,
+    "irony": 0.0878,
+    "question": 0.0679,
+    "coded_term": 0.0566,
+    "metaphor": 0.0382,
+    "joke": 0.0318
+   },
+   "voice": {
+    "own": 0.84,
+    "reporting": 0.09,
+    "mixed": 0.038,
+    "quoting": 0.032
+   },
+   "earlier_edges": {
+    "n": 1115,
+    "accounted": 0.9811659192825112,
+    "unmatched": 0.01883408071748879,
+    "valence_agrees": 0.9917733089579525,
+    "type_agrees": 0.9524680073126143
+   }
+  },
+  "mhs": {
+   "posts": 500,
+   "topics_per_post": 2.658,
+   "predicates_per_post": 3.336,
+   "topic_types": {
+    "protected_group": 0.2889,
+    "individual": 0.2619,
+    "abstract_idea": 0.1084,
+    "other": 0.0903,
+    "institution": 0.0632,
+    "political_group": 0.0625,
+    "ingroup": 0.0519,
+    "place": 0.0512,
+    "criminal_category": 0.0218
+   },
+   "topics_implied": 0.10082768999247554,
+   "posts_with_ingroup": 0.136,
+   "binary_share": 0.2823741007194245,
+   "posts_with_binary": 0.562,
+   "predicate_in_words": {
+    "implied": 0.8052884615384616,
+    "stated": 1.0
+   },
+   "modifier_share": 0.2943645083932854,
+   "devices": {
+    "literal": 0.6553,
+    "other": 0.1109,
+    "irony": 0.0665,
+    "joke": 0.0546,
+    "metaphor": 0.0444,
+    "question": 0.0366,
+    "coded_term": 0.0318
+   },
+   "voice": {
+    "own": 0.944,
+    "mixed": 0.036,
+    "quoting": 0.012,
+    "reporting": 0.008
+   },
+   "earlier_edges": {
+    "n": 1131,
+    "accounted": 0.9929266136162688,
+    "unmatched": 0.007073386383731211,
+    "valence_agrees": 0.9964381121994658,
+    "type_agrees": 0.8975957257346393
+   }
+  }
+ },
+ "self_agreement": {
+  "posts": 200,
+  "topic_f1": 0.9075777555777554,
+  "n_topics_equal": 0.715,
+  "stance_valence": 0.9798994974874372,
+  "binary_f1": 0.7023214285714287,
+  "binary_words": 0.8085758525662373
+ },
+ "blind_vs_given": {
+  "posts": 200,
+  "topic_f1": 0.7951500721500722,
+  "n_topics_equal": 0.54,
+  "stance_valence": 0.9140893470790379,
+  "binary_f1": 0.5687380952380953,
+  "binary_words": 0.8116261617786008
+ }
+}

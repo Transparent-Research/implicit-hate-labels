@@ -29,7 +29,11 @@ majority label (34.8% implicit hate). Paired bootstrap intervals are in [report/
 On the literature's 80/10/10 protocol (three seeds, macro-F1, every post graphed): fine-tuned ModernBERT-large
 78.3, text + graph **80.9**, the same encoder fine-tuned with the 45 graph features as auxiliary heads 79.4 and
 that model + graph **81.9**, against published 77.7 to 78.5 for BERT-based systems (ImpCon, LAHN, SharedCon)
-and 81.9 for AmpleHate (EMNLP 2025) ([report/edge-weights.md](report/edge-weights.md)).
+([report/edge-weights.md](report/edge-weights.md)). AmpleHate (EMNLP 2025) publishes 81.9; retrained here from its
+released code on its own split, it gives 78.5 macro-F1, no better than its own BERT control (78.7), and 82.2
+weighted F1, the metric its released test script computes; its largest published gain, 75.2 against BERT's 44.8 on
+the White supremacy forum corpus, is a baseline at the all-noHate floor: BERT's [CLS] with its threshold tuning
+scores 77.7 there and AmpleHate 78.1 ([report/amplehate.md](report/amplehate.md)).
 
 Measuring Hate Speech, test comments with three or more raters, five seeds, a comment's votes scored together
 ([report/mhs-graph-heads.md](report/mhs-graph-heads.md), [report/joint-rater-edges.md](report/joint-rater-edges.md);
@@ -75,7 +79,7 @@ Coded substitution applies to the 101 harmful posts that name a group in the lex
   a multi-task fine-tune with the 45 features as auxiliary heads. The first three add nothing to text + graph
   (0.000, -0.001 and -0.003 AUC), and the LLM's strength turns out to be stated-against-implied and deniability
   recoded. The fourth moved the text model, not the graph: the auxiliary heads lift the fine-tune by 0.010 AUC
-  on the 80/10/10 splits, the LLM's graph still adds 0.02 on top, and the stack reaches AmpleHate's 81.9. The
+  on the 80/10/10 splits, the LLM's graph still adds 0.02 on top, and the stack reaches 81.9 macro-F1. The
   predictor's graph in place of the LLM's keeps +0.001 of the graph's +0.025 over text.
 - **A small model gets the graph's edges to the LLM's own noise floor, not its dimensions, and a lexicon carries
   the coded-name reading.** Two LLM graphs of the same post differ on 3.3 of 45 features; the multi-task model's
@@ -94,15 +98,47 @@ Coded substitution applies to the 101 harmful posts that name a group in the lex
   look-alike characters, spacing and leet at no clean-text cost. Every system leans on the group being named:
   replacing it with "people" raises misses by 36 to 48 points across the bench. Paraphrase is not an attack
   but a distribution shift: the fine-tuned model's false flags on benign posts triple on cleaner prose.
-- **The crowd query read the graph through a histogram, and the relation phrase is where the edge weight is.**
-  The Latent Hatred query saw 45 columns: no relation phrase, no named target, no supportive edge, no edges in
-  combination. Putting back what they drop lifts graph-only XGBoost from 0.851 to 0.862 AUC (supportive edges and
-  the target most of it) and the text + graph stack by 0.002. In the MHS joint model the relation phrase carries the
-  per-edge weight (dropping it costs 0.019 nats per vote, dropping the target node 0.002); reading the phrases
-  through a sentence-embedding model gains 0.005 and attention over a comment's edges 0.004. Opus canonized every
-  relation phrase into 439 relations in 56 families (0.5% of edges left over; 81% of a 500-phrase sample placed the
-  same way twice) for the next arms. In progress
-  ([report/relation-embeddings.md](report/relation-embeddings.md)).
+- **A parser trained against the graph predicts the votes from the words nearly as well as the graph.** A
+  word-to-graph parser over frozen ModernBERT-large token states (each position a topic or a relation, an arc to
+  its topic; each rater's embedding a query over the resulting soft graph), aligned to Opus's graph during training
+  only, reaches 0.361 nats per MHS vote with no Opus call at test time: 0.013 below the text residual (every seed),
+  0.010 below the same parser trained without the graph, 0.003 above the joint model that reads Opus's graph.
+  Under a dependency tree (matrix-tree theorem) it reaches 0.359, level with reading Opus's graph (+0.0005
+  [-0.002, +0.003]), though its best trees are stars or flat, not syntax; a CYK chart is within noise of the word
+  model and routes the graph through its implied slots ([report/word-graph.md](report/word-graph.md)).
+- **The graph is already in the encoder's middle layers, in the states more than in the attention, and routing
+  along its arcs is not where its value lies.** With the network labels tying every topic, predicate and modifier to
+  its words, frozen probes of ModernBERT-large at every layer recover the topic and predicate words at F1 0.77 and
+  0.73 and a predicate's argument at 0.76 (chance 0.19) from the token states of layers 15 to 19, falling by two to
+  five points to the final norm that every model here had read; an MLP over all 16 heads' attention logits reaches
+  0.72, and one untrained head at layer 17 puts its own argmax on the argument 0.48 of the time. A topic's node is
+  settled by its words (0.75 at every layer). Replacing that head's attention rows with the gold arcs, in training and
+  at test, moves the vote NLL by +0.002 [+0.001, +0.004] over three seeds, the same as making the rows uniform, and the model trained
+  with the gold rows predicts the same votes without them; the arc matrix is a probe target, not a mechanism. The
+  fine-tuned backbone alone (no graph) reaches 0.364 nats per vote over five seeds: 0.010 below the frozen text
+  residual, 0.003 above the parser trained against the graph and 0.006 above reading Opus's graph, so it is the
+  control the graph heads must beat ([report/encoder-probes.md](report/encoder-probes.md)).
+- **AmpleHate's published 81.9 is a weighted F1; on macro-F1 it is BERT.** Retrained from its released code on its
+  own split (three seeds), it gives 82.2 weighted F1, the metric its test script computes, and 78.5 macro-F1, the
+  metric its paper reports, beside 77.7 to 78.5 for the BERT baselines. Its target attention adds nothing: with
+  lambda 0 the model is BERT's [CLS] and scores 78.7. The NER tagger gives a target to 2.5% of training posts and
+  runs only in training, and the attention mixes a post with its batchmates, so 3 to 4% of test labels change with
+  the batch a post is scored in ([report/amplehate.md](report/amplehate.md)).
+- **AmpleHate's largest gain, +27 points on the White supremacy forum corpus, is the baseline.** The corpus is 11%
+  hate, a classifier that answers noHate for every sentence scores 47.0 macro-F1, and the published BERT, SharedCon
+  and LAHN (44.8, 46.2, 47.9) sit at that floor. Retrained from the released code with the target attention
+  multiplied by zero, BERT's [CLS] scores 77.7, with the attention 78.1, both above the published AmpleHate (75.2);
+  the released training tunes the decision threshold on validation after every epoch, which lifts a collapsed
+  classifier on its own ([report/amplehate.md](report/amplehate.md), "White").
+- **The crowd query read the graph through a histogram; re-embedding the edges does not get past it.** The
+  Latent Hatred query saw 45 columns: no relation phrase, no named target, no supportive edge, no edges in
+  combination. Putting back what they drop, with the relations Opus canonized (every relation phrase into 439
+  relations in 56 families, 81% placed the same way twice), lifts graph-only XGBoost from 0.851 to 0.867 AUC and the
+  text + graph stack by 0.003. In the MHS joint model the relation phrase carries the per-edge weight (dropping it
+  costs 0.019 nats per vote, dropping the target node 0.002) and a sentence-embedding phrase encoder gains 0.005;
+  canonical relations add nothing beside the phrase, a relation x target term costs 0.004, and edge-set models
+  learned from Latent Hatred's labels do not beat XGBoost. Every re-embedding ends within 0.005 nats of the joint
+  model: the graph and the text meet too late ([report/relation-embeddings.md](report/relation-embeddings.md)).
 - **Edge weights learned from the judges work where asking for them did not.** A joint model of 135,556 Measuring
   Hate Speech ratings gives every edge a continuous weight from its target, relation and carriage, and every
   rater a threshold and a position on one axis that scales the edges ([report/joint-rater-edges.md](report/joint-rater-edges.md)).
@@ -154,7 +190,10 @@ perturbations (`perturb`, `normalize`). Experiments are scripts in `experiments/
 `results/` that its report reads from. Labeling runs through
 llm-labeling's campaigns (private until its release) on the Anthropic Batch API or
 the Claude Code subscription lane. Every LLM output is judged against human labels only; agreement between two
-model outputs is never reported as accuracy.
+model outputs is never reported as accuracy. `experiments/amplehate.py` retrains AmpleHate from its released code
+ten times faster than the code runs as released (19 minutes a run against three hours; the NER tagger's answers
+kept across epochs, padding capped at the longest post) and is reusable on its own
+([report/amplehate.md](report/amplehate.md), "Reusing the driver").
 
 ## Setup
 

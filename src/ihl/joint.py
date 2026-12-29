@@ -67,7 +67,8 @@ class JointModel(torch.nn.Module):
                  rater_bias: bool = True, demographics: bool = True, d_text: int = 0, x_hidden: int = 0, yes_from: int | None = None,
                  comment_effect: str = "none", gh_nodes: int = 20, encoder: torch.nn.Module | None = None):
         super().__init__()
-        self.encoder = encoder   # an ihl.edgeset.EdgeEncoder in place of the edge parts below; reads data["es"]
+        self.encoder = encoder   # in place of the edge parts below: ihl.edgeset.EdgeEncoder (reads data["es"]) or
+        #                          ihl.wordgraph.WordGraphParser (reads the comment's words, data["wg"])
         self.comment_effect, self.gh_nodes = comment_effect, gh_nodes
         if comment_effect == "global":
             self.s_raw = torch.nn.Parameter(torch.tensor(-1.0))
@@ -114,7 +115,11 @@ class JointModel(torch.nn.Module):
         return torch.tanh(h)
 
     def edges(self, ci: Tensor, data: dict) -> tuple[Tensor, Tensor]:
-        """(B, E, d_h) edge embeddings and (B, E) mask of the comments ci."""
+        """(B, E, d_h) edge embeddings and (B, E) mask of the comments ci (a soft gate for a parser of the words)."""
+        if getattr(self.encoder, "reads_tokens", False):
+            cu, inv = torch.unique(ci, return_inverse=True)
+            h, gate = self.encoder.encode(cu, data)
+            return h[inv], gate[inv]
         if self.encoder is not None:   # each distinct comment encoded once, then gathered for its ratings
             es = data["es"]
             cu, inv = torch.unique(ci, return_inverse=True)

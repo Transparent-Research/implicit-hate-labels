@@ -83,21 +83,41 @@ DEFAULTS = {"d_z": 16, "d_h": 32, "edge_mode": "full", "use_edges": True, "rater
 # ----------------------------------------------------------------------------------------------------------- data
 
 def node_map():
+    """(type, cleaned target) -> node: the proposed inventory's members, the map pass, then (node_inventory.py) the
+    all-edges map pass and the extension's nodes, each only where an earlier source left the name unplaced."""
+    import node_inventory as NI
     prop = json.loads((INV / "proposed.json").read_text())
+    ext = json.loads((INV / "extended.json").read_text()) if (INV / "extended.json").exists() else {}
     node_of, inventory = {}, {}
     for typ, nodes in prop.items():
         inventory[typ] = {n["name"] for n in nodes}
         for n in nodes:
             for m in n["members"]:
                 node_of[(typ, m)] = n["name"]
-    for p in MAP_DIR.glob("*.json"):
-        d = json.loads(p.read_text())
-        typ = d["id"].rsplit("_", 1)[0]
-        for a in d["assignments"]:
-            node = a["node"].strip().lower()
-            if node in inventory.get(typ, set()):
-                node_of[(typ, a["name"].strip().lower())] = node
+    for d_ in (MAP_DIR, NI.MAP_ALL_DIR):
+        for p in sorted(d_.glob("*.json")):
+            d = json.loads(p.read_text())
+            typ = d["id"].rsplit("_", 1)[0]
+            for a in d["assignments"]:
+                node = a["node"].strip().lower()
+                if node in inventory.get(typ, set()):
+                    if d_ == MAP_DIR:
+                        node_of[(typ, a["name"].strip().lower())] = node
+                    else:
+                        node_of.setdefault((typ, a["name"].strip().lower()), node)
+    for typ, nodes in ext.items():
+        for n in nodes:
+            for m in n["members"]:
+                node_of.setdefault((typ, m), n["name"])
     return node_of
+
+
+def extended_nodes() -> list[str]:
+    """Node names node_inventory.py extend added beyond the proposed inventory."""
+    if not (INV / "extended.json").exists():
+        return []
+    prop = {n["name"] for v in json.loads((INV / "proposed.json").read_text()).values() for n in v}
+    return sorted({n["name"] for v in json.loads((INV / "extended.json").read_text()).values() for n in v} - prop)
 
 
 def clean(t):
@@ -313,6 +333,17 @@ def evaluate(model, d, idx, weights, te_comments, eps_z=None, eps_b=None):
             "severity_rho": float(spearmanr(u_c.to_numpy(), irt).correlation)}
 
 
+def encoder_loss(model, cfg, d):
+    """lam_graph x the encoder's own loss on the comments it just encoded (ihl.wordgraph's weak alignment to the graph)."""
+    enc = getattr(model, "encoder", None)
+    if enc is None or not hasattr(enc, "aux_loss"):
+        return 0.0
+    if not cfg.get("lam_graph") or enc.last is None:
+        enc.last = None
+        return 0.0
+    return cfg["lam_graph"] * enc.aux_loss(d)
+
+
 def fit(cfg, d, seed, device, *, epochs=40, batch=2048, lr=3e-3, patience=6, min_epochs=12, holdout_raters=0.0, verbose=True, builder=None):
     """Early stopping on validation vote NLL, but never before min_epochs: the curve is non-monotone (good at epoch 1,
     worse while the rater offsets fit, better again from epoch 10 or so), and a short patience stops at the first dip."""
@@ -327,10 +358,13 @@ def fit(cfg, d, seed, device, *, epochs=40, batch=2048, lr=3e-3, patience=6, min
     offsets = {id(q) for q in offset_params}
     # a fine-tuned phrase encoder (ihl.edgeset.PhraseEncoder) trains at its own small rate and outside the L2 penalty
     phrase = {id(p) for n, p in model.named_parameters() if n.startswith("encoder.phrase_encoder.model.")}
-    globals_ = [p for p in model.parameters() if id(p) not in offsets and id(p) not in phrase and p.requires_grad]
+    # an encoder of the words (ihl.wordgraph) at its own rate (lr_encoder), likewise outside the penalty
+    enc_p = {id(p) for n, p in model.named_parameters() if n.startswith("encoder.") and cfg.get("lr_encoder") and id(p) not in phrase}
+    globals_ = [p for p in model.parameters() if id(p) not in offsets and id(p) not in phrase and id(p) not in enc_p and p.requires_grad]
     offs = [p for p in model.parameters() if id(p) in offsets and p.requires_grad]
     groups = ([{"params": globals_, "lr": lr, "weight_decay": 0.0}] + ([{"params": offs, "lr": lr * 3}] if offs else [])
-              + ([{"params": [p for p in model.parameters() if id(p) in phrase], "lr": cfg.get("lr_phrase", 2e-5), "weight_decay": 0.01}] if phrase else []))
+              + ([{"params": [p for p in model.parameters() if id(p) in phrase], "lr": cfg.get("lr_phrase", 2e-5), "weight_decay": 0.01}] if phrase else [])
+              + ([{"params": [p for p in model.parameters() if id(p) in enc_p], "lr": cfg["lr_encoder"], "weight_decay": 0.0}] if enc_p else []))
     opt = torch.optim.Adam(groups)
     tr = torch.tensor(sp["tr"], device=device)
     n_tr = len(tr)
@@ -358,6 +392,7 @@ def fit(cfg, d, seed, device, *, epochs=40, batch=2048, lr=3e-3, patience=6, min
                 u = model.utility(ci, d["rating_r"][b], d)
                 g = model.grouped(u, model.comment_s(ci, d), d["items"][b], weights, rc_local, len(cb))
                 loss = g["items"].sum() / len(b) + model.prior_penalty(cfg["lam_z"], cfg["lam_b"]) / n_tr + 1e-4 * sum((p ** 2).sum() for p in globals_) / n_tr
+                loss = loss + encoder_loss(model, cfg, d)
                 opt.zero_grad(); loss.backward(); opt.step()
         else:
             perm = tr[torch.randperm(n_tr, device=device)]
@@ -366,6 +401,7 @@ def fit(cfg, d, seed, device, *, epochs=40, batch=2048, lr=3e-3, patience=6, min
                 u = model.utility(d["rating_c"][b], d["rating_r"][b], d)
                 total, _ = model.nll(u, d["items"][b], weights)
                 loss = total.mean() + model.prior_penalty(cfg["lam_z"], cfg["lam_b"]) / n_tr + 1e-4 * sum((p ** 2).sum() for p in globals_) / n_tr
+                loss = loss + encoder_loss(model, cfg, d)
                 opt.zero_grad(); loss.backward(); opt.step()
         va = evaluate(model, d, sp["va"], weights, None)
         if verbose:
