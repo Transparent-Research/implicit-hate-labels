@@ -250,9 +250,16 @@ def agreement(x, y):
     sx = {s["topic"]: s["valence"] for s in x["stance"]}
     sy = {s["topic"]: s["valence"] for s in y["stance"]}
     val = [sx[a] == sy[b] for a, b in m.items() if a in sx and b in sy]
-    bx = {(m[p["args"][0]], m[p["args"][1]]): p for p in x["predicates"] if len(p["args"]) == 2 and all(a in m for a in p["args"])}
-    by = {tuple(p["args"]): p for p in y["predicates"] if len(p["args"]) == 2}
-    nb = sum(len(p["args"]) == 2 for p in x["predicates"]) + sum(len(p["args"]) == 2 for p in y["predicates"])
+    # binary predicates as ordered pairs of matched topics; a pair asserted twice counts once on both sides, and a
+    # predicate with an unmatched argument counts once and can match nothing
+    bx, by = {}, {}
+    for i, p in enumerate(x["predicates"]):
+        if len(p["args"]) == 2:
+            bx.setdefault(tuple(m.get(a, ("unmatched", i)) for a in p["args"]), p)
+    for p in y["predicates"]:
+        if len(p["args"]) == 2:
+            by.setdefault(tuple(p["args"]), p)
+    nb = len(bx) + len(by)
     both = set(bx) & set(by)
     return {"topic_f1": 2 * len(m) / nt if nt else 1.0, "n_topics_equal": len(x["topics"]) == len(y["topics"]),
             "stance_valence": float(np.mean(val)) if val else np.nan,

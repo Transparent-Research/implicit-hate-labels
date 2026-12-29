@@ -241,9 +241,10 @@ def fit_arm(arm, seed, d, T, device, args, inj):
         raise RuntimeError(f"{arm} seed {seed}: no epoch had a finite validation vote NLL (the fit diverged)")
     model.load_state_dict(best_state)
     WORK.mkdir(parents=True, exist_ok=True)
-    recs = score(model, arm, seed, d, T, device, cfg, sp, best_epoch, round((time.time() - t0) / 60, 1), ARMS[arm]["tests"], inj)
+    suffix = "_limit" if args.limit else ""        # a smoke run never stands in for a full one (cmd_fit's done check, compare)
+    recs = score(model, arm, seed, d, T, device, cfg, sp, best_epoch, round((time.time() - t0) / 60, 1), ARMS[arm]["tests"], inj, suffix=suffix)
     if args.save:
-        torch.save(model.state_dict(), WORK / f"{arm}_seed{seed}.pt")
+        torch.save(model.state_dict(), WORK / f"{arm}{suffix}_seed{seed}.pt")
     del model, opt
     torch.cuda.empty_cache()
     return recs

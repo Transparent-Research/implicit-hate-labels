@@ -94,7 +94,7 @@ class TreeParser(WordGraphParser):
         (Chu-Liu-Edmonds, networkx)."""
         import networkx as nx
         sk = out["tree_scores"][b, :, :n, :n].detach()
-        s = torch.logsumexp(sk, 0).cpu().numpy()
+        s = sk.max(0).values.cpu().numpy()        # the best labeled tree: each arc at its best label (the marginals sum over labels)
         r = out["tree_root_scores"][b, :n].detach().cpu().numpy()
         lab = sk.argmax(0).cpu().numpy()
         G = nx.DiGraph()

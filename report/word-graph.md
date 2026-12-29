@@ -83,7 +83,9 @@ against v1 over words (words_l01) and v1 over tokens (wg_l01):
   is a topic word in a predication with it; one structured-attention step reads the words that share a predication.
 
 Both are checked against brute-force enumeration (tests/test_wordstruct.py). `word_graph.py show` prints each arm's
-best tree or chart on eight test comments beside Opus's edges.
+best tree or chart on eight test comments beside Opus's edges. The best tree takes each arc at its best label (an earlier decode
+summed an arc's labels, which could prefer an arc with several middling labels; one arc in the forty example trees
+changed).
 
 Five seeds, 2026-12-28 (word_graph.py compare; parse on every test comment; show on eight):
 
@@ -162,8 +164,8 @@ Every word span is verbatim (100%).
 
 | First labeling against | Topic F1 | Stance valence | Binary predicates F1 |
 |---|---|---|---|
-| a repeat, edges given | 0.91 | 0.98 | 0.68 |
-| a labeling without the edges | 0.80 | 0.91 | 0.55 |
+| a repeat, edges given | 0.91 | 0.98 | 0.70 |
+| a labeling without the edges | 0.80 | 0.91 | 0.57 |
 
 1. **Most of the network is in the words.** Stated predicates always have words, implied ones 70 to 81% of the
    time; one topic in seven to ten has none. The parser's word-level supervision exists for most of the graph.
@@ -202,12 +204,14 @@ metaphor 5%, joke 4%, question 4%, coded term 3%, other 10%.
 
 | Without the edges against with them | Topic F1 | Stance valence | Binary predicates F1 | Their words (Jaccard) |
 |---|---|---|---|---|
-| All of MHS (2,000 comments) | 0.82 | 0.91 | 0.63 | 0.73 |
-| Pilot, MHS (100 comments) | 0.79 | 0.91 | 0.58 | 0.81 |
-| Pilot, MHS, a repeat with the edges (the noise floor) | 0.89 | 0.99 | 0.68 | 0.70 |
+| All of MHS (2,000 comments) | 0.82 | 0.91 | 0.65 | 0.76 |
+| All of Latent Hatred (2,000 posts) | 0.82 | 0.91 | 0.61 | 0.78 |
+| Pilot, MHS (100 comments) | 0.79 | 0.91 | 0.57 | 0.81 |
+| Pilot, MHS, a repeat with the edges (the noise floor) | 0.89 | 0.99 | 0.70 | 0.81 |
 
 The pilot holds at scale. The edges steer which topics are named and how the author stands toward them (0.82 and
-0.91 against a repeat's 0.89 and 0.99) more than the predicates between topics (0.63 against 0.68). These labels
+0.91 against a repeat's 0.89 and 0.99) more than the predicates between topics (0.65 against 0.70); Latent Hatred's
+20,382 posts, labeled the same way with their edges given and 2,000 blind, agree with MHS on every column. These labels
 are the next grammar round's word-level teacher.
 
 ## The target map pass

@@ -1,0 +1,66 @@
+{
+ "prompt_version": "v2-network",
+ "labeled": {
+  "first": 20382,
+  "r2": 0,
+  "blind": 2000
+ },
+ "verbatim": 0.9997460460785282,
+ "by": {
+  "lh": {
+   "posts": 20382,
+   "topics_per_post": 2.8776371308016877,
+   "predicates_per_post": 2.951182415857129,
+   "topic_types": {
+    "protected_group": 0.2505,
+    "individual": 0.1686,
+    "abstract_idea": 0.1608,
+    "political_group": 0.1364,
+    "institution": 0.0889,
+    "other": 0.0612,
+    "ingroup": 0.0553,
+    "place": 0.0545,
+    "criminal_category": 0.0238
+   },
+   "topics_implied": 0.14534883720930233,
+   "posts_with_ingroup": 0.15651064664900402,
+   "binary_share": 0.44087380093431533,
+   "posts_with_binary": 0.767245608870572,
+   "predicate_in_words": {
+    "implied": 0.7035774353379699,
+    "stated": 1.0
+   },
+   "modifier_share": 0.25319612309022294,
+   "devices": {
+    "literal": 0.5511,
+    "other": 0.1658,
+    "irony": 0.0815,
+    "question": 0.0621,
+    "coded_term": 0.0606,
+    "metaphor": 0.0489,
+    "joke": 0.0301
+   },
+   "voice": {
+    "own": 0.8213,
+    "reporting": 0.0938,
+    "quoting": 0.0491,
+    "mixed": 0.0358
+   },
+   "earlier_edges": {
+    "n": 44322,
+    "accounted": 0.9879292450701683,
+    "unmatched": 0.012070754929831687,
+    "valence_agrees": 0.996734190513166,
+    "type_agrees": 0.9456002923242058
+   }
+  }
+ },
+ "blind_vs_given": {
+  "posts": 2000,
+  "topic_f1": 0.8159131923631924,
+  "n_topics_equal": 0.5665,
+  "stance_valence": 0.9053823880088571,
+  "binary_f1": 0.6108833333333333,
+  "binary_words": 0.775632879086965
+ }
+}

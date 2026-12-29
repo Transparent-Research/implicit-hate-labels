@@ -107,15 +107,15 @@
   "topic_f1": 0.9075777555777554,
   "n_topics_equal": 0.715,
   "stance_valence": 0.9798994974874372,
-  "binary_f1": 0.6793571428571429,
-  "binary_words": 0.7798025425429272
+  "binary_f1": 0.7023214285714287,
+  "binary_words": 0.8085758525662373
  },
  "blind_vs_given": {
   "posts": 200,
   "topic_f1": 0.7951500721500722,
   "n_topics_equal": 0.54,
   "stance_valence": 0.9140893470790379,
-  "binary_f1": 0.5516150793650794,
-  "binary_words": 0.8053042316761828
+  "binary_f1": 0.5687380952380953,
+  "binary_words": 0.8116261617786008
  }
 }

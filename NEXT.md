@@ -445,7 +445,7 @@ Supervision targets: a tag per token (topic k / predicate k / modifier of predic
 span, arcs predicate -> argument topic and modifier -> predicate (and topic -> topic through a binary predicate),
 the predicate's relation phrase (in the e5 space, against the batch's phrases), valence, carriage, deniability,
 device. The noise floor is the pilot's repeat with the edges given: topic F1 0.89, valence 0.99, binary predicate
-F1 0.68, words Jaccard 0.70. The 2,000 blind labelings are a second test of the same heads, and of how much the
+F1 0.70, words Jaccard 0.81. The 2,000 blind labelings are a second test of the same heads, and of how much the
 given-edge labels inherit from the old graph.
 
 Architecture:

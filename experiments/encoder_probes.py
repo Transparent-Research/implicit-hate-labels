@@ -235,6 +235,13 @@ class Biaffine(nn.Module):
         self.b = nn.Parameter(torch.zeros(n_types, d_arc))
         self.n_types, self.d_arc = n_types, d_arc
 
+    def all_rows(self, h, ty):
+        """Scores (B, T, T) of every token as a row of the given type."""
+        B, T, _ = h.shape
+        q = self.q(h).view(B, T, self.n_types, self.d_arc)[:, :, ty]
+        k = self.k(h).view(B, T, self.n_types, self.d_arc)[:, :, ty]
+        return torch.einsum("bid,de,bje->bij", q, self.U[ty], k) + torch.einsum("d,bjd->bj", self.b[ty], k)[:, None, :]
+
     def forward(self, h, bidx, ridx, ty):
         """h (B, T, d); rows (R,) comment index, token index, type -> scores (R, T)."""
         K = self.k(h).view(*h.shape[:2], self.n_types, self.d_arc)                       # B T Y d
