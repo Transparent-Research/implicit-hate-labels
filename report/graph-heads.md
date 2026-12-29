@@ -119,8 +119,20 @@ Reading: a graph read off a model that never saw a Stormfront sentence or a Whit
 frozen embedding by six points on its own, and adds to the fine-tuned encoder (the AUC interval clear of zero, the
 macro-F1 one not). The stack lands level with AmpleHate's number on this split.
 
-**D3CODE**: the soft graph as the rating-level booster's features (joint-d3code.md's baseline) against the text
-embedding and the LLM graph; running.
+**D3CODE** (4,554 Jigsaw comments rated for offensiveness; joint-d3code.md's rating-level booster with the rater's
+severity, 70/10/20 by comment, five seeds, vote NLL per rating averaged per test comment):
+
+| Booster features | Vote NLL, mean (sd) | Paired against the text embedding [95%] |
+|---|---|---|
+| the frozen text embedding | 0.532 (0.007) | |
+| the soft graph | 0.530 (0.014) | -0.002 [-0.005, +0.001] |
+| embedding + soft graph | 0.529 (0.004) | -0.003 [-0.006, +0.000] |
+| Opus's graph of record, 45 features (joint-d3code.md) | 0.506 (0.010) | -0.024 |
+
+Reading: on D3CODE the soft graph is worth the text embedding, no more, and both sit 0.024 behind the graph Opus
+wrote for each comment. The transfer holds where the task is hate against not (White) and not where it is a
+population's offensiveness ratings, the task on which joint-d3code.md already found the edges add little beyond
+the comment's position.
 
 ### The relation space recovers the canonical families
 
