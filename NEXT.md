@@ -511,7 +511,7 @@ The control on a steadier schedule 0.3620 over five seeds (level with the word-g
 graph); the labels as an auxiliary loss cost the votes in proportion to their weight (level at lambda 0.1, +0.001
 at 0.3, +0.004 at 1, the heads learning the graph the same at each); the read arms not run (the fit hung in read1's first
 seed and was stopped, the GPU released until the labels, the architecture or the loss show more promise).
-On Latent Hatred +1.3 macro-F1 over the same recipe, level with the text fine-tune, 2.4 below the Opus-graph stack.
+On Latent Hatred +1.3 macro-F1 over the same recipe (one control seed of three carries it), level with the text fine-tune, 2.4 below the Opus-graph stack.
 The soft graph transfers to White (+6.1 macro-F1 over the frozen embedding alone, +1.4 in a stack with the
 fine-tune, level with AmpleHate there) and not to D3CODE's offensiveness ratings. The relation space recovers the
 canonical families untold. What this says: the labels are worth most where no LLM graph exists at test time and the

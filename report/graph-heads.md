@@ -91,8 +91,11 @@ The heads' own test scores at the final norm, aux1: tags F1 0.88 / 0.79 / 0.55 (
 top-1 0.82, arcs 0.85 / 0.77, relation top-1 in a batch 0.69, carriage 0.79, deniability 0.79, device 0.76, valence
 0.79. The control's heads, never trained, sit at chance.
 
-Reading: the labels buy 1.3 macro-F1 over the same recipe without them, the interval clear of zero, and nothing in
-AUC; the gain is in where the threshold falls, not in the ranking. The control under this recipe lands 1.3 below the
+Reading: the labels buy 1.3 macro-F1 over the same recipe without them and nothing in AUC; the gain is in where the
+threshold falls, not in the ranking. The interval resamples test posts within each seed, so it measures test-sample
+noise and not the seed's: per seed the gain is +4.2, -0.6 and +0.5 (read1 +4.2, +0.2, -0.5), and the +4.2 is the
+control's seed 0, which kept its first epoch (macro-F1 74.8 at an AUC level with the others). Two of three seeds
+positive and one carrying the mean: the gain is suggestive, not established. The control under this recipe lands 1.3 below the
 earlier text fine-tune (the recipe differs in epochs and the best epoch is the first on two seeds), so the arms with
 the heads are level with that text model and 2.4 below the stack that reads Opus's graph at test time. The edge read
 adds nothing over the plain auxiliary loss (read1 against aux1 within noise).
@@ -119,7 +122,7 @@ split, test 1,071 sentences, 11.7% hate; three seeds; macro-F1 at 0.5):
 | ModernBERT-large fine-tuned on White | 73.3 (3.2) | 0.930 |
 | the fine-tune, recalibrated on validation | 76.0 (1.6) | 0.930 |
 | stack: probit on the fine-tune's logit and the soft-graph XGBoost's, fitted on validation | 77.4 (0.8) | 0.936 |
-| AmpleHate on this split, at 0.5 (amplehate.md) | 77.6 | 0.922 |
+| AmpleHate on this split, at 0.5 (amplehate.md) | 77.6 | 0.921 |
 
 Paired over the test sentences: the soft graph against the text embedding +6.1 macro-F1 [+3.5, +8.6] and +0.026
 AUC [+0.015, +0.037]; the stack against the recalibrated fine-tune +1.4 [-0.3, +3.2] and +0.006 AUC [+0.001, +0.011].
@@ -127,6 +130,14 @@ AUC [+0.015, +0.037]; the stack against the recalibrated fine-tune +1.4 [-0.3, +
 Reading: a graph read off a model that never saw a Stormfront sentence or a White label beats the same encoder's
 frozen embedding by six points on its own, and adds to the fine-tuned encoder (the AUC interval clear of zero, the
 macro-F1 one not). The stack lands level with AmpleHate's number on this split.
+
+Caveats. The export encoder is ModernBERT-large with every layer fine-tuned on about 57,000 MHS and Latent Hatred
+posts, the baseline the same model frozen, so the +6.1 mixes the graph supervision with in-domain fine-tuning; an
+export model trained on those corpora's task labels with no graph heads would separate them, and has not been run.
+The White split is by sentence, and 829 of the 1,071 test sentences share a forum post with a training or validation
+sentence (amplehate.md), which every arm shares, so the paired differences stand and the absolute scores are likely
+high. The stack and the recalibration are fitted on the validation split that also chose the booster's stopping
+round and the fine-tune's epoch, a mild optimism both sides of the +1.4 share.
 
 **D3CODE** (4,554 Jigsaw comments rated for offensiveness; joint-d3code.md's rating-level booster with the rater's
 severity, 70/10/20 by comment, five seeds, vote NLL per rating averaged per test comment):

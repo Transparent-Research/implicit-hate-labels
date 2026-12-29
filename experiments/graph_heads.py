@@ -230,7 +230,8 @@ def graph_losses(heads, h, valid, batch, train, acc=None, layer=None):
     out = {}
     h = F.layer_norm(h, (h.shape[-1],))      # parameter-free, as in the probes: a layer's raw scale must not set its heads' pace
     tl = heads.tag(h)
-    out["tags"] = F.binary_cross_entropy_with_logits(tl[valid], batch["tags"][valid])
+    if valid.any():                        # a batch with no labeled comment has no tag targets (BCE over nothing is NaN)
+        out["tags"] = F.binary_cross_entropy_with_logits(tl[valid], batch["tags"][valid])
     if len(batch["scls"]):
         nl = heads.node(span_mean(h, batch["smeta"][:, 0], batch["smask"]))
         out["nodes"] = F.cross_entropy(nl, batch["scls"])
@@ -452,17 +453,18 @@ def fit_arm(arm, seed, d, T, P, device, args):
     te_lab = np.array([k for k in te_c if have[k]])
     hv = heads_eval(model, T, P, te_lab, cls_map, device, dtype)
     WORK.mkdir(parents=True, exist_ok=True)
-    np.savez(WORK / f"{arm}_seed{seed}.npz", **pc)
-    rec = {"config": arm, "seed": seed, "cfg": cfg, "best_epoch": best_epoch, "val_vote_nll_per_rating": best,
+    suffix = "_limit" if args.limit else ""   # smoke runs never take a full run's name, so fit skips and compare see only full runs
+    np.savez(WORK / f"{arm}_seed{seed}{suffix}.npz", **pc)
+    rec = {"config": arm, "seed": seed, "cfg": cfg, "limit": args.limit, "best_epoch": best_epoch, "val_vote_nll_per_rating": best,
            "minutes": round((time.time() - t0) / 60, 1), "test": res, "heads": hv, "node_classes": int(keep_cls.sum()), **describe(device)}
-    (WORK / f"{arm}_seed{seed}.json").write_text(json.dumps(rec, indent=1))
+    (WORK / f"{arm}_seed{seed}{suffix}.json").write_text(json.dumps(rec, indent=1))
     top = hv[str(max(layers))]
     print(f"{arm} seed {seed}: test vote nll {res['vote_nll']:.4f} marginal {res['vote_nll_marginal']:.4f} auc {res['rating_auc']:.4f} "
           f"best epoch {best_epoch} ({rec['minutes']} min); heads@{max(layers)}: tags " + "/".join(f"{top['tag_f1'][t]:.3f}" for t in TAGS)
           + f" node {top['node_top1']:.3f} arcs {top['arc_hit']['arg']:.3f}/{top['arc_hit']['mod']:.3f} rel {top['relation_top1_in_batch']:.3f} "
           + " ".join(f"{nm} {top[f'{nm}_acc']:.3f}" for nm, _ in ATTRS), flush=True)
     if args.save:
-        torch.save(model.state_dict(), WORK / f"{arm}_seed{seed}.pt")
+        torch.save(model.state_dict(), WORK / f"{arm}_seed{seed}{suffix}.pt")
     del model, opt
     torch.cuda.empty_cache()
     return rec
@@ -474,7 +476,7 @@ def cmd_fit(args):
     seeds = [int(s) for s in args.only.split(",")] if args.only else list(range(args.seeds))
     for arm in args.arms.split(","):
         for seed in seeds:
-            if (WORK / f"{arm}_seed{seed}.json").exists() and not args.force:
+            if (WORK / f"{arm}_seed{seed}.json").exists() and not args.force and not args.limit:
                 print(f"{arm} seed {seed}: done"); continue
             fit_arm(arm, seed, d, T, P, device, args)
 

@@ -128,7 +128,7 @@ Test split of white_full (1,071 sentences, 11.7% hate), mean of three seeds (res
 | Published: AmpleHate | 75.17 | | | |
 | Published: BERT / SharedCon / LAHN | 44.78 / 46.15 / 47.85 | | | |
 | All noHate | 47.0 | | | |
-| AmpleHate, released code, lambda 1.0 | 78.1 | 90.6 | 77.6 | 0.922 |
+| AmpleHate, released code, lambda 1.0 | 78.1 | 90.6 | 77.6 | 0.921 |
 | Control: lambda 0, BERT's [CLS] | 77.7 | 90.8 | 77.1 | 0.910 |
 | AmpleHate, each test sentence scored alone | 78.8 | 91.3 | 74.9 | 0.924 |
 
@@ -153,11 +153,16 @@ set, and its baselines collapsed there.
    floor of 47.0 and below it: they are classifiers that answered noHate for nearly everything on an 11%-hate
    corpus. AmpleHate's released train() tunes the decision threshold on validation macro-F1 after every epoch
    (the control's thresholds: 0.15, 0.90, 0.25), which lifts any such classifier off the floor on its own.
-2. **The target attention adds 0.3 macro-F1 and 0.012 AUC, within the seed spread.** With a matched target in 2%
+2. **The target attention adds 0.3 macro-F1 and 0.011 AUC, within the seed spread.** With a matched target in 2%
    of training sentences and none at test, as on IHC.
 3. **The numbers here exceed the published 75.17 for both systems**, so either the paper's split or its epochs
    differ from this reconstruction, or the published AmpleHate was itself partly collapsed; the reading the
    numbers support is that the White column measures threshold tuning against baselines without it.
+   The split is by sentence, as the corpus is released, and de Gibert's sentences come from forum posts
+   (file ids <post>_<k>): 829 of the 1,071 white_full test sentences share a post with a training or validation
+   sentence and 22 repeat one verbatim ("Thanks .", "LOL"). Every system here sees the same test set, so the
+   paired comparisons stand; the absolute scores are likely above what a split by post would give, and more so
+   for the models that fine-tune on the text.
 
 ## Reusing the driver
 

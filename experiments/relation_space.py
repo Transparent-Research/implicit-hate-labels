@@ -108,7 +108,6 @@ def span_vectors(model, top, T, P, rows, device, dtype, bs=64):
     lens = T["len"].numpy()
     Z = torch.zeros(len(rows), model.heads[str(top)].rel.out_features)
     Hs = torch.zeros(len(rows), model.heads[str(top)].rel.in_features)
-    pos_of = {int(k): i for i, k in enumerate(meta[:, 0].numpy())}  # not unique per post; use a per-post list
     by_post = {}
     for i, k in enumerate(meta[:, 0].numpy()):
         by_post.setdefault(int(k), []).append(i)

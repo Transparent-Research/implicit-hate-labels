@@ -123,11 +123,11 @@ Coded substitution applies to the 101 harmful posts that name a group in the lex
   attributes), trained beside the task. On Measuring Hate Speech the labels as an auxiliary loss buy the rater
   model nothing at any weight and cost it in proportion: against the same backbone fine-tuned on the votes alone
   (0.362 over five seeds) the vote NLL is level at lambda 0.1, +0.001 at 0.3 and +0.004 at 1 (worse on every seed),
-  while the heads learn the graph the same at every weight. On Latent Hatred they are worth +1.3 macro-F1 [+0.4, +2.4] over the same recipe without them, which
+  while the heads learn the graph the same at every weight. On Latent Hatred they are worth +1.3 macro-F1 over the same recipe without them (one seed of three carries it: +4.2, -0.6, +0.5), which
   puts the model level with the earlier text fine-tune (78.3) and 2.4 below the stack that reads Opus's graph at
   test time. The soft graph transfers: a text-to-graph encoder trained on both corpora's labels and no task, run
   over Stormfront sentences it never saw (White), gives XGBoost 74.9 macro-F1 against 68.8 from the same encoder's
-  frozen embedding (+6.1), and a stack of its graph with the fine-tuned encoder 77.4 against 76.0 (AUC +0.006, clear
+  frozen embedding (+6.1, which also carries the export encoder's in-domain fine-tuning), and a stack of its graph with the fine-tuned encoder 77.4 against 76.0 (AUC +0.006, clear
   of zero), level with AmpleHate's 77.6 on that split; on D3CODE the soft graph equals the embedding and trails
   Opus's graph by 0.024. The relation head's vectors separate the canonical relation families, which they were
   never shown, better than the token states and as well as or better than the gold phrase's own e5 embedding
