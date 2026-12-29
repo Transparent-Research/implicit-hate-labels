@@ -86,29 +86,31 @@ D_H = 32
 # ---------------------------------------------------------------- targets
 
 def cmd_targets(args):
+    T = torch.load(TARGETS, weights_only=False)
+    c = mhs.comments(mhs.load_ratings())
+    assert [str(i) for i in c.index] == T["ids"]
+    build_preds(T["ids"], c.text.tolist(), LABELS, "mhs", PREDS, MAX_LEN)
+
+
+def build_preds(ids, texts, labels_dir, prefix, out_path, max_len):
     """Per predicate with words: its comment, token mask, relation phrase, carriage, deniability, device and the stance
     valence toward its first argument; the distinct phrases' e5 embeddings (unit vectors)."""
     from transformers import AutoTokenizer
 
     from ihl.embed import embed
-    T = torch.load(TARGETS, weights_only=False)
-    ids = T["ids"]
-    d = torch.load(J.DATA, weights_only=False)
-    c = mhs.comments(mhs.load_ratings())
-    texts = c.text.tolist()
-    assert [str(i) for i in c.index] == ids
+    MAX_LEN = max_len
     tok = AutoTokenizer.from_pretrained(MODEL)
     enc = tok(texts, truncation=True, max_length=MAX_LEN, return_offsets_mapping=True)
     phrases, pid = [], {}
     meta, masks = [], []
     for k, cid in enumerate(ids):
-        p = LABELS / f"mhs_{cid}.json"
+        p = labels_dir / f"{prefix}_{cid}.json"
         if not p.exists():
             continue
         lab = json.loads(p.read_text())
         val = {s["topic"]: s["valence"] for s in lab["stance"]}
         offs, L = enc["offset_mapping"][k], len(enc["input_ids"][k])
-        for pr in lab["predicates"]:
+        for j, pr in enumerate(lab["predicates"]):
             m = token_mask(offs, [x for w in pr["words"] for x in char_spans(texts[k], w)], L)
             if not m.any():
                 continue
@@ -117,7 +119,7 @@ def cmd_targets(args):
                 pid[ph] = len(phrases); phrases.append(ph)
             v = val.get(pr["args"][0]) if pr["args"] else None
             meta.append((k, pid[ph], CARRIAGE.get(pr["carriage"], 1), DENIABILITY.get(pr["deniability"], 0), DEVICE.get(pr["device"], 6),
-                         VALENCE.get(v, -1) if v else -1))
+                         VALENCE.get(v, -1) if v else -1, j))     # j: the predicate's position in the labeling (relation_space.py)
             full = np.zeros(MAX_LEN, bool); full[: L] = m
             masks.append(full)
     model, prefix = edge_data.ALT["e5"]
@@ -125,10 +127,10 @@ def cmd_targets(args):
     E = E / np.linalg.norm(E, axis=1, keepdims=True)
     print(f"{len(meta)} predicates with words in {len(set(m[0] for m in meta))} comments; {len(phrases)} distinct relation phrases, "
           f"e5 {E.shape[1]}-d", flush=True)
-    WORK.mkdir(parents=True, exist_ok=True)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     torch.save({"meta": torch.as_tensor(np.array(meta, np.int64)), "mask": torch.as_tensor(np.array(masks)), "phrases": phrases,
-                "E": torch.as_tensor(E, dtype=torch.float16), "ids": ids}, PREDS)
-    print(f"wrote {PREDS}", flush=True)
+                "E": torch.as_tensor(E, dtype=torch.float16), "ids": list(ids)}, out_path)
+    print(f"wrote {out_path}", flush=True)
 
 
 # ---------------------------------------------------------------- model
