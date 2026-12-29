@@ -149,10 +149,16 @@ the head was never shown. Latent Hatred, three seeds, the aux1 models' final nor
 | the span's mean state, the control model | 0.284 | 0.244 | 0.092 |
 | the e5 embedding of the gold phrase | 0.356 | 0.238 | 0.118 |
 
-(logistic-regression probe, five folds grouped by post; k-means with k = the number of families.) The head's vectors
-separate the families better than the states it reads, far better than the control's states, and better than the
-gold phrase's own e5 embedding, the supervision's target: training toward phrase embeddings over many posts pools
-the phrases that share a family. MHS seed 0 is running.
+(logistic-regression probe, five folds grouped by post; k-means with k = the number of families.) On MHS (seed 0,
+24,400 test predicates, 17,600 with one family of 40, majority 10%): the head's vector 0.343 / 0.255 / 0.166, the
+aux1 states 0.264 / 0.210 / 0.145, the control's states 0.260 / 0.205 / 0.131, the gold phrase's e5 embedding 0.367
+/ 0.224 / 0.166.
+
+The head's vectors separate the families better than the states they are read from and far better than the
+control's states on both corpora; against the gold phrase's own e5 embedding, the supervision's target, they are
+ahead on Latent Hatred and level on MHS (ahead on macro-F1, behind on accuracy). Training toward phrase embeddings
+over many posts pools the phrases that share a family: the family structure is in the learned space without the
+inventory ever being shown.
 
 ## Reproduce
 

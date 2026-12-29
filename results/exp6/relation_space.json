@@ -155,5 +155,77 @@
     "kmeans_ami": 0.11342436447271466
    }
   }
+ },
+ "mhs_aux1_seed0": {
+  "n_test_predicates": 24414,
+  "n_with_family": 17633,
+  "families": [
+   "accusations of bigotry",
+   "accusations of hypocrisy and dishonesty",
+   "accusations of wrongdoing",
+   "advice",
+   "affection and attraction",
+   "affirmation and validation",
+   "appearance attacks",
+   "argument and disagreement",
+   "attitude and reaction",
+   "blame",
+   "celebration and greetings",
+   "criticism and opposition",
+   "cursing, silencing and provocation",
+   "defense",
+   "dehumanization and demonization",
+   "describing and characterizing",
+   "dismissal and delegitimization",
+   "endorsement and agreement",
+   "exclusion and removal",
+   "hostile emotion",
+   "humor and teasing",
+   "identity and classification",
+   "identity denial",
+   "in-group supremacy and ethnonationalism",
+   "insult and name-calling",
+   "mentioning and referencing",
+   "mockery and ridicule",
+   "praise",
+   "promotion and advocacy",
+   "religious condemnation",
+   "reporting and sharing",
+   "sexual content",
+   "sexual degradation",
+   "slurs",
+   "solidarity and identification",
+   "stereotyping",
+   "sympathy and care",
+   "threat framing",
+   "victim framing",
+   "violence"
+  ],
+  "majority": 0.09816820733851302,
+  "arm": "aux1",
+  "control": "control",
+  "layer": 29,
+  "spaces": {
+   "rel": {
+    "acc": 0.34316415896107183,
+    "macro_f1": 0.2547044796533785,
+    "kmeans_ami": 0.16589576565584366
+   },
+   "state": {
+    "acc": 0.26422086099920217,
+    "macro_f1": 0.20956308801067589,
+    "kmeans_ami": 0.1454811122312825
+   },
+   "control": {
+    "acc": 0.2600808671329077,
+    "macro_f1": 0.20547721570089778,
+    "kmeans_ami": 0.13127364096283645
+   },
+   "gold_e5": {
+    "acc": 0.367095581110696,
+    "macro_f1": 0.22373775499043544,
+    "kmeans_ami": 0.16573216438721258
+   }
+  }
  }
 }
