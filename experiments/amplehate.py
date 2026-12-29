@@ -16,7 +16,12 @@ a run directory with data/ linked to data/amplehate/. NEXT.md lists where the re
             which gives the paper's 14,932 / 1,867 / 1,867 (ImpCon cuts the same shuffle 60/20/20). The split files
             are not released, so the post set and sizes are the paper's and the assignment is a reconstruction.
             Also our 80/10/10 splits of the binary task (ihl.latent.split, seeds 0-2, as graph_benchmark.py). TSVs
-            (post, class, ID) under data/amplehate/<dataset>/.
+            (post, class, ID) under data/amplehate/<dataset>/. With --white, the paper's White (de Gibert et al.
+            2018, Stormfront sentences, cloned into data/white/raw): white_full, hate against noHate (relation and
+            idk/skip dropped; 10,703 sentences, 11.2% hate), shuffled with random_state 42 and cut 80/10/10, the
+            set on which an all-noHate classifier scores 0.470 macro-F1 and the paper's BERT 44.78; white_bal, the
+            authors' balanced sampled_train (cut 90/10 into train and valid) and sampled_test. CSVs (post, label,
+            ID), the released loader's generic branch; the paper's split is not released.
   coverage  the NER pass of training over a split's train posts: entity labels the tagger emits, posts with a kept
             label (ORG, NORP, GPE, LOC, EVENT), posts whose target matched a word piece.
   fit       train(log) per tagger, lambda and seed, in RUNS order: lambda 1.0 with the large tagger, the control
@@ -30,7 +35,7 @@ a run directory with data/ linked to data/amplehate/. NEXT.md lists where the re
             softmaxes over the batch). Writes results/exp7/amplehate_<dataset>.json (aggregates only).
 
     uv run python experiments/amplehate.py fetch
-    uv run python experiments/amplehate.py data
+    uv run python experiments/amplehate.py data [--white]
     uv run python experiments/amplehate.py coverage --dataset ihc_refined
     nohup uv run python experiments/amplehate.py fit --dataset ihc_refined > logs/amplehate_fit.log 2>&1 &
     uv run python experiments/amplehate.py score --dataset ihc_refined
@@ -57,11 +62,14 @@ COMMIT = "7280e0e"
 WORK = ROOT / "outputs" / "amplehate"
 SRC = WORK / "src"
 DATA = ROOT / "data" / "amplehate"
+WHITE = ROOT / "data" / "white" / "raw"   # git clone https://github.com/Vicomtech/hate-speech-dataset.git
 OUT = ROOT / "results" / "exp7"
 TAGGERS = {"large": "dbmdz/bert-large-cased-finetuned-conll03-english", "base": "dbmdz/bert-base-cased-finetuned-conll03-english"}
 LAMBDAS = (0.5, 0.75, 1.0, 1.25, 1.5)
 RUNS = [("large", 1.0), ("large", 0.0)] + [("large", lam) for lam in LAMBDAS if lam != 1.0] + [("base", lam) for lam in LAMBDAS]
 EPOCHS = 6           # the paper; the released train_config says 4
+PUBLISHED = {"ihc": {"bert-base-ner": 81.46, "bert-large-ner": 81.94, "BERT": 77.70, "SharedCon": 78.50, "LAHN": 78.40},
+             "white": {"AmpleHate": 75.17, "BERT": 44.78, "SharedCon": 46.15, "LAHN": 47.85}}
 MAXLEN = 192
 KEPT = ("ORG", "NORP", "GPE", "LOC", "EVENT")
 
@@ -151,7 +159,55 @@ def write_split(name: str, parts: dict[str, pd.DataFrame]):
     print(f"{name}: " + ", ".join(f"{k} {len(df)} ({(df['class'] == 'implicit_hate').mean():.3f} implicit)" for k, df in parts.items()))
 
 
+def write_csv_split(name: str, parts: dict[str, pd.DataFrame]):
+    """The released loader's generic branch: train.csv / valid.csv (train.py) with columns post and label (0/1)."""
+    (DATA / name).mkdir(parents=True, exist_ok=True)
+    for k, df in parts.items():
+        df[["post", "label", "ID"]].to_csv(DATA / name / f"{k}.csv", index=False)
+    print(f"{name}: " + ", ".join(f"{k} {len(df)} ({df['label'].mean():.3f} positive)" for k, df in parts.items()))
+
+
+def split_file(dataset: str, part: str) -> Path:
+    tsv = DATA / dataset / f"{part}.tsv"
+    return tsv if tsv.exists() else DATA / dataset / f"{part}.csv"
+
+
+def read_split(dataset: str, part: str) -> pd.DataFrame:
+    """A split as (post, y): the IHC TSVs (class) or the generic CSVs (label)."""
+    f = split_file(dataset, part)
+    df = pd.read_csv(f, sep="\t") if f.suffix == ".tsv" else pd.read_csv(f)
+    df["y"] = (df["class"] == "implicit_hate").astype(int) if "class" in df else df["label"].astype(int)
+    return df
+
+
+def white_set() -> pd.DataFrame:
+    if not WHITE.exists():
+        raise SystemExit(f"clone https://github.com/Vicomtech/hate-speech-dataset.git into {WHITE}")
+    m = pd.read_csv(WHITE / "annotations_metadata.csv")
+    m["post"] = [(WHITE / "all_files" / f"{f}.txt").read_text().strip() for f in m.file_id]
+    m = m.rename(columns={"file_id": "ID"})
+    m["label"] = (m.label == "hate").astype(int)
+    return m
+
+
+def cmd_data_white(args):
+    m = white_set()
+    print(f"White: {len(m)} sentences, labels {pd.read_csv(WHITE / 'annotations_metadata.csv').label.value_counts().to_dict()}")
+    hn = m[pd.read_csv(WHITE / "annotations_metadata.csv").label.isin(["hate", "noHate"]).to_numpy()]
+    p = hn.label.mean()
+    print(f"hate against noHate: {len(hn)}, {p:.4f} hate; all-noHate macro-F1 {0.5 * 2 * (1 - p) / (2 - p):.4f}")
+    n = len(hn)
+    sh = hn.sample(frac=1, random_state=42)
+    write_csv_split("white_full", {"train": sh.iloc[:int(.8 * n)], "valid": sh.iloc[int(.8 * n):int(.9 * n)], "test": sh.iloc[int(.9 * n):]})
+    ids = lambda d: {f.stem for f in (WHITE / d).glob("*.txt")}  # noqa: E731
+    tr, te = m[m.ID.isin(ids("sampled_train"))], m[m.ID.isin(ids("sampled_test"))]
+    sh = tr.sample(frac=1, random_state=42)
+    write_csv_split("white_bal", {"train": sh.iloc[:int(.9 * len(sh))], "valid": sh.iloc[int(.9 * len(sh)):], "test": te})
+
+
 def cmd_data(args):
+    if args.white:
+        return cmd_data_white(args)
     raw = refined_set(dedup=False)
     print(f"the script's rows: {len(raw)} ({raw.ID.nunique()} posts)")
     pure = refined_set()
@@ -177,7 +233,7 @@ def cmd_data(args):
 def cmd_coverage(args):
     TR, T, M, U = released()
     from transformers import AutoTokenizer
-    df = pd.read_csv(DATA / args.dataset / "train.tsv", sep="\t")
+    df = read_split(args.dataset, "train")
     if args.limit:
         df = df.head(args.limit)
     out = {}
@@ -271,9 +327,9 @@ def cmd_score(args):
     from transformers import BertTokenizer
     TR, T, M, U = released()
     tok = Capped(BertTokenizer.from_pretrained("bert-base-uncased"))
-    test_tsv = DATA / args.dataset / "test.tsv"
-    y = (pd.read_csv(test_tsv, sep="\t")["class"] == "implicit_hate").to_numpy().astype(int)
-    loaders = {bs: U.get_dataloader(str(test_tsv), tok, ner_tagger=None, use_ner=False, batch_size=bs, shuffle=False) for bs in (16, 1)}
+    test_file = split_file(args.dataset, "test")
+    y = read_split(args.dataset, "test")["y"].to_numpy()
+    loaders = {bs: U.get_dataloader(str(test_file), tok, ner_tagger=None, use_ner=False, batch_size=bs, shuffle=False) for bs in (16, 1)}
 
     def one(base, lam, logs):
         ckpt = torch.load(base / f"lambda_{lam}" / "best_model.pth", map_location=T.device)
@@ -309,7 +365,7 @@ def cmd_score(args):
                   + json.dumps({k: round(v * 100, 2) for k, v in agg.items()}))
     OUT.mkdir(parents=True, exist_ok=True)
     out = {"dataset": args.dataset, "commit": COMMIT, "epochs": EPOCHS, "maxlen": MAXLEN, "n_test": int(len(y)),
-           "published_macro_f1": {"bert-base-ner": 81.46, "bert-large-ner": 81.94, "BERT": 77.70}, "systems": res}
+           "published_macro_f1": PUBLISHED.get(args.dataset.split("_")[0], {}), "systems": res}
     (OUT / f"amplehate_{args.dataset}.json").write_text(json.dumps(out, indent=1))
 
 
@@ -325,6 +381,7 @@ def main():
         p.add_argument("--limit", type=int, default=0)
         p.add_argument("--epochs", type=int, default=EPOCHS)
         p.add_argument("--batch", type=int, default=16, help="smoke tests only: the paper trains at 16")
+        p.add_argument("--white", action="store_true", help="data: build the White splits instead of IHC")
     args = ap.parse_args()
     {"fetch": cmd_fetch, "data": cmd_data, "coverage": cmd_coverage, "fit": cmd_fit, "score": cmd_score}[args.cmd](args)
 

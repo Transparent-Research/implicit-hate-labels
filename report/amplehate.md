@@ -1,7 +1,8 @@
 # AmpleHate reproduced
 
-Status: the large-tagger reproduction complete 2026-12-28; the base tagger running. Then AmpleHate as described, one
-protocol for it and our models, and the red team (NEXT.md).
+Status: the large-tagger reproduction complete 2026-12-28; the base tagger running (relaunched after a reboot the same
+afternoon; the fit skips finished runs); the White check (lambda 1.0 and the control, both splits) complete the
+same day. Then AmpleHate as described, one protocol for it and our models, and the red team (NEXT.md).
 
 ## The question
 
@@ -74,3 +75,88 @@ uv run python experiments/amplehate.py coverage --dataset ihc_refined
 uv run python experiments/amplehate.py fit --dataset ihc_refined
 uv run python experiments/amplehate.py score --dataset ihc_refined
 ```
+
+## White: the table's largest gain
+
+AmpleHate's README table reports seven corpora; its largest gain is on White (de Gibert et al. 2018, Stormfront
+sentences): 75.17 macro-F1 against 44.78 for BERT, 46.15 for SharedCon and 47.85 for LAHN, "+27%p over BERT". The
+corpus has 10,944 sentences labeled hate (1,196), noHate (9,507), relation (168) and idk/skip (73); hate against
+noHate is 11.2% hate, and a classifier that answers noHate for every sentence scores 0.470 macro-F1 on it. The
+authors' balanced sample (sampled_train 1,914, sampled_test 478) has no such floor: one answer for everything
+scores 0.333, and BERT-class models reach the 70s on it. So the published 44.78 is a baseline that collapsed to
+the majority class on the full, imbalanced set, and the question is whether the target attention lifts it or the
+released training does: the released train() tunes the decision threshold on validation macro-F1 after every
+epoch, which alone lifts a collapsed classifier off the floor.
+
+Protocol: the same driver (`data --white`), the released loader's generic branch (train.csv / valid.csv, post and
+label), hate against noHate with relation and idk/skip dropped, shuffled with random_state 42 and cut 80/10/10
+(8,562 / 1,070 / 1,071; the paper's split is not released), and the authors' balanced sample as a second dataset
+(sampled_train cut 90/10 into train and valid, sampled_test as test). The large tagger only (the base tagger
+gives no targets), lambda in the released grid picked on validation, the lambda 0 control, three seeds, six
+epochs, batch 16, padding capped at 192 word pieces (99% of sentences are under 64 words).
+
+Runs: lambda 1.0 (the released test config's value) and the control, three seeds each; the rest of the grid was
+stopped after the six, since validation was flat across lambda on IHC and each run took 20 to 34 minutes on a
+shared GPU. The large tagger finds an ORG or LOC entity in 2,135 of 8,562 training sentences, and 175 (2.0%) get
+a matched target (results/exp7/amplehate_coverage_white_full.json); the gap is the whole-string match against
+uncased word pieces, as on IHC.
+
+Test split of white_full (1,071 sentences, 11.7% hate), mean of three seeds (results/exp7/amplehate_white_full.json):
+
+| | Macro-F1, tuned threshold | Weighted F1, tuned (the released test script) | Macro-F1 at 0.5 | AUC |
+|---|---|---|---|---|
+| Published: AmpleHate | 75.17 | | | |
+| Published: BERT / SharedCon / LAHN | 44.78 / 46.15 / 47.85 | | | |
+| All noHate | 47.0 | | | |
+| AmpleHate, released code, lambda 1.0 | 78.1 | 90.6 | 77.6 | 0.922 |
+| Control: lambda 0, BERT's [CLS] | 77.7 | 90.8 | 77.1 | 0.910 |
+| AmpleHate, each test sentence scored alone | 78.8 | 91.3 | 74.9 | 0.924 |
+
+Per seed, macro-F1 tuned: AmpleHate 79.5, 76.0, 78.7; control 78.9, 76.6, 77.7; AmpleHate minus control +0.6,
+-0.6, +1.0. Validation macro-F1: AmpleHate 77.9, 78.0, 78.9; control 80.4, 78.7, 79.2.
+
+The authors' balanced sample (white_bal; test 478 sentences, half hate; results/exp7/amplehate_white_bal.json),
+where one answer for everything scores 33.3 and the published 44.78 could not be a majority-class collapse:
+
+| | Macro-F1, tuned threshold | Macro-F1 at 0.5 | AUC |
+|---|---|---|---|
+| AmpleHate, released code, lambda 1.0 | 81.0 | 80.9 | 0.893 |
+| Control: lambda 0, BERT's [CLS] | 81.8 | 81.2 | 0.895 |
+
+Per seed, macro-F1 tuned: AmpleHate 80.0, 83.3, 79.9; control 82.4, 82.0, 81.1. On the sample the published
+baselines are 35 points below a BERT fine-tune, so the paper's White numbers were made on the full, imbalanced
+set, and its baselines collapsed there.
+
+1. **The +27 points over BERT is the baseline, not the method.** Trained with the released recipe and the target
+   attention multiplied by zero, BERT's [CLS] scores 77.7 macro-F1 on the full set, 33 points above the published
+   BERT and 2.5 above the published AmpleHate. The published baselines (44.78, 46.15, 47.85) sit at the all-noHate
+   floor of 47.0 and below it: they are classifiers that answered noHate for nearly everything on an 11%-hate
+   corpus. AmpleHate's released train() tunes the decision threshold on validation macro-F1 after every epoch
+   (the control's thresholds: 0.15, 0.90, 0.25), which lifts any such classifier off the floor on its own.
+2. **The target attention adds 0.3 macro-F1 and 0.012 AUC, within the seed spread.** With a matched target in 2%
+   of training sentences and none at test, as on IHC.
+3. **The numbers here exceed the published 75.17 for both systems**, so either the paper's split or its epochs
+   differ from this reconstruction, or the published AmpleHate was itself partly collapsed; the reading the
+   numbers support is that the White column measures threshold tuning against baselines without it.
+
+## Reusing the driver
+
+The released code trains slowly for two reasons outside the model: train() calls the NER tagger on every training
+post in every epoch (1.6 s of a 2.0 s step at batch 16), and every post is padded to 512 word pieces when the
+longest in the corpus has 189. experiments/amplehate.py leaves the released code untouched and fixes both from
+outside: a tokenizer wrapper that caps padding at 192 (Capped) and a NERTagger subclass that keeps each post's
+entities in outputs/amplehate/ner_<tagger>.json across epochs and runs (cached_tagger). The outputs are the same up
+to float rounding: padding is masked, and the tagger is deterministic.
+
+| | Step, batch 16 | One run, 6 epochs on 14,932 posts | The 33-run grid here |
+|---|---|---|---|
+| Released code | 2.0 s | about 3.1 h | about 100 h |
+| Driver | 0.2 s (median 5.0 steps/s over the grid) | 19 min | 10.5 h |
+
+Anyone retraining AmpleHate can use the driver as it stands: `fetch` clones the pinned commit, `data` rebuilds the
+paper's refined split (the sizes match the paper; the assignment is a reconstruction, since the split files are not
+released) or our 80/10/10 splits, `fit` runs the grid and skips finished runs, `score` reports macro-F1, weighted F1
+and AUC at batch 16 and at batch 1. The two speedups are the Capped and cached_tagger classes and apply to any
+driver of the released train(): swap TR.NERTagger for cached_tagger(TR.NERTagger, name) and wrap the tokenizer. What
+they do not change: the target attention still softmaxes over the batch, so scoring a post alone differs from
+scoring it in sixteen (the score step measures both), and NER still runs only in training.

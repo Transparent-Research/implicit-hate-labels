@@ -1,0 +1,13 @@
+{
+ "large": {
+  "posts": 8562,
+  "entity_labels": {
+   "PER": 1156,
+   "ORG": 1894,
+   "MISC": 3389,
+   "LOC": 1916
+  },
+  "posts_with_kept_label": 2135,
+  "posts_with_matched_target": 175
+ }
+}
