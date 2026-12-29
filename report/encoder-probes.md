@@ -162,3 +162,18 @@ was not tuned (2e-5 on layers 14 to 27, early stopping on the validation vote NL
 best epoch fell between 1 and 4 and the validation curve is not smooth), and its seed-to-seed spread (0.3555 to
 0.3741) is wider than the frozen arms'; seeds 3 and 4, where it trails the parser by 0.007, stopped at epochs 2 and 4.
 A longer or gentler schedule may close part of the gap before any head is added.
+
+## Reproduce
+
+    uv run python experiments/encoder_probes.py targets                 # the labels as token tags, arc rows, topic spans
+    uv run python experiments/encoder_probes.py fit --seed 0 --epochs 3   # every layer's probes, one frozen pass per epoch (~30 min)
+    uv run python experiments/encoder_probes.py report
+    HF_HUB_OFFLINE=1 uv run python experiments/encoder_ceiling.py fit --arms control,gold,uniform --seeds 3 --save   # ~45 min an arm and seed
+    uv run python experiments/encoder_ceiling.py eval --arm control --layer L --head H   # a saved arm re-scored at another layer and head
+    uv run python experiments/encoder_ceiling.py compare
+
+The layer and head default to the probes' peak (results/exp6/encoder_probes.json). Both scripts set
+TORCH_DISABLE_NATIVE_JIT=1 (torch 2.14's Triton kernel for the biaffine's rank-one backward needs Python headers this
+machine lacks); HF_HUB_OFFLINE keeps a multi-seed run from hanging on a hub check between seeds once the weights are
+cached. Results: results/exp6/encoder_probes.json, results/exp6/encoder_ceiling.json; per-comment scores and saved arms
+under outputs/encoder_ceiling/.
