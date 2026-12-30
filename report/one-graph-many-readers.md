@@ -130,7 +130,7 @@ Three reports carry the tests; their numbers in brief.
 **Refutation 4, the fine-tuned residual** ([finetune-residual.md](finetune-residual.md)). The five control
 backbones of graph-heads.md, fine-tuned on the votes with no graph, run once over every comment and put in as the
 joint model's text residual beside Opus's edges. The residual alone reproduces the control (0.362, difference
--0.000 [-0.001, +0.001]); with the edges, 0.351, below the control by 0.011 [0.009, 0.013] on every seed, and below
+-0.000 [-0.001, +0.001]); with the edges, 0.351, below the control by 0.011 [0.009, 0.014] on every seed, and below
 the joint model with the frozen residual by 0.007. The edges add beside the strongest text side the repository has.
 The refutation fails; the graph beats the fine-tune and explains it.
 

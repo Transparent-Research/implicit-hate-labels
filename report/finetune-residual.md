@@ -28,7 +28,8 @@ arms per seed, fitted as every joint model (Adam, early stopping on validation, 
   what the control carried.
 
 Paired over test comments (3+ raters), pooled over five seeds, against the control's saved per-comment losses and
-against the joint model with the frozen residual.
+against the joint model with the frozen residual; the bootstrap resamples comments once for all seeds, since the
+seeds' test splits overlap.
 
 ## Results
 
@@ -46,11 +47,11 @@ Paired differences, 95% intervals, every seed below zero unless noted:
 
 | Difference | Mean [95%] | Per seed |
 |---|---|---|
-| ft_text+comment against the control | -0.011 [-0.013, -0.009] | -0.012, -0.012, -0.011, -0.013, -0.009 |
-| ft_text+comment against ft_text_only+comment (the edges' share beside the fine-tuned residual) | -0.011 [-0.013, -0.009] | -0.012, -0.011, -0.012, -0.013, -0.009 |
+| ft_text+comment against the control | -0.011 [-0.014, -0.009] | -0.012, -0.012, -0.011, -0.013, -0.009 |
+| ft_text+comment against ft_text_only+comment (the edges' share beside the fine-tuned residual) | -0.011 [-0.014, -0.009] | -0.012, -0.011, -0.012, -0.013, -0.009 |
 | ft_text+comment against the joint model with the frozen residual | -0.007 [-0.009, -0.006] | -0.008, -0.009, -0.010, -0.009, -0.001 |
 | ft_text_only+comment against the control (the residual carries the control) | -0.000 [-0.001, +0.001] | straddles zero on every seed |
-| Joint model with the frozen residual against the control | -0.004 [-0.006, -0.002] | -0.005, -0.003, -0.001, -0.004, -0.007 |
+| Joint model with the frozen residual against the control | -0.004 [-0.007, -0.001] | -0.005, -0.003, -0.001, -0.004, -0.007 |
 
 ## Reading
 

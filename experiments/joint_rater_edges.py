@@ -259,10 +259,31 @@ def load_checkpoint(path, d, device, prepare=None):
         raise FileNotFoundError(f"{side} missing: {Path(path).name} has no saved configuration; refit it with --save")
     cfg = json.loads(side.read_text())
     dd = prepare(cfg) if prepare else d
+    if cfg.get("zero_x"):   # the data as the model was fitted on it; callers evaluate with the returned data
+        dd = zero_x(dd)
     model = build(cfg, dd, device)
     model.load_state_dict(torch.load(path))
     model.eval()
     return model, cfg, dd
+
+
+def pooled_paired_ci(diffs, n_boot=2000, seed=0):
+    """Mean of per-comment differences pooled over seeds, with a bootstrap that resamples comments once for all seeds
+    (a comment held out on several seeds carries one multiplicity in every replicate): diffs is a list of Series
+    indexed by comment. Returns mean, lo, hi and the per-seed means."""
+    rng = np.random.default_rng(seed)
+    ids = np.unique(np.concatenate([x.index.to_numpy() for x in diffs]))
+    pos = {c: i for i, c in enumerate(ids)}
+    locs = [np.array([pos[c] for c in x.index]) for x in diffs]
+    vals = [x.to_numpy() for x in diffs]
+    allv, allpos = np.concatenate(vals), np.concatenate(locs)
+    boots = []
+    for _ in range(n_boot):
+        m = np.bincount(rng.integers(0, len(ids), len(ids)), minlength=len(ids)).astype(float)
+        w = m[allpos]
+        boots.append(float((w * allv).sum() / w.sum()))
+    return {"mean": float(allv.mean()), "lo": float(np.percentile(boots, 2.5)), "hi": float(np.percentile(boots, 97.5)),
+            "per_seed": [float(v.mean()) for v in vals]}
 
 
 def item_weights(cfg, device, n_items=len(ITEMS)):
@@ -570,7 +591,7 @@ def cmd_sample(args):
     if not path.exists():
         cfg = {**DEFAULTS, **CONFIGS[args.config]}
         print("fitting the full model first"); model, _, _ = fit(cfg, d, args.seed, device); save_checkpoint(model, cfg, path)
-    model, cfg, _ = load_checkpoint(path, d, device)
+    model, cfg, d = load_checkpoint(path, d, device)   # the data as the model was fitted on it (zero_x applied where configured)
     sp = rating_splits(d, args.seed)
     weights = item_weights(cfg, device)
     tr = torch.tensor(sp["tr"], device=device)
@@ -645,7 +666,7 @@ def cmd_weights(args):
     ideology groups."""
     device = pick_device()
     d = load_data(device)
-    model, cfg, _ = load_checkpoint(JOINT / f"{args.config}_seed{args.seed}.pt", d, device)
+    model, cfg, d = load_checkpoint(JOINT / f"{args.config}_seed{args.seed}.pt", d, device)
     sp = rating_splits(d, args.seed)
     tr_c = np.setdiff1d(np.arange(len(d["ids"])), sp["te_comments"])
     ideo = ideology_of(d)
@@ -724,9 +745,9 @@ def cmd_transfer(args):
             path = JOINT / f"{name}_seed{seed}.pt"
             if not path.exists():
                 continue
-            model, _, _ = load_checkpoint(path, d, device)
+            model, cfg_m, _ = load_checkpoint(path, d, device)
             model.text = None
-            p_ = population_p_yes(model, dl, np.arange(len(y)), device)
+            p_ = population_p_yes(model, zero_x(dl) if cfg_m.get("zero_x") else dl, np.arange(len(y)), device)
             aucs.append({"seed": seed, "auc_all": float(roc_auc_score(y, p_)), "auc_test": float(roc_auc_score(y[te], p_[te])), "mean_p": float(p_.mean())})
         out[name] = aucs
         a = [x["auc_all"] for x in aucs]
@@ -749,11 +770,13 @@ def cmd_lh(args):
     from ihl import latent
     device = pick_device()
     d = load_data(device)
-    model, cfg, _ = load_checkpoint(JOINT / f"{args.config}_seed{args.seed}.pt", d, device)
+    model, cfg, d = load_checkpoint(JOINT / f"{args.config}_seed{args.seed}.pt", d, device)
     model.text = None
     lh = d["lh"]
     dl = {**d, "x": lh["x"].to(device), "edge_node": lh["edge_node"].to(device), "edge_rel": lh["edge_rel"].to(device),
           "edge_cat": lh["edge_cat"].to(device), "text": None}
+    if cfg.get("zero_x"):
+        dl = zero_x(dl)
     ideo = ideology_of(d)
     groups = [g for g in IDEOLOGY if (ideo == g).sum() >= 50]
     n_post = len(lh["ids"])
@@ -862,9 +885,9 @@ def cmd_compare(args):
             path = JOINT / f"{name}_seed{seed}.pt"
             if not path.exists():
                 continue
-            model, _, _ = load_checkpoint(path, d, device)
-            sp = rating_splits(d, seed)
-            r = percomment_nll(model, d, sp)
+            model, _, dm = load_checkpoint(path, d, device)
+            sp = rating_splits(dm, seed)
+            r = percomment_nll(model, dm, sp)
             pc[(name, seed)], pc[(name + " marginal", seed)], pc[(name + " recal", seed)] = r["joint"], r["marginal"], r["recal"]
             calib.setdefault(name, []).append(r["theta"])
     for fs in ("graph", "emb_graph"):

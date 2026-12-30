@@ -126,7 +126,7 @@ def main():
         d0 = D3.with_demog(d, cfg0)
         mg, rg, _ = J.fit(cfg_g, dd, seed, device, lr=cfg_g["lr"], verbose=args.verbose)
         pc0, pcg = per_comment(m0, d0, sp, cfg0, device), per_comment(mg, dd, sp, cfg_g, device)
-        diff = (pcg - pc0.reindex(pcg.index)).dropna().to_numpy()
+        diff = (pcg - pc0.reindex(pcg.index)).dropna()
         diffs.append(diff)
         te_c = sp["te_comments"]
         strata = d["subcategory"][te_c]
@@ -146,12 +146,8 @@ def main():
               f"{chk0['by_stratum_mae'].get('muslim', float('nan')):.3f} -> {chkg['by_stratum_mae'].get('muslim', float('nan')):.3f}", flush=True)
         print("  muslim stratum, one axis / groups: " + "; ".join(f"{a['region']}: {a['pred']:.2f}/{b['pred']:.2f} obs {a['obs']:.2f}"
                                                                    for a, b in zip(chk0["focus"].get("muslim", []), chkg["focus"].get("muslim", []))), flush=True)
-    rng = np.random.default_rng(0)
-    allx = np.concatenate(diffs)
-    boots = [np.mean(np.concatenate([x[rng.integers(0, len(x), len(x))] for x in diffs])) for _ in range(2000)]
     arm = {"lam_g": lam_g, "seeds": seeds_out,
-           "paired_groups_minus_one_axis": {"mean": float(allx.mean()), "lo": float(np.percentile(boots, 2.5)), "hi": float(np.percentile(boots, 97.5)),
-                                            "per_seed": [float(x.mean()) for x in diffs]},
+           "paired_groups_minus_one_axis": J.pooled_paired_ci(diffs),   # comments resampled once for all seeds
            "check_mean": {m: {"r": float(np.mean([s[f"check_{m}"]["r"] for s in seeds_out.values()])), "mae": float(np.mean([s[f"check_{m}"]["mae"] for s in seeds_out.values()])),
                               "muslim_mae": float(np.mean([s[f"check_{m}"]["by_stratum_mae"].get("muslim", np.nan) for s in seeds_out.values()]))}
                           for m in ("one_axis", "groups")}}

@@ -34,8 +34,8 @@ weighs edges at that group at nothing. The additive form lets a group count for 
 
 lam_g was chosen on seed-0 validation for the offsets arm among 10, 30, 100 and 300 (10 worse; 30, 100 and 300
 tied at 0.4836, so 30, the weakest of the tied priors) and reused for the other two arms, whose term is read mostly
-from the demographics and so barely touched by the prior on the offsets. Five seeds, paired against the saved one-axis model with the comment effect; and
-the regional check of joint-d3code.md, per region x comment stratum (random, jewish, christian, LGB, transgender,
+from the demographics and so barely touched by the prior on the offsets. Five seeds, paired against the saved one-axis model with the comment effect (the bootstrap resamples comments
+once for all seeds); and the regional check of joint-d3code.md, per region x comment stratum (random, jewish, christian, LGB, transgender,
 muslim; 40 cells), the region's raters' predicted offensive share (MAP) against the observed one on held-out
 comments.
 
@@ -48,7 +48,7 @@ Vote NLL per rating averaged per test comment, five seeds, paired against the on
 | one axis (joint-d3code.md) | 0.492 | | 0.884, 0.045 | 0.060 |
 | offsets | 0.492 | -0.0000 [-0.0003, +0.0003] | 0.892, 0.044 | 0.059 |
 | demog | 0.493 | +0.0009 [-0.0001, +0.0018] | 0.909, 0.043 | 0.050 |
-| additive | 0.492 | +0.0002 [-0.0007, +0.0012] | 0.919, 0.041 | 0.050 |
+| additive | 0.492 | +0.0002 [-0.0009, +0.0012] | 0.919, 0.041 | 0.050 |
 
 The miss itself, predicted against observed offensive share on held-out comments about Muslims, averaged over seeds:
 

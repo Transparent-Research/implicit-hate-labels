@@ -111,9 +111,7 @@ def per_comment_of(name, seed, d, device):
         z = np.load(GH / f"control_seed{seed}.npz")
         return pd.Series(z["vote"], index=z["comments"])
     dd = data_with(d, seed, device) if name.startswith("ft_") else d   # the features the arm was fitted on
-    model, cfg, _ = J.load_checkpoint(J.JOINT / f"{name}_seed{seed}.pt", dd, device)
-    if cfg.get("zero_x"):
-        dd = J.zero_x(dd)
+    model, cfg, dd = J.load_checkpoint(J.JOINT / f"{name}_seed{seed}.pt", dd, device)   # applies zero_x where configured
     sp = J.rating_splits(dd, seed)
     weights = J.item_weights(cfg, device, dd["items"].shape[1])
     with torch.no_grad():
@@ -122,16 +120,9 @@ def per_comment_of(name, seed, d, device):
 
 
 def paired(a, b, seeds, n_boot=2000, seed=0):
-    """Mean difference a - b paired over test comments, pooled over seeds (resampling within seed), with the per-seed means."""
-    rng = np.random.default_rng(seed)
-    per_seed, pooled = [], []
-    for s in seeds:
-        x = (a[s] - b[s]).dropna().to_numpy()
-        per_seed.append(float(x.mean()))
-        pooled.append(x)
-    boots = [np.mean(np.concatenate([x[rng.integers(0, len(x), len(x))] for x in pooled])) for _ in range(n_boot)]
-    allx = np.concatenate(pooled)
-    return {"mean": float(allx.mean()), "lo": float(np.percentile(boots, 2.5)), "hi": float(np.percentile(boots, 97.5)), "per_seed": per_seed}
+    """Mean difference a - b paired over test comments, pooled over seeds; the bootstrap resamples comments once for
+    all seeds (J.pooled_paired_ci), since the seeds' test splits overlap."""
+    return J.pooled_paired_ci([(a[s] - b[s]).dropna() for s in seeds], n_boot=n_boot, seed=seed)
 
 
 def cmd_compare(args):
