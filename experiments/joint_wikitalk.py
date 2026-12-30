@@ -266,7 +266,7 @@ def run_key(name, seed, cfg, extra=None):
 def normalize(r):
     """A run record with every identity field present: records written before aux_weight and holdout_raters joined the
     key carry them from the stored configuration (aux_weight) and the protocol (no raters held out)."""
-    return {"aux_weight": r["cfg"]["aux_weight"], "holdout_raters": 0.0, **r}
+    return {"aux_weight": r["cfg"]["aux_weight"], "holdout_raters": 0.0, "n_groups": r["cfg"].get("n_groups", 0), **r}
 
 
 def matches(r, key):
@@ -567,7 +567,7 @@ def cmd_depth(args):
 
 # ---------------------------------------------------------------------------------------------------------- collect
 
-HP = ("lam_z", "lam_b", "lr", "aux_weight", "holdout_raters")
+HP = ("lam_z", "lam_b", "lr", "aux_weight", "holdout_raters", "n_groups")
 
 
 def table_rows(runs):
