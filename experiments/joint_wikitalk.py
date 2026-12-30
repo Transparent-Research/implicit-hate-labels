@@ -58,6 +58,12 @@ CONFIGS = {**J.CONFIGS,
            "rater_8d+comment": {"d_z": 8, "comment_effect": "graph"},
            "no_rater+comment": {"d_z": 0, "rater_bias": False, "demographics": False, "comment_effect": "graph"},
            "rater_scalar+comment_nodemog": {"d_z": 1, "demographics": False, "comment_effect": "graph"},
+           # the same without the auxiliary item (aux_weight 0): one question's ratings alone; the cross-question test's models
+           "rater_scalar+comment_single": {"d_z": 1, "comment_effect": "graph", "aux_weight": 0.0},
+           "rater_2d+comment_single": {"d_z": 2, "comment_effect": "graph", "aux_weight": 0.0},
+           "rater_4d+comment_single": {"d_z": 4, "comment_effect": "graph", "aux_weight": 0.0},
+           "rater_8d+comment_single": {"d_z": 8, "comment_effect": "graph", "aux_weight": 0.0},
+           "no_rater+comment_single": {"d_z": 0, "rater_bias": False, "demographics": False, "comment_effect": "graph", "aux_weight": 0.0},
            # the group term of report/group-axis.md over the protected-group nodes (n_groups set by fit --groups)
            "group_offsets+comment": {"d_z": 1, "comment_effect": "graph", "lam_g": 30.0},
            "group_additive+comment": {"d_z": 1, "comment_effect": "graph", "lam_g": 30.0, "group_demog": True, "group_mode": "additive"}}
@@ -274,7 +280,7 @@ def init_cuts_builder(d, seed, inner=None):
 
 def fit_and_record(name, cfg, d, seed, device, runs_path, tag, save_as=None, builder=None, verbose=False, extra=None, holdout_raters=0.0):
     prev = load(runs_path) or {"runs": []}
-    key = run_key(name, seed, cfg, extra)
+    key = run_key(name, seed, cfg, {**(extra or {}), "holdout_raters": holdout_raters, "aux_weight": cfg["aux_weight"]})
     if any(all(r.get(k_) == v for k_, v in key.items()) for r in prev["runs"]):
         print(f"{name} seed {seed}: done"); return None
     model, res, sp = J.fit(cfg, d, seed, device, lr=cfg["lr"], verbose=verbose, builder=init_cuts_builder(d, seed, builder), holdout_raters=holdout_raters)
@@ -368,8 +374,10 @@ def priors_for(task, name, cfg):
     pri = load().get("priors", {}).get(task)
     if not pri:
         return cfg
-    k_name = "rater_scalar+comment" if name.startswith("group_") or name not in pri["lam_z"] else name
-    return {**cfg, "lam_b": pri["lam_b"], "lam_z": pri["lam_z"].get(k_name, cfg["lam_z"])}
+    k_name = name.replace("_single", "")
+    if name.startswith("group_") or k_name not in pri["lam_z"]:
+        k_name = "rater_scalar+comment"
+    return {**cfg, "lam_b": pri["lam_b"], "lam_z": pri["lam_z"][k_name]}
 
 
 def cmd_fit(args):
@@ -399,24 +407,29 @@ def cmd_fit(args):
 def cmd_cross(args):
     """Rater parameters fitted on one question, frozen, read another: the model on `to` with eps_z, eps_b, A and c copied
     from the `from` model (same worker index) and never trained, against free raters and against no raters; and the
-    correlation of independently fitted rater positions and thresholds across the two corpora."""
+    correlation of independently fitted rater positions and thresholds across the two questions. Every model here
+    is fitted to one question alone (aux_weight 0: the other question's ratings, the auxiliary item of the main
+    tables, carry no loss), so the source model has never seen the destination question's labels; the single-question
+    fits are saved under <config>_single."""
     if TASK_CORPUS[args.frm] != TASK_CORPUS[args.to]:
         raise SystemExit(f"{args.frm} and {args.to} are rated by differently numbered workers; the cross-question test needs one worker index")
     device = pick_device()
     d_to = load_data(args.to, device)
+    d_from = load_data(args.frm, device)
     runs_path = WORK / "runs" / f"cross_{args.frm}_to_{args.to}.json"
     base = args.config
-    cfg_free = priors_for(args.to, base, {**J.DEFAULTS, **CONFIGS[base]})
+    single = f"{base}_single"
+    cfg_free = {**priors_for(args.to, base, {**J.DEFAULTS, **CONFIGS[base]}), "aux_weight": 0.0}
+    cfg_src = {**priors_for(args.frm, base, {**J.DEFAULTS, **CONFIGS[base]}), "aux_weight": 0.0}
     res = load()
     res.setdefault("cross", {})
     key = f"{args.frm}->{args.to}"
-    res["cross"].setdefault(key, {"config": base, "seeds": {}})
+    res["cross"].setdefault(key, {"config": single, "seeds": {}})
     for seed in range(args.seeds):
-        src = WORK / f"{args.frm}_{base}_seed{seed}.pt"
-        if not src.exists():
-            raise SystemExit(f"{src} missing: fit {base} on {args.frm} with --save first")
-        d_from = load_data(args.frm, device)
-        m_from, _, _ = J.load_checkpoint(src, d_from, device)
+        src = WORK / f"{args.frm}_{single}_seed{seed}.pt"
+        m_from = fit_and_record(single, cfg_src, d_from, seed, device, WORK / "runs" / f"{args.frm}.json", args.tag, save_as=src, verbose=args.verbose)
+        if m_from is None:
+            m_from = J.load_checkpoint(src, d_from, device)[0]
         state = m_from.state_dict()
 
         def frozen_builder(cfg, d, device, state=state):
@@ -431,12 +444,12 @@ def cmd_cross(args):
             return m
 
         cfg_frozen = {**cfg_free, "freeze_offsets": True}
-        fit_and_record(f"{base}@frozen_from_{args.frm}", cfg_frozen, d_to, seed, device, runs_path, args.tag, builder=frozen_builder, verbose=args.verbose)
-        m_free = fit_and_record(base, cfg_free, d_to, seed, device, runs_path, args.tag, save_as=WORK / f"{args.to}_{base}_seed{seed}.pt", verbose=args.verbose)
-        cfg_none = priors_for(args.to, "no_rater+comment", {**J.DEFAULTS, **CONFIGS["no_rater+comment"]})
-        fit_and_record("no_rater+comment", cfg_none, d_to, seed, device, runs_path, args.tag, verbose=args.verbose)
-        # independently fitted rater parameters, across corpora, on workers with ratings in both training splits
-        dst = WORK / f"{args.to}_{base}_seed{seed}.pt"
+        fit_and_record(f"{single}@frozen_from_{args.frm}", cfg_frozen, d_to, seed, device, runs_path, args.tag, builder=frozen_builder, verbose=args.verbose)
+        dst = WORK / f"{args.to}_{single}_seed{seed}.pt"
+        m_free = fit_and_record(single, cfg_free, d_to, seed, device, runs_path, args.tag, save_as=dst, verbose=args.verbose)
+        cfg_none = {**priors_for(args.to, "no_rater+comment", {**J.DEFAULTS, **CONFIGS["no_rater+comment"]}), "aux_weight": 0.0}
+        fit_and_record("no_rater+comment_single", cfg_none, d_to, seed, device, runs_path, args.tag, verbose=args.verbose)
+        # independently fitted rater parameters, across questions, on workers with ratings in both training splits
         m_to = m_free if m_free is not None else J.load_checkpoint(dst, d_to, device)[0]
         with torch.no_grad():
             R = len(d_to["rater_ids"])
@@ -531,8 +544,9 @@ def cmd_collect(args):
     for f in sorted((WORK / "runs").glob("*.json")):
         runs = load(f).get("runs", [])
         rows = {}
-        for r in runs:
-            rows.setdefault(r["config"], []).append(r)
+        for r in runs:   # a held-out-rater run is another protocol and is listed apart from the ordinary fit
+            label = r["config"] + (f" [{r['holdout_raters']:.0%} raters held out]" if r.get("holdout_raters") else "")
+            rows.setdefault(label, []).append(r)
         tables[f.stem] = {name: {"seeds": len(rs), "vote_nll": float(np.mean([r["test"]["vote_nll"] for r in rs])), "vote_nll_sd": float(np.std([r["test"]["vote_nll"] for r in rs])),
                                  "each_vote_alone": float(np.mean([r["test"]["vote_nll_marginal"] for r in rs])),
                                  "rating_auc": float(np.mean([r["test"]["rating_auc"] for r in rs])), "severity_rho": float(np.mean([r["test"]["severity_rho"] for r in rs])),
@@ -540,32 +554,29 @@ def cmd_collect(args):
                                  **({"held_out_raters": {k_: float(np.mean([r["held_out_raters"][k_]["vote_nll"] for r in rs])) for k_ in rs[0]["held_out_raters"]}}
                                     if "held_out_raters" in rs[0] else {})}
                           for name, rs in rows.items()}
-    # paired differences against the one-axis model, per task
+    # paired differences against the one-axis model, per task; a *_single model (no auxiliary item) against the one-axis
+    # model fitted the same way, and the single one-axis model against the ordinary one
     paired = {}
     for task in TASK_CORPUS:
-        ref = {}
-        for s in range(5):
-            p = WORK / f"{task}_rater_scalar+comment_seed{s}_percomment.npz"
-            if p.exists():
-                z = np.load(p); ref[s] = pd.Series(z["vote"], index=z["comments"])
-        if not ref:
+        refs = {}
+        for suffix in ("", "_single"):
+            for s in range(5):
+                p = WORK / f"{task}_rater_scalar+comment{suffix}_seed{s}_percomment.npz"
+                if p.exists():
+                    z = np.load(p); refs.setdefault(suffix, {})[s] = pd.Series(z["vote"], index=z["comments"])
+        if "" not in refs:
             continue
         for p in sorted(WORK.glob(f"{task}_*_percomment.npz")):
             name = p.stem[len(task) + 1:].rsplit("_seed", 1)[0]
             s = int(p.stem.rsplit("_seed", 1)[1].split("_")[0])
+            suffix = "_single" if name.endswith("_single") and name != "rater_scalar+comment_single" else ""
+            ref = refs.get(suffix, {})
             if name == "rater_scalar+comment" or s not in ref:
                 continue
             z = np.load(p); other = pd.Series(z["vote"], index=z["comments"]).reindex(ref[s].index)
-            diff = (other - ref[s]).dropna().to_numpy()
-            paired.setdefault(task, {}).setdefault(name, []).append(diff)
-    rng = np.random.default_rng(0)
-    out_paired = {}
-    for task, names in paired.items():
-        for name, diffs in names.items():
-            allx = np.concatenate(diffs)
-            boots = [np.mean(np.concatenate([x[rng.integers(0, len(x), len(x))] for x in diffs])) for _ in range(2000)]
-            out_paired.setdefault(task, {})[name] = {"mean": float(allx.mean()), "lo": float(np.percentile(boots, 2.5)), "hi": float(np.percentile(boots, 97.5)),
-                                                     "per_seed": [float(x.mean()) for x in diffs]}
+            paired.setdefault(task, {}).setdefault(name, []).append((other - ref[s]).dropna())
+    # the bootstrap resamples comments once for all seeds (a comment in several seeds' test splits carries one multiplicity)
+    out_paired = {task: {name: J.pooled_paired_ci(diffs) for name, diffs in names.items()} for task, names in paired.items()}
     res["tables"], res["paired_vs_one_axis"] = tables, out_paired
     for task in TASK_CORPUS:
         if data_path(task).exists():

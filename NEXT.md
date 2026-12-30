@@ -667,11 +667,12 @@ stated claim rather than chosen by what moved.
    ihl.joint init_cuts). 14,000 toxicity and 6,000 attack comments graphed with the v8 prompt on the subscription
    lane (19,991 graphs), 579 toxicity and 523 attack workers with 100 or more ratings holding 60 to 70% of the
    ratings. Priors re-chosen on validation over five seeds (lam_b 100 for toxicity, 3 for attack and aggression;
-   lam_z per K). K = 2, 4 and 8 within 0.001 nats of K = 1 on all three questions (the threshold and one axis worth
-   0.040 on attack, 0.027 on aggression, 0.002 on toxicity); the deepest workers gain the least from any rater term;
-   the group term over the 12 protected-group nodes shrunk to nothing. Attack-fitted rater parameters frozen into the
-   aggression model beat the aggression-fitted ones (1.25 of the gain; the reverse 0.59); the parameters correlate
-   0.91 to 0.97 across questions. The corpus's worker ids do not link the toxicity and attack files (surveys of
+   lam_z per K). K = 2, 4 and 8 within 0.002 nats of K = 1 on all three questions, with and without the auxiliary
+   item (the threshold and one axis worth 0.040 on attack, 0.027 on aggression, 0.002 on toxicity); the deepest
+   workers gain the least from any rater term; the group term over the 12 protected-group nodes shrunk to nothing.
+   Attack-fitted rater parameters (single-question fits) frozen into the aggression model beat the aggression-fitted
+   ones (1.73 of the gain; the reverse 0.22); the independently fitted thresholds correlate 0.4 and the axes 0.6
+   across questions. The corpus's worker ids do not link the toxicity and attack files (surveys of
    shared ids agree at chance; leniency correlates -0.01 across, 0.84 within), so the toxicity-to-attack test is not
    available on any sample; the first-pass numbers for it (r 0.05) were between strangers. Original plan:
    Wikipedia Talk: is a reader's transformation more than one axis? MHS raters average about 17 ratings, too few

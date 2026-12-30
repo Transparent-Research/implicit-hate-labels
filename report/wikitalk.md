@@ -67,9 +67,11 @@ The joint model of [joint-rater-edges.md](joint-rater-edges.md) with the comment
 its sd from the graph features), the edges on the MHS inventory through the relation PCA, the worker's survey
 columns (18: gender, English as a first language, age group, education, no survey), and K rater dimensions: K = 0
 is no rater term at all (no threshold, no axis, no demographics), K = 1 the one-axis model of every other report,
-K = 2, 4 and 8 add dimensions to the axis. Protocol as everywhere: 70/10/20 by comment within the task's sample,
-five seeds, test comments with three or more raters, vote NLL per rating averaged per comment with the comment's
-votes scored together.
+K = 2, 4 and 8 add dimensions to the axis. On the attack corpus the other question's rating of the same (comment,
+worker) pair enters as the auxiliary item at weight 0.5, as the survey items do on MHS; the cross-question test of
+section 3 fits its models without it. Protocol as everywhere: 70/10/20 by comment within the task's sample, five
+seeds, test comments with three or more raters, vote NLL per rating averaged per comment with the comment's votes
+scored together.
 
 Two things had to change for the corpus. The ordered probit's cutpoints start at the normal quantiles of the
 training level frequencies (JointModel.init_cuts): from the default spread, the seven-level aggression scale with
@@ -104,6 +106,14 @@ side. This is with 579 toxicity workers and 523 attack workers at 100 or more ra
 ratings, and with lam_z chosen per K on validation, so the extra dimensions were given the depth and the freedom to
 show. They did not.
 
+Without the auxiliary item (the other question's rating of the same pair at weight 0.5), fitted to one question's
+ratings alone: attack is better off (0.2473 against 0.2552 for the one-axis model, -0.0079 [-0.0091, -0.0067]) and
+aggression worse off (0.2975 against 0.2879, +0.0096 [+0.0089, +0.0104]); the binary flag helps the seven-level
+score and the score hurts the flag. The dimension question comes out the same: against the single-question one-axis
+model, K = 2 is +0.0001 [-0.0010, +0.0010] on attack and -0.0018 [-0.0028, -0.0007] on aggression, K = 4 +0.0011
+and -0.0008, K = 8 +0.0016 and -0.0004. The largest gain from any extra dimension anywhere in this report is 0.002
+nats, on aggression alone, against 0.027 for the first.
+
 Toxicity is the odd task: 0.002 nats for the whole rater side where attack gets 0.040. The toxicity comments carry
 ten ratings each against twenty-four for attack, the vote is an interior cut of a five-level scale (score <= -1) at
 a 16% yes share, and the workers' leniency is as reliable as on attack (split-half 0.84); the threshold a worker
@@ -112,24 +122,33 @@ applies to "toxic" varies less between workers, relative to the comment-to-comme
 
 ## 3. The cross-question test: attack to aggression
 
-The one-axis model fitted on one question, its rater parameters (eps_z, eps_b and the survey weights A and c)
-copied into the model for the other question and frozen while the comment side is fitted, against free raters and
-against no raters. The two questions were answered by the same worker on the same comment, so the pool, the
-comments, and the split by seed are identical; only the question differs.
+The one-axis model fitted on one question's ratings alone (no auxiliary item: the source model never sees the
+destination question's labels), its rater parameters (eps_z, eps_b and the survey weights A and c) copied into the
+model for the other question and frozen while the comment side is fitted, against free raters fitted the same way
+and against no raters. The two questions were answered by the same worker on the same comment, so the pool, the
+comments, and the split by seed are identical; only the question differs. (A first version of this test used the
+main tables' models, whose auxiliary item is the other question: the frozen parameters had been trained on the
+destination labels, and the correlations came out above 0.9. Those numbers measured shared supervision and are
+not reported.)
 
 | Model for | Frozen raters from the other question | Free raters | No raters | Share of the gain carried |
 |---|---|---|---|---|
-| aggression | 0.2813 (from attack) | 0.2879 | 0.3148 | 1.25 |
-| attack | 0.2713 (from aggression) | 0.2552 | 0.2950 | 0.59 |
+| aggression | 0.2834 (from attack) | 0.2975 | 0.3167 | 1.73 |
+| attack | 0.2839 (from aggression) | 0.2473 | 0.2945 | 0.22 |
 
-The attack question's rater parameters read the aggression ratings better than the parameters fitted to the
-aggression ratings themselves: the binary attack flag identifies a worker's threshold and axis more cleanly than
-the seven-level aggression score, whose fit is noisier (test sd 0.0033 against 0.0026). The reverse carries three
-fifths of the gain. The parameters fitted independently on the two questions correlate, over the 1,249 to 1,280
-workers with 20 or more training ratings on both (five seeds): thresholds r 0.905 to 0.924, axis positions r 0.928
-to 0.958; over the 281 to 288 workers with 100 or more, thresholds 0.905 to 0.925 and axes 0.932 to 0.966. The
-worker's transformation of the graph is a property of the worker, not of the question put to them, at least for two
-questions this close. (The test the corpus looked to allow, toxicity to attack, is not possible: section 1.)
+The transfer is asymmetric. The attack question's rater parameters read the aggression ratings better than the
+parameters fitted to the aggression ratings themselves, by 0.014 nats: the binary flag identifies a worker's
+threshold and axis more cleanly than the seven-level score (section 2 found the same in the auxiliary item, which
+helps aggression by 0.010 and hurts attack by 0.008). The aggression question's parameters carry a fifth of the gain
+to attack. The parameters fitted independently on the two questions correlate, over the 1,249 to 1,280 workers with
+20 or more training ratings on both (five seeds): thresholds r 0.37 to 0.40 (Spearman 0.43 to 0.47), axis positions
+r 0.60 to 0.66; over the 281 to 288 workers with 100 or more, thresholds r 0.32 to 0.38 and axes 0.53 to 0.63,
+no higher with depth. For comparison, a worker's raw leniency on the two questions correlates 0.81 (section 1),
+and a worker's leniency between two halves of their toxicity ratings 0.84. A worker's threshold for "a personal
+attack" and for "aggressive" are related but not the same number, and the axis carries better than the threshold.
+The worker's transformation of the graph is partly the worker's and partly the question's; the attack question's
+version of it is the better estimate of both. (The test the corpus looked to allow, toxicity to attack, is not
+possible: section 1.)
 
 ## 4. The gain by depth
 
@@ -182,17 +201,20 @@ has not been labeled.
 1. **A judge is a threshold and one axis, at depth too.** The claim report's second refutation said that if, with
    hundreds of ratings per rater, each added dimension kept improving held-out ratings, the judge would not be an
    axis position and a threshold. With 500 to 600 workers at 100 or more ratings, and the prior on the extra
-   dimensions chosen to let them show, K = 2, 4 and 8 are within 0.001 nats of K = 1 on three questions, and the
-   deepest workers gain the least from any rater term. What the extra dimensions might have carried, a sensitivity
-   to a group, has nothing to be fitted to on this corpus (3% of a worker's ratings) and nothing to be read from in
-   the survey columns. The refutation did not happen; the caveat in the earlier reports, that one axis "may be all
-   the data can show", can be dropped for this corpus, and the question moves to a corpus where the targets are
-   groups.
-2. **The transformation belongs to the worker.** Fitted to "is this a personal attack", a worker's threshold and axis
-   read the same worker's "how aggressive is this" better than parameters fitted to that question (1.25 of the gain
-   carried), and the independently fitted parameters correlate above 0.9. Between pools (MHS to D3CODE,
-   joint-d3code.md) the parameters did not carry and the graph did; within a pool, across questions, they carry
-   whole. The claim's reader side, "an axis position and a threshold per judge", is a statement about the judge.
+   dimensions chosen to let them show, K = 2, 4 and 8 are within 0.002 nats of K = 1 on three questions, with and
+   without the auxiliary item, and the deepest workers gain the least from any rater term. What the extra
+   dimensions might have carried, a sensitivity to a group, has nothing to be fitted to on this corpus (3% of a
+   worker's ratings) and nothing to be read from in the survey columns. The refutation did not happen; the caveat in
+   the earlier reports, that one axis "may be all the data can show", can be dropped for this corpus, and the
+   question moves to a corpus where the targets are groups.
+2. **The transformation is partly the worker's and partly the question's.** Fitted to "is this a personal attack"
+   alone, a worker's threshold and axis read the same worker's "how aggressive is this" better than parameters fitted
+   to that question (1.73 of the gain carried); fitted to aggression, they carry a fifth of the gain to attack; the
+   independently fitted thresholds correlate 0.4 and the axes 0.6, no higher for the deepest workers. Between pools
+   (MHS to D3CODE, joint-d3code.md) the parameters did not carry and the graph did; within a pool, across two
+   questions this close, they carry in part, the axis better than the threshold, and the cleaner question's estimate
+   serves both. The claim's reader side, "an axis position and a threshold per judge", is a statement about the
+   judge answering a question, not about the judge alone.
 3. **The corpus's premise failed and the depth remains.** The worker ids do not link the two corpora, so the
    toxicity-to-attack test is not available on any sample of this corpus, and the first-pass cross-question numbers
    (r 0.05) were a correlation between strangers. The per-corpus depth that the sample bought (70% of toxicity
