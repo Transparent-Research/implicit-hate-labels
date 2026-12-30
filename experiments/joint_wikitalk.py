@@ -273,11 +273,12 @@ def matches(r, key):
     return all(normalize(r).get(k_) == v for k_, v in key.items())
 
 
-def init_cuts_builder(d, seed, inner=None):
-    """A model whose cutpoints start at the level frequencies of the seed's training ratings (JointModel.init_cuts):
-    the aggression scale has seven levels with two thirds of the ratings on one, and from the default spread the fit
-    spends its first dozen epochs on the cutpoints alone, where early stopping can leave it."""
-    tr = J.rating_splits(d, seed)["tr"]
+def init_cuts_builder(d, seed, inner=None, holdout_raters=0.0):
+    """A model whose cutpoints start at the level frequencies of the seed's training ratings (JointModel.init_cuts; the
+    same split the fit trains on, held-out raters excluded): the aggression scale has seven levels with two thirds of
+    the ratings on one, and from the default spread the fit spends its first dozen epochs on the cutpoints alone,
+    where early stopping can leave it."""
+    tr = J.rating_splits(d, seed, holdout_raters)["tr"]
     items = d["items"][torch.as_tensor(tr, device=d["items"].device)].cpu().numpy()
     counts = [np.bincount(items[:, k], minlength=lv) for k, lv in enumerate(d["levels"])]
 
@@ -296,7 +297,8 @@ def fit_and_record(name, cfg, d, seed, device, runs_path, tag, save_as=None, bui
                                     and json.loads(J.cfg_path(save_as).read_text()) == cfg)
     if recorded and artifacts:   # a cached fit is skipped only when everything asked for exists and matches
         print(f"{name} seed {seed}: done"); return None
-    model, res, sp = J.fit(cfg, d, seed, device, lr=cfg["lr"], verbose=verbose, builder=init_cuts_builder(d, seed, builder), holdout_raters=holdout_raters)
+    model, res, sp = J.fit(cfg, d, seed, device, lr=cfg["lr"], verbose=verbose, builder=init_cuts_builder(d, seed, builder, holdout_raters),
+                           holdout_raters=holdout_raters)
     t = res["test"]
     print(f"{name} seed {seed}: val {res['val']['vote_nll_per_rating']:.4f} test vote nll {t['vote_nll']:.4f} (each alone {t['vote_nll_marginal']:.4f}) "
           f"rating auc {t['rating_auc']:.4f} item nll {t['item_nll_per_rating']:.4f} rho(mean score) {t['severity_rho']:.3f} epoch {res['best_epoch']} ({res['minutes']} min)"
@@ -308,8 +310,9 @@ def fit_and_record(name, cfg, d, seed, device, runs_path, tag, save_as=None, bui
     if save_as:
         J.save_checkpoint(model, cfg, save_as)
         weights = J.item_weights(cfg, device, d["items"].shape[1])
+        dd = J.zero_x(d) if cfg.get("zero_x") else d   # the data as the model was fitted on it (J.fit applies zero_x itself)
         with torch.no_grad():
-            g = J.grouped_eval(model, d, sp["te"], weights)
+            g = J.grouped_eval(model, dd, sp["te"], weights)
         np.savez(Path(str(save_as).replace(".pt", "_percomment.npz")), comments=g["comments"], vote=g["vote"] / g["counts"])
     return model
 
@@ -436,8 +439,8 @@ def cmd_cross(args):
     cfg_src = {**priors_for(args.frm, base, {**J.DEFAULTS, **CONFIGS[base]}), "aux_weight": 0.0}
     res = load()
     res.setdefault("cross", {})
-    key = f"{args.frm}->{args.to}"
-    res["cross"].setdefault(key, {"config": single, "seeds": {}})
+    key = f"{args.frm}->{args.to}/{single}"   # one entry per direction and configuration
+    res["cross"].setdefault(key, {"config": single, "frm": args.frm, "to": args.to, "seeds": {}})
     for seed in range(args.seeds):
         src = WORK / f"{args.frm}_{single}_seed{seed}.pt"
         m_from = fit_and_record(single, cfg_src, d_from, seed, device, WORK / "runs" / f"{args.frm}.json", args.tag, save_as=src, verbose=args.verbose)
