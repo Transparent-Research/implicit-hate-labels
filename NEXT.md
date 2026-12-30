@@ -774,6 +774,37 @@ printed to the terminal for the writer and never saved), and the counts by categ
    one attack comment from Wikipedia Talk with a deep worker, one residual-list miss from item 1.
 Order: 1, 2 (one script), 3, 4. Each item its own PR in the standing loop. All four done 2026-12-30 (PRs 21 to 24).
 
+## The word-use edge (proposed 2026-12-30, not started)
+
+Why. The residual lists (report/residuals.md) put the largest single cost in every corpus on a word the graph does
+not draw: a slur in a post whose act is friendly on MHS (raters 0.69 yes, the graph 0.27; 7.8% of the misfit from
+1.5% of the ratings), profanity with no hostile act toward an individual on Wikipedia Talk (18% of the attack
+misfit from 1.9%), and on Latent Hatred white-identity advocacy drawn as supportive edges the pool weighs at
+nothing (30% of Opus's wins). The pool reads the act; the raters read the act and the register. The drawn figure
+(section 8) shows the miss from the model's side: with one supportive edge, no threshold or axis reaches the
+cutpoint. The fix is on the graph side, not the reader side. Labeling and refits cost; ask before the campaign and
+before the fits.
+
+1. The edge. One new own-edge kind, "uses the word", with the word's class (slur for a named group, profanity,
+   coded term), the group the word names, and the use (hostile, addressed to the target, in-group, quoted,
+   reclaimed, reported, none of these). Drawn by the same reviewer at the same depth as the other edges, as a
+   second pass over the saved graphs (the context_notes already carry term/means for most of these), so no
+   existing edge changes. Deniability and valence as for other edges. Cost: one short Opus pass over the MHS and
+   Wikipedia Talk test comments first (the residual cells), the whole corpora if it pays.
+2. The fit. The joint model with the new edge among the others (w(h_e) learns its weight, M its axis scaling);
+   no model change. Measured where the residuals said: the slur-note cells and the profanity cells, the top-50
+   lists, within-comment AUC, the per-rater gain; overall nats per vote beside them. The prediction, from the
+   figure: the in-group slur cell moves from 0.27 toward 0.69 and the profanity-no-act cell from 0.27 toward 0.61,
+   with the cost elsewhere near zero because the edge is absent elsewhere.
+3. Latent Hatred. Before any relabeling, read the fitted weights for supportive edges toward white people and
+   toward immigration restriction in the full_edges fit (experiments/lh_edges_query.py): whether they are near zero
+   because the pool holds them there or because the label is rare. If near zero, a white-identity-advocacy node
+   (the inventory already has the group; the relation is "advocates for") read as a stated edge with its own weight
+   is the candidate; the mirror check is that the immigration-policy posts the edges already win do not move.
+4. Record. report/residuals.md gains a section "After the word-use edge" with the same cells before and after;
+   README Results; the worked figure redrawn for the miss comment once the edge exists (the same three panels, now
+   with an edge the reader can reach).
+
 ## Long run: the stuff of thought in attention
 
 Not this repo's program; recorded so it is not lost. Pinker (The Stuff of Thought, 2007), after Talmy's force
