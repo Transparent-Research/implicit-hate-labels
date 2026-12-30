@@ -90,7 +90,7 @@ Refutations, in the order they could arrive:
    reader side cannot be separated from the drawer's noise, and the invariance is unfalsifiable at this scale.
    Measured 2026-12-30 by bootstrap ([explanations.md](explanations.md)): a single edge's pool weight has an
    interval as wide as itself, and between two raters of one comment the per-edge difference survives its interval
-   in one pair in twelve; the threshold difference survives in half. At MHS's depth the reader side of the edge
+   in one pair in eight; the threshold difference survives in half. At MHS's depth the reader side of the edge
    weights sits under the noise, as this refutation says; the structure of the weights (carriage, valence) does not.
 
 ### Refutation 1, tested (2026-12-30)
@@ -135,10 +135,10 @@ the joint model with the frozen residual by 0.007. The edges add beside the stro
 The refutation fails; the graph beats the fine-tune and explains it.
 
 **Refutation 3, the explanation** ([explanations.md](explanations.md)). Twenty bootstrap refits put intervals on
-every term of the figure: the threshold difference 0.93 [0.78, 1.36] is the only term far from zero; the one edge
-the two raters weigh differently keeps its sign [+0.01, +0.20]; the Palestinians edge's negative pool weight spans
-zero and is not a finding. Over 2,076 rater pairs on test comments, the top edge's contribution excludes zero in
-7.8%, the threshold difference in 52.8%. Over 28,380 pairs of held-out comments whose graphs differ by one edge, the
+every term of the figure: the threshold difference 0.93 [0.68, 1.22] is the only term far from zero; the one edge
+the two raters weigh differently does not keep its sign across refits; the Palestinians edge's negative pool weight
+spans zero and is not a finding. Over 2,076 rater pairs on test comments, the top edge's contribution excludes zero
+in 12.0%, the threshold difference in 50.4%. Over 28,380 pairs of held-out comments whose graphs differ by one edge, the
 model's attribution to that edge is calibrated (0.93 [0.89, 0.98] of the observed effect; a step of deniability on
 one edge moves the yes share 6 to 11 points, observed and predicted alike), and the edges add to the text residual
 in predicting the pair differences (r 0.641 to 0.682 [+0.037, +0.046]); text alone beats the graph alone (0.641
@@ -147,8 +147,8 @@ pool's reading and stands for the judge's at this depth.
 
 **Refutation 2 in small, the group term** ([group-axis.md](group-axis.md)). A rater term per target group on
 D3CODE, three forms, five seeds: a free (rater, group) matrix is shrunk to nothing at 24 ratings per rater; read from
-the rater's demographics it recovers a third of the eleven-point miss on comments about Muslims (Arab Culture 0.494
-to 0.539 against 0.615 observed) and tightens the 40 region x stratum cells (r 0.884 to 0.915) at no cost in
+the rater's demographics it recovers a third to two fifths of the eleven-point miss on comments about Muslims (Arab
+Culture 0.494 to 0.544 against 0.615 observed) and tightens the 40 region x stratum cells (r 0.884 to 0.919) at no cost in
 likelihood, and only in an additive form, because D3CODE's pool weighs the edges at nothing and a factor on zero is
 zero. The missing reader dimension can be written on the one graph; the data to fit it per rater is Wikipedia
 Talk's, not D3CODE's.
@@ -256,10 +256,10 @@ it; "against" means the claim, as stated, would not have predicted it or is thre
 | Against | What raters of one comment share beyond the graph is large: a latent correlation of 0.6 between two raters of one comment on the probit scale (sigma 1.24 to 1.28 in the type model); the comment effect is worth 0.018 nats on MHS and 0.035 on D3CODE, and the text residual 0.032 | the graph is far from complete; the invariant part of the text is bigger than the graph | lh-type-pool.md; joint-rater-edges.md s1; joint-d3code.md s1 |
 | For | The fine-tuned backbone as the joint model's residual: 0.351 nats, 0.011 below the backbone alone (0.362) on every seed, the residual alone equal to the backbone; 0.007 below the frozen-residual joint model | refutation 4 fails: the edges add beside a text model trained on the same votes | finetune-residual.md |
 | For | Pairs of held-out comments whose graphs differ by one edge: the model's attribution to that edge is calibrated (0.93 of the observed effect), a step of deniability moves the yes share 6 to 11 points as predicted, edges + text predict the pair differences above text alone (0.682 against 0.641) | refutation 3 fails between comments: the per-edge terms predict what one edge changes | explanations.md s2 |
-| Against | Between two raters of one comment, the top edge's contribution excludes zero in 7.8% of pairs and the edges carry a median 3.5% of the gap; the threshold difference excludes zero in 52.8% | refutation 3 stands between judges at MHS's depth: a judge is a threshold, edge by edge the judge is noise | explanations.md s1 |
+| Against | Between two raters of one comment, the top edge's contribution excludes zero in 12.0% of pairs and the edges carry a median 3.5% of the gap; the threshold difference excludes zero in 50.4% | refutation 3 stands between judges at MHS's depth: a judge is a threshold, edge by edge the judge is noise | explanations.md s1 |
 | Against | Text alone predicts pair differences (0.641) above the graph alone (0.572), as it predicts votes (0.374 against 0.390) | the graph is a reading whose parts can be named, not the whole of what moves a judge | explanations.md s2 |
-| Against | D3CODE's regions show a sensitivity to comments about Muslims that the axis misses by eleven points; a group term read from demographics recovers a third of it at no likelihood gain, and a free per-rater term is shrunk to nothing | refutation 2 in small, tested: the dimension can be written on the one graph but not fitted per rater at 24 ratings | joint-d3code.md s4; group-axis.md |
-| Against | A single edge's pool weight has a bootstrap interval as wide as itself (median half-width 0.19 against a typical hostile weight 0.11); carriage's ordering holds in 19 of 20 refits | refutation 5, measured: the reader side of a single weight is under the noise, the structure is not | explanations.md s1 |
+| Against | D3CODE's regions show a sensitivity to comments about Muslims that the axis misses by eleven points; a group term read from demographics recovers a third to two fifths of it at no likelihood gain, and a free per-rater term is shrunk to nothing | refutation 2 in small, tested: the dimension can be written on the one graph but not fitted per rater at 24 ratings | joint-d3code.md s4; group-axis.md |
+| Against | A single edge's pool weight has a bootstrap interval as wide as itself (median half-width 0.15 against a typical hostile weight 0.11); carriage's ordering holds in all 20 refits | refutation 5, measured: the reader side of a single weight is under the noise, the structure is not | explanations.md s1 |
 | Neutral | Threshold types against edge-weight types: 0.001 to 0.003 nats apart; a threshold is worth 0.021 nats on MHS and 0.098 on D3CODE, the axis 0.002 to 0.006 | judges differ mostly in degree; the claim allows that but did not predict the proportion | rater-types.md; joint-rater-edges.md s2; joint-d3code.md s2 |
 
 ## Reading
@@ -287,7 +287,7 @@ it; "against" means the claim, as stated, would not have predicted it or is thre
 4. **The explanation is exact, and tested it holds between comments and not between raters.** The figure's
    decomposition is an identity of the model; it became a finding where the per-edge terms predict what happens
    when one edge changes (they do, calibrated, on 28,380 observational pairs) and failed to where it names what
-   one judge weighs differently from another (one pair in twelve). The interventional study is scoped and costed
+   one judge weighs differently from another (one pair in eight). The interventional study is scoped and costed
    in explanations.md and should be run only to ask whether the carriage effects are causal; the per-rater question
    belongs to a corpus with Wikipedia Talk's depth.
 

@@ -101,17 +101,22 @@ def main():
     res.setdefault("arms", {})
     extra = {"demog": {"group_demog": True}, "additive": {"group_demog": True, "group_mode": "additive"}}.get(args.arm, {})
     res["setup"] = {"corpus": args.corpus, "n_groups": args.groups, "groups": names, "hostile_edges_per_group": counts, "base_cfg": base_cfg, **describe(device)}
-    # lam_g on seed-0 validation
-    grid = res.get("lam_g_grid", {})
-    for lam in ([] if args.lam_g is not None else [float(x) for x in args.lam_grid.split(",")]):
+    # lam_g on seed-0 validation, cached per arm and group count; the choice is among the requested candidates only
+    grids = res.get("lam_g_grid", {})
+    if grids and all(isinstance(v, dict) and "val" in v for v in grids.values()):   # the first run's flat grid was the offsets arm's
+        grids = {f"offsets/groups{args.groups}": grids}
+    grid_key = f"{args.arm}/groups{args.groups}"
+    grid = grids.setdefault(grid_key, {})
+    candidates = [] if args.lam_g is not None else [float(x) for x in args.lam_grid.split(",")]
+    for lam in candidates:
         if str(lam) in grid:
             continue
         cfg = {**base_cfg, "n_groups": args.groups, "lam_g": lam, **extra}
         _, r, _ = J.fit(cfg, dd, 0, device, lr=cfg["lr"], verbose=args.verbose)
         grid[str(lam)] = {"val": r["val"]["vote_nll_per_rating"], "test": r["test"]["vote_nll"], "epoch": r["best_epoch"]}
         print(f"lam_g {lam}: val {r['val']['vote_nll_per_rating']:.4f} test {r['test']['vote_nll']:.4f} (epoch {r['best_epoch']})", flush=True)
-    lam_g = args.lam_g if args.lam_g is not None else float(min(grid, key=lambda k: grid[k]["val"]))
-    res["lam_g_grid"] = grid
+    lam_g = args.lam_g if args.lam_g is not None else min(candidates, key=lambda lam: grid[str(lam)]["val"])
+    res["lam_g_grid"] = grids
     cfg_g = {**base_cfg, "n_groups": args.groups, "lam_g": lam_g, **extra}
     # five seeds, paired against the saved one-axis model; the regional check on both
     diffs, seeds_out = [], {}
@@ -132,7 +137,8 @@ def main():
         by_group_sd = {names[k]: float(eg[:, k + 1].std()) for k in range(args.groups)}
         mus = [k for k, n in enumerate(names) if n in ("muslims", "islam")]
         by_region_muslim = {r: float(np.mean([eg[d["region"] == r, k + 1].mean() for k in mus])) for r in sorted(set(d["region"]))} if mus else {}
-        seeds_out[str(seed)] = {"one_axis": rg["test"] | {"vote_nll_one_axis": float(pc0.mean())}, "groups": rg["test"], "paired_diff": float(diff.mean()),
+        r0 = J.evaluate(m0, d0, sp["te"], J.item_weights(cfg0, device, d0["items"].shape[1]), sp["te_comments"])
+        seeds_out[str(seed)] = {"one_axis": r0 | {"vote_nll_one_axis": float(pc0.mean())}, "groups": rg["test"], "paired_diff": float(diff.mean()),
                                 "check_one_axis": {k: v for k, v in chk0.items() if k != "cells"}, "check_groups": {k: v for k, v in chkg.items() if k != "cells"},
                                 "cells_one_axis": chk0["cells"], "cells_groups": chkg["cells"], "eps_g_sd_by_group": by_group_sd, "eps_g_muslims_by_region": by_region_muslim}
         print(f"seed {seed}: groups {rg['test']['vote_nll']:.4f} against one axis {pc0.mean():.4f} (paired {diff.mean():+.4f}); "
@@ -150,7 +156,7 @@ def main():
                               "muslim_mae": float(np.mean([s[f"check_{m}"]["by_stratum_mae"].get("muslim", np.nan) for s in seeds_out.values()]))}
                           for m in ("one_axis", "groups")}}
     if OUT.exists():   # another arm may have written meanwhile
-        res = {**json.loads(OUT.read_text()), "setup": res["setup"]}
+        res = {**json.loads(OUT.read_text()), "setup": res["setup"], "lam_g_grid": grids}
         res.setdefault("arms", {})
     res["arms"][args.arm] = arm
     OUT.parent.mkdir(parents=True, exist_ok=True)

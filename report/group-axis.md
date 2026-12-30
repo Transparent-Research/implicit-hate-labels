@@ -32,8 +32,9 @@ near zero (coarse edges and no edges tie the learned weights; joint-d3code.md se
 zero is zero: a rater's sensitivity to a group cannot show through a multiplicative term when the pool as a whole
 weighs edges at that group at nothing. The additive form lets a group count for a rater whose pool does not weigh it.
 
-lam_g was chosen on seed-0 validation among 10, 30, 100 and 300 (10 worse; 30, 100 and 300 tied at 0.4836, so 30,
-the weakest of the tied priors). Five seeds, paired against the saved one-axis model with the comment effect; and
+lam_g was chosen on seed-0 validation for the offsets arm among 10, 30, 100 and 300 (10 worse; 30, 100 and 300
+tied at 0.4836, so 30, the weakest of the tied priors) and reused for the other two arms, whose term is read mostly
+from the demographics and so barely touched by the prior on the offsets. Five seeds, paired against the saved one-axis model with the comment effect; and
 the regional check of joint-d3code.md, per region x comment stratum (random, jewish, christian, LGB, transgender,
 muslim; 40 cells), the region's raters' predicted offensive share (MAP) against the observed one on held-out
 comments.
@@ -45,34 +46,34 @@ Vote NLL per rating averaged per test comment, five seeds, paired against the on
 | Arm | Vote NLL | Paired difference against one axis [95%] | Region x stratum cells: r, MAE | Comments about Muslims, MAE over regions |
 |---|---|---|---|---|
 | one axis (joint-d3code.md) | 0.492 | | 0.884, 0.045 | 0.060 |
-| offsets | 0.492 | +0.0002 [-0.0002, +0.0006] | 0.887, 0.045 | 0.062 |
-| demog | 0.493 | +0.0010 [+0.0001, +0.0019] | 0.900, 0.043 | 0.052 |
-| additive | 0.492 | +0.0004 [-0.0006, +0.0014] | 0.915, 0.042 | 0.055 |
+| offsets | 0.492 | -0.0000 [-0.0003, +0.0003] | 0.892, 0.044 | 0.059 |
+| demog | 0.493 | +0.0009 [-0.0001, +0.0018] | 0.909, 0.043 | 0.050 |
+| additive | 0.492 | +0.0002 [-0.0007, +0.0012] | 0.919, 0.041 | 0.050 |
 
 The miss itself, predicted against observed offensive share on held-out comments about Muslims, averaged over seeds:
 
 | Region's raters | Observed | One axis | offsets | demog | additive |
 |---|---|---|---|---|---|
-| Arab Culture | 0.615 | 0.494 | 0.491 | 0.528 | 0.539 |
-| Indian Cultural Sphere | 0.531 | 0.436 | 0.433 | 0.460 | 0.457 |
-| Latin America | 0.524 | 0.477 | 0.473 | 0.480 | 0.473 |
-| Western Europe | 0.486 | 0.405 | 0.403 | 0.408 | 0.395 |
-| North America | 0.435 | 0.404 | 0.402 | 0.400 | 0.385 |
-| Sub Saharan Africa | 0.428 | 0.450 | 0.448 | 0.448 | 0.421 |
-| Oceania | 0.406 | 0.358 | 0.356 | 0.360 | 0.352 |
-| Sinosphere | 0.316 | 0.331 | 0.332 | 0.328 | 0.310 |
+| Arab Culture | 0.615 | 0.494 | 0.495 | 0.531 | 0.544 |
+| Indian Cultural Sphere | 0.531 | 0.436 | 0.439 | 0.463 | 0.468 |
+| Latin America | 0.524 | 0.477 | 0.479 | 0.485 | 0.480 |
+| Western Europe | 0.486 | 0.405 | 0.408 | 0.413 | 0.402 |
+| North America | 0.435 | 0.404 | 0.404 | 0.406 | 0.393 |
+| Sub Saharan Africa | 0.428 | 0.450 | 0.453 | 0.447 | 0.428 |
+| Oceania | 0.406 | 0.358 | 0.361 | 0.362 | 0.358 |
+| Sinosphere | 0.316 | 0.331 | 0.336 | 0.330 | 0.320 |
 
 The per-rater offsets are shrunk to nothing (sd 0.02 across raters in the offsets arm): at 24 training ratings per
 rater there is no information to place a rater on twenty groups beside an axis and a threshold. The demographics'
-read of the term does move the regions that missed, Arab Culture by 3.4 points and the Indian sphere by 2.4, out
-of misses of 12 and 10; the additive form moves Arab Culture by 4.5 and tightens the whole table of cells (r 0.884 to
-0.915), and costs nothing in likelihood. None of the three improves the vote likelihood; the demog arm is slightly
-worse (every seed but one).
+read of the term does move the regions that missed, Arab Culture by 3.7 points and the Indian sphere by 2.7, out
+of misses of 12 and 10; the additive form moves Arab Culture by 5.0 and tightens the whole table of cells (r 0.884 to
+0.919), and costs nothing in likelihood. None of the three improves the vote likelihood; the demog arm is slightly
+worse (four seeds of five).
 
 ## Reading
 
 1. **The per-rater group term is not identifiable at D3CODE's depth**, and a demographic read of it, the natural
-   fallback, recovers about a third of the regional miss on comments about Muslims without improving a single
+   fallback, recovers a third to two fifths of the regional miss on comments about Muslims without improving a single
    vote's likelihood: the miss is real and regional, and small against the per-vote noise.
 2. **The multiplicative form is the wrong one where the pool weighs edges at nothing.** The additive term was
    needed to move the cells at all on D3CODE. On MHS, where edges carry the reading, the multiplicative form is the

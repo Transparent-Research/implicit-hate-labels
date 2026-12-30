@@ -30,25 +30,26 @@ predictions perfectly. Three tests ask whether the explanation is also true of t
 ## 1. Intervals (a)
 
 Twenty refits of rater_scalar+comment on seed 0, the 27,695 training comments resampled with replacement (about
-17,500 distinct per replicate), early stopping on the unchanged validation split, 1.4 to 12 minutes each on the GPU
-depending on what else ran. Replicate test vote NLL 0.380 to 0.390 (the MAP fit 0.390). Intervals are the 2.5th and
-97.5th percentiles over replicates.
+17,500 distinct per replicate; a comment drawn k times enters the loss with weight k, so its ratings keep one shared
+draw rather than being merged into a group of 2k), early stopping on the unchanged validation split, under a minute
+each on the GPU. Replicate test vote NLL 0.386 to 0.393 (the MAP fit 0.390). Intervals are the 2.5th and 97.5th
+percentiles over replicates; they are intervals on refits, and an early-stopped MAP need not fall inside them.
 
 **The pool's edge weights.** On the 7,828 own edges of the 3,471 test comments:
 
 | | Edges | MAP mean weight | Interval on the mean | Edges whose own interval excludes zero |
 |---|---|---|---|---|
-| Hostile | 5,565 | +0.110 | [+0.084, +0.156] | 53% |
-| Supportive | 1,590 | -0.294 | [-0.403, -0.284] | 76% |
-| Neutral | 673 | +0.023 | [-0.010, +0.097] | 47% |
-| All | 7,828 | | | 57% |
+| Hostile | 5,565 | +0.110 | [+0.077, +0.129] | 56% |
+| Supportive | 1,590 | -0.294 | [-0.346, -0.275] | 77% |
+| Neutral | 673 | +0.023 | [-0.010, +0.062] | 50% |
+| All | 7,828 | | | 60% |
 
-The median interval half-width on a single edge's weight is 0.19, against a median weight sd of 0.11 across
+The median interval half-width on a single edge's weight is 0.15, against a median weight sd of 0.09 across
 replicates and a typical hostile weight of 0.11: an individual edge's weight is known to about its own size. A
 replicate's sign agrees with the MAP's on 86% of edge draws. The structure is firmer than the individual weights:
-hostile edges by carriage have mean weights stated +0.130 [+0.105, +0.174], implied with no deniability +0.184
-[+0.111, +0.219], plausibly deniable +0.048 [+0.019, +0.103], highly deniable -0.037 [-0.086, +0.040]; the ordering
-none > plausible > high holds in 19 of 20 replicates and stated > high in all 20. The deniability ordering of
+hostile edges by carriage have mean weights stated +0.130 [+0.098, +0.151], implied with no deniability +0.184
+[+0.082, +0.179], plausibly deniable +0.048 [-0.004, +0.071], highly deniable -0.037 [-0.083, +0.028]; the orderings
+none > plausible > high and stated > high hold in all 20 replicates. The deniability ordering of
 joint-rater-edges.md section 3 is a finding; the weight of one edge is an estimate with a wide interval.
 
 **Explanations of rater pairs.** On every test comment, up to ten pairs of a rater who said hate speech and one who
@@ -57,13 +58,13 @@ with the largest contribution to the gap; the replicates say whether that contri
 
 | | Share of pairs |
 |---|---|
-| The top edge's contribution excludes zero | 7.8% |
-| ... and that edge stays the largest contributor in at least half the replicates | 6.8% |
-| The threshold difference excludes zero | 52.8% |
+| The top edge's contribution excludes zero | 12.0% |
+| ... and that edge stays the largest contributor in at least half the replicates | 10.6% |
+| The threshold difference excludes zero | 50.4% |
 | Edges' share of the gap (median / mean over pairs) | 3.5% / 9.8% |
 
 On Measuring Hate Speech, between two raters of one comment, the per-edge explanation does not survive its
-interval. The edges' share of a between-rater gap is a few percent, and in fewer than one pair in twelve can the
+interval. The edges' share of a between-rater gap is a few percent, and in about one pair in eight can the
 model say which edge the two raters weigh differently. What survives is the threshold: in half the pairs the model
 knows which rater is the readier to say hate, from a dozen ratings each. This is the figure's lesson stated over the
 corpus: the pool's reading lives in the edges, and judges differ from each other mostly in where they draw the line.
@@ -72,19 +73,20 @@ corpus: the pool's reading lives in the edges, and judges differ from each other
 
 | Term | MAP | Interval |
 |---|---|---|
-| praises ... -> Donald Trump, A - B | -0.055 | [-0.112, +0.064] |
-| wishes Israel would kill all of -> Palestinians, A - B | +0.001 | [-0.061, +0.020] |
-| threatens to kill all -> Muslims, A - B | +0.027 | [+0.001, +0.126] |
-| uses profanity against -> Muslims, A - B | +0.136 | [+0.009, +0.197] |
-| Axis x dimensions, A - B | -0.165 | [-0.311, +0.024] |
-| Threshold, A - B | +0.925 | [+0.780, +1.364] |
-| u_A / u_B | +1.09 / +0.22 | [+0.49, +1.54] / [-0.44, +0.48] |
-| P(hate), A / B | 0.80 / 0.51 | [0.60, 0.89] / [0.29, 0.60] |
-| Pool weight, the Palestinians edge | -0.108 | [-0.344, +0.072] |
+| praises ... -> Donald Trump, A - B | -0.055 | [-0.115, -0.016] |
+| wishes Israel would kill all of -> Palestinians, A - B | +0.001 | [-0.054, +0.015] |
+| threatens to kill all -> Muslims, A - B | +0.027 | [-0.059, +0.037] |
+| uses profanity against -> Muslims, A - B | +0.136 | [-0.082, +0.129] |
+| Axis x dimensions, A - B | -0.165 | [-0.400, +0.010] |
+| Threshold, A - B | +0.925 | [+0.678, +1.221] |
+| u_A / u_B | +1.09 / +0.22 | [+0.51, +1.36] / [-0.19, +0.54] |
+| P(hate), A / B | 0.80 / 0.51 | [0.60, 0.85] / [0.36, 0.61] |
+| Pool weight, the Palestinians edge | -0.108 | [-0.273, +0.085] |
 
-The one edge the figure said the two raters weigh differently, the profanity at Muslims, keeps its sign; the
-threshold difference is the only term far from zero. The Palestinians edge's negative pool weight, flagged in the
-claim report as the kind of weight that needs checking, has an interval that spans zero: it is not a finding.
+The one edge the figure said the two raters weigh differently, the profanity at Muslims, does not keep its sign
+across refits (the MAP's +0.14 sits above an interval that spans zero); the threshold difference is the only term
+far from zero. The Palestinians edge's negative pool weight, flagged in the claim report as the kind of weight that
+needs checking, has an interval that spans zero: it is not a finding.
 
 ## 2. Observational counterfactuals (b)
 
@@ -147,11 +149,11 @@ predicts not only how a pair of comments differs but, weakly, how the difference
    vote-share difference to the one differing edge is calibrated (0.93 of the observed effect, interval excluding
    one only just), the carriage swaps move the raters by the predicted amount, and the edges add to the best text
    side in predicting pair differences (0.641 to 0.682). But between two raters of one comment, the per-edge
-   contribution survives its interval in one pair in twelve, and the edges carry a median 3.5% of the gap. On MHS
+   contribution survives its interval in one pair in eight, and the edges carry a median 3.5% of the gap. On MHS
    the graph explains what the pool reads in a text; it does not explain, edge by edge, what one judge weighs
    differently from another, because at a dozen ratings per judge that difference is a threshold.
 2. **The structure is a finding and the single weight is an estimate.** Deniability's ordering of the weights
-   holds in 19 of 20 refits and the valence means have tight intervals; a single edge's weight has an interval as
+   holds in all 20 refits and the valence means have tight intervals; a single edge's weight has an interval as
    wide as itself. Any per-edge claim should be read at the level of carriage, valence and node class, not of
    the one edge, until the data per edge grows.
 3. **Text alone predicts pair differences better than the graph alone**, as it predicts votes better (0.374 against

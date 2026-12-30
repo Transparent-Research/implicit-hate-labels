@@ -173,10 +173,11 @@ Coded substitution applies to the 101 harmful posts that name a group in the lex
   ([report/explanations.md](report/explanations.md)) holds between comments and not between raters: on 28,380 pairs
   of held-out comments whose graphs differ by one edge, the model's attribution to that edge is calibrated (0.93 of
   the observed effect) and a step of deniability moves the yes share 6 to 11 points as predicted, while between two
-  raters of one comment the top edge's term survives its bootstrap interval in 7.8% of pairs and the threshold
-  difference in 52.8%; a single edge's weight has an interval as wide as itself, carriage's ordering holds in 19
-  of 20 refits. A rater term per target group on D3CODE ([report/group-axis.md](report/group-axis.md)) is shrunk to
-  nothing per rater and, read from demographics, recovers a third of the regional miss on comments about Muslims.
+  raters of one comment the top edge's term survives its bootstrap interval in 12% of pairs and the threshold
+  difference in 50%; a single edge's weight has an interval as wide as itself, carriage's ordering holds in all 20
+  refits. A rater term per target group on D3CODE ([report/group-axis.md](report/group-axis.md)) is shrunk to
+  nothing per rater and, read from demographics, recovers a third to two fifths of the regional miss on comments about
+  Muslims.
 - **Edge weights learned from the judges work where asking for them did not.** A joint model of 135,556 Measuring
   Hate Speech ratings gives every edge a continuous weight from its target, relation and carriage, and every
   rater a threshold and a position on one axis that scales the edges ([report/joint-rater-edges.md](report/joint-rater-edges.md)).

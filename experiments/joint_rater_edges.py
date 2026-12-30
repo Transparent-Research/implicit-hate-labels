@@ -356,13 +356,19 @@ def fit(cfg, d, seed, device, *, epochs=40, batch=2048, lr=3e-3, patience=6, min
         train_idx=None):
     """Early stopping on validation vote NLL, but never before min_epochs: the curve is non-monotone (good at epoch 1,
     worse while the rater offsets fit, better again from epoch 10 or so), and a short patience stops at the first dip.
-    train_idx replaces the training ratings (a bootstrap resample of training comments, repeats included)."""
+    train_idx replaces the training ratings (a bootstrap resample of training comments, repeats included): a rating
+    drawn k times enters the loss with weight k, so a comment's ratings still share one draw and one marginal
+    likelihood, counted k times, rather than being merged into one group of 2k ratings."""
     seed_everything(seed)
     if cfg.get("zero_x"):
         d = zero_x(d)
     sp = rating_splits(d, seed, holdout_raters)
+    mult = None
     if train_idx is not None:
-        sp["tr"] = np.asarray(train_idx)
+        uniq, cnt = np.unique(np.asarray(train_idx), return_counts=True)
+        sp["tr"] = uniq
+        mult = torch.zeros(len(d["rating_c"]), device=device)
+        mult[torch.as_tensor(uniq, device=device)] = torch.as_tensor(cnt, device=device, dtype=torch.float32)
     model = (builder or build)(cfg, d, device)
     weights = item_weights(cfg, device, d["items"].shape[1])
     offset_params = [getattr(model, n) for n in ("eps_z", "eps_b", "eps_g") if hasattr(model, n)]
@@ -381,7 +387,7 @@ def fit(cfg, d, seed, device, *, epochs=40, batch=2048, lr=3e-3, patience=6, min
               + ([{"params": [p for p in model.parameters() if id(p) in enc_p], "lr": cfg["lr_encoder"], "weight_decay": 0.0}] if enc_p else []))
     opt = torch.optim.Adam(groups)
     tr = torch.tensor(sp["tr"], device=device)
-    n_tr = len(tr)
+    n_tr = len(tr) if mult is None else int(mult.sum().item())
     latent = cfg.get("comment_effect", "none") != "none"
     if latent:   # batches of whole comments: a comment's ratings share its draw
         rc_tr = d["rating_c"][tr].cpu().numpy()
@@ -405,7 +411,12 @@ def fit(cfg, d, seed, device, *, epochs=40, batch=2048, lr=3e-3, patience=6, min
                 ci = d["rating_c"][b]
                 u = model.utility(ci, d["rating_r"][b], d)
                 g = model.grouped(u, model.comment_s(ci, d), d["items"][b], weights, rc_local, len(cb))
-                loss = g["items"].sum() / len(b) + model.prior_penalty(cfg["lam_z"], cfg["lam_b"]) / n_tr + 1e-4 * sum((p ** 2).sum() for p in globals_) / n_tr
+                if mult is None:
+                    fit_loss = g["items"].sum() / len(b)
+                else:   # each comment's marginal NLL counted as often as the resample drew it
+                    wc = mult[tr_sorted[st]]
+                    fit_loss = (wc * g["items"]).sum() / mult[b].sum()
+                loss = fit_loss + model.prior_penalty(cfg["lam_z"], cfg["lam_b"]) / n_tr + 1e-4 * sum((p ** 2).sum() for p in globals_) / n_tr
                 loss = loss + encoder_loss(model, cfg, d)
                 opt.zero_grad(); loss.backward(); opt.step()
         else:
@@ -414,7 +425,8 @@ def fit(cfg, d, seed, device, *, epochs=40, batch=2048, lr=3e-3, patience=6, min
                 b = perm[s: s + batch]
                 u = model.utility(d["rating_c"][b], d["rating_r"][b], d)
                 total, _ = model.nll(u, d["items"][b], weights)
-                loss = total.mean() + model.prior_penalty(cfg["lam_z"], cfg["lam_b"]) / n_tr + 1e-4 * sum((p ** 2).sum() for p in globals_) / n_tr
+                fit_loss = total.mean() if mult is None else (mult[b] * total).sum() / mult[b].sum()
+                loss = fit_loss + model.prior_penalty(cfg["lam_z"], cfg["lam_b"]) / n_tr + 1e-4 * sum((p ** 2).sum() for p in globals_) / n_tr
                 loss = loss + encoder_loss(model, cfg, d)
                 opt.zero_grad(); loss.backward(); opt.step()
         va = evaluate(model, d, sp["va"], weights, None)

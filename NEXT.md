@@ -628,8 +628,8 @@ stated claim rather than chosen by what moved.
    their predicted and observed votes), and the list of numbers that support or cut against it.
 4. Done 2026-12-30: report/explanations.md (experiments/explanations.py). (a) by bootstrap over training comments
    (twenty refits; Laplace is wrong at an early-stopped MAP): a single edge's weight has an interval as wide as
-   itself, carriage's ordering holds in 19 of 20; between two raters of one comment the top edge's term excludes
-   zero in 7.8% of pairs, the threshold difference in 52.8%. (b) on 28,380 pairs of held-out comments differing by
+   itself, carriage's ordering holds in all 20; between two raters of one comment the top edge's term excludes
+   zero in 12.0% of pairs, the threshold difference in 50.4%. (b) on 28,380 pairs of held-out comments differing by
    one edge: the attribution to that edge is calibrated (0.93 of the observed effect), deniability steps move the
    yes share 6 to 11 points as predicted, edges + text 0.682 against text 0.641 and graph 0.572; the rater-type
    contrast predicted at r 0.21. (c) scoped and costed in the report (200 comments, 400 edits, 60 raters, about
@@ -686,8 +686,8 @@ stated claim rather than chosen by what moved.
    about hate.
 3. Done on D3CODE 2026-12-30: report/group-axis.md (experiments/joint_groups.py; ihl.joint n_groups, group_demog,
    group_mode). A free (rater, group) term is shrunk to nothing at 24 ratings per rater; read from demographics it
-   recovers a third of the Muslim miss (Arab Culture 0.494 to 0.539 against 0.615) and tightens the regional cells
-   (r 0.884 to 0.915) at no likelihood gain, and only added to the utility, not as a factor, because D3CODE's pool
+   recovers a third to two fifths of the Muslim miss (Arab Culture 0.494 to 0.544 against 0.615) and tightens the
+   regional cells (r 0.884 to 0.919) at no likelihood gain, and only added to the utility, not as a factor, because D3CODE's pool
    weighs edges at nothing. Wikipedia Talk's sample next, if its targets include groups. Original plan:
    A rater embedding per target group. D3CODE's regions show a sensitivity to comments about Muslims that one axis
    misses. A rater's scale on edges toward group g as a shared axis plus a low-rank group term, shrunk toward zero;
