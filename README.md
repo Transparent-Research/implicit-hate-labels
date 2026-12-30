@@ -203,7 +203,9 @@ Coded substitution applies to the 101 harmful posts that name a group in the lex
   test posts and evenly (417 to 375); Opus wins white grievance 71 to 19 because the graph draws advocacy of white
   identity as supportive edges the pool weighs at nothing while the annotators' code counts the advocacy as hate, and
   the edges win threats 56 to 3 and the immigration policy and political insults the crowd labeled hate, which Opus
-  predicts the crowd would not.
+  predicts the crowd would not. The worked figure is drawn ([report/figures/](report/figures/)): the graph once, two
+  readers' utilities as waterfalls against the cutpoint, the raters in fifths, for the MHS linking comment, a
+  Wikipedia Talk attack comment read by two deep workers, and a residual-list miss that no reader parameter reaches.
 - **Edge weights learned from the judges work where asking for them did not.** A joint model of 135,556 Measuring
   Hate Speech ratings gives every edge a continuous weight from its target, relation and carriage, and every
   rater a threshold and a position on one axis that scales the edges ([report/joint-rater-edges.md](report/joint-rater-edges.md)).

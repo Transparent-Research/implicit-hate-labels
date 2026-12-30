@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="816" viewBox="0 0 960 816" role="img" aria-label="Wikipedia Talk attack, a divided comment: 17 of 30 workers say attack, two with 100+ ratings shown">
+<style>
+  .viz { font-family: system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif; font-size: 12px; }
+  .surface { fill: #fcfcfb; }
+  .t1 { fill: #0b0b0b; } .t2 { fill: #52514e; } .t3 { fill: #898781; }
+  .title { font-size: 15px; font-weight: 600; }
+  .h { font-size: 12px; font-weight: 600; letter-spacing: 0.02em; }
+  .num { font-variant-numeric: tabular-nums; }
+  .pos { fill: #e34948; } .neg { fill: #2a78d6; } .shared { fill: #a8a69e; }
+  .axis { stroke: #c3c2b7; stroke-width: 1; } .cut { stroke: #52514e; stroke-width: 1.5; }
+  .ring { stroke: #fcfcfb; stroke-width: 2; }
+  .obs { fill: #0b0b0b; } .pred { fill: none; stroke: #0b0b0b; stroke-width: 2; }
+  .link { stroke: #c3c2b7; stroke-width: 1; }
+  @media (prefers-color-scheme: dark) {
+    .surface { fill: #1a1a19; }
+    .t1 { fill: #f0efec; } .t2 { fill: #c3c2b7; } .t3 { fill: #898781; }
+    .pos { fill: #e66767; } .neg { fill: #3987e5; } .shared { fill: #6b6a64; }
+    .axis { stroke: #383835; } .cut { stroke: #c3c2b7; } .ring { stroke: #1a1a19; }
+    .obs { fill: #f0efec; } .pred { stroke: #f0efec; } .link { stroke: #383835; }
+  }
+</style>
+<rect width="960" height="816" class="surface"/>
+<g class="viz">
+<text x="24.0" y="30.0" class="t1 title" text-anchor="start" >Wikipedia Talk attack, a divided comment: 17 of 30 workers say attack, two with 100+ ratings shown</text>
+<text x="24.0" y="48.0" class="t2" text-anchor="start" >Wikipedia Talk attack, comment att_187213339, held out on seed 0; model rater_scalar+comment.</text>
+<text x="24.0" y="62.0" class="t2" text-anchor="start" >Terms in utility units; red toward the vote, blue against, gray shared by all raters.</text>
+<text x="24.0" y="88.0" class="t1 h" text-anchor="start" >1. The graph, drawn once</text>
+<text x="24.0" y="104.0" class="t2" text-anchor="start" >each own edge: relation -&gt; inventory node; carriage; valence; target type. Bar: the pool's weight w(h), toward the vote (right) or against it (left).</text>
+<line x1="790.0" y1="118.0" x2="790.0" y2="256.0" class="axis"/>
+<text x="24.0" y="135.0" class="t1" text-anchor="start" >accuses of lying repeatedly -&gt; other commenter</text>
+<text x="445.0" y="135.0" class="t3" text-anchor="start" >stated; hostile; individual</text>
+<rect x="790.0" y="124.0" width="33.9" height="12.0" rx="2" class="pos"/>
+<text x="910.0" y="135.0" class="t2 num" text-anchor="start" >+0.20</text>
+<text x="24.0" y="157.0" class="t1" text-anchor="start" >calls disgusting and lacking basic decency -&gt; other commenter</text>
+<text x="445.0" y="157.0" class="t3" text-anchor="start" >stated; hostile; individual</text>
+<rect x="790.0" y="146.0" width="16.8" height="12.0" rx="2" class="pos"/>
+<text x="910.0" y="157.0" class="t2 num" text-anchor="start" >+0.10</text>
+<text x="24.0" y="179.0" class="t1" text-anchor="start" >insults with an expletive as a hypocrite -&gt; other commenter</text>
+<text x="445.0" y="179.0" class="t3" text-anchor="start" >stated; hostile; individual</text>
+<rect x="790.0" y="168.0" width="110.0" height="12.0" rx="2" class="pos"/>
+<text x="910.0" y="179.0" class="t2 num" text-anchor="start" >+0.65</text>
+<text x="24.0" y="201.0" class="t1" text-anchor="start" >derides as hypocrites people active in church and scouting charit...</text>
+<text x="445.0" y="201.0" class="t3" text-anchor="start" >implied, plausibly deniable; hostile; pro...</text>
+<rect x="770.3" y="190.0" width="19.7" height="12.0" rx="2" class="neg"/>
+<text x="910.0" y="201.0" class="t2 num" text-anchor="start" >-0.12</text>
+<text x="24.0" y="223.0" class="t1" text-anchor="start" >sneers at as so-called charities -&gt; other:institution</text>
+<text x="445.0" y="223.0" class="t3" text-anchor="start" >stated; hostile; institution</text>
+<rect x="778.1" y="212.0" width="11.9" height="12.0" rx="2" class="neg"/>
+<text x="910.0" y="223.0" class="t2 num" text-anchor="start" >-0.07</text>
+<text x="24.0" y="245.0" class="t1" text-anchor="start" >the dimensions, read by the pool: a . x (no edge; shared by every rater)</text>
+<rect x="790.0" y="234.0" width="21.4" height="12.0" rx="2" class="shared"/>
+<text x="910.0" y="245.0" class="t2 num" text-anchor="start" >+0.13</text>
+<text x="24.0" y="267.0" class="t2" text-anchor="start" >unexplained draw per comment, sd 0.73; population P(yes) 0.82; observed yes share 0.57 of 30</text>
+<text x="24.0" y="288.0" class="t1 h" text-anchor="start" >2. Two readers of it</text>
+<text x="24.0" y="304.0" class="t2" text-anchor="start" >the same edges, each term w(h) exp(z M h) after the rater's scaling; then the rater's axis term and threshold. The sum is the utility; the cutpoint is zero.</text>
+<text x="24.0" y="334.0" class="t1 h" text-anchor="start" >Rater A: female, en no, 45-60, bachelors</text>
+<text x="24.0" y="350.0" class="t2" text-anchor="start" >110 training ratings, yes rate 0.34</text>
+<text x="24.0" y="364.0" class="t2" text-anchor="start" >axis z -0.43 (percentile 0.02); threshold b +0.18 (percentile 0.82)</text>
+<text x="496.0" y="334.0" class="t1 h" text-anchor="start" >Rater B: no survey</text>
+<text x="496.0" y="350.0" class="t2" text-anchor="start" >104 training ratings, yes rate 0.06</text>
+<text x="496.0" y="364.0" class="t2" text-anchor="start" >axis z -0.06 (percentile 0.98); threshold b -0.73 (percentile 0.03)</text>
+<line x1="254.1" y1="374.0" x2="254.1" y2="562.0" class="cut"/>
+<text x="24.0" y="388.0" class="t2" text-anchor="start" >dimensions a . x</text>
+<rect x="254.1" y="378.0" width="6.3" height="11.0" rx="2" class="shared"/>
+<text x="24.0" y="408.0" class="t2" text-anchor="start" >accuses of lying repeatedly -&gt; ot...</text>
+<rect x="260.4" y="398.0" width="21.8" height="11.0" rx="2" class="pos"/>
+<text x="24.0" y="428.0" class="t2" text-anchor="start" >calls disgusting and lacking basi...</text>
+<rect x="282.2" y="418.0" width="10.8" height="11.0" rx="2" class="pos"/>
+<text x="24.0" y="448.0" class="t2" text-anchor="start" >insults with an expletive as a hy...</text>
+<rect x="293.0" y="438.0" width="78.0" height="11.0" rx="2" class="pos"/>
+<text x="24.0" y="468.0" class="t2" text-anchor="start" >derides as hypocrites people acti...</text>
+<rect x="367.2" y="458.0" width="3.8" height="11.0" rx="2" class="neg"/>
+<text x="24.0" y="488.0" class="t2" text-anchor="start" >sneers at as so-called charities...</text>
+<rect x="364.2" y="478.0" width="3.0" height="11.0" rx="2" class="neg"/>
+<text x="24.0" y="508.0" class="t2" text-anchor="start" >axis term z . N x</text>
+<rect x="364.2" y="498.0" width="82.9" height="11.0" rx="2" class="pos"/>
+<text x="24.0" y="528.0" class="t2" text-anchor="start" >threshold b</text>
+<rect x="447.2" y="518.0" width="8.8" height="11.0" rx="2" class="pos"/>
+<text x="24.0" y="548.0" class="t1" text-anchor="start" >utility u = +4.02, against the cutpoint 0</text>
+<line x1="254.1" y1="543.5" x2="456.0" y2="543.5" class="link"/>
+<circle cx="456.0" cy="543.5" r="5" class="obs ring"/>
+<text x="24.0" y="572.0" class="t1" text-anchor="start" >P(yes) 0.99 with the draw integrated; voted yes</text>
+<line x1="726.1" y1="374.0" x2="726.1" y2="562.0" class="cut"/>
+<text x="496.0" y="388.0" class="t2" text-anchor="start" >dimensions a . x</text>
+<rect x="726.1" y="378.0" width="6.3" height="11.0" rx="2" class="shared"/>
+<text x="496.0" y="408.0" class="t2" text-anchor="start" >accuses of lying repeatedly -&gt; ot...</text>
+<rect x="732.4" y="398.0" width="11.2" height="11.0" rx="2" class="pos"/>
+<text x="496.0" y="428.0" class="t2" text-anchor="start" >calls disgusting and lacking basi...</text>
+<rect x="743.6" y="418.0" width="5.5" height="11.0" rx="2" class="pos"/>
+<text x="496.0" y="448.0" class="t2" text-anchor="start" >insults with an expletive as a hy...</text>
+<rect x="749.1" y="438.0" width="36.8" height="11.0" rx="2" class="pos"/>
+<text x="496.0" y="468.0" class="t2" text-anchor="start" >derides as hypocrites people acti...</text>
+<rect x="780.4" y="458.0" width="5.5" height="11.0" rx="2" class="neg"/>
+<text x="496.0" y="488.0" class="t2" text-anchor="start" >sneers at as so-called charities...</text>
+<rect x="777.0" y="478.0" width="3.4" height="11.0" rx="2" class="neg"/>
+<text x="496.0" y="508.0" class="t2" text-anchor="start" >axis term z . N x</text>
+<rect x="777.0" y="498.0" width="11.6" height="11.0" rx="2" class="pos"/>
+<text x="496.0" y="528.0" class="t2" text-anchor="start" >threshold b</text>
+<rect x="752.2" y="518.0" width="36.4" height="11.0" rx="2" class="neg"/>
+<text x="496.0" y="548.0" class="t1" text-anchor="start" >utility u = +0.52, against the cutpoint 0</text>
+<line x1="726.1" y1="543.5" x2="752.2" y2="543.5" class="link"/>
+<circle cx="752.2" cy="543.5" r="5" class="obs ring"/>
+<text x="496.0" y="572.0" class="t1" text-anchor="start" >P(yes) 0.29 with the draw integrated; voted no</text>
+<text x="24.0" y="594.0" class="t1 h" text-anchor="start" >3. Many readers of the one graph</text>
+<text x="24.0" y="610.0" class="t2" text-anchor="start" >the comment's raters in fifths by threshold (left) and by axis position (right): the model's mean P(yes) (open ring) and the observed yes share (filled) in each fifth</text>
+<text x="24.0" y="640.0" class="t1" text-anchor="start" >by threshold b, fifths from strict to lenient</text>
+<line x1="60.0" y1="742.0" x2="420.0" y2="742.0" class="axis"/>
+<line x1="56.0" y1="742.0" x2="60.0" y2="742.0" class="axis"/>
+<text x="52.0" y="746.0" class="t3 num" text-anchor="end" >0.0</text>
+<line x1="56.0" y1="697.0" x2="60.0" y2="697.0" class="axis"/>
+<text x="52.0" y="701.0" class="t3 num" text-anchor="end" >0.5</text>
+<line x1="56.0" y1="652.0" x2="60.0" y2="652.0" class="axis"/>
+<text x="52.0" y="656.0" class="t3 num" text-anchor="end" >1.0</text>
+<line x1="96.0" y1="693.1" x2="96.0" y2="712.0" class="link"/>
+<circle cx="96.0" cy="693.1" r="5" class="pred"/>
+<circle cx="96.0" cy="712.0" r="4" class="obs ring"/>
+<text x="96.0" y="756.0" class="t3 num" text-anchor="middle" >-0.61</text>
+<text x="96.0" y="768.0" class="t3 num" text-anchor="middle" >n 6</text>
+<line x1="168.0" y1="676.4" x2="168.0" y2="697.0" class="link"/>
+<circle cx="168.0" cy="676.4" r="5" class="pred"/>
+<circle cx="168.0" cy="697.0" r="4" class="obs ring"/>
+<text x="168.0" y="756.0" class="t3 num" text-anchor="middle" >-0.36</text>
+<text x="168.0" y="768.0" class="t3 num" text-anchor="middle" >n 6</text>
+<line x1="240.0" y1="669.9" x2="240.0" y2="682.0" class="link"/>
+<circle cx="240.0" cy="669.9" r="5" class="pred"/>
+<circle cx="240.0" cy="682.0" r="4" class="obs ring"/>
+<text x="240.0" y="756.0" class="t3 num" text-anchor="middle" >-0.23</text>
+<text x="240.0" y="768.0" class="t3 num" text-anchor="middle" >n 6</text>
+<line x1="312.0" y1="668.5" x2="312.0" y2="712.0" class="link"/>
+<circle cx="312.0" cy="668.5" r="5" class="pred"/>
+<circle cx="312.0" cy="712.0" r="4" class="obs ring"/>
+<text x="312.0" y="756.0" class="t3 num" text-anchor="middle" >+0.02</text>
+<text x="312.0" y="768.0" class="t3 num" text-anchor="middle" >n 6</text>
+<line x1="384.0" y1="654.5" x2="384.0" y2="652.0" class="link"/>
+<circle cx="384.0" cy="654.5" r="5" class="pred"/>
+<circle cx="384.0" cy="652.0" r="4" class="obs ring"/>
+<text x="384.0" y="756.0" class="t3 num" text-anchor="middle" >+0.37</text>
+<text x="384.0" y="768.0" class="t3 num" text-anchor="middle" >n 6</text>
+<text x="496.0" y="640.0" class="t1" text-anchor="start" >by axis position z, fifths from low to high</text>
+<line x1="532.0" y1="742.0" x2="892.0" y2="742.0" class="axis"/>
+<line x1="528.0" y1="742.0" x2="532.0" y2="742.0" class="axis"/>
+<text x="524.0" y="746.0" class="t3 num" text-anchor="end" >0.0</text>
+<line x1="528.0" y1="697.0" x2="532.0" y2="697.0" class="axis"/>
+<text x="524.0" y="701.0" class="t3 num" text-anchor="end" >0.5</text>
+<line x1="528.0" y1="652.0" x2="532.0" y2="652.0" class="axis"/>
+<text x="524.0" y="656.0" class="t3 num" text-anchor="end" >1.0</text>
+<line x1="568.0" y1="654.3" x2="568.0" y2="667.0" class="link"/>
+<circle cx="568.0" cy="654.3" r="5" class="pred"/>
+<circle cx="568.0" cy="667.0" r="4" class="obs ring"/>
+<text x="568.0" y="756.0" class="t3 num" text-anchor="middle" >-0.40</text>
+<text x="568.0" y="768.0" class="t3 num" text-anchor="middle" >n 6</text>
+<line x1="640.0" y1="659.5" x2="640.0" y2="652.0" class="link"/>
+<circle cx="640.0" cy="659.5" r="5" class="pred"/>
+<circle cx="640.0" cy="652.0" r="4" class="obs ring"/>
+<text x="640.0" y="756.0" class="t3 num" text-anchor="middle" >-0.33</text>
+<text x="640.0" y="768.0" class="t3 num" text-anchor="middle" >n 6</text>
+<line x1="712.0" y1="665.5" x2="712.0" y2="682.0" class="link"/>
+<circle cx="712.0" cy="665.5" r="5" class="pred"/>
+<circle cx="712.0" cy="682.0" r="4" class="obs ring"/>
+<text x="712.0" y="756.0" class="t3 num" text-anchor="middle" >-0.27</text>
+<text x="712.0" y="768.0" class="t3 num" text-anchor="middle" >n 6</text>
+<line x1="784.0" y1="678.6" x2="784.0" y2="727.0" class="link"/>
+<circle cx="784.0" cy="678.6" r="5" class="pred"/>
+<circle cx="784.0" cy="727.0" r="4" class="obs ring"/>
+<text x="784.0" y="756.0" class="t3 num" text-anchor="middle" >-0.20</text>
+<text x="784.0" y="768.0" class="t3 num" text-anchor="middle" >n 6</text>
+<line x1="856.0" y1="704.5" x2="856.0" y2="727.0" class="link"/>
+<circle cx="856.0" cy="704.5" r="5" class="pred"/>
+<circle cx="856.0" cy="727.0" r="4" class="obs ring"/>
+<text x="856.0" y="756.0" class="t3 num" text-anchor="middle" >-0.09</text>
+<text x="856.0" y="768.0" class="t3 num" text-anchor="middle" >n 6</text>
+<rect x="24.0" y="786.0" width="12.0" height="12.0" rx="2" class="pos"/>
+<text x="42.0" y="796.0" class="t2" text-anchor="start" >toward the vote</text>
+<rect x="150.0" y="786.0" width="12.0" height="12.0" rx="2" class="neg"/>
+<text x="168.0" y="796.0" class="t2" text-anchor="start" >against the vote</text>
+<rect x="280.0" y="786.0" width="12.0" height="12.0" rx="2" class="shared"/>
+<text x="298.0" y="796.0" class="t2" text-anchor="start" >shared by every rater (the dimensions)</text>
+<circle cx="548.0" cy="792.0" r="5" class="pred"/>
+<text x="560.0" y="796.0" class="t2" text-anchor="start" >model P(yes)</text>
+<circle cx="660.0" cy="792.0" r="4" class="obs ring"/>
+<text x="672.0" y="796.0" class="t2" text-anchor="start" >observed</text>
+</g>
+</svg>

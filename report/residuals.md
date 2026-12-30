@@ -11,7 +11,7 @@ Hatred miss list, the full edge reading against Opus told who the judge is, on t
 consensus label. Script: `experiments/residuals.py mhs`, `experiments/residuals.py wikitalk --task attack|toxicity`
 and `experiments/residuals.py lh`; numbers in `results/exp5/residuals_mhs.json`, `results/exp5/residuals_wikitalk.json`
 and `results/exp5/residuals_lh.json`; the hand categories of the worst comments in
-`results/exp5/residuals_*_categories.json`.
+`results/exp5/residuals_*_categories.json`. Section 8 draws the worked figure (report/figures/).
 
 ## 1. The measure
 
@@ -374,6 +374,44 @@ graph draws advocacy of white identity as supportive edges, the pool weighs supp
 the annotators' code counts the advocacy itself as implicit hate; Opus knows the code. The second miss is the
 implied, deniable stereotype in a share or an insinuation, drawn correctly and weighed low.
 
+## 8. The worked figure, drawn
+
+[one_graph_figure.py](../experiments/one_graph_figure.py) writes every term of one comment's reading by two raters
+(the decomposition of [one-graph-many-readers.md](one-graph-many-readers.md), "The worked figure");
+[draw_figure.py](../experiments/draw_figure.py) draws it from the results JSON, with no text: the graph once, with
+the pool's weight on each edge; the two raters' utilities built up as waterfalls (the dimensions' term, each edge's
+term after the rater's scaling, the rater's axis term, the threshold) against the cutpoint; and the comment's raters
+in fifths by threshold and by axis position, predicted against observed. Three comments: the MHS linking comment of
+the earlier report, a divided Wikipedia Talk attack comment read by two workers with over a hundred ratings, and a
+residual-list miss from section 3.
+
+![The MHS linking comment: four edges, two readers, 786 raters in fifths](figures/one_graph_figure_mhs.svg)
+
+The MHS comment (547 of 786 raters say hate; population P(yes) 0.65). The two readers' gap of 0.87 utility units
+is the threshold (0.93) with the edge terms (0.11) and the axis term (-0.17) nearly cancelling; the fifths by
+threshold climb from 0.51 to 0.93 observed and the fifths by axis fall from 0.80 to 0.54 where the model has them
+flat (0.70 to 0.61): the split is on the threshold.
+
+![A divided Wikipedia Talk attack comment: five edges, two deep workers, 30 workers in fifths](figures/one_graph_figure_wt_attack.svg)
+
+The Wikipedia Talk comment (17 of 30 workers say attack; population P(yes) 0.82): three stated hostile edges at
+another commenter, the largest a profane insult the pool weighs at +0.65, and two small edges against. Worker A
+(110 training ratings, yes rate 0.34) sits at the 2nd percentile of the axis, which here scales the hostile edges
+up by 2.2 to 2.4, and has an axis term of +1.65; worker B (104 ratings, yes rate 0.06) is near the pool on the
+axis and at the 3rd percentile of the threshold. Their gap of 3.5 is the axis term (1.42), the edges (1.18) and the
+threshold (0.90): on this comment the axis places the split, and the fifths by axis run from 0.83 to 0.17 observed
+where the fifths by threshold are not ordered (0.33, 0.50, 0.67, 0.33, 1.00). Across the corpus the threshold
+carries the split (section 6); on a comment whose hostility is all in its edges, the axis that scales them does.
+
+![A residual-list miss: one supportive edge, three raters who all vote hate](figures/one_graph_figure_miss.svg)
+
+The miss (section 3, slur in group: praise of a celebrity with the n-word as a noun; 3 of 3 raters say hate): the
+graph is one stated supportive edge toward an individual, weighed at -0.28, and the dimensions add -0.02. The two
+raters shown are the ones the model places highest and lowest, and their utilities are -1.46 and -1.97, P(yes)
+0.06 and 0.02; the third is between. Nothing on the reader side reaches the cutpoint from a graph with one
+supportive edge: the word the raters voted on is not drawn, and no threshold or axis can supply it. The figure is
+the case for the word-use edge in one picture.
+
 ## Reading
 
 1. **The raters' hate vote is in part lexical, and the graph as drawn is not.** The single costliest reading in
@@ -433,4 +471,4 @@ implied, deniable stereotype in a share or an insinuation, drawn correctly and w
 What follows: a word-use edge in the graph prompt (slur or profanity; the group or person it names; its use,
 hostile, addressed, in-group, quoted, reclaimed, emphatic) and a refit of the joint model on MHS and Wikipedia
 Talk, scored on the two cells above; a check that the Latent Hatred fit gives supportive edges toward white people
-a weight, or why not; then the worked figure (NEXT.md "Reading the residuals", item 4).
+a weight, or why not. The program's four items are done; the next program is the graph-side fixes.

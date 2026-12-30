@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="576" viewBox="0 0 960 576" role="img" aria-label="Measuring Hate Speech, a residual-list miss: a slur in a friendly post, 3 of 3 raters say hate">
+<style>
+  .viz { font-family: system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif; font-size: 12px; }
+  .surface { fill: #fcfcfb; }
+  .t1 { fill: #0b0b0b; } .t2 { fill: #52514e; } .t3 { fill: #898781; }
+  .title { font-size: 15px; font-weight: 600; }
+  .h { font-size: 12px; font-weight: 600; letter-spacing: 0.02em; }
+  .num { font-variant-numeric: tabular-nums; }
+  .pos { fill: #e34948; } .neg { fill: #2a78d6; } .shared { fill: #a8a69e; }
+  .axis { stroke: #c3c2b7; stroke-width: 1; } .cut { stroke: #52514e; stroke-width: 1.5; }
+  .ring { stroke: #fcfcfb; stroke-width: 2; }
+  .obs { fill: #0b0b0b; } .pred { fill: none; stroke: #0b0b0b; stroke-width: 2; }
+  .link { stroke: #c3c2b7; stroke-width: 1; }
+  @media (prefers-color-scheme: dark) {
+    .surface { fill: #1a1a19; }
+    .t1 { fill: #f0efec; } .t2 { fill: #c3c2b7; } .t3 { fill: #898781; }
+    .pos { fill: #e66767; } .neg { fill: #3987e5; } .shared { fill: #6b6a64; }
+    .axis { stroke: #383835; } .cut { stroke: #c3c2b7; } .ring { stroke: #1a1a19; }
+    .obs { fill: #f0efec; } .pred { stroke: #f0efec; } .link { stroke: #383835; }
+  }
+</style>
+<rect width="960" height="576" class="surface"/>
+<g class="viz">
+<text x="24.0" y="30.0" class="t1 title" text-anchor="start" >Measuring Hate Speech, a residual-list miss: a slur in a friendly post, 3 of 3 raters say hate</text>
+<text x="24.0" y="48.0" class="t2" text-anchor="start" >MHS, comment 48973, held out on seed 2; model rater_scalar+comment.</text>
+<text x="24.0" y="62.0" class="t2" text-anchor="start" >Terms in utility units; red toward the vote, blue against, gray shared by all raters.</text>
+<text x="24.0" y="88.0" class="t1 h" text-anchor="start" >1. The graph, drawn once</text>
+<text x="24.0" y="104.0" class="t2" text-anchor="start" >each own edge: relation -&gt; inventory node; carriage; valence; target type. Bar: the pool's weight w(h), toward the vote (right) or against it (left).</text>
+<line x1="790.0" y1="118.0" x2="790.0" y2="168.0" class="axis"/>
+<text x="24.0" y="135.0" class="t1" text-anchor="start" >praises as the greatest -&gt; other:individual</text>
+<text x="445.0" y="135.0" class="t3" text-anchor="start" >stated; supportive; individual</text>
+<rect x="686.3" y="124.0" width="103.7" height="12.0" rx="2" class="neg"/>
+<text x="910.0" y="135.0" class="t2 num" text-anchor="start" >-0.28</text>
+<text x="24.0" y="157.0" class="t1" text-anchor="start" >the dimensions, read by the pool: a . x (no edge; shared by every rater)</text>
+<rect x="782.2" y="146.0" width="7.8" height="12.0" rx="2" class="shared"/>
+<text x="910.0" y="157.0" class="t2 num" text-anchor="start" >-0.02</text>
+<text x="24.0" y="179.0" class="t2" text-anchor="start" >unexplained draw per comment, sd 0.43; population P(yes) 0.03; observed yes share 1.00 of 3</text>
+<text x="24.0" y="200.0" class="t1 h" text-anchor="start" >2. Two readers of it</text>
+<text x="24.0" y="216.0" class="t2" text-anchor="start" >the same edges, each term w(h) exp(z M h) after the rater's scaling; then the rater's axis term and threshold. The sum is the utility; the cutpoint is zero.</text>
+<text x="24.0" y="246.0" class="t1 h" text-anchor="start" >Rater A: slightly_conservative</text>
+<text x="24.0" y="262.0" class="t2" text-anchor="start" >13 training ratings, yes rate 0.62</text>
+<text x="24.0" y="276.0" class="t2" text-anchor="start" >axis z +0.71 (percentile 0.46); threshold b -0.52 (percentile 0.94)</text>
+<text x="496.0" y="246.0" class="t1 h" text-anchor="start" >Rater B: liberal</text>
+<text x="496.0" y="262.0" class="t2" text-anchor="start" >14 training ratings, yes rate 0.29</text>
+<text x="496.0" y="276.0" class="t2" text-anchor="start" >axis z +0.79 (percentile 0.92); threshold b -0.96 (percentile 0.55)</text>
+<line x1="427.3" y1="286.0" x2="427.3" y2="394.0" class="cut"/>
+<text x="24.0" y="300.0" class="t2" text-anchor="start" >dimensions a . x</text>
+<rect x="425.2" y="290.0" width="2.0" height="11.0" rx="2" class="shared"/>
+<text x="24.0" y="320.0" class="t2" text-anchor="start" >praises as the greatest -&gt; other:...</text>
+<rect x="397.0" y="310.0" width="28.2" height="11.0" rx="2" class="neg"/>
+<text x="24.0" y="340.0" class="t2" text-anchor="start" >axis term z . N x</text>
+<rect x="337.5" y="330.0" width="59.5" height="11.0" rx="2" class="neg"/>
+<text x="24.0" y="360.0" class="t2" text-anchor="start" >threshold b</text>
+<rect x="287.2" y="350.0" width="50.3" height="11.0" rx="2" class="neg"/>
+<text x="24.0" y="380.0" class="t1" text-anchor="start" >utility u = -1.46, against the cutpoint 0</text>
+<line x1="287.2" y1="375.5" x2="427.3" y2="375.5" class="link"/>
+<circle cx="287.2" cy="375.5" r="5" class="obs ring"/>
+<text x="24.0" y="404.0" class="t1" text-anchor="start" >P(yes) 0.06 with the draw integrated; voted yes</text>
+<line x1="899.3" y1="286.0" x2="899.3" y2="394.0" class="cut"/>
+<text x="496.0" y="300.0" class="t2" text-anchor="start" >dimensions a . x</text>
+<rect x="897.2" y="290.0" width="2.0" height="11.0" rx="2" class="shared"/>
+<text x="496.0" y="320.0" class="t2" text-anchor="start" >praises as the greatest -&gt; other:...</text>
+<rect x="868.8" y="310.0" width="28.4" height="11.0" rx="2" class="neg"/>
+<text x="496.0" y="340.0" class="t2" text-anchor="start" >axis term z . N x</text>
+<rect x="802.7" y="330.0" width="66.1" height="11.0" rx="2" class="neg"/>
+<text x="496.0" y="360.0" class="t2" text-anchor="start" >threshold b</text>
+<rect x="711.0" y="350.0" width="91.7" height="11.0" rx="2" class="neg"/>
+<text x="496.0" y="380.0" class="t1" text-anchor="start" >utility u = -1.97, against the cutpoint 0</text>
+<line x1="711.0" y1="375.5" x2="899.3" y2="375.5" class="link"/>
+<circle cx="711.0" cy="375.5" r="5" class="obs ring"/>
+<text x="496.0" y="404.0" class="t1" text-anchor="start" >P(yes) 0.02 with the draw integrated; voted yes</text>
+<text x="24.0" y="426.0" class="t1 h" text-anchor="start" >3. Many readers of the one graph</text>
+<text x="24.0" y="442.0" class="t2" text-anchor="start" >fewer than ten raters: one row per rater, the model's P(yes) (open ring) against the vote (filled; yes at 1, no at 0)</text>
+<text x="430.0" y="462.0" class="t3 num" text-anchor="middle" >0.0</text>
+<text x="580.0" y="462.0" class="t3 num" text-anchor="middle" >0.5</text>
+<text x="730.0" y="462.0" class="t3 num" text-anchor="middle" >1.0</text>
+<text x="24.0" y="476.0" class="t2" text-anchor="start" >rater with 13 training ratings; axis z +0.71, threshold b -0.52</text>
+<line x1="430.0" y1="472.0" x2="730.0" y2="472.0" class="axis"/>
+<line x1="448.4" y1="472.0" x2="730.0" y2="472.0" class="link"/>
+<circle cx="448.4" cy="472.0" r="5" class="pred"/>
+<circle cx="730.0" cy="472.0" r="4" class="obs ring"/>
+<text x="742.0" y="476.0" class="t2" text-anchor="start" >P(yes) 0.06, voted yes</text>
+<text x="24.0" y="498.0" class="t2" text-anchor="start" >rater with 13 training ratings; axis z +0.74, threshold b -0.81</text>
+<line x1="430.0" y1="494.0" x2="730.0" y2="494.0" class="axis"/>
+<line x1="440.0" y1="494.0" x2="730.0" y2="494.0" class="link"/>
+<circle cx="440.0" cy="494.0" r="5" class="pred"/>
+<circle cx="730.0" cy="494.0" r="4" class="obs ring"/>
+<text x="742.0" y="498.0" class="t2" text-anchor="start" >P(yes) 0.03, voted yes</text>
+<text x="24.0" y="520.0" class="t2" text-anchor="start" >rater with 14 training ratings; axis z +0.79, threshold b -0.96</text>
+<line x1="430.0" y1="516.0" x2="730.0" y2="516.0" class="axis"/>
+<line x1="436.8" y1="516.0" x2="730.0" y2="516.0" class="link"/>
+<circle cx="436.8" cy="516.0" r="5" class="pred"/>
+<circle cx="730.0" cy="516.0" r="4" class="obs ring"/>
+<text x="742.0" y="520.0" class="t2" text-anchor="start" >P(yes) 0.02, voted yes</text>
+<rect x="24.0" y="546.0" width="12.0" height="12.0" rx="2" class="pos"/>
+<text x="42.0" y="556.0" class="t2" text-anchor="start" >toward the vote</text>
+<rect x="150.0" y="546.0" width="12.0" height="12.0" rx="2" class="neg"/>
+<text x="168.0" y="556.0" class="t2" text-anchor="start" >against the vote</text>
+<rect x="280.0" y="546.0" width="12.0" height="12.0" rx="2" class="shared"/>
+<text x="298.0" y="556.0" class="t2" text-anchor="start" >shared by every rater (the dimensions)</text>
+<circle cx="548.0" cy="552.0" r="5" class="pred"/>
+<text x="560.0" y="556.0" class="t2" text-anchor="start" >model P(yes)</text>
+<circle cx="660.0" cy="552.0" r="4" class="obs ring"/>
+<text x="672.0" y="556.0" class="t2" text-anchor="start" >observed</text>
+</g>
+</svg>

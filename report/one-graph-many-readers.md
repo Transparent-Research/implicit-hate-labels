@@ -171,6 +171,14 @@ and attack files, so the toxicity-to-attack test is not available.
 
 ## The worked figure
 
+![The worked figure, drawn: the graph once, two readers' utilities as waterfalls, 786 raters in fifths](figures/one_graph_figure_mhs.svg)
+
+The drawing (experiments/draw_figure.py, from results/exp5/one_graph_figure.json; two more comments in
+[residuals.md](residuals.md) section 8) shows what the tables below say: the graph once with the pool's weights,
+each reader's utility built from the shared dimensions' term, the edge terms after that reader's scaling, the axis
+term and the threshold, against the cutpoint; and the raters in fifths by threshold (ordered) and by axis (flat).
+
+
 One Measuring Hate Speech comment, a linking comment rated by 786 raters, held out of training on seed 0 (every
 one of its ratings in the test split; its raters are known from their other ratings, a median of eleven in
 training). The model is the one-axis joint model with the comment effect (rater_scalar+comment, seed 0; 0.390 nats
