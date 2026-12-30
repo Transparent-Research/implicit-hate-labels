@@ -75,6 +75,8 @@ CONFIGS = {
     "rater_scalar+hard_edges+comment": {"d_z": 1, "edge_mode": "carriage", "comment_effect": "graph"},
     "no_edges+comment": {"d_z": 1, "use_edges": False, "comment_effect": "graph"},
     "rater_4d+comment": {"d_z": 4, "comment_effect": "graph"},
+    # text alone: no edges and the non-edge features zeroed (zero_x), so the comment enters only through its embedding
+    "text_only+comment": {"d_z": 1, "use_edges": False, "text": True, "comment_effect": "global", "zero_x": True},
 }
 DEFAULTS = {"d_z": 16, "d_h": 32, "edge_mode": "full", "use_edges": True, "rater_bias": True, "demographics": True, "text": False,
             "aux_weight": 0.5, "freeze_offsets": False, "lam_z": 300.0, "lam_b": 10.0, "lr": 3e-3}   # priors and aux weight chosen on seed-0 validation (report)
@@ -234,7 +236,8 @@ def build(cfg, d, device):
                       d_demog=d["demog"].shape[1], item_levels=d.get("levels", LEVELS), hate_item=0, yes_from=d.get("yes_from"), d_h=cfg["d_h"], d_z=cfg["d_z"], edge_mode=cfg["edge_mode"],
                       use_edges=cfg["use_edges"], rater_bias=cfg["rater_bias"], demographics=cfg["demographics"],
                       d_text=d["text"].shape[1] if cfg["text"] else 0, x_hidden=cfg.get("x_hidden", 0),
-                      comment_effect=cfg.get("comment_effect", "none")).to(device)
+                      comment_effect=cfg.get("comment_effect", "none"), n_groups=cfg.get("n_groups", 0), lam_g=cfg.get("lam_g", 100.0),
+                      group_demog=bool(cfg.get("group_demog", False)), group_mode=cfg.get("group_mode", "factor")).to(device)
 
 
 def cfg_path(path):
@@ -256,10 +259,31 @@ def load_checkpoint(path, d, device, prepare=None):
         raise FileNotFoundError(f"{side} missing: {Path(path).name} has no saved configuration; refit it with --save")
     cfg = json.loads(side.read_text())
     dd = prepare(cfg) if prepare else d
+    if cfg.get("zero_x"):   # the data as the model was fitted on it; callers evaluate with the returned data
+        dd = zero_x(dd)
     model = build(cfg, dd, device)
     model.load_state_dict(torch.load(path))
     model.eval()
     return model, cfg, dd
+
+
+def pooled_paired_ci(diffs, n_boot=2000, seed=0):
+    """Mean of per-comment differences pooled over seeds, with a bootstrap that resamples comments once for all seeds
+    (a comment held out on several seeds carries one multiplicity in every replicate): diffs is a list of Series
+    indexed by comment. Returns mean, lo, hi and the per-seed means."""
+    rng = np.random.default_rng(seed)
+    ids = np.unique(np.concatenate([x.index.to_numpy() for x in diffs]))
+    pos = {c: i for i, c in enumerate(ids)}
+    locs = [np.array([pos[c] for c in x.index]) for x in diffs]
+    vals = [x.to_numpy() for x in diffs]
+    allv, allpos = np.concatenate(vals), np.concatenate(locs)
+    boots = []
+    for _ in range(n_boot):
+        m = np.bincount(rng.integers(0, len(ids), len(ids)), minlength=len(ids)).astype(float)
+        w = m[allpos]
+        boots.append(float((w * allv).sum() / w.sum()))
+    return {"mean": float(allv.mean()), "lo": float(np.percentile(boots, 2.5)), "hi": float(np.percentile(boots, 97.5)),
+            "per_seed": [float(v.mean()) for v in vals]}
 
 
 def item_weights(cfg, device, n_items=len(ITEMS)):
@@ -344,14 +368,31 @@ def encoder_loss(model, cfg, d):
     return cfg["lam_graph"] * enc.aux_loss(d)
 
 
-def fit(cfg, d, seed, device, *, epochs=40, batch=2048, lr=3e-3, patience=6, min_epochs=12, holdout_raters=0.0, verbose=True, builder=None):
+def zero_x(d):
+    """The data with the non-edge graph features zeroed (configs with zero_x): a . x and the comment draw's sd become constants."""
+    return {**d, "x": torch.zeros_like(d["x"])}
+
+
+def fit(cfg, d, seed, device, *, epochs=40, batch=2048, lr=3e-3, patience=6, min_epochs=12, holdout_raters=0.0, verbose=True, builder=None,
+        train_idx=None):
     """Early stopping on validation vote NLL, but never before min_epochs: the curve is non-monotone (good at epoch 1,
-    worse while the rater offsets fit, better again from epoch 10 or so), and a short patience stops at the first dip."""
+    worse while the rater offsets fit, better again from epoch 10 or so), and a short patience stops at the first dip.
+    train_idx replaces the training ratings (a bootstrap resample of training comments, repeats included): a rating
+    drawn k times enters the loss with weight k, so a comment's ratings still share one draw and one marginal
+    likelihood, counted k times, rather than being merged into one group of 2k ratings."""
     seed_everything(seed)
+    if cfg.get("zero_x"):
+        d = zero_x(d)
     sp = rating_splits(d, seed, holdout_raters)
+    mult = None
+    if train_idx is not None:
+        uniq, cnt = np.unique(np.asarray(train_idx), return_counts=True)
+        sp["tr"] = uniq
+        mult = torch.zeros(len(d["rating_c"]), device=device)
+        mult[torch.as_tensor(uniq, device=device)] = torch.as_tensor(cnt, device=device, dtype=torch.float32)
     model = (builder or build)(cfg, d, device)
     weights = item_weights(cfg, device, d["items"].shape[1])
-    offset_params = [getattr(model, n) for n in ("eps_z", "eps_b") if hasattr(model, n)]
+    offset_params = [getattr(model, n) for n in ("eps_z", "eps_b", "eps_g") if hasattr(model, n)]
     if cfg["freeze_offsets"]:
         for q in offset_params:
             q.requires_grad_(False)
@@ -367,7 +408,7 @@ def fit(cfg, d, seed, device, *, epochs=40, batch=2048, lr=3e-3, patience=6, min
               + ([{"params": [p for p in model.parameters() if id(p) in enc_p], "lr": cfg["lr_encoder"], "weight_decay": 0.0}] if enc_p else []))
     opt = torch.optim.Adam(groups)
     tr = torch.tensor(sp["tr"], device=device)
-    n_tr = len(tr)
+    n_tr = len(tr) if mult is None else int(mult.sum().item())
     latent = cfg.get("comment_effect", "none") != "none"
     if latent:   # batches of whole comments: a comment's ratings share its draw
         rc_tr = d["rating_c"][tr].cpu().numpy()
@@ -391,16 +432,22 @@ def fit(cfg, d, seed, device, *, epochs=40, batch=2048, lr=3e-3, patience=6, min
                 ci = d["rating_c"][b]
                 u = model.utility(ci, d["rating_r"][b], d)
                 g = model.grouped(u, model.comment_s(ci, d), d["items"][b], weights, rc_local, len(cb))
-                loss = g["items"].sum() / len(b) + model.prior_penalty(cfg["lam_z"], cfg["lam_b"]) / n_tr + 1e-4 * sum((p ** 2).sum() for p in globals_) / n_tr
+                if mult is None:
+                    fit_loss = g["items"].sum() / len(b)
+                else:   # each comment's marginal NLL counted as often as the resample drew it
+                    wc = mult[tr_sorted[st]]
+                    fit_loss = (wc * g["items"]).sum() / mult[b].sum()
+                loss = fit_loss + model.prior_penalty(cfg["lam_z"], cfg["lam_b"]) / n_tr + 1e-4 * sum((p ** 2).sum() for p in globals_) / n_tr
                 loss = loss + encoder_loss(model, cfg, d)
                 opt.zero_grad(); loss.backward(); opt.step()
         else:
-            perm = tr[torch.randperm(n_tr, device=device)]
-            for s in range(0, n_tr, batch):
+            perm = tr[torch.randperm(len(tr), device=device)]   # the unique ratings; n_tr counts multiplicities
+            for s in range(0, len(tr), batch):
                 b = perm[s: s + batch]
                 u = model.utility(d["rating_c"][b], d["rating_r"][b], d)
                 total, _ = model.nll(u, d["items"][b], weights)
-                loss = total.mean() + model.prior_penalty(cfg["lam_z"], cfg["lam_b"]) / n_tr + 1e-4 * sum((p ** 2).sum() for p in globals_) / n_tr
+                fit_loss = total.mean() if mult is None else (mult[b] * total).sum() / mult[b].sum()
+                loss = fit_loss + model.prior_penalty(cfg["lam_z"], cfg["lam_b"]) / n_tr + 1e-4 * sum((p ** 2).sum() for p in globals_) / n_tr
                 loss = loss + encoder_loss(model, cfg, d)
                 opt.zero_grad(); loss.backward(); opt.step()
         va = evaluate(model, d, sp["va"], weights, None)
@@ -532,7 +579,7 @@ def population_p_yes(model, d, comment_idx, ci_device, eps_z_samples=None, eps_b
             b = model.rater_b(raters, d["demog"], eb)
             for a in range(0, len(comment_idx), chunk):
                 cc = torch.as_tensor(comment_idx[a: a + chunk], device=ci_device)
-                u = model.utility_grid(cc, z, b, d)
+                u = model.utility_grid(cc, z, b, d, ri=raters)
                 out[a: a + chunk] += model.p_yes(u, model.comment_s(cc, d)[:, None].expand_as(u)).mean(1)
     return (out / S).cpu().numpy()
 
@@ -544,7 +591,7 @@ def cmd_sample(args):
     if not path.exists():
         cfg = {**DEFAULTS, **CONFIGS[args.config]}
         print("fitting the full model first"); model, _, _ = fit(cfg, d, args.seed, device); save_checkpoint(model, cfg, path)
-    model, cfg, _ = load_checkpoint(path, d, device)
+    model, cfg, d = load_checkpoint(path, d, device)   # the data as the model was fitted on it (zero_x applied where configured)
     sp = rating_splits(d, args.seed)
     weights = item_weights(cfg, device)
     tr = torch.tensor(sp["tr"], device=device)
@@ -619,7 +666,7 @@ def cmd_weights(args):
     ideology groups."""
     device = pick_device()
     d = load_data(device)
-    model, cfg, _ = load_checkpoint(JOINT / f"{args.config}_seed{args.seed}.pt", d, device)
+    model, cfg, d = load_checkpoint(JOINT / f"{args.config}_seed{args.seed}.pt", d, device)
     sp = rating_splits(d, args.seed)
     tr_c = np.setdiff1d(np.arange(len(d["ids"])), sp["te_comments"])
     ideo = ideology_of(d)
@@ -698,9 +745,9 @@ def cmd_transfer(args):
             path = JOINT / f"{name}_seed{seed}.pt"
             if not path.exists():
                 continue
-            model, _, _ = load_checkpoint(path, d, device)
+            model, cfg_m, _ = load_checkpoint(path, d, device)
             model.text = None
-            p_ = population_p_yes(model, dl, np.arange(len(y)), device)
+            p_ = population_p_yes(model, zero_x(dl) if cfg_m.get("zero_x") else dl, np.arange(len(y)), device)
             aucs.append({"seed": seed, "auc_all": float(roc_auc_score(y, p_)), "auc_test": float(roc_auc_score(y[te], p_[te])), "mean_p": float(p_.mean())})
         out[name] = aucs
         a = [x["auc_all"] for x in aucs]
@@ -723,11 +770,13 @@ def cmd_lh(args):
     from ihl import latent
     device = pick_device()
     d = load_data(device)
-    model, cfg, _ = load_checkpoint(JOINT / f"{args.config}_seed{args.seed}.pt", d, device)
+    model, cfg, d = load_checkpoint(JOINT / f"{args.config}_seed{args.seed}.pt", d, device)
     model.text = None
     lh = d["lh"]
     dl = {**d, "x": lh["x"].to(device), "edge_node": lh["edge_node"].to(device), "edge_rel": lh["edge_rel"].to(device),
           "edge_cat": lh["edge_cat"].to(device), "text": None}
+    if cfg.get("zero_x"):
+        dl = zero_x(dl)
     ideo = ideology_of(d)
     groups = [g for g in IDEOLOGY if (ideo == g).sum() >= 50]
     n_post = len(lh["ids"])
@@ -836,9 +885,9 @@ def cmd_compare(args):
             path = JOINT / f"{name}_seed{seed}.pt"
             if not path.exists():
                 continue
-            model, _, _ = load_checkpoint(path, d, device)
-            sp = rating_splits(d, seed)
-            r = percomment_nll(model, d, sp)
+            model, _, dm = load_checkpoint(path, d, device)
+            sp = rating_splits(dm, seed)
+            r = percomment_nll(model, dm, sp)
             pc[(name, seed)], pc[(name + " marginal", seed)], pc[(name + " recal", seed)] = r["joint"], r["marginal"], r["recal"]
             calib.setdefault(name, []).append(r["theta"])
     for fs in ("graph", "emb_graph"):

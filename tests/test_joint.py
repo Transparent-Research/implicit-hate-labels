@@ -114,3 +114,50 @@ def test_checkpoint_restores_its_fitted_configuration(tmp_path, monkeypatch):
         raise AssertionError("a checkpoint without its configuration must not load from the defaults")
     except FileNotFoundError:
         pass
+
+
+def test_group_term_matches_between_utility_and_grid():
+    """A rater term per target group enters the per-rating utility and the broadcast grid identically, and is zero
+    for nodes outside any group."""
+    model, data = toy()
+    g = torch.Generator().manual_seed(1)
+    model2 = JointModel(n_nodes=3, d_rel=8, n_cat=6, d_x=4, n_raters=5, d_demog=3, item_levels=[3, 5], hate_item=0, d_h=5, d_z=2, n_groups=2)
+    model2.load_state_dict({**model2.state_dict(), **{k: v for k, v in model.state_dict().items() if k in model2.state_dict()}})
+    with torch.no_grad():
+        model2.eps_g.copy_(0.5 * torch.randn(5, 3, generator=g))
+    data = {**data, "node_group": torch.tensor([0, 1, 0, 2])}      # node 0 is the pad; nodes 1 and 3 belong to groups
+    model2.eval()
+    cc, rr = torch.arange(6), torch.arange(5)
+    with torch.no_grad():
+        z = model2.rater_z(rr, data["demog"])
+        b = model2.rater_b(rr, data["demog"])
+        grid = model2.utility_grid(cc, z, b, data)
+        ci, ri = cc.repeat_interleave(5), rr.repeat(6)
+        u = model2.utility(ci, ri, data).view(6, 5)
+    assert torch.allclose(grid, u, atol=1e-5)
+    with torch.no_grad():
+        model2.eps_g.zero_()
+        u0 = model2.utility(ci, ri, data).view(6, 5)
+        u_plain = model.utility(ci, ri, data).view(6, 5)
+    assert torch.allclose(u0, u_plain, atol=1e-5)
+
+
+def test_additive_group_term_matches_between_utility_and_grid():
+    model3 = JointModel(n_nodes=3, d_rel=8, n_cat=6, d_x=4, n_raters=5, d_demog=3, item_levels=[3, 5], hate_item=0, d_h=5, d_z=2,
+                        n_groups=2, group_demog=True, group_mode="additive")
+    g = torch.Generator().manual_seed(2)
+    with torch.no_grad():
+        for p in model3.parameters():
+            p.add_(0.3 * torch.randn(p.shape, generator=g))
+    _, data = toy()
+    data = {**data, "node_group": torch.tensor([0, 1, 0, 2])}
+    model3.eval()
+    cc, rr = torch.arange(6), torch.arange(5)
+    with torch.no_grad():
+        z, b = model3.rater_z(rr, data["demog"]), model3.rater_b(rr, data["demog"])
+        grid = model3.utility_grid(cc, z, b, data)
+        u = model3.utility(cc.repeat_interleave(5), rr.repeat(6), data).view(6, 5)
+        sub = torch.tensor([1, 3])
+        grid_sub = model3.utility_grid(cc, z[sub], b[sub], data, ri=sub)
+    assert torch.allclose(grid, u, atol=1e-5)
+    assert torch.allclose(grid_sub, grid[:, sub], atol=1e-5)

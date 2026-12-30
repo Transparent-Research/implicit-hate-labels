@@ -65,8 +65,20 @@ class JointModel(torch.nn.Module):
     def __init__(self, *, n_nodes: int, d_rel: int, n_cat: int, d_x: int, n_raters: int, d_demog: int, item_levels: list[int],
                  hate_item: int, d_h: int = 32, d_z: int = 16, edge_mode: str = "full", use_edges: bool = True,
                  rater_bias: bool = True, demographics: bool = True, d_text: int = 0, x_hidden: int = 0, yes_from: int | None = None,
-                 comment_effect: str = "none", gh_nodes: int = 20, encoder: torch.nn.Module | None = None):
+                 comment_effect: str = "none", gh_nodes: int = 20, encoder: torch.nn.Module | None = None, n_groups: int = 0, lam_g: float = 100.0,
+                 group_demog: bool = False, group_mode: str = "factor"):
         super().__init__()
+        # a rater term per target group (NEXT.md "One graph, many readers", item 3): edges at nodes of group g (data["node_group"],
+        # 0 = no group) carry exp(z . M h + g_j[g]), g_j = eps_g[j] (+ A_g d_j with group_demog: the group term read from the
+        # rater's demographics, shared by everyone with the same survey); eps_g is shrunk toward zero with precision lam_g
+        # group_mode "factor": the term scales the edge's weight, exp(z . M h + g_j[g]) w(h); "additive": it is added to the utility
+        # for every edge at the group, mask * g_j[g], so a group can count for a rater whose pool weighs its edges at nothing
+        self.n_groups, self.lam_g, self.group_demog, self.group_mode = n_groups, lam_g, group_demog, group_mode
+        if n_groups:
+            self.eps_g = torch.nn.Parameter(torch.zeros(n_raters, n_groups + 1))
+            if group_demog:
+                self.A_g = torch.nn.Linear(d_demog, n_groups + 1, bias=False)
+                torch.nn.init.zeros_(self.A_g.weight)
         self.encoder = encoder   # in place of the edge parts below: ihl.edgeset.EdgeEncoder (reads data["es"]) or
         #                          ihl.wordgraph.WordGraphParser (reads the comment's words, data["wg"])
         self.comment_effect, self.gh_nodes = comment_effect, gh_nodes
@@ -148,7 +160,20 @@ class JointModel(torch.nn.Module):
             b = b + self.c(demog[ri]).squeeze(-1)
         return b
 
-    def utility(self, ci, ri, data, eps_z=None, eps_b=None, z_override=None, return_parts=False):
+    def rater_g(self, ri: Tensor, demog: Tensor, eps_g: Tensor | None = None) -> Tensor:
+        """(B, G + 1) the raters' log factors per target group: their offsets plus, with group_demog, their demographics' read."""
+        g = (eps_g if eps_g is not None else self.eps_g)[ri]
+        if self.group_demog:
+            g = g + self.A_g(demog[ri])
+        return g
+
+    def group_term(self, ri: Tensor, ci: Tensor, data: dict, eps_g: Tensor | None = None) -> Tensor:
+        """(B, E) the rater's log factor on each edge's target group (0 where the node has no group)."""
+        g = data["node_group"][data["edge_node"][ci]]
+        gam = self.rater_g(ri, data["demog"], eps_g).gather(1, g)
+        return gam * (g > 0).float()
+
+    def utility(self, ci, ri, data, eps_z=None, eps_b=None, z_override=None, return_parts=False, eps_g=None):
         """Latent utility for ratings (comment ci, rater ri). data: dict of tensors (see experiments/joint_rater_edges.py)."""
         x = data["x"][ci]
         u = self.a(x).squeeze(-1)
@@ -157,12 +182,14 @@ class JointModel(torch.nn.Module):
         if self.use_edges:
             h, mask = self.edges(ci, data)
             w = self.w(h).squeeze(-1)
-            if z is not None:
-                m = (self.M(h) * z[:, None, :]).sum(-1).clamp(-3.0, 3.0)
-                factor = torch.exp(m)
-            else:
-                factor = torch.ones_like(w)
+            m = (self.M(h) * z[:, None, :]).sum(-1) if z is not None else torch.zeros_like(w)
+            scaled = self.n_groups and self.group_mode == "factor"
+            if scaled:
+                m = m + self.group_term(ri, ci, data, eps_g)
+            factor = torch.exp(m.clamp(-3.0, 3.0)) if (z is not None or scaled) else torch.ones_like(w)
             u = u + (mask * w * factor).sum(1)
+            if self.n_groups and self.group_mode == "additive":
+                u = u + (mask * self.group_term(ri, ci, data, eps_g)).sum(1)
             parts["w"], parts["factor"], parts["mask"] = w, factor, mask
         if z is not None:
             u = u + (self.N(x) * z).sum(1)
@@ -171,17 +198,27 @@ class JointModel(torch.nn.Module):
             u = u + self.text(data["text"][ci]).squeeze(-1)
         return (u, parts) if return_parts else u
 
-    def utility_grid(self, cc: Tensor, z: Tensor | None, b: Tensor, data: dict) -> Tensor:
+    def utility_grid(self, cc: Tensor, z: Tensor | None, b: Tensor, data: dict, ri: Tensor | None = None) -> Tensor:
         """(C, R) utilities of C comments for R raters given their embeddings z (R, d_z) and thresholds b (R,):
-        each comment's edges are encoded once and broadcast over the raters."""
+        each comment's edges are encoded once and broadcast over the raters. ri names the raters (for their group
+        terms) when z and b are a subset's; all raters in order otherwise."""
         x = data["x"][cc]
         u = self.a(x).squeeze(-1)[:, None] + b[None, :]
         if self.use_edges:
             h, mask = self.edges(cc, data)
             w = self.w(h).squeeze(-1) * mask                                  # (C, E)
-            if z is not None:
-                factor = torch.exp((self.M(h) @ z.T).clamp(-3.0, 3.0))         # (C, E, R)
-                u = u + (w[:, :, None] * factor).sum(1)
+            m = (self.M(h) @ z.T) if z is not None else None                   # (C, E, R)
+            if self.n_groups:
+                g = data["node_group"][data["edge_node"][cc]]                 # (C, E)
+                rr = torch.arange(self.eps_g.shape[0], device=cc.device) if ri is None else ri
+                eg = self.rater_g(rr, data["demog"])                            # (R, G + 1)
+                gam = eg.T[g] * (g > 0).float()[:, :, None]                    # (C, E, R)
+                if self.group_mode == "factor":
+                    m = gam if m is None else m + gam
+                else:
+                    u = u + (mask[:, :, None] * gam).sum(1)
+            if m is not None:
+                u = u + (w[:, :, None] * torch.exp(m.clamp(-3.0, 3.0))).sum(1)
             else:
                 u = u + w.sum(1)[:, None]
         if z is not None:
@@ -262,6 +299,8 @@ class JointModel(torch.nn.Module):
             pen = pen + 0.5 * lam_z * (self.eps_z ** 2).sum()
         if self.rater_bias:
             pen = pen + 0.5 * lam_b * (self.eps_b ** 2).sum()
+        if self.n_groups:
+            pen = pen + 0.5 * self.lam_g * (self.eps_g ** 2).sum()
         return pen
 
 
