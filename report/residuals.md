@@ -306,7 +306,8 @@ the middle, not in the calls: by decile the edge reading over-predicts its upper
 observed, 0.63 against 0.54, 0.80 against 0.71) where Opus is calibrated to the top (0.70 against 0.76, 0.83
 against 0.92). Both are wrong together on 491 posts (12%), 278 of them labeled hate.
 
-**Where each wins, by the stage-2 class and the graph.** Opus's wins are concentrated and so are the edges':
+**Where each wins, by the stage-2 class and the graph.** Opus's wins are concentrated and so are the edges'
+(173 hate posts have no stage-2 class; they are their own row, and both systems miss most of them):
 
 | Stage-2 class (hate posts) or not hate | n | Edges right, Opus wrong | Opus right, edges wrong | Edges accuracy | Opus accuracy | Edges mean P | Opus mean P |
 |---|---|---|---|---|---|---|---|
@@ -316,7 +317,8 @@ against 0.92). Both are wrong together on 491 posts (12%), 278 of them labeled h
 | inferiority | 152 | 25 | 15 | 0.74 | 0.68 | 0.68 | 0.58 |
 | irony | 157 | 23 | 13 | 0.76 | 0.69 | 0.71 | 0.59 |
 | threatening | 129 | 56 | 3 | 0.88 | 0.47 | 0.83 | 0.49 |
-| not hate | 2,832 | 211 | 220 | 0.81 | 0.82 | 0.27 | 0.24 |
+| hate, no stage-2 class | 173 | 37 | 14 | 0.35 | 0.22 | 0.38 | 0.33 |
+| not hate | 2,659 | 174 | 206 | 0.84 | 0.85 | 0.26 | 0.23 |
 
 | Graph feature | n | Label rate | Edges right, Opus wrong | Opus right, edges wrong | Edges accuracy | Opus accuracy |
 |---|---|---|---|---|---|---|

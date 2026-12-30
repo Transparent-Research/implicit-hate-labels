@@ -687,7 +687,8 @@ def lh_table():
     T["direct_label"] = L.label.reindex(T.id).to_numpy()
     T["direct_target"] = L.target.reindex(T.id).astype(str).to_numpy()
     s2 = latent.load_stage2()
-    T["stage2"] = [s2.get(i, "not_hate") if y_ else "not_hate" for i, y_ in zip(T.id, T.y)]
+    # a hate post with no stage-2 annotation is its own class, not a negative
+    T["stage2"] = [(s2.get(i, "hate_no_stage2") if y_ else "not_hate") for i, y_ in zip(T.id, T.y)]
     x = lh["x"].numpy()[ci]
     cols = dm["x_cols"]
     T["overtness"] = [["explicit", "coded", "deniable", "none"][int(np.argmax(r))] for r in x[:, [cols.index(f"overtness:{k}") for k in ("explicit", "coded", "deniable", "none")]]]
