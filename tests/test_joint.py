@@ -161,3 +161,13 @@ def test_additive_group_term_matches_between_utility_and_grid():
         grid_sub = model3.utility_grid(cc, z[sub], b[sub], data, ri=sub)
     assert torch.allclose(grid, u, atol=1e-5)
     assert torch.allclose(grid_sub, grid[:, sub], atol=1e-5)
+
+
+def test_init_cuts_matches_level_frequencies():
+    model, _ = toy()
+    counts = [[10, 70, 20], [5, 10, 60, 20, 5]]
+    model.init_cuts(counts)
+    for k, n in enumerate(counts):
+        p = ordered_logp(torch.zeros(1), cuts_from(model.theta[k])).exp()[0]
+        f = (torch.tensor(n, dtype=torch.float32) + 0.5)
+        assert torch.allclose(p, f / f.sum(), atol=2e-3)

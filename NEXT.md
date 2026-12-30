@@ -663,12 +663,18 @@ stated claim rather than chosen by what moved.
    to Latent Hatred's crowd on the final-assessment split, against Opus told who the annotators were (0.857 AUC)
    and the 45-column query (0.836). If the full reading closes the gap, the judge-aware reading was weights on the
    one graph; if not, something Opus does when it knows the judge is not.
-2. In progress 2026-12-30 (ihl.wikitalk, experiments/wikitalk_graph.py, experiments/joint_wikitalk.py): the nine
-   figshare files fetched; the same 4,053 workers rated toxicity and attack/aggression, with the attack and
-   aggression judgments on the same (comment, worker) pairs; 500 core workers chosen and 14,000 toxicity + 6,000
-   attack comments (at most 1,500 characters) that concentrate their ratings (about 150 core ratings per worker),
-   recorded in data/wikitalk/sample.json; graphing with the v8 prompt on the subscription lane. Then the node map
-   pass, the data build, fits at K = 0, 1, 2, 4, 8 per task, and the cross-question test. Original plan:
+2. Done 2026-12-30: report/wikitalk.md (ihl.wikitalk, experiments/wikitalk_graph.py, experiments/joint_wikitalk.py;
+   ihl.joint init_cuts). 14,000 toxicity and 6,000 attack comments graphed with the v8 prompt on the subscription
+   lane (19,991 graphs), 579 toxicity and 523 attack workers with 100 or more ratings holding 60 to 70% of the
+   ratings. Priors re-chosen on validation over five seeds (lam_b 100 for toxicity, 3 for attack and aggression;
+   lam_z per K). K = 2, 4 and 8 within 0.002 nats of K = 1 on all three questions, with and without the auxiliary
+   item (the threshold and one axis worth 0.040 on attack, 0.027 on aggression, 0.002 on toxicity); the deepest
+   workers gain the least from any rater term; the group term over the 12 protected-group nodes shrunk to nothing.
+   Attack-fitted rater parameters (single-question fits) frozen into the aggression model beat the aggression-fitted
+   ones (1.75 of the gain; the reverse 0.22); the independently fitted thresholds correlate 0.4 and the axes 0.6
+   across questions. The corpus's worker ids do not link the toxicity and attack files (surveys of
+   shared ids agree at chance; leniency correlates -0.01 across, 0.84 within), so the toxicity-to-attack test is not
+   available on any sample; the first-pass numbers for it (r 0.05) were between strangers. Original plan:
    Wikipedia Talk: is a reader's transformation more than one axis? MHS raters average about 17 ratings, too few
    for a second dimension to show. Wikipedia Talk Toxicity (Wulczyn et al. 2017; 159,686 comments, 1,598,289
    ratings, 4,301 workers, median 428 ratings per worker, gender / English first language / age group / education
@@ -688,7 +694,9 @@ stated claim rather than chosen by what moved.
    group_mode). A free (rater, group) term is shrunk to nothing at 24 ratings per rater; read from demographics it
    recovers a third to two fifths of the Muslim miss (Arab Culture 0.494 to 0.544 against 0.615) and tightens the
    regional cells (r 0.884 to 0.919) at no likelihood gain, and only added to the utility, not as a factor, because D3CODE's pool
-   weighs edges at nothing. Wikipedia Talk's sample next, if its targets include groups. Original plan:
+   weighs edges at nothing. On Wikipedia Talk (report/wikitalk.md section 5; 7.7% of hostile edges at a protected
+   group, 3% of a worker's ratings) both forms are within 0.001 nats of one axis at depth: the limit there is
+   coverage, and no surveyed per-rater corpus has groups as targets at that depth. Original plan:
    A rater embedding per target group. D3CODE's regions show a sensitivity to comments about Muslims that one axis
    misses. A rater's scale on edges toward group g as a shared axis plus a low-rank group term, shrunk toward zero;
    fitted on D3CODE, then on Wikipedia Talk's sample if it has the group coverage, against one axis.

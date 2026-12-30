@@ -227,6 +227,20 @@ class JointModel(torch.nn.Module):
             u = u + self.text(data["text"][cc]).squeeze(-1)[:, None]
         return u
 
+    def init_cuts(self, counts: list) -> None:
+        """Start each item's cutpoints at the normal quantiles of its level frequencies (counts[k]: the training
+        ratings at each of the item's levels). The default spread fits a five-level scale whose mass sits in the
+        middle; a seven-level scale with two thirds of its ratings on one level starts far from it and the fit
+        spends its first epochs moving the cutpoints alone."""
+        with torch.no_grad():
+            for k, n in enumerate(counts):
+                f = torch.as_tensor(np.asarray(n, dtype=np.float64)) + 0.5
+                cum = (f.cumsum(0) / f.sum())[:-1].clamp(1e-4, 1 - 1e-4)
+                cuts = math.sqrt(2.0) * torch.erfinv(2 * cum - 1)
+                steps = (cuts[1:] - cuts[:-1]).clamp_min(1e-3)
+                theta = torch.cat([cuts[:1], torch.log(torch.expm1(steps))])
+                self.theta[k].copy_(theta.to(self.theta[k]))
+
     def item_logp(self, u: Tensor, k: int) -> Tensor:
         slope = 1.0 if k == self.hate_item else torch.exp(self.alpha[k])
         return ordered_logp(slope * u, cuts_from(self.theta[k]))

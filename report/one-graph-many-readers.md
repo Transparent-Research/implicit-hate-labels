@@ -74,6 +74,7 @@ Refutations, in the order they could arrive:
    The graph could still be invariant; the claim's quantitative half would fail. D3CODE already shows one
    dimension the axis misses, a sensitivity to comments about one group (Arab-culture and Indian-sphere raters on
    comments about Muslims, eleven points above the prediction), which NEXT.md's item 3 models as a per-group term.
+   Tested below on Wikipedia Talk: it did not happen.
 3. **The per-edge explanation does not predict.** The decomposition in section 3 is an identity of the sum, not a
    finding. If pairs of comments whose graphs differ by one edge do not show the vote differences the per-edge
    terms predict (NEXT.md item 4b), the terms are bookkeeping and the explanation is false even though the
@@ -152,6 +153,21 @@ Culture 0.494 to 0.544 against 0.615 observed) and tightens the 40 region x stra
 likelihood, and only in an additive form, because D3CODE's pool weighs the edges at nothing and a factor on zero is
 zero. The missing reader dimension can be written on the one graph; the data to fit it per rater is Wikipedia
 Talk's, not D3CODE's.
+
+### Refutation 2, tested (2026-12-30)
+
+[wikitalk.md](wikitalk.md). Wikipedia Talk's sample: 14,000 toxicity and 6,000 attack comments graphed with the
+same prompt, 579 toxicity workers and 523 attack workers with 100 or more ratings holding 60 to 70% of the ratings,
+priors chosen on validation over five seeds for each K. The threshold and one axis are worth 0.040 nats on attack,
+0.027 on aggression and 0.002 on toxicity; K = 2, 4 and 8 are within 0.002 of K = 1 on all three questions, with
+and without the auxiliary item (the largest gain from any extra dimension 0.002, on aggression), and the deepest
+workers gain the least from any rater term. A per-rater group term is shrunk to nothing here too, with 3% of a
+worker's ratings on comments with a protected-group edge. The judge is a threshold and one axis at depth; the
+refutation did not happen. Within one pool the parameters carry in part: a worker's threshold and axis fitted to
+"is this a personal attack" alone read the same worker's "how aggressive is this" better than parameters fitted to
+that question (1.75 of the gain), the reverse carries a fifth, and the independently fitted thresholds correlate 0.4
+and the axes 0.6. The corpus's own premise failed: its worker ids do not name the same people across the toxicity
+and attack files, so the toxicity-to-attack test is not available.
 
 ## The worked figure
 
@@ -261,6 +277,9 @@ it; "against" means the claim, as stated, would not have predicted it or is thre
 | Against | D3CODE's regions show a sensitivity to comments about Muslims that the axis misses by eleven points; a group term read from demographics recovers a third to two fifths of it at no likelihood gain, and a free per-rater term is shrunk to nothing | refutation 2 in small, tested: the dimension can be written on the one graph but not fitted per rater at 24 ratings | joint-d3code.md s4; group-axis.md |
 | Against | A single edge's pool weight has a bootstrap interval as wide as itself (median half-width 0.15 against a typical hostile weight 0.11); carriage's ordering holds in all 20 refits | refutation 5, measured: the reader side of a single weight is under the noise, the structure is not | explanations.md s1 |
 | Neutral | Threshold types against edge-weight types: 0.001 to 0.003 nats apart; a threshold is worth 0.021 nats on MHS and 0.098 on D3CODE, the axis 0.002 to 0.006 | judges differ mostly in degree; the claim allows that but did not predict the proportion | rater-types.md; joint-rater-edges.md s2; joint-d3code.md s2 |
+| For | Wikipedia Talk, 500 to 600 workers at 100 or more ratings: K = 2, 4 and 8 rater dimensions within 0.002 nats of K = 1 on toxicity, attack and aggression, priors chosen per K, with and without the auxiliary item; the deepest workers gain the least from any rater term; a per-rater group term shrunk to nothing | refutation 2 tested at depth: the judge is a threshold and one axis | wikitalk.md s2, s4, s5 |
+| Neutral | Within one pool a worker's threshold and axis fitted to the attack question alone read their aggression ratings better than parameters fitted to aggression (1.75 of the gain carried); the reverse carries 0.22; the independently fitted thresholds correlate 0.4 and the axes 0.6, no higher with depth | the reader parameters are partly the judge's and partly the question's; the claim did not say which | wikitalk.md s3 |
+| Neutral | The rater side is worth 0.040 nats on attack and 0.002 on toxicity, with the workers' leniency equally reliable on both (split-half 0.84); the priors that fit the deep workers' thresholds differ by task (lam_b 100 against 3) | how much the judge matters is the question's, not the model's | wikitalk.md s2, s4 |
 
 ## Reading
 
@@ -280,10 +299,14 @@ it; "against" means the claim, as stated, would not have predicted it or is thre
    expected behavior of a judge's parameters applied to another judge; the graph itself was carried to D3CODE and
    Latent Hatred without being re-drawn, and fitted anew it led on D3CODE. The number to watch is not whether
    weights carry but whether the graph does, and that is measured by refitting, not by transfer.
-3. **Within a pool the judge is small, and that is a statement about these pools' depth.** A threshold and one axis
-   at twelve to twenty-four ratings per rater may be all the data can show. Wikipedia Talk, at a median of 428
-   ratings per worker, is where more dimensions would appear if they exist, and where a worker's axis can be
-   carried from one question (toxicity) to another (attack, aggression) inside one pool rather than between pools.
+3. **Within a pool the judge is a threshold and one axis, and depth does not change that.** At twelve to
+   twenty-four ratings per rater it could be said that a threshold and one axis were all the data could show.
+   Wikipedia Talk, with 500 to 600 workers at 100 or more ratings, shows the same: K = 2, 4 and 8 within 0.002 nats
+   of K = 1 on three questions, the deepest workers gaining the least from any rater term, and the parameters
+   carrying in part from one question to another inside the pool (attack to aggression 1.75 of the gain, the
+   reverse 0.22; thresholds correlate 0.4, axes 0.6). How much the judge matters is the question's (0.040 nats on
+   attack, 0.002 on toxicity), and so in part is the judge's position; what the judge is, a threshold and one axis,
+   does not change.
 4. **The explanation is exact, and tested it holds between comments and not between raters.** The figure's
    decomposition is an identity of the model; it became a finding where the per-edge terms predict what happens
    when one edge changes (they do, calibrated, on 4,234 observational pairs) and failed to where it names what
@@ -293,9 +316,10 @@ it; "against" means the claim, as stated, would not have predicted it or is thre
 
 ## What comes next
 
-Of NEXT.md's "One graph, many readers", four of five items are done (the claim; the explanation's tests; the
-fine-tuned residual and the Latent Hatred full-edge reading; the group term on D3CODE). What remains is Wikipedia
-Talk (item 2): 20,000 comments concentrated on 500 core workers at about 150 ratings each, being graphed on the
-subscription lane, for the depth per rater that every judge-side result here lacked, the cross-question test
-(toxicity to attack and aggression within one pool), and the per-rater group term and per-rater-pair explanation
-that D3CODE and MHS could not support.
+All five items of NEXT.md's "One graph, many readers" are done (the claim; the explanation's tests; the fine-tuned
+residual and the Latent Hatred full-edge reading; the group term on D3CODE and Wikipedia Talk; Wikipedia Talk's
+depth and cross-question test). What the program leaves open is in the reports: the gap to Opus told who the judge
+is on Latent Hatred (refutation 1, the one that stands); the interventional pair study costed in explanations.md;
+a corpus whose hostile edges run to groups at Wikipedia Talk's depth per rater, where the per-rater group term and
+the per-rater-pair explanation could be fitted; and the toxicity-to-attack cross-question test, which no sample of
+Wikipedia Talk can give because its worker ids do not link the two corpora.
