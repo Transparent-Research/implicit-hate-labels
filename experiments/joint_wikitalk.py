@@ -538,21 +538,44 @@ def cmd_depth(args):
 
 # ---------------------------------------------------------------------------------------------------------- collect
 
+HP = ("lam_z", "lam_b", "lr", "aux_weight", "holdout_raters")
+
+
+def table_rows(runs):
+    """Runs grouped into table rows, one per fitted configuration: the name with its priors, learning rate, auxiliary
+    weight and held-out-rater fraction. A second setting of the same name (fit --lam_z ..., or --holdout-raters) is
+    its own row, labeled with the values that differ, so two models never average into one."""
+    groups = {}
+    for r in runs:
+        groups.setdefault((r["config"], *(r.get(k) for k in HP)), []).append(r)
+    by_name = {}
+    for key in groups:
+        by_name.setdefault(key[0], []).append(key)
+    rows = {}
+    for key, rs in groups.items():
+        label, keys = key[0], by_name[key[0]]
+        differ = [i for i in range(len(HP)) if len({k[1 + i] for k in keys}) > 1]
+        if differ:
+            label += " [" + ", ".join(f"{HP[i]}={key[1 + i]}" for i in differ) + "]"
+        elif key[1 + HP.index("holdout_raters")]:
+            label += f" [{key[1 + HP.index('holdout_raters')]:.0%} raters held out]"
+        rows[label] = rs
+    return rows
+
+
 def cmd_collect(args):
     res = load()
     tables = {}
     for f in sorted((WORK / "runs").glob("*.json")):
         runs = load(f).get("runs", [])
-        rows = {}
-        for r in runs:   # a held-out-rater run is another protocol and is listed apart from the ordinary fit
-            label = r["config"] + (f" [{r['holdout_raters']:.0%} raters held out]" if r.get("holdout_raters") else "")
-            rows.setdefault(label, []).append(r)
+        rows = table_rows(runs)
+        held = lambda rs: {k_: float(np.mean([r["held_out_raters"][k_]["vote_nll"] for r in rs]))  # noqa: E731
+                           for k_, v in rs[0]["held_out_raters"].items() if isinstance(v, dict)}   # n_raters and n_ratings are counts, not metrics
         tables[f.stem] = {name: {"seeds": len(rs), "vote_nll": float(np.mean([r["test"]["vote_nll"] for r in rs])), "vote_nll_sd": float(np.std([r["test"]["vote_nll"] for r in rs])),
                                  "each_vote_alone": float(np.mean([r["test"]["vote_nll_marginal"] for r in rs])),
                                  "rating_auc": float(np.mean([r["test"]["rating_auc"] for r in rs])), "severity_rho": float(np.mean([r["test"]["severity_rho"] for r in rs])),
-                                 "best_epoch": [r["best_epoch"] for r in rs],
-                                 **({"held_out_raters": {k_: float(np.mean([r["held_out_raters"][k_]["vote_nll"] for r in rs])) for k_ in rs[0]["held_out_raters"]}}
-                                    if "held_out_raters" in rs[0] else {})}
+                                 "best_epoch": [r["best_epoch"] for r in rs], "lam_z": rs[0]["lam_z"], "lam_b": rs[0]["lam_b"],
+                                 **({"held_out_raters": held(rs)} if "held_out_raters" in rs[0] else {})}
                           for name, rs in rows.items()}
     # paired differences against the one-axis model, per task; a *_single model (no auxiliary item) against the one-axis
     # model fitted the same way, and the single one-axis model against the ordinary one

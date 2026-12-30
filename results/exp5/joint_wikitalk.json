@@ -1284,7 +1284,9 @@
      12,
      12,
      11
-    ]
+    ],
+    "lam_z": 30.0,
+    "lam_b": 3.0
    },
    "rater_scalar+comment": {
     "seeds": 5,
@@ -1299,7 +1301,9 @@
      8,
      9,
      10
-    ]
+    ],
+    "lam_z": 30.0,
+    "lam_b": 3.0
    },
    "rater_2d+comment": {
     "seeds": 5,
@@ -1314,7 +1318,9 @@
      12,
      9,
      15
-    ]
+    ],
+    "lam_z": 100.0,
+    "lam_b": 3.0
    },
    "rater_4d+comment": {
     "seeds": 5,
@@ -1329,7 +1335,9 @@
      12,
      10,
      12
-    ]
+    ],
+    "lam_z": 100.0,
+    "lam_b": 3.0
    },
    "rater_8d+comment": {
     "seeds": 5,
@@ -1344,7 +1352,9 @@
      11,
      9,
      12
-    ]
+    ],
+    "lam_z": 100.0,
+    "lam_b": 3.0
    },
    "group_offsets+comment": {
     "seeds": 5,
@@ -1359,7 +1369,9 @@
      9,
      9,
      10
-    ]
+    ],
+    "lam_z": 30.0,
+    "lam_b": 3.0
    },
    "group_additive+comment": {
     "seeds": 5,
@@ -1374,7 +1386,9 @@
      8,
      9,
      10
-    ]
+    ],
+    "lam_z": 30.0,
+    "lam_b": 3.0
    },
    "rater_scalar+comment_single": {
     "seeds": 5,
@@ -1389,7 +1403,9 @@
      10,
      9,
      10
-    ]
+    ],
+    "lam_z": 30.0,
+    "lam_b": 3.0
    },
    "rater_2d+comment_single": {
     "seeds": 5,
@@ -1404,7 +1420,9 @@
      8,
      11,
      12
-    ]
+    ],
+    "lam_z": 100.0,
+    "lam_b": 3.0
    },
    "rater_4d+comment_single": {
     "seeds": 5,
@@ -1419,7 +1437,9 @@
      11,
      11,
      12
-    ]
+    ],
+    "lam_z": 100.0,
+    "lam_b": 3.0
    },
    "rater_8d+comment_single": {
     "seeds": 5,
@@ -1434,7 +1454,9 @@
      8,
      9,
      12
-    ]
+    ],
+    "lam_z": 100.0,
+    "lam_b": 3.0
    }
   },
   "attack": {
@@ -1451,7 +1473,9 @@
      12,
      8,
      11
-    ]
+    ],
+    "lam_z": 100.0,
+    "lam_b": 3.0
    },
    "rater_scalar+comment": {
     "seeds": 5,
@@ -1466,7 +1490,9 @@
      7,
      7,
      10
-    ]
+    ],
+    "lam_z": 100.0,
+    "lam_b": 3.0
    },
    "rater_2d+comment": {
     "seeds": 5,
@@ -1481,7 +1507,9 @@
      7,
      7,
      9
-    ]
+    ],
+    "lam_z": 100.0,
+    "lam_b": 3.0
    },
    "rater_4d+comment": {
     "seeds": 5,
@@ -1496,7 +1524,9 @@
      8,
      7,
      8
-    ]
+    ],
+    "lam_z": 100.0,
+    "lam_b": 3.0
    },
    "rater_8d+comment": {
     "seeds": 5,
@@ -1511,7 +1541,9 @@
      7,
      7,
      8
-    ]
+    ],
+    "lam_z": 100.0,
+    "lam_b": 3.0
    },
    "group_offsets+comment": {
     "seeds": 5,
@@ -1526,7 +1558,9 @@
      7,
      7,
      10
-    ]
+    ],
+    "lam_z": 100.0,
+    "lam_b": 3.0
    },
    "group_additive+comment": {
     "seeds": 5,
@@ -1541,7 +1575,9 @@
      7,
      7,
      10
-    ]
+    ],
+    "lam_z": 100.0,
+    "lam_b": 3.0
    },
    "rater_scalar+comment_single": {
     "seeds": 5,
@@ -1556,7 +1592,9 @@
      7,
      11,
      10
-    ]
+    ],
+    "lam_z": 100.0,
+    "lam_b": 3.0
    },
    "rater_2d+comment_single": {
     "seeds": 5,
@@ -1571,7 +1609,9 @@
      7,
      7,
      8
-    ]
+    ],
+    "lam_z": 100.0,
+    "lam_b": 3.0
    },
    "rater_4d+comment_single": {
     "seeds": 5,
@@ -1586,7 +1626,9 @@
      8,
      11,
      8
-    ]
+    ],
+    "lam_z": 100.0,
+    "lam_b": 3.0
    },
    "rater_8d+comment_single": {
     "seeds": 5,
@@ -1601,7 +1643,9 @@
      8,
      6,
      10
-    ]
+    ],
+    "lam_z": 100.0,
+    "lam_b": 3.0
    }
   },
   "cross_aggression_to_attack": {
@@ -1618,7 +1662,9 @@
      4,
      11,
      11
-    ]
+    ],
+    "lam_z": 100.0,
+    "lam_b": 3.0
    },
    "rater_scalar+comment_single": {
     "seeds": 5,
@@ -1633,7 +1679,9 @@
      7,
      11,
      10
-    ]
+    ],
+    "lam_z": 100.0,
+    "lam_b": 3.0
    },
    "no_rater+comment_single": {
     "seeds": 5,
@@ -1648,7 +1696,9 @@
      12,
      5,
      11
-    ]
+    ],
+    "lam_z": 100.0,
+    "lam_b": 3.0
    }
   },
   "cross_attack_to_aggression": {
@@ -1665,7 +1715,9 @@
      11,
      16,
      15
-    ]
+    ],
+    "lam_z": 30.0,
+    "lam_b": 3.0
    },
    "rater_scalar+comment_single": {
     "seeds": 5,
@@ -1680,7 +1732,9 @@
      10,
      9,
      10
-    ]
+    ],
+    "lam_z": 30.0,
+    "lam_b": 3.0
    },
    "no_rater+comment_single": {
     "seeds": 5,
@@ -1695,7 +1749,9 @@
      10,
      8,
      13
-    ]
+    ],
+    "lam_z": 30.0,
+    "lam_b": 3.0
    }
   },
   "toxicity": {
@@ -1712,7 +1768,9 @@
      8,
      11,
      9
-    ]
+    ],
+    "lam_z": 1000.0,
+    "lam_b": 100.0
    },
    "rater_scalar+comment": {
     "seeds": 5,
@@ -1727,7 +1785,9 @@
      11,
      10,
      10
-    ]
+    ],
+    "lam_z": 1000.0,
+    "lam_b": 100.0
    },
    "rater_2d+comment": {
     "seeds": 5,
@@ -1742,7 +1802,9 @@
      11,
      6,
      8
-    ]
+    ],
+    "lam_z": 300.0,
+    "lam_b": 100.0
    },
    "rater_4d+comment": {
     "seeds": 5,
@@ -1757,7 +1819,9 @@
      8,
      9,
      10
-    ]
+    ],
+    "lam_z": 1000.0,
+    "lam_b": 100.0
    },
    "rater_8d+comment": {
     "seeds": 5,
@@ -1772,7 +1836,9 @@
      7,
      9,
      10
-    ]
+    ],
+    "lam_z": 1000.0,
+    "lam_b": 100.0
    },
    "group_offsets+comment": {
     "seeds": 5,
@@ -1787,7 +1853,9 @@
      11,
      10,
      10
-    ]
+    ],
+    "lam_z": 1000.0,
+    "lam_b": 100.0
    },
    "group_additive+comment": {
     "seeds": 5,
@@ -1802,7 +1870,9 @@
      11,
      9,
      11
-    ]
+    ],
+    "lam_z": 1000.0,
+    "lam_b": 100.0
    }
   }
  },
