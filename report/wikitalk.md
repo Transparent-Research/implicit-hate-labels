@@ -153,28 +153,30 @@ possible: section 1.)
 ## 4. The gain by depth
 
 Each rater model against no raters by the worker's depth: the test ratings binned by the worker's number of training
-ratings on that seed, each vote scored alone (the comment's draw integrated out), the paired difference against
-K = 0 pooled over seeds with a bootstrap over comments.
+ratings on that seed, each vote scored alone (the comment's draw integrated out), the NLL per rating in the bin and
+the paired difference against K = 0, rating-weighted like the NLLs, with a bootstrap over comments (every rating of
+a comment shares its multiplicity) pooled over seeds.
 
 | Task | Worker's training ratings | Workers per seed | Test ratings per seed | No raters | K = 1 | K = 2 | K = 8 |
 |---|---|---|---|---|---|---|---|
-| toxicity | under 20 | 1,187 | 2,940 | 0.287 | -0.003 [-0.006, +0.001] | -0.002 | -0.002 |
-| | 20 to 99 | 711 | 11,024 | 0.307 | -0.005 [-0.007, -0.003] | -0.006 | -0.005 |
-| | 100 or more | 358 | 14,581 | 0.279 | +0.000 [-0.002, +0.002] | +0.000 | -0.002 |
-| attack | under 20 | 1,020 | 2,760 | 0.363 | -0.048 [-0.057, -0.039] | -0.046 | -0.047 |
-| | 20 to 99 | 984 | 14,577 | 0.395 | -0.042 [-0.046, -0.038] | -0.042 | -0.043 |
-| | 100 or more | 285 | 11,550 | 0.323 | -0.029 [-0.033, -0.026] | -0.030 | -0.029 |
-| aggression | under 20 | 1,020 | 2,760 | 0.387 | -0.025 [-0.034, -0.017] | -0.024 | -0.027 |
-| | 20 to 99 | 984 | 14,577 | 0.414 | -0.028 [-0.031, -0.024] | -0.025 | -0.028 |
-| | 100 or more | 285 | 11,550 | 0.349 | -0.018 [-0.021, -0.014] | -0.015 | -0.017 |
+| toxicity | under 20 | 1,187 | 2,940 | 0.287 | -0.002 [-0.005, +0.001] | -0.003 | -0.003 |
+| | 20 to 99 | 711 | 11,024 | 0.307 | -0.007 [-0.009, -0.005] | -0.007 | -0.006 |
+| | 100 or more | 358 | 14,581 | 0.279 | +0.000 [-0.002, +0.002] | +0.001 | -0.001 |
+| attack | under 20 | 1,020 | 2,760 | 0.363 | -0.042 [-0.050, -0.035] | -0.041 | -0.041 |
+| | 20 to 99 | 984 | 14,577 | 0.395 | -0.050 [-0.055, -0.046] | -0.051 | -0.052 |
+| | 100 or more | 285 | 11,550 | 0.323 | -0.030 [-0.034, -0.027] | -0.031 | -0.029 |
+| aggression | under 20 | 1,020 | 2,760 | 0.387 | -0.022 [-0.029, -0.014] | -0.021 | -0.023 |
+| | 20 to 99 | 984 | 14,577 | 0.414 | -0.036 [-0.040, -0.032] | -0.032 | -0.036 |
+| | 100 or more | 285 | 11,550 | 0.349 | -0.019 [-0.023, -0.016] | -0.017 | -0.019 |
 
-The rater side is worth the most for the shallowest workers and the least for the deepest, on every task: on attack
-0.048 nats for workers under 20 training ratings (where the survey columns do the work) and 0.029 at 100 or more.
-That is the opposite of what a judge with more to them than an axis and a threshold would show. The deep workers are
-the ones whose ratings the no-rater model already predicts best (0.323 against 0.395 for the middle bin on attack),
-and the rater term has less to correct; they are also, being the workers who did most of the work, closer to the
-pool the comment side is fitted to. On toxicity the deepest workers gain nothing from any rater model, the middle
-bin 0.005, and K = 8 is not distinguishable from K = 1 in any bin.
+The rater side is worth the least for the deepest workers, on every task: on attack 0.050 nats for workers with
+20 to 99 training ratings and 0.042 under 20 (where the survey columns do most of the work), against 0.030 at 100
+or more; on aggression 0.036 and 0.022 against 0.019. That is the opposite of what a judge with more to them than an
+axis and a threshold would show: the workers whose parameters are best identified are the ones the parameters help
+least. The deep workers are the ones whose ratings the no-rater model already predicts best (0.323 against 0.395
+for the middle bin on attack), and the rater term has less to correct; they are also, being the workers who did
+most of the work, closer to the pool the comment side is fitted to. On toxicity the deepest workers gain nothing
+from any rater model, the middle bin 0.007, and K = 8 is not distinguishable from K = 1 in any bin.
 
 ## 5. The group term at depth
 

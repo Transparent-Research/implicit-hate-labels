@@ -266,7 +266,8 @@ def run_key(name, seed, cfg, extra=None):
 def normalize(r):
     """A run record with every identity field present: records written before aux_weight and holdout_raters joined the
     key carry them from the stored configuration (aux_weight) and the protocol (no raters held out)."""
-    return {"aux_weight": r["cfg"]["aux_weight"], "holdout_raters": 0.0, "n_groups": r["cfg"].get("n_groups", 0), **r}
+    source = json.dumps([r.get("source_task"), r.get("source_cfg")], sort_keys=True) if "source_cfg" in r else None   # a frozen run's source fit
+    return {"aux_weight": r["cfg"]["aux_weight"], "holdout_raters": 0.0, "n_groups": r["cfg"].get("n_groups", 0), "source": source, **r}
 
 
 def matches(r, key):
@@ -554,8 +555,9 @@ def cmd_depth(args):
                 if seed not in base:
                     continue
                 a, b = sel(f), sel(base[seed])
-                dd_ = pd.DataFrame({"comment": a.comment.to_numpy(), "diff": a.nll.to_numpy() - b.nll.to_numpy()}).groupby("comment")["diff"].mean()
-                diffs.append(dd_)
+                # one row per rating, indexed by its comment: the mean is the difference of the two rating-weighted NLLs in
+                # the row, and the bootstrap still resamples comments (every rating of a comment shares its multiplicity)
+                diffs.append(pd.Series(a.nll.to_numpy() - b.nll.to_numpy(), index=a.comment.to_numpy()))
             if diffs:
                 row[name] = {"nll": float(np.mean([sel(f).nll.mean() for s, f in per[name].items() if s in base])), **J.pooled_paired_ci(diffs)}
         out["bins"].append(row)
@@ -567,7 +569,7 @@ def cmd_depth(args):
 
 # ---------------------------------------------------------------------------------------------------------- collect
 
-HP = ("lam_z", "lam_b", "lr", "aux_weight", "holdout_raters", "n_groups")
+HP = ("lam_z", "lam_b", "lr", "aux_weight", "holdout_raters", "n_groups", "source")
 
 
 def table_rows(runs):
