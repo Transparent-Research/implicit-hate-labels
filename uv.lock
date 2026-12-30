@@ -631,7 +631,7 @@ dev = [
 requires-dist = [
     { name = "anthropic", marker = "extra == 'llm'", specifier = ">=0.40" },
     { name = "datasets", specifier = ">=3.0" },
-    { name = "llm-labeling", marker = "extra == 'llm'", directory = "../data-tools/llm-labeling" },
+    { name = "llm-labeling", marker = "extra == 'llm'", directory = "../../data-tools/llm-labeling" },
     { name = "matplotlib" },
     { name = "numpy" },
     { name = "pandas" },
@@ -990,7 +990,7 @@ wheels = [
 [[package]]
 name = "llm-labeling"
 version = "0.1.1"
-source = { directory = "../data-tools/llm-labeling" }
+source = { directory = "../../data-tools/llm-labeling" }
 dependencies = [
     { name = "anthropic" },
 ]
