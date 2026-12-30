@@ -199,7 +199,11 @@ Coded substitution applies to the 101 harmful posts that name a group in the lex
   raters read the register (hostility at absent parties and civil insults over-predicted, shouted or sworn anger at an
   editor under-predicted), and at depth one vote in ten is cast against the comment's majority and carries half the
   misfit: the rater term earns almost all its gain on those votes, and the deep workers' worst votes are lapses their
-  other votes do not predict.
+  other votes do not predict. On Latent Hatred the full edge reading and Opus told the judge disagree on 19% of the
+  test posts and evenly (417 to 375); Opus wins white grievance 71 to 19 because the graph draws advocacy of white
+  identity as supportive edges the pool weighs at nothing while the annotators' code counts the advocacy as hate, and
+  the edges win threats 56 to 3 and the immigration policy and political insults the crowd labeled hate, which Opus
+  predicts the crowd would not.
 - **Edge weights learned from the judges work where asking for them did not.** A joint model of 135,556 Measuring
   Hate Speech ratings gives every edge a continuous weight from its target, relation and carriage, and every
   rater a threshold and a position on one axis that scales the edges ([report/joint-rater-edges.md](report/joint-rater-edges.md)).

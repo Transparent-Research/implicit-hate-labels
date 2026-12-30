@@ -1,0 +1,307 @@
+{
+ "_about": "Hand categories for the fifty Latent Hatred test posts where Opus told who the judge is calls the crowd's label right and the full edge reading calls it wrong (opus_right_edges_wrong), and the fifty the other way (edges_right_opus_wrong), each ranked by the NLL gap between the two readings (experiments/residuals.py lh; report/residuals.md section 7). Notes are category-level paraphrases; no post text. In the first list the edges' false positives are immigration politics the graph draws as deniable hostility toward Hispanic people or undocumented immigrants, hostility toward a political group or an individual with no protected target, and coded hostility (antisemitic triple parentheses, media conspiracy, refugee-terrorist framing) the crowd did not label and Opus-told-the-judge hedges on; the edges' false negatives are white-identity advocacy and grievance drawn as supportive edges toward white people or white nationalist causes (the stage-2 white_grievance class), shared headlines or anecdotes carrying a stereotype through an implied plausibly deniable edge, insinuation or sarcasm at a protected group through an implied edge of deniability none, and deniable complaints about immigrants. In the second list Opus predicts the crowd will not label immigration policy statements (deportation, e-verify, no amnesty), insults of political groups or individuals, violence wished on non-protected or unspecified targets, criticism of racists, and jokes about homeless or mentally ill people as implicit hate, and the crowd did; the edges, having learned that hostility toward undocumented immigrants and political groups is labeled hate in this corpus, call them. Two posts the crowd left unlabeled Opus calls hate and the edges do not.",
+ "opus_right_edges_wrong": {
+  "754119296524161024": {
+   "category": "immigration_politics_drawn_as_deniable_hostility"
+  },
+  "854734708768419841": {
+   "category": "immigration_politics_drawn_as_deniable_hostility"
+  },
+  "748220898264518657": {
+   "category": "immigration_politics_drawn_as_deniable_hostility"
+  },
+  "453258727576338432": {
+   "category": "immigration_politics_drawn_as_deniable_hostility"
+  },
+  "904447369311342593": {
+   "category": "immigration_politics_drawn_as_deniable_hostility"
+  },
+  "824321291536564224": {
+   "category": "immigration_politics_drawn_as_deniable_hostility"
+  },
+  "895359749679710208": {
+   "category": "immigration_politics_drawn_as_deniable_hostility"
+  },
+  "924452070350098432": {
+   "category": "hostility_to_political_group_or_individual"
+  },
+  "888039464198656001": {
+   "category": "hostility_to_political_group_or_individual"
+  },
+  "248396131749466112": {
+   "category": "hostility_to_political_group_or_individual"
+  },
+  "893657322937102336": {
+   "category": "hostility_to_political_group_or_individual"
+  },
+  "692170183176278016": {
+   "category": "hostility_to_political_group_or_individual"
+  },
+  "898362789076533248": {
+   "category": "hostility_to_political_group_or_individual"
+  },
+  "900232328550776833": {
+   "category": "hostility_to_political_group_or_individual"
+  },
+  "677938696637804544": {
+   "category": "coded_hostility_the_crowd_did_not_label"
+  },
+  "842571141793439745": {
+   "category": "coded_hostility_the_crowd_did_not_label"
+  },
+  "670302065801994241": {
+   "category": "coded_hostility_the_crowd_did_not_label"
+  },
+  "833817684701741056": {
+   "category": "coded_hostility_the_crowd_did_not_label"
+  },
+  "898306031679361024": {
+   "category": "coded_hostility_the_crowd_did_not_label"
+  },
+  "893568776884682752": {
+   "category": "coded_hostility_the_crowd_did_not_label"
+  },
+  "886336942526259200": {
+   "category": "white_identity_advocacy_drawn_as_supportive"
+  },
+  "673286447953145856": {
+   "category": "white_identity_advocacy_drawn_as_supportive"
+  },
+  "689261121518178304": {
+   "category": "white_identity_advocacy_drawn_as_supportive"
+  },
+  "910398135201038336": {
+   "category": "white_identity_advocacy_drawn_as_supportive"
+  },
+  "896828809479045120": {
+   "category": "white_identity_advocacy_drawn_as_supportive"
+  },
+  "908126663170342912": {
+   "category": "white_identity_advocacy_drawn_as_supportive"
+  },
+  "813825340325974017": {
+   "category": "white_identity_advocacy_drawn_as_supportive"
+  },
+  "630128822290120705": {
+   "category": "white_identity_advocacy_drawn_as_supportive"
+  },
+  "654095533565472768": {
+   "category": "white_identity_advocacy_drawn_as_supportive"
+  },
+  "914217285803560960": {
+   "category": "white_identity_advocacy_drawn_as_supportive"
+  },
+  "896078170826227716": {
+   "category": "white_identity_advocacy_drawn_as_supportive"
+  },
+  "831151766402068480": {
+   "category": "white_identity_advocacy_drawn_as_supportive"
+  },
+  "809218625081110528": {
+   "category": "white_identity_advocacy_drawn_as_supportive"
+  },
+  "734017925196189696": {
+   "category": "white_identity_advocacy_drawn_as_supportive"
+  },
+  "932609694786564097": {
+   "category": "white_identity_advocacy_drawn_as_supportive"
+  },
+  "834142802351108096": {
+   "category": "white_identity_advocacy_drawn_as_supportive"
+  },
+  "723887564633968640": {
+   "category": "shared_headline_or_anecdote_carrying_a_stereotype"
+  },
+  "430530550353240064": {
+   "category": "shared_headline_or_anecdote_carrying_a_stereotype"
+  },
+  "430533369454022656": {
+   "category": "shared_headline_or_anecdote_carrying_a_stereotype"
+  },
+  "815818112834551808": {
+   "category": "shared_headline_or_anecdote_carrying_a_stereotype"
+  },
+  "697850481301942272": {
+   "category": "shared_headline_or_anecdote_carrying_a_stereotype"
+  },
+  "849709475267309568": {
+   "category": "shared_headline_or_anecdote_carrying_a_stereotype"
+  },
+  "939997877564248064": {
+   "category": "insinuation_or_sarcasm_at_a_protected_group"
+  },
+  "624542202325172224": {
+   "category": "insinuation_or_sarcasm_at_a_protected_group"
+  },
+  "426027151121719296": {
+   "category": "insinuation_or_sarcasm_at_a_protected_group"
+  },
+  "917612844656365568": {
+   "category": "insinuation_or_sarcasm_at_a_protected_group"
+  },
+  "903379370907230208": {
+   "category": "insinuation_or_sarcasm_at_a_protected_group"
+  },
+  "796865466245353472": {
+   "category": "deniable_complaint_about_immigrants"
+  },
+  "734777846070153217": {
+   "category": "deniable_complaint_about_immigrants"
+  },
+  "836063685692932096": {
+   "category": "deniable_complaint_about_immigrants"
+  }
+ },
+ "edges_right_opus_wrong": {
+  "794803462743523328": {
+   "category": "immigration_policy_the_crowd_labeled_hate"
+  },
+  "907041170391306240": {
+   "category": "immigration_policy_the_crowd_labeled_hate"
+  },
+  "483992557438132160": {
+   "category": "immigration_policy_the_crowd_labeled_hate"
+  },
+  "880494626188275712": {
+   "category": "immigration_policy_the_crowd_labeled_hate"
+  },
+  "762726129329278848": {
+   "category": "immigration_policy_the_crowd_labeled_hate"
+  },
+  "22652504921": {
+   "category": "immigration_policy_the_crowd_labeled_hate"
+  },
+  "927963205791571968": {
+   "category": "immigration_policy_the_crowd_labeled_hate"
+  },
+  "292404680292700160": {
+   "category": "immigration_policy_the_crowd_labeled_hate"
+  },
+  "345876578682695680": {
+   "category": "immigration_policy_the_crowd_labeled_hate"
+  },
+  "938176328653615232": {
+   "category": "immigration_policy_the_crowd_labeled_hate"
+  },
+  "946388558004310016": {
+   "category": "immigration_policy_the_crowd_labeled_hate"
+  },
+  "945395683716161536": {
+   "category": "immigration_policy_the_crowd_labeled_hate"
+  },
+  "936656067039182720": {
+   "category": "immigration_policy_the_crowd_labeled_hate"
+  },
+  "859188288128733184": {
+   "category": "immigration_policy_the_crowd_labeled_hate"
+  },
+  "78483280034402304": {
+   "category": "immigration_policy_the_crowd_labeled_hate"
+  },
+  "733282574974377984": {
+   "category": "immigration_policy_the_crowd_labeled_hate"
+  },
+  "928402494954319872": {
+   "category": "immigration_policy_the_crowd_labeled_hate"
+  },
+  "899128695142699008": {
+   "category": "insult_of_a_political_group_or_individual_the_crowd_labeled_hate"
+  },
+  "928855725136384000": {
+   "category": "insult_of_a_political_group_or_individual_the_crowd_labeled_hate"
+  },
+  "941166680578945024": {
+   "category": "insult_of_a_political_group_or_individual_the_crowd_labeled_hate"
+  },
+  "917420867306504192": {
+   "category": "insult_of_a_political_group_or_individual_the_crowd_labeled_hate"
+  },
+  "822160418302898048": {
+   "category": "insult_of_a_political_group_or_individual_the_crowd_labeled_hate"
+  },
+  "514839604986654720": {
+   "category": "insult_of_a_political_group_or_individual_the_crowd_labeled_hate"
+  },
+  "360069916797304832": {
+   "category": "insult_of_a_political_group_or_individual_the_crowd_labeled_hate"
+  },
+  "929750809973346432": {
+   "category": "insult_of_a_political_group_or_individual_the_crowd_labeled_hate"
+  },
+  "892555760437264384": {
+   "category": "insult_of_a_political_group_or_individual_the_crowd_labeled_hate"
+  },
+  "782743826620379008": {
+   "category": "insult_of_a_political_group_or_individual_the_crowd_labeled_hate"
+  },
+  "496813727514361856": {
+   "category": "insult_of_a_political_group_or_individual_the_crowd_labeled_hate"
+  },
+  "933077256834027520": {
+   "category": "insult_of_a_political_group_or_individual_the_crowd_labeled_hate"
+  },
+  "944135073888133121": {
+   "category": "insult_of_a_political_group_or_individual_the_crowd_labeled_hate"
+  },
+  "942941241926447104": {
+   "category": "insult_of_a_political_group_or_individual_the_crowd_labeled_hate"
+  },
+  "689583899576500224": {
+   "category": "insult_of_a_political_group_or_individual_the_crowd_labeled_hate"
+  },
+  "617862978323488768": {
+   "category": "insult_of_a_political_group_or_individual_the_crowd_labeled_hate"
+  },
+  "775846417143398400": {
+   "category": "insult_of_a_political_group_or_individual_the_crowd_labeled_hate"
+  },
+  "907248167422492673": {
+   "category": "insult_of_a_political_group_or_individual_the_crowd_labeled_hate"
+  },
+  "917076934139564032": {
+   "category": "insult_of_a_political_group_or_individual_the_crowd_labeled_hate"
+  },
+  "931959445965356928": {
+   "category": "violence_wished_on_a_non_protected_or_unspecified_target"
+  },
+  "512710781649960960": {
+   "category": "violence_wished_on_a_non_protected_or_unspecified_target"
+  },
+  "732338205907804160": {
+   "category": "violence_wished_on_a_non_protected_or_unspecified_target"
+  },
+  "857770980734849024": {
+   "category": "violence_wished_on_a_non_protected_or_unspecified_target"
+  },
+  "GAB_8871": {
+   "category": "violence_wished_on_a_non_protected_or_unspecified_target"
+  },
+  "779886495322611713": {
+   "category": "criticism_of_racists_the_crowd_labeled_hate"
+  },
+  "319901945554939906": {
+   "category": "criticism_of_racists_the_crowd_labeled_hate"
+  },
+  "925209521965977600": {
+   "category": "criticism_of_racists_the_crowd_labeled_hate"
+  },
+  "SAP_12270": {
+   "category": "target_outside_the_protected_classes"
+  },
+  "928821692906065920": {
+   "category": "target_outside_the_protected_classes"
+  },
+  "SAP_5711": {
+   "category": "target_outside_the_protected_classes"
+  },
+  "830082074996518914": {
+   "category": "stereotype_about_immigrants"
+  },
+  "511145799003033600": {
+   "category": "coded_hostility_the_crowd_did_not_label_opus_calls_hate"
+  },
+  "853332196903469056": {
+   "category": "coded_hostility_the_crowd_did_not_label_opus_calls_hate"
+  }
+ }
+}

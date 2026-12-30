@@ -18,7 +18,7 @@ publication: the sections marked *core* are the paper, the rest are its appendic
 | [finetune-residual.md](finetune-residual.md) | Do Opus's edges add anything beside a backbone fine-tuned on the same votes, put in as the joint model's residual? (Yes: 0.351 against 0.362, 0.011 on every seed; the best vote model.) | complete 2026-12-30 |
 | [group-axis.md](group-axis.md) | Does a rater term per target group close D3CODE's regional miss on comments about Muslims? (A per-rater term is not identifiable at 24 ratings; read from demographics it recovers a third to two fifths of the miss, additive not multiplicative, at no likelihood gain.) | D3CODE complete 2026-12-30; on Wikipedia Talk the term is shrunk to nothing too (wikitalk.md s5) |
 | [wikitalk.md](wikitalk.md) | With hundreds of ratings per worker (Wikipedia Talk toxicity, attack, aggression), is a judge more than a threshold and one axis, and does a worker's transformation carry across questions? (K = 2, 4, 8 within 0.002 nats of K = 1; the deepest workers gain least; attack-fitted raters read aggression better than aggression-fitted ones and the reverse carries a fifth, thresholds correlate 0.4 and axes 0.6; the worker ids do not link toxicity to attack.) | complete 2026-12-30 |
-| [residuals.md](residuals.md) | What does the joint model get wrong on MHS and Wikipedia Talk, comment by comment and rater by rater, and what share of the misfit does each kind carry? (A slur in a post whose act is friendly on MHS: raters 0.69 yes, graph 0.27, five times the excess rate, 7.8% of the misfit from 1.5% of the ratings, found from Opus's own notes; profanity with no hostile edge toward an individual on Wikipedia Talk: 0.61 against 0.27 on attack, ten times the rate; the pool reads the act, the raters the register; the split placed on the threshold on MHS and attack, not on toxicity; at depth the rater term predicts dissent and fits lapses, which do not carry.) | MHS and Wikipedia Talk complete 2026-12-30; Latent Hatred and the drawn figure to come |
+| [residuals.md](residuals.md) | What does the joint model get wrong on MHS, Wikipedia Talk and Latent Hatred, comment by comment and rater by rater, and what share of the misfit does each kind carry? (A slur in a post whose act is friendly on MHS: raters 0.69 yes, graph 0.27, five times the excess rate, 7.8% of the misfit from 1.5% of the ratings, found from Opus's own notes; profanity with no hostile edge toward an individual on Wikipedia Talk: 0.61 against 0.27 on attack, ten times the rate; the pool reads the act, the raters the register; the split placed on the threshold on MHS and attack, not on toxicity; at depth the rater term predicts dissent and fits lapses, which do not carry; on Latent Hatred the edges and Opus told the judge disagree evenly, Opus winning white grievance 71 to 19 because the graph draws white-identity advocacy as supportive edges the pool weighs at nothing, the edges winning threats 56 to 3.) | MHS, Wikipedia Talk and Latent Hatred complete 2026-12-30; the drawn figure to come |
 | [word-graph.md](word-graph.md) | Can a model build the graph from the words, read by each rater through a query, and does training it against Opus's graph help when it sees only words at test time? (Yes: 0.361 nats per MHS vote word-only, 0.013 below the text residual; under a dependency tree 0.359, level with reading Opus's graph, though the trees are not syntax; the MHS network labels done for the next round.) | 2026-12-28 (in progress) |
 | [amplehate.md](amplehate.md) | Does AmpleHate's released code give its published 81.9, and does its target attention carry it? (It gives 82.2 weighted F1 and 78.5 macro-F1; BERT's [CLS] alone scores 78.7.) | 2026-12-28 (large tagger; base running) |
 | [relation-embeddings.md](relation-embeddings.md) | How much of the graph do the models read, and does a learned, modeled embedding of the relations use more of it? (The 45 columns drop 0.016 of graph-only AUC, a third of a point beside the text model; the relation phrase carries the MHS edge weight; canonical relations and a relation x target term add nothing to a learned encoder.) | 2026-12-27 (experiment 4 not run) |
@@ -41,7 +41,7 @@ Directions not yet taken are in [../NEXT.md](../NEXT.md).
 Each paragraph is the summary written when the result came in, newest subjects first, with its report linked.
 They are kept whole here because the front page compresses them.
 
-**Reading the residuals on MHS and Wikipedia Talk: the raters' vote is in part lexical, and the graph as drawn is not**
+**Reading the residuals on MHS, Wikipedia Talk and Latent Hatred: the raters' vote is in part lexical, and the graph as drawn is not**
 ([residuals.md](residuals.md)). Every rating is its own probit observation, so the residual is a comment's observed
 yes share against the share predicted for its own raters, and the excess is the nats lost beyond a model that knew
 the share. The costliest reading in the corpus is a slur in a post whose act is not hostile to the group it names:
@@ -61,8 +61,15 @@ without profanity is read at its rate; the pool over-predicts hostility at absen
 under-predicts shouted or sworn anger at an editor. At depth one vote in ten is cast against the comment's majority
 and carries half the NLL; the rater term earns almost all its 0.038 nats per vote on attack on those votes, the deep
 workers' worst votes are lapses their other votes do not predict, and on toxicity the term hurts 56% of the deepest
-workers. The fix the residuals ask for is a graph element, a word-use edge (slur or profanity, and its use), not a
-reader parameter.
+workers. On Latent Hatred, the one corpus with a consensus label and the one refutation that stands, the full edge
+reading and Opus told the judge disagree on 19% of the test posts and evenly (417 to 375); the 0.03 of AUC is in the
+ranking of the middle. Opus wins white grievance 71 to 19, because the graph draws advocacy of white identity as
+supportive edges toward white people or a white nationalist cause, the pool weighs supportive edges at nothing, and
+the annotators' code counts the advocacy as hate; the edges win threats 56 to 3 and immigration policy and
+political insults the crowd labeled hate, which Opus predicts the crowd would not. What Opus knows that is not an
+edge is the code and the crowd's departures from it. The fixes the residuals ask for are graph-side: a word-use
+edge (slur or profanity, and its use) and a weight on the supportive edge toward a racial in-group, not a reader
+parameter.
 
 **The claim's tests: the explanation, the fine-tuned residual, the full edge reading of Latent Hatred, the group
 term** ([report/explanations.md](explanations.md), [report/finetune-residual.md](finetune-residual.md),
