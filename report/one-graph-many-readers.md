@@ -280,6 +280,8 @@ it; "against" means the claim, as stated, would not have predicted it or is thre
 | For | Wikipedia Talk, 500 to 600 workers at 100 or more ratings: K = 2, 4 and 8 rater dimensions within 0.002 nats of K = 1 on toxicity, attack and aggression, priors chosen per K, with and without the auxiliary item; the deepest workers gain the least from any rater term; a per-rater group term shrunk to nothing | refutation 2 tested at depth: the judge is a threshold and one axis | wikitalk.md s2, s4, s5 |
 | Neutral | Within one pool a worker's threshold and axis fitted to the attack question alone read their aggression ratings better than parameters fitted to aggression (1.75 of the gain carried); the reverse carries 0.22; the independently fitted thresholds correlate 0.4 and the axes 0.6, no higher with depth | the reader parameters are partly the judge's and partly the question's; the claim did not say which | wikitalk.md s3 |
 | Neutral | The rater side is worth 0.040 nats on attack and 0.002 on toxicity, with the workers' leniency equally reliable on both (split-half 0.84); the priors that fit the deep workers' thresholds differ by task (lam_b 100 against 3) | how much the judge matters is the question's, not the model's | wikitalk.md s2, s4 |
+| Against | The costliest reading on MHS is a slur in a post whose act is not hostile to the group it names: the raters vote 0.69 yes, the graph arm predicts 0.27, 0.81 nats of excess per vote (five times the rate), 7.8% of all the misfit from 1.5% of the ratings; the fine-tuned text residual recovers most of it (0.53) | the graph as drawn is the speech act and omits the word; the claim puts the words inside the invariant graph, so the graph is incomplete at the word, not the reader | residuals.md s3 |
+| For | Within divided comments the fitted offsets order the raters at AUC 0.69 against 0.58 from the survey; on linking comments the threshold fifths are monotone in observed yes share and the axis fifths flat; bare declarations of hatred get 30 to 60% yes from hundreds of raters and the pool predicts 36 to 64% | the split is placed on the threshold, as the claim says; what the pool weighs is words and figures, learned | residuals.md s2, s4 |
 
 ## Reading
 
@@ -323,3 +325,9 @@ is on Latent Hatred (refutation 1, the one that stands); the interventional pair
 a corpus whose hostile edges run to groups at Wikipedia Talk's depth per rater, where the per-rater group term and
 the per-rater-pair explanation could be fitted; and the toxicity-to-attack cross-question test, which no sample of
 Wikipedia Talk can give because its worker ids do not link the two corpora.
+
+The next program reads the residuals (NEXT.md "Reading the residuals"; [residuals.md](residuals.md)). Its first
+finding bears on the claim directly: the costliest reading on MHS is a slur in a post whose act is friendly, which
+the raters vote hate and the graph, drawing the act, leaves out. The graph is incomplete at the word, which the
+claim counts as invariant; the fix is an edge for the word's use, weighed by the pool and the readers like
+carriage, and the fine-tuned residual's advantage is largely that it already supplies it.

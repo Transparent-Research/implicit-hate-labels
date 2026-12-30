@@ -714,7 +714,17 @@ is the vote's probability. Both are already computable from saved checkpoints; n
 reads examples and writes what it found into report/ with the comments paraphrased (README, data rules: text is
 printed to the terminal for the writer and never saved), and the counts by category beside them.
 
-1. The MHS residual list (experiments/residuals.py; report/residuals.md). On the test comments of the five seeds,
+1. Done 2026-12-30: report/residuals.md (experiments/residuals.py mhs). The costliest reading is a slur in a post
+   whose act is not hostile to the group it names: raters 0.69 yes, graph arm 0.27, 0.81 nats of excess per vote
+   (five times the rate), 7.8% of the misfit from 1.5% of the ratings, found over the whole test set from Opus's
+   own context notes; 28 of the 50 worst ordinary comments, 35 with quoted and reclaimed uses; the fine-tuned
+   residual recovers most of it. Slur-bearing stated hostility at Asian and Hispanic targets read at 0.54 to 0.78
+   against 0.92 to 0.95 observed; bare declarations of hatred get 30 to 60% yes and the pool predicts it. The
+   split is placed on the threshold (within-comment AUC 0.69 against 0.58 from the survey; threshold fifths
+   monotone, axis fifths flat on linking comments). The rater term is worth 0.015 nats per vote, more with depth,
+   and hurts 49% of raters, the inconsistent ones. Next from it: a slur-use edge in the graph and a refit.
+   Original plan:
+   The MHS residual list (experiments/residuals.py; report/residuals.md). On the test comments of the five seeds,
    with the graph-only joint model (rater_scalar+comment), the model with the fine-tuned text residual
    (ft_text+comment) and the text-only model (ft_text_only+comment): (a) comments ranked by the gap between
    observed and predicted yes share, the worst fifty read and sorted by whether the text residual closes the gap

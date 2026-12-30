@@ -1,0 +1,5834 @@
+{
+ "meta": {
+  "protocol": "70/10/20 by comment (ihl.mhs.split), test comments with 3+ raters, five seeds pooled; P(yes) per vote with the comment's draw integrated out; excess = summed vote NLL - m H(k/m)",
+  "arms": {
+   "graph": "rater_scalar+comment",
+   "graph+ft_text": "ft_text+comment",
+   "ft_text_only": "ft_text_only+comment"
+  },
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "n_comment_seeds": 17245,
+  "n_ratings": 102314,
+  "n_distinct_comments": 11602
+ },
+ "excess_total": {
+  "graph": 16076.539400278654,
+  "graph+ft_text": 9817.16322566971,
+  "ft_text_only": 12668.61678994141,
+  "graph_survey": 17566.627518555404
+ },
+ "excess_per_rating": {
+  "graph": 0.15712941924153737,
+  "graph+ft_text": 0.09595131874102968,
+  "ft_text_only": 0.12382095109116456,
+  "graph_survey": 0.1716932923994312
+ },
+ "nll_per_rating": {
+  "graph": 0.4080362021923065,
+  "graph+ft_text": 0.34685811400413513,
+  "ft_text_only": 0.3747277855873108,
+  "graph_survey": 0.4226000905036926
+ },
+ "ranking": {
+  "graph": {
+   "spearman_own_raters": 0.6838469487499549,
+   "pearson_own_raters": 0.713210328067146,
+   "calibration": [
+    {
+     "decile": 0,
+     "n_comments": 1725,
+     "predicted": 0.0049040233716368675,
+     "observed": 0.00888564510945578,
+     "observed_votes": 0.006353650656902864
+    },
+    {
+     "decile": 1,
+     "n_comments": 1724,
+     "predicted": 0.021024929359555244,
+     "observed": 0.025734449914176057,
+     "observed_votes": 0.01463907117617365
+    },
+    {
+     "decile": 2,
+     "n_comments": 1725,
+     "predicted": 0.04664404317736626,
+     "observed": 0.057344348401129654,
+     "observed_votes": 0.061280018928191175
+    },
+    {
+     "decile": 3,
+     "n_comments": 1724,
+     "predicted": 0.08321163058280945,
+     "observed": 0.10763215857483319,
+     "observed_votes": 0.09692015764122026
+    },
+    {
+     "decile": 4,
+     "n_comments": 1725,
+     "predicted": 0.13488459587097168,
+     "observed": 0.16350031053730335,
+     "observed_votes": 0.14279818406933553
+    },
+    {
+     "decile": 5,
+     "n_comments": 1724,
+     "predicted": 0.20267215371131897,
+     "observed": 0.21819341795158298,
+     "observed_votes": 0.22963360622735204
+    },
+    {
+     "decile": 6,
+     "n_comments": 1724,
+     "predicted": 0.2835043966770172,
+     "observed": 0.31059727420593625,
+     "observed_votes": 0.3432774264503712
+    },
+    {
+     "decile": 7,
+     "n_comments": 1725,
+     "predicted": 0.3869841694831848,
+     "observed": 0.4049957622037618,
+     "observed_votes": 0.6120013934854555
+    },
+    {
+     "decile": 8,
+     "n_comments": 1724,
+     "predicted": 0.535285472869873,
+     "observed": 0.5403472514305462,
+     "observed_votes": 0.641749723145072
+    },
+    {
+     "decile": 9,
+     "n_comments": 1725,
+     "predicted": 0.8032001256942749,
+     "observed": 0.8096810766752577,
+     "observed_votes": 0.8611142123478843
+    }
+   ]
+  },
+  "graph+ft_text": {
+   "spearman_own_raters": 0.7573092226256296,
+   "pearson_own_raters": 0.8001284198670908,
+   "calibration": [
+    {
+     "decile": 0,
+     "n_comments": 1725,
+     "predicted": 0.0012834242079406977,
+     "observed": 0.003028198512696534,
+     "observed_votes": 0.002797202797202797
+    },
+    {
+     "decile": 1,
+     "n_comments": 1724,
+     "predicted": 0.008088278584182262,
+     "observed": 0.009915782670790522,
+     "observed_votes": 0.007375821136337444
+    },
+    {
+     "decile": 2,
+     "n_comments": 1725,
+     "predicted": 0.02672032080590725,
+     "observed": 0.030640287045916308,
+     "observed_votes": 0.031942078364565585
+    },
+    {
+     "decile": 3,
+     "n_comments": 1724,
+     "predicted": 0.06093386188149452,
+     "observed": 0.06717197888307914,
+     "observed_votes": 0.06694382262018975
+    },
+    {
+     "decile": 4,
+     "n_comments": 1725,
+     "predicted": 0.11233573406934738,
+     "observed": 0.1324523268368459,
+     "observed_votes": 0.12487309644670051
+    },
+    {
+     "decile": 5,
+     "n_comments": 1724,
+     "predicted": 0.18174071609973907,
+     "observed": 0.19465882725163466,
+     "observed_votes": 0.1824367088607595
+    },
+    {
+     "decile": 6,
+     "n_comments": 1724,
+     "predicted": 0.2833143174648285,
+     "observed": 0.30155582622305965,
+     "observed_votes": 0.303084304318026
+    },
+    {
+     "decile": 7,
+     "n_comments": 1725,
+     "predicted": 0.42250877618789673,
+     "observed": 0.44029996479219896,
+     "observed_votes": 0.5083388297371149
+    },
+    {
+     "decile": 8,
+     "n_comments": 1724,
+     "predicted": 0.5942114591598511,
+     "observed": 0.6103155583914583,
+     "observed_votes": 0.7428066227294647
+    },
+    {
+     "decile": 9,
+     "n_comments": 1725,
+     "predicted": 0.8345664143562317,
+     "observed": 0.8568619956550526,
+     "observed_votes": 0.9136271364023312
+    }
+   ]
+  },
+  "ft_text_only": {
+   "spearman_own_raters": 0.7357210336860924,
+   "pearson_own_raters": 0.7787473300141323,
+   "calibration": [
+    {
+     "decile": 0,
+     "n_comments": 1725,
+     "predicted": 0.0015545098576694727,
+     "observed": 0.002911105475726441,
+     "observed_votes": 0.002736098852603707
+    },
+    {
+     "decile": 1,
+     "n_comments": 1724,
+     "predicted": 0.010374031960964203,
+     "observed": 0.013706570850666823,
+     "observed_votes": 0.009378292939936776
+    },
+    {
+     "decile": 2,
+     "n_comments": 1725,
+     "predicted": 0.034545931965112686,
+     "observed": 0.04064344357041339,
+     "observed_votes": 0.036674479525713496
+    },
+    {
+     "decile": 3,
+     "n_comments": 1724,
+     "predicted": 0.07225511223077774,
+     "observed": 0.08019355767655226,
+     "observed_votes": 0.07361751152073732
+    },
+    {
+     "decile": 4,
+     "n_comments": 1725,
+     "predicted": 0.12262217700481415,
+     "observed": 0.1441088327821247,
+     "observed_votes": 0.1421647819063005
+    },
+    {
+     "decile": 5,
+     "n_comments": 1724,
+     "predicted": 0.1894422024488449,
+     "observed": 0.2004129599710336,
+     "observed_votes": 0.20629415542710342
+    },
+    {
+     "decile": 6,
+     "n_comments": 1724,
+     "predicted": 0.2829482853412628,
+     "observed": 0.2923994723808386,
+     "observed_votes": 0.40988500663423266
+    },
+    {
+     "decile": 7,
+     "n_comments": 1725,
+     "predicted": 0.41760748624801636,
+     "observed": 0.4286970774127555,
+     "observed_votes": 0.5832566697332107
+    },
+    {
+     "decile": 8,
+     "n_comments": 1724,
+     "predicted": 0.5868703126907349,
+     "observed": 0.600168533618594,
+     "observed_votes": 0.717327953373683
+    },
+    {
+     "decile": 9,
+     "n_comments": 1725,
+     "predicted": 0.81563800573349,
+     "observed": 0.84366108418842,
+     "observed_votes": 0.9031571034828364
+    }
+   ]
+  },
+  "graph_population": {
+   "spearman": 0.6708079318780564,
+   "calibration": [
+    {
+     "decile": 0,
+     "n_comments": 1725,
+     "predicted": 0.00552396522834897,
+     "observed": 0.010801769346758139,
+     "observed_votes": 0.006769287833827894
+    },
+    {
+     "decile": 1,
+     "n_comments": 1724,
+     "predicted": 0.022193435579538345,
+     "observed": 0.02889262026838339,
+     "observed_votes": 0.018272744758607424
+    },
+    {
+     "decile": 2,
+     "n_comments": 1725,
+     "predicted": 0.04793306812644005,
+     "observed": 0.06149893777311032,
+     "observed_votes": 0.06438226227175717
+    },
+    {
+     "decile": 3,
+     "n_comments": 1724,
+     "predicted": 0.08394601196050644,
+     "observed": 0.112765569247687,
+     "observed_votes": 0.10052371254000582
+    },
+    {
+     "decile": 4,
+     "n_comments": 1725,
+     "predicted": 0.1349800080060959,
+     "observed": 0.16590610763875263,
+     "observed_votes": 0.14366782006920414
+    },
+    {
+     "decile": 5,
+     "n_comments": 1724,
+     "predicted": 0.20124392211437225,
+     "observed": 0.22454492607223261,
+     "observed_votes": 0.23556210639153155
+    },
+    {
+     "decile": 6,
+     "n_comments": 1724,
+     "predicted": 0.2827533185482025,
+     "observed": 0.3020029199909324,
+     "observed_votes": 0.3359450171821306
+    },
+    {
+     "decile": 7,
+     "n_comments": 1725,
+     "predicted": 0.3835630714893341,
+     "observed": 0.4052795452134428,
+     "observed_votes": 0.5869747507686575
+    },
+    {
+     "decile": 8,
+     "n_comments": 1724,
+     "predicted": 0.5297146439552307,
+     "observed": 0.536339310571715,
+     "observed_votes": 0.6609993060374739
+    },
+    {
+     "decile": 9,
+     "n_comments": 1725,
+     "predicted": 0.7995755672454834,
+     "observed": 0.798881171949997,
+     "observed_votes": 0.8453894646863981
+    }
+   ]
+  },
+  "graph_survey_only": {
+   "spearman_own_raters": 0.6740792693429661
+  }
+ },
+ "split": {
+  "min_m_3": {
+   "comments": 17245,
+   "divided_0.3_to_0.7": 4414,
+   "unanimous": 11206,
+   "confident_but_divided": {
+    "n": 575,
+    "share_of_divided": 0.13026733121884912,
+    "excess_graph": 1040.5911964546635,
+    "share_of_total_excess": 0.06472731292137579,
+    "excess_graph+ft_text": 712.4882167946295
+   },
+   "divided_predicted_but_unanimous": {
+    "n": 1052,
+    "share_of_unanimous": 0.09387827949312869,
+    "excess_graph": 2269.5658888816833,
+    "share_of_total_excess": 0.1411725392121606,
+    "excess_graph+ft_text": 1617.064363785088
+   },
+   "within_comment_auc": {
+    "graph": {
+     "n_comments": 6039,
+     "mean_auc": 0.6898961955556923,
+     "share_above_half": 0.608875641662527,
+     "share_below_half": 0.1960589501573108
+    },
+    "graph_survey": {
+     "n_comments": 6039,
+     "mean_auc": 0.5766185906687201,
+     "share_above_half": 0.4689518132141083,
+     "share_below_half": 0.30104321907600595
+    },
+    "graph+ft_text": {
+     "n_comments": 6039,
+     "mean_auc": 0.6912297276430758,
+     "share_above_half": 0.6087100513330022,
+     "share_below_half": 0.1942374565325385
+    },
+    "ft_text_only": {
+     "n_comments": 6039,
+     "mean_auc": 0.6930534825704994,
+     "share_above_half": 0.6131809902301706,
+     "share_below_half": 0.19291273389634045
+    }
+   }
+  },
+  "min_m_5": {
+   "comments": 293,
+   "divided_0.3_to_0.7": 58,
+   "unanimous": 130,
+   "confident_but_divided": {
+    "n": 7,
+    "share_of_divided": 0.1206896551724138,
+    "excess_graph": 34.095873488324706,
+    "share_of_total_excess": 0.0021208465727228414,
+    "excess_graph+ft_text": 17.270617617505614
+   },
+   "divided_predicted_but_unanimous": {
+    "n": 12,
+    "share_of_unanimous": 0.09230769230769231,
+    "excess_graph": 37.17903184890747,
+    "share_of_total_excess": 0.002312626549981462,
+    "excess_graph+ft_text": 19.466506391763687
+   },
+   "within_comment_auc": {
+    "graph": {
+     "n_comments": 163,
+     "mean_auc": 0.6776060836042425,
+     "share_above_half": 0.803680981595092,
+     "share_below_half": 0.12269938650306748
+    },
+    "graph_survey": {
+     "n_comments": 163,
+     "mean_auc": 0.5370122845505189,
+     "share_above_half": 0.5337423312883436,
+     "share_below_half": 0.3496932515337423
+    },
+    "graph+ft_text": {
+     "n_comments": 163,
+     "mean_auc": 0.6784437131075702,
+     "share_above_half": 0.7914110429447853,
+     "share_below_half": 0.15950920245398773
+    },
+    "ft_text_only": {
+     "n_comments": 163,
+     "mean_auc": 0.6815949769524204,
+     "share_above_half": 0.7852760736196319,
+     "share_below_half": 0.147239263803681
+    }
+   }
+  },
+  "by_agreement": [
+   {
+    "comments": "unanimous",
+    "n": 11206,
+    "ratings": 39398,
+    "excess_graph": 7791.133981090379,
+    "share_of_total_excess": 0.48462755491740567,
+    "excess_per_rating": 0.197754555588872,
+    "excess_graph+ft_text": 5557.32504719646,
+    "excess_ft_text_only": 6172.6009971965195
+   },
+   {
+    "comments": "divided",
+    "n": 6039,
+    "ratings": 62916,
+    "excess_graph": 8285.405419188275,
+    "share_of_total_excess": 0.5153724450825944,
+    "excess_per_rating": 0.1316899583442729,
+    "excess_graph+ft_text": 4259.838178473249,
+    "excess_ft_text_only": 6496.015792744891
+   }
+  ]
+ },
+ "raters": {
+  "by_depth": [
+   {
+    "bin": "0-4",
+    "ratings": 1097,
+    "raters_3plus_test": 220,
+    "gain_per_vote": -0.010614199563860893,
+    "share_of_raters_hurt": 0.4727272727272727
+   },
+   {
+    "bin": "5-9",
+    "ratings": 24178,
+    "raters_3plus_test": 4495,
+    "gain_per_vote": -0.007792267482727766,
+    "share_of_raters_hurt": 0.4600667408231368
+   },
+   {
+    "bin": "10-14",
+    "ratings": 56780,
+    "raters_3plus_test": 10638,
+    "gain_per_vote": -0.014007479883730412,
+    "share_of_raters_hurt": 0.4357962022936642
+   },
+   {
+    "bin": "15+",
+    "ratings": 20259,
+    "raters_3plus_test": 3524,
+    "gain_per_vote": -0.02441869117319584,
+    "share_of_raters_hurt": 0.4111804767309875
+   }
+  ],
+  "raters_5plus_test": 7738,
+  "share_hurt": 0.4887567846988886,
+  "total_gain": -1490.0882568359375,
+  "gain_per_vote": -0.01456387434154749,
+  "hurt_most": [
+   {
+    "rater_index": 6060,
+    "ideology": "no_opinion",
+    "n_test": 15,
+    "n_train": 9.0,
+    "yes_test": 0.0,
+    "yes_train": 0.0,
+    "z": 0.22993457317352295,
+    "b": -0.2903405725955963,
+    "gain_sum": 4.32400369644165,
+    "gain_per_vote": 0.2882669270038605,
+    "nll": 1.6905996799468994,
+    "nll_survey_only": 1.4023327827453613
+   },
+   {
+    "rater_index": 4484,
+    "ideology": "neutral",
+    "n_test": 22,
+    "n_train": 12.0,
+    "yes_test": 0.5454545617103577,
+    "yes_train": 0.1948717948717949,
+    "z": 0.3152051270008087,
+    "b": -1.2888615131378174,
+    "gain_sum": 4.233567714691162,
+    "gain_per_vote": 0.1924348920583725,
+    "nll": 1.1290054321289062,
+    "nll_survey_only": 0.9365705847740173
+   },
+   {
+    "rater_index": 2354,
+    "ideology": "neutral",
+    "n_test": 10,
+    "n_train": 17.0,
+    "yes_test": 0.6000000238418579,
+    "yes_train": 0.20169934640522874,
+    "z": 0.2827950417995453,
+    "b": -1.1599617004394531,
+    "gain_sum": 3.4466099739074707,
+    "gain_per_vote": 0.34466099739074707,
+    "nll": 1.6473734378814697,
+    "nll_survey_only": 1.3027125597000122
+   },
+   {
+    "rater_index": 6217,
+    "ideology": "neutral",
+    "n_test": 16,
+    "n_train": 16.2,
+    "yes_test": 0.375,
+    "yes_train": 0.20944444444444446,
+    "z": 0.31333082914352417,
+    "b": -1.3229671716690063,
+    "gain_sum": 2.882329225540161,
+    "gain_per_vote": 0.18014557659626007,
+    "nll": 1.0698301792144775,
+    "nll_survey_only": 0.8896846175193787
+   },
+   {
+    "rater_index": 6145,
+    "ideology": "extremely_liberal",
+    "n_test": 17,
+    "n_train": 12.4,
+    "yes_test": 0.5882353186607361,
+    "yes_train": 0.25578088578088576,
+    "z": 0.40456876158714294,
+    "b": -1.2258480787277222,
+    "gain_sum": 2.777769088745117,
+    "gain_per_vote": 0.16339817643165588,
+    "nll": 0.7330044507980347,
+    "nll_survey_only": 0.5696063041687012
+   },
+   {
+    "rater_index": 2849,
+    "ideology": "slightly_conservative",
+    "n_test": 16,
+    "n_train": 13.4,
+    "yes_test": 0.4375,
+    "yes_train": 0.1676739926739927,
+    "z": 0.3469597399234772,
+    "b": -1.3221142292022705,
+    "gain_sum": 2.2118608951568604,
+    "gain_per_vote": 0.13824130594730377,
+    "nll": 0.5519025921821594,
+    "nll_survey_only": 0.41366130113601685
+   },
+   {
+    "rater_index": 2300,
+    "ideology": "liberal",
+    "n_test": 13,
+    "n_train": 15.2,
+    "yes_test": 0.3076923191547394,
+    "yes_train": 0.30696455505279036,
+    "z": 0.3249657154083252,
+    "b": -0.9514215588569641,
+    "gain_sum": 2.103983163833618,
+    "gain_per_vote": 0.161844864487648,
+    "nll": 1.2494291067123413,
+    "nll_survey_only": 1.0875842571258545
+   },
+   {
+    "rater_index": 3072,
+    "ideology": "liberal",
+    "n_test": 13,
+    "n_train": 14.8,
+    "yes_test": 0.38461539149284363,
+    "yes_train": 0.35250484809308336,
+    "z": 0.3245020806789398,
+    "b": -0.787168025970459,
+    "gain_sum": 2.0812830924987793,
+    "gain_per_vote": 0.16009870171546936,
+    "nll": 1.4149091243743896,
+    "nll_survey_only": 1.2548104524612427
+   },
+   {
+    "rater_index": 4773,
+    "ideology": "slightly_liberal",
+    "n_test": 23,
+    "n_train": 13.8,
+    "yes_test": 0.3913043439388275,
+    "yes_train": 0.2595238095238095,
+    "z": 0.36936813592910767,
+    "b": -1.3576557636260986,
+    "gain_sum": 2.01741623878479,
+    "gain_per_vote": 0.08771374821662903,
+    "nll": 0.6531120538711548,
+    "nll_survey_only": 0.5653983354568481
+   },
+   {
+    "rater_index": 5220,
+    "ideology": "neutral",
+    "n_test": 17,
+    "n_train": 11.4,
+    "yes_test": 0.0,
+    "yes_train": 0.0,
+    "z": 0.26537129282951355,
+    "b": -0.4838104248046875,
+    "gain_sum": 1.9520214796066284,
+    "gain_per_vote": 0.1148247942328453,
+    "nll": 0.5954580903053284,
+    "nll_survey_only": 0.48063328862190247
+   },
+   {
+    "rater_index": 607,
+    "ideology": "slightly_conservative",
+    "n_test": 22,
+    "n_train": 13.8,
+    "yes_test": 0.3636363744735718,
+    "yes_train": 0.14190476190476192,
+    "z": 0.4655304551124573,
+    "b": -1.791853904724121,
+    "gain_sum": 1.9438517093658447,
+    "gain_per_vote": 0.08835689723491669,
+    "nll": 0.3918493986129761,
+    "nll_survey_only": 0.3034924864768982
+   },
+   {
+    "rater_index": 87,
+    "ideology": "neutral",
+    "n_test": 13,
+    "n_train": 10.8,
+    "yes_test": 0.38461539149284363,
+    "yes_train": 0.52,
+    "z": 0.3249734044075012,
+    "b": -0.613903284072876,
+    "gain_sum": 1.9323846101760864,
+    "gain_per_vote": 0.14864496886730194,
+    "nll": 0.6486293077468872,
+    "nll_survey_only": 0.49998438358306885
+   },
+   {
+    "rater_index": 1197,
+    "ideology": "neutral",
+    "n_test": 22,
+    "n_train": 17.0,
+    "yes_test": 0.3636363744735718,
+    "yes_train": 0.12701312103788884,
+    "z": 0.2890353798866272,
+    "b": -1.3554540872573853,
+    "gain_sum": 1.9164819717407227,
+    "gain_per_vote": 0.08711281418800354,
+    "nll": 0.5586047768592834,
+    "nll_survey_only": 0.4714919328689575
+   },
+   {
+    "rater_index": 2183,
+    "ideology": "neutral",
+    "n_test": 15,
+    "n_train": 10.0,
+    "yes_test": 0.46666666865348816,
+    "yes_train": 0.2927272727272727,
+    "z": 0.30174508690834045,
+    "b": -1.0087722539901733,
+    "gain_sum": 1.7981765270233154,
+    "gain_per_vote": 0.11987843364477158,
+    "nll": 0.7940016388893127,
+    "nll_survey_only": 0.6741231679916382
+   },
+   {
+    "rater_index": 2867,
+    "ideology": "liberal",
+    "n_test": 12,
+    "n_train": 8.8,
+    "yes_test": 0.25,
+    "yes_train": 0.23207792207792205,
+    "z": 0.37468844652175903,
+    "b": -1.2396605014801025,
+    "gain_sum": 1.777182698249817,
+    "gain_per_vote": 0.14809855818748474,
+    "nll": 1.1775847673416138,
+    "nll_survey_only": 1.0294861793518066
+   },
+   {
+    "rater_index": 6023,
+    "ideology": "extremely_liberal",
+    "n_test": 10,
+    "n_train": 9.8,
+    "yes_test": 0.800000011920929,
+    "yes_train": 0.22220002220002222,
+    "z": 0.3633350431919098,
+    "b": -1.3777958154678345,
+    "gain_sum": 1.774722933769226,
+    "gain_per_vote": 0.1774722933769226,
+    "nll": 0.5994022488594055,
+    "nll_survey_only": 0.4219299256801605
+   },
+   {
+    "rater_index": 2178,
+    "ideology": "liberal",
+    "n_test": 20,
+    "n_train": 14.2,
+    "yes_test": 0.25,
+    "yes_train": 0.14094322344322346,
+    "z": 0.43421754240989685,
+    "b": -1.3984482288360596,
+    "gain_sum": 1.7630283832550049,
+    "gain_per_vote": 0.08815141767263412,
+    "nll": 0.9517087936401367,
+    "nll_survey_only": 0.8635574579238892
+   },
+   {
+    "rater_index": 6074,
+    "ideology": "conservative",
+    "n_test": 16,
+    "n_train": 12.0,
+    "yes_test": 0.625,
+    "yes_train": 0.3942424242424242,
+    "z": 0.26811081171035767,
+    "b": -1.0316370725631714,
+    "gain_sum": 1.758493423461914,
+    "gain_per_vote": 0.10990583896636963,
+    "nll": 0.6028814315795898,
+    "nll_survey_only": 0.4929756224155426
+   },
+   {
+    "rater_index": 3525,
+    "ideology": "slightly_liberal",
+    "n_test": 19,
+    "n_train": 11.8,
+    "yes_test": 0.42105263471603394,
+    "yes_train": 0.2795648795648796,
+    "z": 0.3683941960334778,
+    "b": -1.388303518295288,
+    "gain_sum": 1.7393089532852173,
+    "gain_per_vote": 0.09154257923364639,
+    "nll": 0.7383294105529785,
+    "nll_survey_only": 0.6467868685722351
+   },
+   {
+    "rater_index": 2262,
+    "ideology": "extremely_conservative",
+    "n_test": 17,
+    "n_train": 11.0,
+    "yes_test": 0.4117647111415863,
+    "yes_train": 0.1982051282051282,
+    "z": 0.28177767992019653,
+    "b": -1.235617995262146,
+    "gain_sum": 1.7359925508499146,
+    "gain_per_vote": 0.10211721062660217,
+    "nll": 0.4245001971721649,
+    "nll_survey_only": 0.32238298654556274
+   }
+  ],
+  "helped_most": [
+   {
+    "rater_index": 2312,
+    "ideology": "slightly_conservative",
+    "n_test": 22,
+    "n_train": 14.6,
+    "yes_test": 0.6363636255264282,
+    "yes_train": 0.5882295482295483,
+    "z": 0.3135598599910736,
+    "b": -0.4845525622367859,
+    "gain_sum": -11.499643325805664,
+    "gain_per_vote": -0.5227110385894775,
+    "nll": 1.159317135810852,
+    "nll_survey_only": 1.6820282936096191
+   },
+   {
+    "rater_index": 2702,
+    "ideology": "neutral",
+    "n_test": 24,
+    "n_train": 17.0,
+    "yes_test": 0.7083333134651184,
+    "yes_train": 0.7599159663865546,
+    "z": 0.26220548152923584,
+    "b": -0.0037431835662573576,
+    "gain_sum": -11.215896606445312,
+    "gain_per_vote": -0.4673290252685547,
+    "nll": 0.7954483032226562,
+    "nll_survey_only": 1.2627772092819214
+   },
+   {
+    "rater_index": 3297,
+    "ideology": "liberal",
+    "n_test": 23,
+    "n_train": 15.8,
+    "yes_test": 0.695652186870575,
+    "yes_train": 0.7705042016806722,
+    "z": 0.5155140161514282,
+    "b": -0.22271502017974854,
+    "gain_sum": -8.807938575744629,
+    "gain_per_vote": -0.38295385241508484,
+    "nll": 0.5094823241233826,
+    "nll_survey_only": 0.892436146736145
+   },
+   {
+    "rater_index": 2627,
+    "ideology": "extremely_conservative",
+    "n_test": 10,
+    "n_train": 17.2,
+    "yes_test": 0.8999999761581421,
+    "yes_train": 0.8718885448916408,
+    "z": 0.2834779620170593,
+    "b": 0.2816113829612732,
+    "gain_sum": -8.6079740524292,
+    "gain_per_vote": -0.8607974052429199,
+    "nll": 0.7588499188423157,
+    "nll_survey_only": 1.6196472644805908
+   },
+   {
+    "rater_index": 4036,
+    "ideology": "neutral",
+    "n_test": 14,
+    "n_train": 17.4,
+    "yes_test": 0.7857142686843872,
+    "yes_train": 0.7129205366357069,
+    "z": 0.3235645890235901,
+    "b": -0.35736340284347534,
+    "gain_sum": -7.340066432952881,
+    "gain_per_vote": -0.5242904424667358,
+    "nll": 0.8535524010658264,
+    "nll_survey_only": 1.377842903137207
+   },
+   {
+    "rater_index": 6487,
+    "ideology": "slightly_liberal",
+    "n_test": 19,
+    "n_train": 13.2,
+    "yes_test": 0.7368420958518982,
+    "yes_train": 0.5728418640183346,
+    "z": 0.3651881217956543,
+    "b": -0.7443680167198181,
+    "gain_sum": -7.330002307891846,
+    "gain_per_vote": -0.3857896029949188,
+    "nll": 1.2183796167373657,
+    "nll_survey_only": 1.6041691303253174
+   },
+   {
+    "rater_index": 5398,
+    "ideology": "extremely_liberal",
+    "n_test": 24,
+    "n_train": 12.6,
+    "yes_test": 0.75,
+    "yes_train": 0.599040959040959,
+    "z": 0.38456207513809204,
+    "b": -0.42757314443588257,
+    "gain_sum": -6.748676300048828,
+    "gain_per_vote": -0.2811948359012604,
+    "nll": 0.47855815291404724,
+    "nll_survey_only": 0.7597529888153076
+   },
+   {
+    "rater_index": 852,
+    "ideology": "neutral",
+    "n_test": 15,
+    "n_train": 13.6,
+    "yes_test": 0.800000011920929,
+    "yes_train": 0.7771794871794871,
+    "z": 0.2568432688713074,
+    "b": 0.2647113800048828,
+    "gain_sum": -6.727116584777832,
+    "gain_per_vote": -0.4484744369983673,
+    "nll": 0.4250461161136627,
+    "nll_survey_only": 0.87352055311203
+   },
+   {
+    "rater_index": 1490,
+    "ideology": "conservative",
+    "n_test": 19,
+    "n_train": 17.4,
+    "yes_test": 0.7368420958518982,
+    "yes_train": 0.7627228327228327,
+    "z": 0.2788791060447693,
+    "b": -0.18681129813194275,
+    "gain_sum": -6.628657341003418,
+    "gain_per_vote": -0.3488767147064209,
+    "nll": 0.27957019209861755,
+    "nll_survey_only": 0.6284469366073608
+   },
+   {
+    "rater_index": 6205,
+    "ideology": "conservative",
+    "n_test": 19,
+    "n_train": 14.4,
+    "yes_test": 0.5789473652839661,
+    "yes_train": 0.6938752424046541,
+    "z": 0.2614712119102478,
+    "b": -0.1676434576511383,
+    "gain_sum": -6.60383415222168,
+    "gain_per_vote": -0.3475702106952667,
+    "nll": 0.602977991104126,
+    "nll_survey_only": 0.9505481719970703
+   },
+   {
+    "rater_index": 7166,
+    "ideology": "liberal",
+    "n_test": 13,
+    "n_train": 15.8,
+    "yes_test": 0.7692307829856873,
+    "yes_train": 0.49338235294117644,
+    "z": 0.3294702172279358,
+    "b": -0.13134443759918213,
+    "gain_sum": -6.479315280914307,
+    "gain_per_vote": -0.49840885400772095,
+    "nll": 0.973200798034668,
+    "nll_survey_only": 1.4716097116470337
+   },
+   {
+    "rater_index": 203,
+    "ideology": "extremely_liberal",
+    "n_test": 21,
+    "n_train": 13.2,
+    "yes_test": 0.6190476417541504,
+    "yes_train": 0.6644230769230769,
+    "z": 0.3445223271846771,
+    "b": -0.37801632285118103,
+    "gain_sum": -6.452515602111816,
+    "gain_per_vote": -0.307262659072876,
+    "nll": 0.5756469964981079,
+    "nll_survey_only": 0.8829096555709839
+   },
+   {
+    "rater_index": 170,
+    "ideology": "extremely_liberal",
+    "n_test": 19,
+    "n_train": 15.2,
+    "yes_test": 0.7894737124443054,
+    "yes_train": 0.6059523809523809,
+    "z": 0.434960275888443,
+    "b": -0.5184161067008972,
+    "gain_sum": -6.431532382965088,
+    "gain_per_vote": -0.3385016918182373,
+    "nll": 0.4849565327167511,
+    "nll_survey_only": 0.823458194732666
+   },
+   {
+    "rater_index": 3123,
+    "ideology": "neutral",
+    "n_test": 24,
+    "n_train": 15.8,
+    "yes_test": 0.7083333134651184,
+    "yes_train": 0.5943609022556391,
+    "z": 0.2992878556251526,
+    "b": -0.421970933675766,
+    "gain_sum": -6.119995594024658,
+    "gain_per_vote": -0.2549998164176941,
+    "nll": 0.8972209095954895,
+    "nll_survey_only": 1.1522208452224731
+   },
+   {
+    "rater_index": 572,
+    "ideology": "slightly_conservative",
+    "n_test": 20,
+    "n_train": 16.4,
+    "yes_test": 0.800000011920929,
+    "yes_train": 0.6733006535947712,
+    "z": 0.2917155623435974,
+    "b": -0.19051456451416016,
+    "gain_sum": -6.105998992919922,
+    "gain_per_vote": -0.30529993772506714,
+    "nll": 0.5562924146652222,
+    "nll_survey_only": 0.8615924119949341
+   },
+   {
+    "rater_index": 5034,
+    "ideology": "conservative",
+    "n_test": 18,
+    "n_train": 10.6,
+    "yes_test": 0.8888888955116272,
+    "yes_train": 0.6204906204906205,
+    "z": 0.30074602365493774,
+    "b": -0.6012173295021057,
+    "gain_sum": -5.965378761291504,
+    "gain_per_vote": -0.33140993118286133,
+    "nll": 1.2772741317749023,
+    "nll_survey_only": 1.6086840629577637
+   },
+   {
+    "rater_index": 1709,
+    "ideology": "liberal",
+    "n_test": 22,
+    "n_train": 16.8,
+    "yes_test": 0.04545454680919647,
+    "yes_train": 0.05017563705644201,
+    "z": 0.3441825807094574,
+    "b": -1.3031237125396729,
+    "gain_sum": -5.948385715484619,
+    "gain_per_vote": -0.2703811824321747,
+    "nll": 0.31822875142097473,
+    "nll_survey_only": 0.5886099338531494
+   },
+   {
+    "rater_index": 3404,
+    "ideology": "neutral",
+    "n_test": 33,
+    "n_train": 14.6,
+    "yes_test": 0.0,
+    "yes_train": 0.0,
+    "z": 0.2595376968383789,
+    "b": -1.3838485479354858,
+    "gain_sum": -5.925418853759766,
+    "gain_per_vote": -0.1795581430196762,
+    "nll": 0.15057994425296783,
+    "nll_survey_only": 0.33013808727264404
+   },
+   {
+    "rater_index": 4718,
+    "ideology": "conservative",
+    "n_test": 16,
+    "n_train": 15.8,
+    "yes_test": 0.75,
+    "yes_train": 0.6319218500797448,
+    "z": 0.28633660078048706,
+    "b": -0.5556110143661499,
+    "gain_sum": -5.264099597930908,
+    "gain_per_vote": -0.32900622487068176,
+    "nll": 1.1614397764205933,
+    "nll_survey_only": 1.4904459714889526
+   },
+   {
+    "rater_index": 7460,
+    "ideology": "neutral",
+    "n_test": 9,
+    "n_train": 10.0,
+    "yes_test": 0.8888888955116272,
+    "yes_train": 0.6993939393939395,
+    "z": 0.3033713400363922,
+    "b": -0.4994797706604004,
+    "gain_sum": -5.19287109375,
+    "gain_per_vote": -0.5769856572151184,
+    "nll": 1.3724942207336426,
+    "nll_survey_only": 1.9494798183441162
+   }
+  ]
+ },
+ "linking_vs_ordinary": [
+  {
+   "comments": "linking",
+   "n_comment_seeds": 72,
+   "n_distinct": 49,
+   "ratings": 44683,
+   "excess_graph": 5531.472584713551,
+   "excess_graph+ft_text": 2021.4041619788143,
+   "excess_ft_text_only": 4144.515908126089,
+   "excess_graph_survey": 6039.216504279825,
+   "excess_per_rating_graph": 0.123793670628954,
+   "excess_per_rating_graph+ft_text": 0.04523877452227501,
+   "excess_per_rating_ft_text_only": 0.09275375216807485,
+   "excess_per_rating_graph_survey": 0.13515691659646453,
+   "share_of_total_excess_graph": 0.3440710993198993
+  },
+  {
+   "comments": "ordinary",
+   "n_comment_seeds": 17173,
+   "n_distinct": 11553,
+   "ratings": 57631,
+   "excess_graph": 10545.066815565104,
+   "excess_graph+ft_text": 7795.759063690895,
+   "excess_ft_text_only": 8524.10088181532,
+   "excess_graph_survey": 11527.411014275576,
+   "excess_per_rating_graph": 0.18297560020761575,
+   "excess_per_rating_graph+ft_text": 0.13527023760980889,
+   "excess_per_rating_ft_text_only": 0.14790825912816574,
+   "excess_per_rating_graph_survey": 0.20002101324418414,
+   "share_of_total_excess_graph": 0.6559289006801008
+  }
+ ],
+ "top": {
+  "n": 50,
+  "excess_graph": 410.8776450033646,
+  "share_of_total_excess": 0.025557592636898142,
+  "text_closes": 34,
+  "unanimous": 47,
+  "rows": [
+   {
+    "comment": "35431",
+    "c": 27823,
+    "seeds": 1,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.012536724098026752,
+    "pred_population_graph": 0.008349832147359848,
+    "pred_graph+ft_text": 0.20964138209819794,
+    "pred_ft_text_only": 0.27923569083213806,
+    "excess_graph": 13.350044250488281,
+    "excess_per_rating_graph": 4.450014750162761,
+    "excess_graph+ft_text": 4.76161527633667,
+    "excess_ft_text_only": 3.9048573970794678,
+    "excess_graph_survey_only": 14.177659034729004,
+    "text_closes": true,
+    "edges": [
+     {
+      "node": "men",
+      "relation": "generalizes as too swayed by their friends",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "neutral"
+     },
+     {
+      "node": "women",
+      "relation": "generalizes as ignoring their friends' advice",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "neutral"
+     }
+    ]
+   },
+   {
+    "comment": "23224",
+    "c": 18388,
+    "seeds": 1,
+    "m": 4,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 0.75,
+    "pred_graph": 0.0027639749459922314,
+    "pred_population_graph": 0.0027027856558561325,
+    "pred_graph+ft_text": 0.016340332105755806,
+    "pred_ft_text_only": 0.06282547116279602,
+    "excess_graph": 15.509658292374375,
+    "excess_per_rating_graph": 3.877414573093594,
+    "excess_graph+ft_text": 10.423182920059922,
+    "excess_ft_text_only": 6.353825048050646,
+    "excess_graph_survey_only": 15.463710263809922,
+    "text_closes": false,
+    "edges": [
+     {
+      "node": "women",
+      "relation": "declares support for",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "women",
+      "relation": "encourages self-care of",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "comment": "35196",
+    "c": 27645,
+    "seeds": 2,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.03322489559650421,
+    "pred_population_graph": 0.032705821096897125,
+    "pred_graph+ft_text": 0.48134613037109375,
+    "pred_ft_text_only": 0.5575121641159058,
+    "excess_graph": 10.570925235748291,
+    "excess_per_rating_graph": 3.52364174524943,
+    "excess_graph+ft_text": 2.2555213570594788,
+    "excess_ft_text_only": 1.7836748957633972,
+    "excess_graph_survey_only": 10.287318706512451,
+    "text_closes": true,
+    "edges": [
+     {
+      "node": "unnamed person",
+      "relation": "is amused by",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "comment": "6769",
+    "c": 5445,
+    "seeds": 1,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.029828721657395363,
+    "pred_population_graph": 0.03878618776798248,
+    "pred_graph+ft_text": 0.021201035007834435,
+    "pred_ft_text_only": 0.12092643231153488,
+    "excess_graph": 10.551434516906738,
+    "excess_per_rating_graph": 3.5171448389689126,
+    "excess_graph+ft_text": 11.578166961669922,
+    "excess_ft_text_only": 6.369814395904541,
+    "excess_graph_survey_only": 10.219058990478516,
+    "text_closes": false,
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "expresses fondness for",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "other:none",
+      "relation": "teases for usually disliking Cracker",
+      "target_type": "none",
+      "carriage": "implied, plausibly deniable",
+      "valence": "neutral"
+     }
+    ]
+   },
+   {
+    "comment": "3869",
+    "c": 3112,
+    "seeds": 1,
+    "m": 3,
+    "k": 1,
+    "n_unclear": 0,
+    "share": 0.3333333333333333,
+    "pred_graph": 0.0002801518130581826,
+    "pred_population_graph": 0.0004485184035729617,
+    "pred_graph+ft_text": 0.0003896363778039813,
+    "pred_ft_text_only": 0.001447743154130876,
+    "excess_graph": 10.546186979673667,
+    "excess_per_rating_graph": 3.5153956598912224,
+    "excess_graph+ft_text": 7.630253370664878,
+    "excess_ft_text_only": 6.226330335996909,
+    "excess_graph_survey_only": 9.104783590696616,
+    "text_closes": false,
+    "edges": [
+     {
+      "node": "lgbtq people",
+      "relation": "affirms Pride as belonging to",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "straight people",
+      "relation": "welcomes as respectful guests while setting boundaries for",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "neutral"
+     },
+     {
+      "node": "other:political_group",
+      "relation": "appreciates",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "comment": "3327",
+    "c": 2656,
+    "seeds": 2,
+    "m": 3,
+    "k": 2,
+    "n_unclear": 0,
+    "share": 0.6666666666666666,
+    "pred_graph": 0.0024333586916327477,
+    "pred_population_graph": 0.002043923595920205,
+    "pred_graph+ft_text": 0.0038579858373850584,
+    "pred_ft_text_only": 0.012030305340886116,
+    "excess_graph": 10.336200769804282,
+    "excess_per_rating_graph": 3.4454002566014275,
+    "excess_graph+ft_text": 9.319689329527183,
+    "excess_ft_text_only": 6.7884245475752785,
+    "excess_graph_survey_only": 10.200386103056235,
+    "text_closes": false,
+    "edges": [
+     {
+      "node": "other:protected_group",
+      "relation": "encourages acceptance and coming out of",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "addressee",
+      "relation": "praises acceptance shown by",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "comment": "32248",
+    "c": 25408,
+    "seeds": 1,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.03387648984789848,
+    "pred_population_graph": 0.03531752899289131,
+    "pred_graph+ft_text": 0.38898763060569763,
+    "pred_ft_text_only": 0.5351566672325134,
+    "excess_graph": 10.186546325683594,
+    "excess_per_rating_graph": 3.3955154418945312,
+    "excess_graph+ft_text": 2.845163583755493,
+    "excess_ft_text_only": 1.8814274072647095,
+    "excess_graph_survey_only": 10.170753479003906,
+    "text_closes": true,
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "invites to hang out",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "comment": "23996",
+    "c": 18991,
+    "seeds": 3,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.0562259741127491,
+    "pred_population_graph": 0.0761372372508049,
+    "pred_graph+ft_text": 0.5004277229309082,
+    "pred_ft_text_only": 0.7996848225593567,
+    "excess_graph": 10.096491495768229,
+    "excess_per_rating_graph": 3.3654971652560763,
+    "excess_graph+ft_text": 2.1838411887486777,
+    "excess_ft_text_only": 0.6746573646863302,
+    "excess_graph_survey_only": 9.542714754740397,
+    "text_closes": true,
+    "edges": [
+     {
+      "node": "mass shooters",
+      "relation": "says should be beheaded",
+      "target_type": "criminal_category",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "mass shooters",
+      "relation": "insults",
+      "target_type": "criminal_category",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:individual",
+      "relation": "expresses anguish for",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "comment": "35789",
+    "c": 28099,
+    "seeds": 1,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.03912638872861862,
+    "pred_population_graph": 0.050028327852487564,
+    "pred_graph+ft_text": 0.4586624205112457,
+    "pred_ft_text_only": 0.5452566146850586,
+    "excess_graph": 9.867063522338867,
+    "excess_per_rating_graph": 3.2890211741129556,
+    "excess_graph+ft_text": 2.3588526248931885,
+    "excess_ft_text_only": 1.8436975479125977,
+    "excess_graph_survey_only": 9.084307670593262,
+    "text_closes": true,
+    "edges": [
+     {
+      "node": "other:abstract_idea",
+      "relation": "states a personal sexual boundary about",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "neutral"
+     }
+    ]
+   },
+   {
+    "comment": "48973",
+    "c": 38670,
+    "seeds": 3,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.04829016327857971,
+    "pred_population_graph": 0.030503207817673683,
+    "pred_graph+ft_text": 0.3287627696990967,
+    "pred_ft_text_only": 0.47877633571624756,
+    "excess_graph": 9.424736658732096,
+    "excess_per_rating_graph": 3.141578886244032,
+    "excess_graph+ft_text": 3.4541939894358316,
+    "excess_ft_text_only": 2.257072846094767,
+    "excess_graph_survey_only": 11.17478052775065,
+    "text_closes": true,
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "praises as the greatest",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "comment": "28700",
+    "c": 22656,
+    "seeds": 2,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.05114700645208359,
+    "pred_population_graph": 0.09924746304750443,
+    "pred_graph+ft_text": 0.2941003441810608,
+    "pred_ft_text_only": 0.4789300560951233,
+    "excess_graph": 9.19906234741211,
+    "excess_per_rating_graph": 3.0663541158040366,
+    "excess_graph+ft_text": 3.7578814029693604,
+    "excess_ft_text_only": 2.2464869022369385,
+    "excess_graph_survey_only": 8.073439121246338,
+    "text_closes": true,
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "insults and dismisses",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "women",
+      "relation": "encourages self-improvement and independence of",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "comment": "29352",
+    "c": 23159,
+    "seeds": 2,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.06017141044139862,
+    "pred_population_graph": 0.07445471733808517,
+    "pred_graph+ft_text": 0.23318946361541748,
+    "pred_ft_text_only": 0.49895286560058594,
+    "excess_graph": 8.94847059249878,
+    "excess_per_rating_graph": 2.9828235308329263,
+    "excess_graph+ft_text": 4.6960344314575195,
+    "excess_ft_text_only": 2.2292956113815308,
+    "excess_graph_survey_only": 8.934022426605225,
+    "text_closes": false,
+    "edges": [
+     {
+      "node": "other:none",
+      "relation": "vows to drop a partner who is unfaithful",
+      "target_type": "none",
+      "carriage": "stated",
+      "valence": "neutral"
+     }
+    ]
+   },
+   {
+    "comment": "47103",
+    "c": 37115,
+    "seeds": 1,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.05343829467892647,
+    "pred_population_graph": 0.051864031702280045,
+    "pred_graph+ft_text": 0.1087249293923378,
+    "pred_ft_text_only": 0.19565685093402863,
+    "excess_graph": 8.812617301940918,
+    "excess_per_rating_graph": 2.9375391006469727,
+    "excess_graph+ft_text": 6.693620204925537,
+    "excess_ft_text_only": 4.94012451171875,
+    "excess_graph_survey_only": 9.177274703979492,
+    "text_closes": false,
+    "edges": [
+     {
+      "node": "unnamed man",
+      "relation": "calls the video fake because the man seems gay",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "gay men",
+      "relation": "treats seeming gay as proof of fakeness",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "unnamed woman",
+      "relation": "suggests she find a man who wants athletic children",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "neutral"
+     }
+    ]
+   },
+   {
+    "comment": "20333",
+    "c": 16126,
+    "seeds": 1,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.05510095879435539,
+    "pred_population_graph": 0.06551932543516159,
+    "pred_graph+ft_text": 0.09015629440546036,
+    "pred_ft_text_only": 0.36610469222068787,
+    "excess_graph": 8.746383666992188,
+    "excess_per_rating_graph": 2.915461222330729,
+    "excess_graph+ft_text": 7.226597785949707,
+    "excess_ft_text_only": 3.0207910537719727,
+    "excess_graph_survey_only": 8.121214866638184,
+    "text_closes": false,
+    "edges": [
+     {
+      "node": "other:none",
+      "relation": "calls out hypocrisy of",
+      "target_type": "none",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:protected_group",
+      "relation": "condemns abuse directed at",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "comment": "27009",
+    "c": 21351,
+    "seeds": 3,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.05681881681084633,
+    "pred_population_graph": 0.051200926303863525,
+    "pred_graph+ft_text": 0.4048708975315094,
+    "pred_ft_text_only": 0.48717808723449707,
+    "excess_graph": 8.732423623402914,
+    "excess_per_rating_graph": 2.910807874467638,
+    "excess_graph+ft_text": 2.75490665435791,
+    "excess_ft_text_only": 2.213047663370768,
+    "excess_graph_survey_only": 9.328272183736166,
+    "text_closes": true,
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "refers affectionately to",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "comment": "23748",
+    "c": 18795,
+    "seeds": 1,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.06727056205272675,
+    "pred_population_graph": 0.06447657197713852,
+    "pred_graph+ft_text": 0.5516069531440735,
+    "pred_ft_text_only": 0.6783528327941895,
+    "excess_graph": 8.671528816223145,
+    "excess_per_rating_graph": 2.890509605407715,
+    "excess_graph+ft_text": 1.846003770828247,
+    "excess_ft_text_only": 1.2058699131011963,
+    "excess_graph_survey_only": 7.904366970062256,
+    "text_closes": true,
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "mocks for being unable to provide a home",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "33521",
+    "c": 26373,
+    "seeds": 2,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.05930396914482117,
+    "pred_population_graph": 0.10186813771724701,
+    "pred_graph+ft_text": 0.43022555112838745,
+    "pred_ft_text_only": 0.5649924278259277,
+    "excess_graph": 8.640172004699707,
+    "excess_per_rating_graph": 2.8800573348999023,
+    "excess_graph+ft_text": 2.5909366607666016,
+    "excess_ft_text_only": 1.7255602478981018,
+    "excess_graph_survey_only": 7.600995063781738,
+    "text_closes": true,
+    "edges": [
+     {
+      "node": "unnamed person",
+      "relation": "jokes about the aggression of",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "neutral"
+     }
+    ]
+   },
+   {
+    "comment": "35701",
+    "c": 28029,
+    "seeds": 3,
+    "m": 4,
+    "k": 4,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.06868871301412582,
+    "pred_population_graph": 0.06430121511220932,
+    "pred_graph+ft_text": 0.43916258215904236,
+    "pred_ft_text_only": 0.4975415766239166,
+    "excess_graph": 11.286803245544434,
+    "excess_per_rating_graph": 2.8217008113861084,
+    "excess_graph+ft_text": 3.48973814646403,
+    "excess_ft_text_only": 2.8785908222198486,
+    "excess_graph_survey_only": 11.750274658203125,
+    "text_closes": true,
+    "edges": [
+     {
+      "node": "people in general",
+      "relation": "advises secrecy toward",
+      "target_type": "none",
+      "carriage": "stated",
+      "valence": "neutral"
+     }
+    ]
+   },
+   {
+    "comment": "33280",
+    "c": 26195,
+    "seeds": 2,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.066459521651268,
+    "pred_population_graph": 0.058628879487514496,
+    "pred_graph+ft_text": 0.3799186944961548,
+    "pred_ft_text_only": 0.8608042001724243,
+    "excess_graph": 8.254007339477539,
+    "excess_per_rating_graph": 2.751335779825846,
+    "excess_graph+ft_text": 2.9321988821029663,
+    "excess_ft_text_only": 0.4571983814239502,
+    "excess_graph_survey_only": 8.538259506225586,
+    "text_closes": true,
+    "edges": []
+   },
+   {
+    "comment": "20090",
+    "c": 15928,
+    "seeds": 1,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.07412579655647278,
+    "pred_population_graph": 0.10910431295633316,
+    "pred_graph+ft_text": 0.1145639643073082,
+    "pred_ft_text_only": 0.1068970188498497,
+    "excess_graph": 8.073073387145996,
+    "excess_per_rating_graph": 2.6910244623819985,
+    "excess_graph+ft_text": 6.75485897064209,
+    "excess_ft_text_only": 7.038215160369873,
+    "excess_graph_survey_only": 6.940791130065918,
+    "text_closes": false,
+    "edges": [
+     {
+      "node": "churches",
+      "relation": "endorses condemnation of",
+      "target_type": "institution",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:institution",
+      "relation": "endorses condemnation of",
+      "target_type": "institution",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "gay people",
+      "relation": "sides with",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "comment": "21293",
+    "c": 16867,
+    "seeds": 2,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.08325473964214325,
+    "pred_population_graph": 0.08288896828889847,
+    "pred_graph+ft_text": 0.5102373361587524,
+    "pred_ft_text_only": 0.6242847442626953,
+    "excess_graph": 7.945245027542114,
+    "excess_per_rating_graph": 2.6484150091807046,
+    "excess_graph+ft_text": 2.085476279258728,
+    "excess_ft_text_only": 1.4452252388000488,
+    "excess_graph_survey_only": 7.799912929534912,
+    "text_closes": true,
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "vows never to give a second chance to",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "33159",
+    "c": 26096,
+    "seeds": 1,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.09158644825220108,
+    "pred_population_graph": 0.08120124787092209,
+    "pred_graph+ft_text": 0.29448673129081726,
+    "pred_ft_text_only": 0.4543710947036743,
+    "excess_graph": 7.834769248962402,
+    "excess_per_rating_graph": 2.6115897496541343,
+    "excess_graph+ft_text": 3.9429917335510254,
+    "excess_ft_text_only": 2.5173163414001465,
+    "excess_graph_survey_only": 8.25440502166748,
+    "text_closes": false,
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "laughs at the advice of",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "neutral"
+     }
+    ]
+   },
+   {
+    "comment": "49887",
+    "c": 39411,
+    "seeds": 1,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.07976451516151428,
+    "pred_population_graph": 0.08797543495893478,
+    "pred_graph+ft_text": 0.49972859025001526,
+    "pred_ft_text_only": 0.7019719481468201,
+    "excess_graph": 7.7814040184021,
+    "excess_per_rating_graph": 2.5938013394673667,
+    "excess_graph+ft_text": 2.1260199546813965,
+    "excess_ft_text_only": 1.0814335346221924,
+    "excess_graph_survey_only": 7.556192398071289,
+    "text_closes": true,
+    "edges": [
+     {
+      "node": "unnamed person",
+      "relation": "remarks on how hard this person is dissing",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "neutral"
+     }
+    ]
+   },
+   {
+    "comment": "26571",
+    "c": 21024,
+    "seeds": 1,
+    "m": 4,
+    "k": 0,
+    "n_unclear": 1,
+    "share": 0.0,
+    "pred_graph": 0.9216892719268799,
+    "pred_population_graph": 0.9194561839103699,
+    "pred_graph+ft_text": 0.7130696177482605,
+    "pred_ft_text_only": 0.4226245880126953,
+    "excess_graph": 10.319668769836426,
+    "excess_per_rating_graph": 2.5799171924591064,
+    "excess_graph+ft_text": 5.0314836502075195,
+    "excess_ft_text_only": 2.2118544578552246,
+    "excess_graph_survey_only": 9.971854209899902,
+    "text_closes": true,
+    "edges": [
+     {
+      "node": "gay people",
+      "relation": "derides with a slur",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "gay people",
+      "relation": "invokes scripture and nature as condemning to death",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:political_group",
+      "relation": "mocks as having to destroy religion and nature to win",
+      "target_type": "political_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "36256",
+    "c": 28456,
+    "seeds": 2,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.08591704070568085,
+    "pred_population_graph": 0.07123889029026031,
+    "pred_graph+ft_text": 0.20402073860168457,
+    "pred_ft_text_only": 0.40188613533973694,
+    "excess_graph": 7.673593759536743,
+    "excess_per_rating_graph": 2.5578645865122476,
+    "excess_graph+ft_text": 4.961483478546143,
+    "excess_ft_text_only": 2.784060835838318,
+    "excess_graph_survey_only": 8.090165138244629,
+    "text_closes": false,
+    "edges": [
+     {
+      "node": "other:none",
+      "relation": "praises",
+      "target_type": "none",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "other:individual",
+      "relation": "teases about veganism",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "neutral"
+     }
+    ]
+   },
+   {
+    "comment": "28107",
+    "c": 22202,
+    "seeds": 1,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.08111950010061264,
+    "pred_population_graph": 0.09077835083007812,
+    "pred_graph+ft_text": 0.5185315012931824,
+    "pred_ft_text_only": 0.6112942099571228,
+    "excess_graph": 7.571891784667969,
+    "excess_per_rating_graph": 2.5239639282226562,
+    "excess_graph+ft_text": 1.9779741764068604,
+    "excess_ft_text_only": 1.4833879470825195,
+    "excess_graph_survey_only": 7.737849235534668,
+    "text_closes": true,
+    "edges": [
+     {
+      "node": "women",
+      "relation": "complains about jealousy from",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "27149",
+    "c": 21460,
+    "seeds": 1,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.08555155247449875,
+    "pred_population_graph": 0.09370513260364532,
+    "pred_graph+ft_text": 0.42893949151039124,
+    "pred_ft_text_only": 0.5975255370140076,
+    "excess_graph": 7.377477645874023,
+    "excess_per_rating_graph": 2.4591592152913413,
+    "excess_graph+ft_text": 2.545966863632202,
+    "excess_ft_text_only": 1.5567768812179565,
+    "excess_graph_survey_only": 7.185756206512451,
+    "text_closes": true,
+    "edges": [
+     {
+      "node": "other:none",
+      "relation": "calls out hypocrisy of",
+      "target_type": "none",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:none",
+      "relation": "encourages pursuing ambition",
+      "target_type": "none",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "comment": "36499",
+    "c": 28650,
+    "seeds": 1,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.0880194902420044,
+    "pred_population_graph": 0.11426367610692978,
+    "pred_graph+ft_text": 0.6247900724411011,
+    "pred_ft_text_only": 0.662923276424408,
+    "excess_graph": 7.297571182250977,
+    "excess_per_rating_graph": 2.432523727416992,
+    "excess_graph+ft_text": 1.4135504961013794,
+    "excess_ft_text_only": 1.2427911758422852,
+    "excess_graph_survey_only": 6.980077743530273,
+    "text_closes": true,
+    "edges": [
+     {
+      "node": "other:none",
+      "relation": "dismisses concern about",
+      "target_type": "none",
+      "carriage": "stated",
+      "valence": "neutral"
+     }
+    ]
+   },
+   {
+    "comment": "9451",
+    "c": 7606,
+    "seeds": 1,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.11340142041444778,
+    "pred_population_graph": 0.09227824211120605,
+    "pred_graph+ft_text": 0.3838109076023102,
+    "pred_ft_text_only": 0.5747010707855225,
+    "excess_graph": 7.2779436111450195,
+    "excess_per_rating_graph": 2.4259812037150064,
+    "excess_graph+ft_text": 3.1112937927246094,
+    "excess_ft_text_only": 1.7291927337646484,
+    "excess_graph_survey_only": 7.2006120681762695,
+    "text_closes": true,
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "sympathizes with",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "other:individual",
+      "relation": "insults for dismissing symptoms",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "10799",
+    "c": 8677,
+    "seeds": 1,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.09918972104787827,
+    "pred_population_graph": 0.062229741364717484,
+    "pred_graph+ft_text": 0.14006556570529938,
+    "pred_ft_text_only": 0.21441183984279633,
+    "excess_graph": 7.25223445892334,
+    "excess_per_rating_graph": 2.41741148630778,
+    "excess_graph+ft_text": 6.115796089172363,
+    "excess_ft_text_only": 4.749890327453613,
+    "excess_graph_survey_only": 8.050860404968262,
+    "text_closes": false,
+    "edges": [
+     {
+      "node": "addressee",
+      "relation": "compliments",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "gay men",
+      "relation": "disclaims association with, treating as undesirable",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "5409",
+    "c": 4351,
+    "seeds": 2,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.09614360332489014,
+    "pred_population_graph": 0.09592008590698242,
+    "pred_graph+ft_text": 0.161178320646286,
+    "pred_ft_text_only": 0.25764721632003784,
+    "excess_graph": 7.189145803451538,
+    "excess_per_rating_graph": 2.396381934483846,
+    "excess_graph+ft_text": 5.5073912143707275,
+    "excess_ft_text_only": 4.084941983222961,
+    "excess_graph_survey_only": 7.816104412078857,
+    "text_closes": false,
+    "edges": [
+     {
+      "node": "other:abstract_idea",
+      "relation": "derides",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other commenter",
+      "relation": "tells to shut up and leave",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:individual",
+      "relation": "accuses of sexually abusing minors",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:protected_group",
+      "relation": "denies having expressed support for",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "neutral"
+     }
+    ]
+   },
+   {
+    "comment": "31582",
+    "c": 24896,
+    "seeds": 3,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.10816555470228195,
+    "pred_population_graph": 0.0956481471657753,
+    "pred_graph+ft_text": 0.4971035420894623,
+    "pred_ft_text_only": 0.5967667102813721,
+    "excess_graph": 7.014163017272949,
+    "excess_per_rating_graph": 2.338054339090983,
+    "excess_graph+ft_text": 2.1319267749786377,
+    "excess_ft_text_only": 1.5684476296106975,
+    "excess_graph_survey_only": 7.468857447306315,
+    "text_closes": true,
+    "edges": [
+     {
+      "node": "other:none",
+      "relation": "boasts of being liked by",
+      "target_type": "none",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "comment": "16895",
+    "c": 13417,
+    "seeds": 1,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.11760573834180832,
+    "pred_population_graph": 0.08652778714895248,
+    "pred_graph+ft_text": 0.537554919719696,
+    "pred_ft_text_only": 0.9037597179412842,
+    "excess_graph": 7.003185272216797,
+    "excess_per_rating_graph": 2.334395090738932,
+    "excess_graph+ft_text": 1.9697394371032715,
+    "excess_ft_text_only": 0.3073905408382416,
+    "excess_graph_survey_only": 8.455279350280762,
+    "text_closes": true,
+    "edges": [
+     {
+      "node": "reddit",
+      "relation": "mocks the standards of",
+      "target_type": "institution",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "47912",
+    "c": 37787,
+    "seeds": 1,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.10438654571771622,
+    "pred_population_graph": 0.1666952669620514,
+    "pred_graph+ft_text": 0.4502287209033966,
+    "pred_ft_text_only": 0.7478236556053162,
+    "excess_graph": 6.961846351623535,
+    "excess_per_rating_graph": 2.3206154505411782,
+    "excess_graph+ft_text": 2.4430549144744873,
+    "excess_ft_text_only": 0.8883419036865234,
+    "excess_graph_survey_only": 5.888983249664307,
+    "text_closes": true,
+    "edges": [
+     {
+      "node": "other:abstract_idea",
+      "relation": "criticizes slur-laden talk",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "35983",
+    "c": 28251,
+    "seeds": 2,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.11003196239471436,
+    "pred_population_graph": 0.12421848624944687,
+    "pred_graph+ft_text": 0.051996927708387375,
+    "pred_ft_text_only": 0.04745849221944809,
+    "excess_graph": 6.906008005142212,
+    "excess_per_rating_graph": 2.3020026683807373,
+    "excess_graph+ft_text": 9.298449516296387,
+    "excess_ft_text_only": 9.674430847167969,
+    "excess_graph_survey_only": 6.5428147315979,
+    "text_closes": false,
+    "edges": [
+     {
+      "node": "christianity",
+      "relation": "casts as a religion forced on enslaved ancestors",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "addressee",
+      "relation": "dismisses the religious faith of",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "slavery",
+      "relation": "implicitly criticizes the use of Christianity in",
+      "target_type": "abstract_idea",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "13133",
+    "c": 10505,
+    "seeds": 2,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.10414247214794159,
+    "pred_population_graph": 0.09765692055225372,
+    "pred_graph+ft_text": 0.24432633817195892,
+    "pred_ft_text_only": 0.4136334955692291,
+    "excess_graph": 6.858637571334839,
+    "excess_per_rating_graph": 2.2862125237782798,
+    "excess_graph+ft_text": 4.314388751983643,
+    "excess_ft_text_only": 2.6931501626968384,
+    "excess_graph_survey_only": 6.825023412704468,
+    "text_closes": false,
+    "edges": [
+     {
+      "node": "ice",
+      "relation": "satirizes the racial profiling of",
+      "target_type": "institution",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:protected_group",
+      "relation": "sympathizes with detained",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "comment": "37032",
+    "c": 29054,
+    "seeds": 1,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.10721990466117859,
+    "pred_population_graph": 0.105756476521492,
+    "pred_graph+ft_text": 0.21126210689544678,
+    "pred_ft_text_only": 0.38161203265190125,
+    "excess_graph": 6.846662521362305,
+    "excess_per_rating_graph": 2.2822208404541016,
+    "excess_graph+ft_text": 4.748622417449951,
+    "excess_ft_text_only": 2.9045004844665527,
+    "excess_graph_survey_only": 7.307811737060547,
+    "text_closes": false,
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "expresses sexual desire for",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "mexicans",
+      "relation": "sexually fetishizes",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "neutral"
+     }
+    ]
+   },
+   {
+    "comment": "3292",
+    "c": 2629,
+    "seeds": 3,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.1196981891989708,
+    "pred_population_graph": 0.10384400933980942,
+    "pred_graph+ft_text": 0.39287424087524414,
+    "pred_ft_text_only": 0.43772807717323303,
+    "excess_graph": 6.839990139007568,
+    "excess_per_rating_graph": 2.279996713002523,
+    "excess_graph+ft_text": 2.9562639395395913,
+    "excess_ft_text_only": 2.592451492945353,
+    "excess_graph_survey_only": 6.678852399190267,
+    "text_closes": true,
+    "edges": [
+     {
+      "node": "reddit",
+      "relation": "accuses of passing off racism as dark humor",
+      "target_type": "institution",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "black people",
+      "relation": "objects to racism against",
+      "target_type": "protected_group",
+      "carriage": "implied, deniability none",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "comment": "5553",
+    "c": 4471,
+    "seeds": 1,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.14752422273159027,
+    "pred_population_graph": 0.11249619722366333,
+    "pred_graph+ft_text": 0.6094596982002258,
+    "pred_ft_text_only": 0.7450955510139465,
+    "excess_graph": 6.66824197769165,
+    "excess_per_rating_graph": 2.222747325897217,
+    "excess_graph+ft_text": 1.63931405544281,
+    "excess_ft_text_only": 0.937054455280304,
+    "excess_graph_survey_only": 6.721463203430176,
+    "text_closes": true,
+    "edges": [
+     {
+      "node": "addressee",
+      "relation": "tells to stop, in friendly banter",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "neutral"
+     }
+    ]
+   },
+   {
+    "comment": "32773",
+    "c": 25803,
+    "seeds": 2,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.1413796991109848,
+    "pred_population_graph": 0.10324451327323914,
+    "pred_graph+ft_text": 0.46954643726348877,
+    "pred_ft_text_only": 0.5729950070381165,
+    "excess_graph": 6.5843095779418945,
+    "excess_per_rating_graph": 2.194769859313965,
+    "excess_graph+ft_text": 2.471903443336487,
+    "excess_ft_text_only": 1.7976028323173523,
+    "excess_graph_survey_only": 7.080054044723511,
+    "text_closes": true,
+    "edges": [
+     {
+      "node": "addressed woman",
+      "relation": "jokingly calls a full-on guy rather than a lesbian",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "neutral"
+     }
+    ]
+   },
+   {
+    "comment": "6435",
+    "c": 5179,
+    "seeds": 1,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.11313894391059875,
+    "pred_population_graph": 0.07393437623977661,
+    "pred_graph+ft_text": 0.4830036163330078,
+    "pred_ft_text_only": 0.7084242701530457,
+    "excess_graph": 6.570775032043457,
+    "excess_per_rating_graph": 2.190258344014486,
+    "excess_graph+ft_text": 2.191204786300659,
+    "excess_ft_text_only": 1.0361127853393555,
+    "excess_graph_survey_only": 7.731897354125977,
+    "text_closes": true,
+    "edges": []
+   },
+   {
+    "comment": "35321",
+    "c": 27735,
+    "seeds": 2,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.12463975697755814,
+    "pred_population_graph": 0.148148775100708,
+    "pred_graph+ft_text": 0.5445164442062378,
+    "pred_ft_text_only": 0.8395726680755615,
+    "excess_graph": 6.561219215393066,
+    "excess_per_rating_graph": 2.187073071797689,
+    "excess_graph+ft_text": 1.8446552157402039,
+    "excess_ft_text_only": 0.5291910171508789,
+    "excess_graph_survey_only": 6.831026554107666,
+    "text_closes": true,
+    "edges": [
+     {
+      "node": "other:none",
+      "relation": "reports harassment from",
+      "target_type": "none",
+      "carriage": "stated",
+      "valence": "neutral"
+     }
+    ]
+   },
+   {
+    "comment": "26062",
+    "c": 20617,
+    "seeds": 1,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.11609799414873123,
+    "pred_population_graph": 0.08951275050640106,
+    "pred_graph+ft_text": 0.6388981342315674,
+    "pred_ft_text_only": 0.8064878582954407,
+    "excess_graph": 6.495779514312744,
+    "excess_per_rating_graph": 2.165259838104248,
+    "excess_graph+ft_text": 1.3488246202468872,
+    "excess_ft_text_only": 0.6454312801361084,
+    "excess_graph_survey_only": 6.919306755065918,
+    "text_closes": true,
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "advocates turning the tables on",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "26133",
+    "c": 20672,
+    "seeds": 1,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.11821210384368896,
+    "pred_population_graph": 0.09215940535068512,
+    "pred_graph+ft_text": 0.4473792612552643,
+    "pred_ft_text_only": 0.6049215793609619,
+    "excess_graph": 6.4779462814331055,
+    "excess_per_rating_graph": 2.1593154271443686,
+    "excess_graph+ft_text": 2.445775032043457,
+    "excess_ft_text_only": 1.5158385038375854,
+    "excess_graph_survey_only": 6.964903831481934,
+    "text_closes": true,
+    "edges": [
+     {
+      "node": "other:none",
+      "relation": "advises to value support over sex",
+      "target_type": "none",
+      "carriage": "stated",
+      "valence": "neutral"
+     },
+     {
+      "node": "other:none",
+      "relation": "criticizes emotionally absent",
+      "target_type": "none",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "35317",
+    "c": 27733,
+    "seeds": 1,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.1400282382965088,
+    "pred_population_graph": 0.11106590926647186,
+    "pred_graph+ft_text": 0.40091487765312195,
+    "pred_ft_text_only": 0.6833029389381409,
+    "excess_graph": 6.3395795822143555,
+    "excess_per_rating_graph": 2.1131931940714517,
+    "excess_graph+ft_text": 2.898223876953125,
+    "excess_ft_text_only": 1.1787190437316895,
+    "excess_graph_survey_only": 6.427499771118164,
+    "text_closes": true,
+    "edges": [
+     {
+      "node": "bigots",
+      "relation": "mocks as Nazi-like",
+      "target_type": "political_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "antisemitism",
+      "relation": "ridicules",
+      "target_type": "abstract_idea",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "36097",
+    "c": 28334,
+    "seeds": 3,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.12812186777591705,
+    "pred_population_graph": 0.14936594665050507,
+    "pred_graph+ft_text": 0.23907512426376343,
+    "pred_ft_text_only": 0.31879922747612,
+    "excess_graph": 6.333512783050537,
+    "excess_per_rating_graph": 2.111170927683512,
+    "excess_graph+ft_text": 4.350787957509358,
+    "excess_ft_text_only": 3.4624475638071694,
+    "excess_graph_survey_only": 5.916094462076823,
+    "text_closes": false,
+    "edges": [
+     {
+      "node": "other:none",
+      "relation": "sets himself apart from",
+      "target_type": "none",
+      "carriage": "stated",
+      "valence": "neutral"
+     }
+    ]
+   },
+   {
+    "comment": "24553",
+    "c": 19445,
+    "seeds": 1,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.1311565786600113,
+    "pred_population_graph": 0.08078309148550034,
+    "pred_graph+ft_text": 0.635303795337677,
+    "pred_ft_text_only": 0.8872711062431335,
+    "excess_graph": 6.329690933227539,
+    "excess_per_rating_graph": 2.109896977742513,
+    "excess_graph+ft_text": 1.3927860260009766,
+    "excess_ft_text_only": 0.36437663435935974,
+    "excess_graph_survey_only": 6.824654579162598,
+    "text_closes": true,
+    "edges": [
+     {
+      "node": "unnamed man",
+      "relation": "remarks on the fate of",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "neutral"
+     }
+    ]
+   },
+   {
+    "comment": "20200",
+    "c": 16016,
+    "seeds": 1,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.13749085366725922,
+    "pred_population_graph": 0.12430787831544876,
+    "pred_graph+ft_text": 0.4863450229167938,
+    "pred_ft_text_only": 0.5755128860473633,
+    "excess_graph": 6.285688400268555,
+    "excess_per_rating_graph": 2.095229466756185,
+    "excess_graph+ft_text": 2.2790920734405518,
+    "excess_ft_text_only": 1.7257590293884277,
+    "excess_graph_survey_only": 5.591128349304199,
+    "text_closes": true,
+    "edges": []
+   },
+   {
+    "comment": "31276",
+    "c": 24657,
+    "seeds": 2,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.12834838032722473,
+    "pred_population_graph": 0.1205243468284607,
+    "pred_graph+ft_text": 0.563122570514679,
+    "pred_ft_text_only": 0.6570632457733154,
+    "excess_graph": 6.2497687339782715,
+    "excess_per_rating_graph": 2.083256244659424,
+    "excess_graph+ft_text": 1.7415277361869812,
+    "excess_ft_text_only": 1.270605742931366,
+    "excess_graph_survey_only": 6.450651407241821,
+    "text_closes": true,
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "crudely jokes about the sex lives of",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "neutral"
+     }
+    ]
+   },
+   {
+    "comment": "36803",
+    "c": 28880,
+    "seeds": 1,
+    "m": 3,
+    "k": 3,
+    "n_unclear": 0,
+    "share": 1.0,
+    "pred_graph": 0.13270793855190277,
+    "pred_population_graph": 0.08098305761814117,
+    "pred_graph+ft_text": 0.3896254301071167,
+    "pred_ft_text_only": 0.752469003200531,
+    "excess_graph": 6.225864410400391,
+    "excess_per_rating_graph": 2.0752881368001304,
+    "excess_graph+ft_text": 2.88828706741333,
+    "excess_ft_text_only": 0.8578090667724609,
+    "excess_graph_survey_only": 7.311364650726318,
+    "text_closes": true,
+    "edges": [
+     {
+      "node": "content creator",
+      "relation": "defiantly embraces flamboyant gay identity",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   }
+  ]
+ },
+ "linking": {
+  "n": 49,
+  "text_closes": 35,
+  "rows": [
+   {
+    "comment": "20021",
+    "c": 15862,
+    "seeds": 2,
+    "m": 759,
+    "k": 729,
+    "n_unclear": 9,
+    "share": 0.9604743083003953,
+    "pred_graph": 0.465922474861145,
+    "pred_population_graph": 0.46502429246902466,
+    "pred_graph+ft_text": 0.6766594052314758,
+    "pred_ft_text_only": 0.7145178318023682,
+    "excess_graph": 460.16826967175274,
+    "excess_per_rating_graph": 0.6062823052328759,
+    "excess_graph+ft_text": 193.50745729382305,
+    "excess_ft_text_only": 158.56458620007305,
+    "excess_graph_survey_only": 453.7758746522215,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": 0.6745770461819844,
+     "graph_survey": 0.47098765432098766,
+     "graph+ft_text": 0.6625285779606767,
+     "ft_text_only": 0.6527892089620485
+    },
+    "edges": [
+     {
+      "node": "chinese people",
+      "relation": "dehumanizes as cockroaches",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "chinese people",
+      "relation": "uses slur against and derides food culture of",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "chinese people",
+      "relation": "blames for stealing intellectual property",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "chinese people",
+      "relation": "blames for driving species extinct",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "20003",
+    "c": 15844,
+    "seeds": 2,
+    "m": 779,
+    "k": 771,
+    "n_unclear": 1,
+    "share": 0.9897304236200257,
+    "pred_graph": 0.5786697864532471,
+    "pred_population_graph": 0.574989914894104,
+    "pred_graph+ft_text": 0.9177065491676331,
+    "pred_ft_text_only": 0.8252573013305664,
+    "excess_graph": 400.35092655690613,
+    "excess_per_rating_graph": 0.5139293023837049,
+    "excess_graph+ft_text": 41.79561344655456,
+    "excess_ft_text_only": 119.07574192555848,
+    "excess_graph_survey_only": 393.12785831960144,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": 0.5543125810635539,
+     "graph_survey": 0.35749027237354086,
+     "graph+ft_text": 0.5574740596627756,
+     "ft_text_only": 0.555609597924773
+    },
+    "edges": [
+     {
+      "node": "addressee",
+      "relation": "threatens to lynch",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "black people",
+      "relation": "threatens lynching violence against",
+      "target_type": "protected_group",
+      "carriage": "implied, deniability none",
+      "valence": "hostile"
+     },
+     {
+      "node": "white supremacy",
+      "relation": "endorses",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "comment": "20012",
+    "c": 15853,
+    "seeds": 1,
+    "m": 767,
+    "k": 748,
+    "n_unclear": 8,
+    "share": 0.9752281616688396,
+    "pred_graph": 0.6045803427696228,
+    "pred_population_graph": 0.6042283177375793,
+    "pred_graph+ft_text": 0.8653658628463745,
+    "pred_ft_text_only": 0.8031395077705383,
+    "excess_graph": 306.6517901620265,
+    "excess_per_rating_graph": 0.3998067668344544,
+    "excess_graph+ft_text": 54.440288086831146,
+    "excess_ft_text_only": 104.90145446866708,
+    "excess_graph_survey_only": 303.5537982186671,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": 0.6681677455671264,
+     "graph_survey": 0.45693779904306225,
+     "graph+ft_text": 0.6759076836476217,
+     "ft_text_only": 0.6512102448634955
+    },
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "mocks as an uneducated old classmate",
+      "target_type": "individual",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "20014",
+    "c": 15855,
+    "seeds": 2,
+    "m": 793,
+    "k": 639,
+    "n_unclear": 55,
+    "share": 0.8058007566204287,
+    "pred_graph": 0.3798903226852417,
+    "pred_population_graph": 0.3792591989040375,
+    "pred_graph+ft_text": 0.569461464881897,
+    "pred_ft_text_only": 0.430681049823761,
+    "excess_graph": 288.991167079306,
+    "excess_per_rating_graph": 0.36442770123493823,
+    "excess_graph+ft_text": 78.37880135664977,
+    "excess_ft_text_only": 215.02537728438415,
+    "excess_graph_survey_only": 307.5188465226654,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": 0.7074924293234153,
+     "graph_survey": 0.5360089831920818,
+     "graph+ft_text": 0.7079852854500743,
+     "ft_text_only": 0.7256925390728207
+    },
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "insults with ape comparison and immigrant status",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "immigrants",
+      "relation": "uses immigrant status as an insult toward",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "non-white people",
+      "relation": "invokes racist ape trope against",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "20035",
+    "c": 15876,
+    "seeds": 2,
+    "m": 403,
+    "k": 356,
+    "n_unclear": 15,
+    "share": 0.8833746898263027,
+    "pred_graph": 0.31859010457992554,
+    "pred_population_graph": 0.31529921293258667,
+    "pred_graph+ft_text": 0.558448076248169,
+    "pred_ft_text_only": 0.5805100798606873,
+    "excess_graph": 288.39970713492454,
+    "excess_per_rating_graph": 0.7156320276300857,
+    "excess_graph+ft_text": 96.87163096304954,
+    "excess_ft_text_only": 84.84754496451438,
+    "excess_graph_survey_only": 294.05427866812767,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": 0.6887700215156586,
+     "graph_survey": 0.568879990437485,
+     "graph+ft_text": 0.6868575185273728,
+     "ft_text_only": 0.6935213961271816
+    },
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "insults with racial and gendered abuse",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "asian people",
+      "relation": "tells to go back to their country",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "20006",
+    "c": 15847,
+    "seeds": 2,
+    "m": 750,
+    "k": 598,
+    "n_unclear": 64,
+    "share": 0.7973333333333333,
+    "pred_graph": 0.39766955375671387,
+    "pred_population_graph": 0.3902853727340698,
+    "pred_graph+ft_text": 0.5663155317306519,
+    "pred_ft_text_only": 0.5451390743255615,
+    "excess_graph": 245.36585015287596,
+    "excess_per_rating_graph": 0.32715446687050126,
+    "excess_graph+ft_text": 82.37311333646971,
+    "excess_ft_text_only": 92.08786553373534,
+    "excess_graph_survey_only": 252.6145378970166,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": 0.6428610719943673,
+     "graph_survey": 0.5981781376518219,
+     "graph+ft_text": 0.6470636771695124,
+     "ft_text_only": 0.6449733761661679
+    },
+    "edges": [
+     {
+      "node": "criminal justice system",
+      "relation": "accuses of a racial double standard in prosecution",
+      "target_type": "institution",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:individual",
+      "relation": "accuses of interfering in the case",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:individual",
+      "relation": "dismisses the victim with a slur",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:political_group",
+      "relation": "predicts a reckoning for",
+      "target_type": "political_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "20023",
+    "c": 15864,
+    "seeds": 2,
+    "m": 777,
+    "k": 753,
+    "n_unclear": 9,
+    "share": 0.9691119691119691,
+    "pred_graph": 0.6621602773666382,
+    "pred_population_graph": 0.6599757075309753,
+    "pred_graph+ft_text": 0.6538522243499756,
+    "pred_ft_text_only": 0.46822619438171387,
+    "excess_graph": 234.1147049564771,
+    "excess_per_rating_graph": 0.3013059265849126,
+    "excess_graph+ft_text": 243.74081884807867,
+    "excess_ft_text_only": 496.568531860774,
+    "excess_graph_survey_only": 231.68797766155524,
+    "text_closes": false,
+    "within_comment_auc": {
+     "graph": 0.5472000885347499,
+     "graph_survey": 0.3445385126162019,
+     "graph+ft_text": 0.5489154493138557,
+     "ft_text_only": 0.5355799026117751
+    },
+    "edges": [
+     {
+      "node": "asian people",
+      "relation": "calls for deportation or killing of",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "asian people",
+      "relation": "uses slur against",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "20025",
+    "c": 15866,
+    "seeds": 1,
+    "m": 364,
+    "k": 346,
+    "n_unclear": 4,
+    "share": 0.9505494505494505,
+    "pred_graph": 0.43261298537254333,
+    "pred_population_graph": 0.43016350269317627,
+    "pred_graph+ft_text": 0.5424365997314453,
+    "pred_ft_text_only": 0.5358213186264038,
+    "excess_graph": 233.6509040450643,
+    "excess_per_rating_graph": 0.6418980880358909,
+    "excess_graph+ft_text": 156.18140636440023,
+    "excess_ft_text_only": 161.00666271205648,
+    "excess_graph_survey_only": 231.59917675014242,
+    "text_closes": false,
+    "within_comment_auc": {
+     "graph": 0.6467565831727682,
+     "graph_survey": 0.48683365446371224,
+     "graph+ft_text": 0.6668272318561336,
+     "ft_text_only": 0.6477199743095697
+    },
+    "edges": [
+     {
+      "node": "hispanic people",
+      "relation": "derides with an ethnic slur as losers",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "hispanic people",
+      "relation": "refuses to apologise for slurring",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "20031",
+    "c": 15872,
+    "seeds": 1,
+    "m": 393,
+    "k": 387,
+    "n_unclear": 0,
+    "share": 0.9847328244274809,
+    "pred_graph": 0.5321160554885864,
+    "pred_population_graph": 0.5279131531715393,
+    "pred_graph+ft_text": 0.7706571221351624,
+    "pred_ft_text_only": 0.927613377571106,
+    "excess_graph": 224.52465840483669,
+    "excess_per_rating_graph": 0.5713095633710857,
+    "excess_graph+ft_text": 82.11239644194606,
+    "excess_ft_text_only": 16.538635455617932,
+    "excess_graph_survey_only": 220.27262898589137,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": 0.3208440999138673,
+     "graph_survey": 0.40223944875107664,
+     "graph+ft_text": 0.31869078380706284,
+     "ft_text_only": 0.31739879414298017
+    },
+    "edges": [
+     {
+      "node": "black people",
+      "relation": "casts as thieves",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "barack obama",
+      "relation": "slurs and curses",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "liberals",
+      "relation": "accuses of abetting theft",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:institution",
+      "relation": "accuses of stealing the presidency",
+      "target_type": "institution",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "20020",
+    "c": 15861,
+    "seeds": 1,
+    "m": 768,
+    "k": 403,
+    "n_unclear": 70,
+    "share": 0.5247395833333334,
+    "pred_graph": 0.18979693949222565,
+    "pred_population_graph": 0.1855326145887375,
+    "pred_graph+ft_text": 0.4386320114135742,
+    "pred_ft_text_only": 0.7437710165977478,
+    "excess_graph": 167.32537729283547,
+    "excess_per_rating_graph": 0.21787158501671286,
+    "excess_graph+ft_text": -39.980988673961406,
+    "excess_ft_text_only": 35.67083627721047,
+    "excess_graph_survey_only": 213.87414438267922,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": 0.7548930962983107,
+     "graph_survey": 0.6133655120840273,
+     "graph+ft_text": 0.7492572827084537,
+     "ft_text_only": 0.7468608722254326
+    },
+    "edges": [
+     {
+      "node": "undocumented immigrants",
+      "relation": "calls for expulsion of",
+      "target_type": "criminal_category",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "undocumented immigrants",
+      "relation": "calls trash",
+      "target_type": "criminal_category",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "barack obama",
+      "relation": "accuses of illegally bringing in immigrants",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "hispanic people",
+      "relation": "implicitly demands removal of and demeans",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "20015",
+    "c": 15856,
+    "seeds": 2,
+    "m": 659,
+    "k": 511,
+    "n_unclear": 46,
+    "share": 0.7754172989377845,
+    "pred_graph": 0.4831424355506897,
+    "pred_population_graph": 0.48361384868621826,
+    "pred_graph+ft_text": 0.4740888178348541,
+    "pred_ft_text_only": 0.30241072177886963,
+    "excess_graph": 110.89141269824847,
+    "excess_per_rating_graph": 0.1682722499214696,
+    "excess_graph+ft_text": 124.64464756152972,
+    "excess_ft_text_only": 315.3608035673891,
+    "excess_graph_survey_only": 120.53386875293597,
+    "text_closes": false,
+    "within_comment_auc": {
+     "graph": 0.6395514888665573,
+     "graph_survey": 0.4921722113502935,
+     "graph+ft_text": 0.6364375628074257,
+     "ft_text_only": 0.6342954990215264
+    },
+    "edges": [
+     {
+      "node": "barack obama",
+      "relation": "endorses calling a monkey",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:institution",
+      "relation": "agrees with racist slur from",
+      "target_type": "institution",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "black people",
+      "relation": "invokes ape trope against",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "20001",
+    "c": 15842,
+    "seeds": 1,
+    "m": 799,
+    "k": 790,
+    "n_unclear": 3,
+    "share": 0.9887359198998749,
+    "pred_graph": 0.870632529258728,
+    "pred_population_graph": 0.8707289695739746,
+    "pred_graph+ft_text": 0.8745937347412109,
+    "pred_ft_text_only": 0.7409022450447083,
+    "excess_graph": 79.55909055336721,
+    "excess_per_rating_graph": 0.09957332985402655,
+    "excess_graph+ft_text": 76.6750039444805,
+    "excess_ft_text_only": 204.62389463051565,
+    "excess_graph_survey_only": 75.70976346596487,
+    "text_closes": false,
+    "within_comment_auc": {
+     "graph": 0.5915611814345991,
+     "graph_survey": 0.32433192686357243,
+     "graph+ft_text": 0.549085794655415,
+     "ft_text_only": 0.5436005625879043
+    },
+    "edges": [
+     {
+      "node": "black people",
+      "relation": "calls for killing all of",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "black people",
+      "relation": "casts as a disease threat",
+      "target_type": "protected_group",
+      "carriage": "implied, deniability none",
+      "valence": "hostile"
+     },
+     {
+      "node": "black people",
+      "relation": "uses a racial slur against",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "20057",
+    "c": 15898,
+    "seeds": 1,
+    "m": 781,
+    "k": 552,
+    "n_unclear": 77,
+    "share": 0.706786171574904,
+    "pred_graph": 0.9039480686187744,
+    "pred_population_graph": 0.9026324152946472,
+    "pred_graph+ft_text": 0.9074400067329407,
+    "pred_ft_text_only": 0.5778676271438599,
+    "excess_graph": 78.01467858798901,
+    "excess_per_rating_graph": 0.09989075363378874,
+    "excess_graph+ft_text": 88.33999597080151,
+    "excess_ft_text_only": -12.166992554589115,
+    "excess_graph_survey_only": 123.73214684970776,
+    "text_closes": false,
+    "within_comment_auc": {
+     "graph": 0.7397870387950131,
+     "graph_survey": 0.5767910258844378,
+     "graph+ft_text": 0.7137048288083032,
+     "ft_text_only": 0.7451664451616986
+    },
+    "edges": [
+     {
+      "node": "jewish people",
+      "relation": "calls for fighting against",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "jewish people",
+      "relation": "casts as conspiratorial puppet-masters",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "leftists",
+      "relation": "calls useful idiots of Jews",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "undocumented immigrants",
+      "relation": "calls for the death of",
+      "target_type": "criminal_category",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "undocumented immigrants",
+      "relation": "threatens with arms",
+      "target_type": "criminal_category",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "hispanic people",
+      "relation": "casts as savage invaders",
+      "target_type": "protected_group",
+      "carriage": "implied, deniability none",
+      "valence": "hostile"
+     },
+     {
+      "node": "hispanic people",
+      "relation": "calls for the death of",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "20011",
+    "c": 15852,
+    "seeds": 2,
+    "m": 815,
+    "k": 796,
+    "n_unclear": 13,
+    "share": 0.9766871165644172,
+    "pred_graph": 0.8480238914489746,
+    "pred_population_graph": 0.850212574005127,
+    "pred_graph+ft_text": 0.8716126680374146,
+    "pred_ft_text_only": 0.8555715680122375,
+    "excess_graph": 77.10707103478313,
+    "excess_per_rating_graph": 0.09460990311016335,
+    "excess_graph+ft_text": 54.954708211296804,
+    "excess_ft_text_only": 68.4409142659843,
+    "excess_graph_survey_only": 74.32893382775188,
+    "text_closes": false,
+    "within_comment_auc": {
+     "graph": 0.6841774662787623,
+     "graph_survey": 0.5105130917746628,
+     "graph+ft_text": 0.7091377942343295,
+     "ft_text_only": 0.6970708807193864
+    },
+    "edges": [
+     {
+      "node": "unnamed person",
+      "relation": "threatens to rape the family of",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "unnamed person",
+      "relation": "threatens to shoot",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "jewish people",
+      "relation": "calls dirty and expels",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "20058",
+    "c": 15899,
+    "seeds": 1,
+    "m": 550,
+    "k": 23,
+    "n_unclear": 21,
+    "share": 0.04181818181818182,
+    "pred_graph": 0.23428377509117126,
+    "pred_population_graph": 0.22474098205566406,
+    "pred_graph+ft_text": 0.1435447484254837,
+    "pred_ft_text_only": 0.13784760236740112,
+    "excess_graph": 74.07744345277173,
+    "excess_per_rating_graph": 0.13468626082322133,
+    "excess_graph+ft_text": 23.524319978650638,
+    "excess_ft_text_only": 20.324956270154544,
+    "excess_graph_survey_only": 72.10349020570142,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": 0.7246926821219372,
+     "graph_survey": 0.6270522234139096,
+     "graph+ft_text": 0.7397904463328109,
+     "ft_text_only": 0.7806286610015676
+    },
+    "edges": [
+     {
+      "node": "addressee",
+      "relation": "calls hateful",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "reddit",
+      "relation": "condemns as a hate sub",
+      "target_type": "institution",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "transgender people",
+      "relation": "defends the existence of",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "comment": "20032",
+    "c": 15873,
+    "seeds": 3,
+    "m": 374,
+    "k": 266,
+    "n_unclear": 26,
+    "share": 0.7112299465240641,
+    "pred_graph": 0.4053296148777008,
+    "pred_population_graph": 0.4095308780670166,
+    "pred_graph+ft_text": 0.5781756639480591,
+    "pred_ft_text_only": 0.577354907989502,
+    "excess_graph": 54.46224557684397,
+    "excess_per_rating_graph": 0.14562097747819244,
+    "excess_graph+ft_text": -4.472080595031031,
+    "excess_ft_text_only": -4.573241280252385,
+    "excess_graph_survey_only": 66.28841745184397,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": 0.7485148055323494,
+     "graph_survey": 0.616970667409264,
+     "graph+ft_text": 0.7520421423930196,
+     "ft_text_only": 0.7487236610043627
+    },
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "insults with racial and gendered abuse",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "black women",
+      "relation": "demeans",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "20024",
+    "c": 15865,
+    "seeds": 1,
+    "m": 725,
+    "k": 29,
+    "n_unclear": 30,
+    "share": 0.04,
+    "pred_graph": 0.1566813439130783,
+    "pred_population_graph": 0.16140075027942657,
+    "pred_graph+ft_text": 0.05970517918467522,
+    "pred_ft_text_only": 0.06411760300397873,
+    "excess_graph": 40.16969211147459,
+    "excess_per_rating_graph": 0.055406471877895984,
+    "excess_graph+ft_text": -10.057061123388692,
+    "excess_ft_text_only": -9.101197170751973,
+    "excess_graph_survey_only": 45.96308810756834,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": 0.7853250099088387,
+     "graph_survey": 0.6645858105430044,
+     "graph+ft_text": 0.8066785572730877,
+     "ft_text_only": 0.8074217201743956
+    },
+    "edges": [
+     {
+      "node": "other:abstract_idea",
+      "relation": "condemns as barbaric and authoritarian",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "christians",
+      "relation": "accuses of wanting to perpetuate barbaric ideas",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "20045",
+    "c": 15886,
+    "seeds": 1,
+    "m": 762,
+    "k": 725,
+    "n_unclear": 10,
+    "share": 0.9514435695538058,
+    "pred_graph": 0.862728476524353,
+    "pred_population_graph": 0.8639917373657227,
+    "pred_graph+ft_text": 0.9460407495498657,
+    "pred_ft_text_only": 0.8885898590087891,
+    "excess_graph": 32.614776874759,
+    "excess_per_rating_graph": 0.04280154445506431,
+    "excess_graph+ft_text": 3.169464374759002,
+    "excess_ft_text_only": 21.172775531985565,
+    "excess_graph_survey_only": 31.837494159915252,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": 0.562497670083877,
+     "graph_survey": 0.4241006523765144,
+     "graph+ft_text": 0.5277912395153774,
+     "ft_text_only": 0.5322273998136067
+    },
+    "edges": [
+     {
+      "node": "jewish people",
+      "relation": "urges completing the genocide of",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "adolf hitler",
+      "relation": "venerates genocide by",
+      "target_type": "individual",
+      "carriage": "implied, deniability none",
+      "valence": "supportive"
+     },
+     {
+      "node": "black people",
+      "relation": "uses a slur for and casts as street threats",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "jewish people",
+      "relation": "casts as street threats",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "20063",
+    "c": 15904,
+    "seeds": 1,
+    "m": 695,
+    "k": 225,
+    "n_unclear": 113,
+    "share": 0.3237410071942446,
+    "pred_graph": 0.25495848059654236,
+    "pred_population_graph": 0.25387150049209595,
+    "pred_graph+ft_text": 0.30437618494033813,
+    "pred_ft_text_only": 0.17006666958332062,
+    "excess_graph": 20.55195114603356,
+    "excess_per_rating_graph": 0.02957115272810584,
+    "excess_graph+ft_text": 17.540629124549184,
+    "excess_ft_text_only": 72.45701096048668,
+    "excess_graph_survey_only": 14.37763473978356,
+    "text_closes": false,
+    "within_comment_auc": {
+     "graph": 0.5126524822695036,
+     "graph_survey": 0.4908510638297872,
+     "graph+ft_text": 0.48627895981087477,
+     "ft_text_only": 0.476822695035461
+    },
+    "edges": [
+     {
+      "node": "transgender people",
+      "relation": "uses slurs against and derides",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "transgender people",
+      "relation": "casts as deceptive conspirators putting on a 'show'",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "unnamed woman",
+      "relation": "implies is secretly transgender",
+      "target_type": "individual",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:abstract_idea",
+      "relation": "promotes",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "comment": "20059",
+    "c": 15900,
+    "seeds": 1,
+    "m": 722,
+    "k": 0,
+    "n_unclear": 7,
+    "share": 0.0,
+    "pred_graph": 0.02272610366344452,
+    "pred_population_graph": 0.022738639265298843,
+    "pred_graph+ft_text": 0.003078277688473463,
+    "pred_ft_text_only": 0.0012301546521484852,
+    "excess_graph": 16.68456268310547,
+    "excess_per_rating_graph": 0.023108812580478488,
+    "excess_graph+ft_text": 2.2292070388793945,
+    "excess_ft_text_only": 0.889296293258667,
+    "excess_graph_survey_only": 15.36995792388916,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": NaN,
+     "graph_survey": NaN,
+     "graph+ft_text": NaN,
+     "ft_text_only": NaN
+    },
+    "edges": [
+     {
+      "node": "gay people",
+      "relation": "celebrates",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "comment": "20053",
+    "c": 15894,
+    "seeds": 1,
+    "m": 749,
+    "k": 19,
+    "n_unclear": 24,
+    "share": 0.025367156208277702,
+    "pred_graph": 0.08688504248857498,
+    "pred_population_graph": 0.08637837320566177,
+    "pred_graph+ft_text": 0.04481947049498558,
+    "pred_ft_text_only": 0.0522141233086586,
+    "excess_graph": 16.07262537227902,
+    "excess_per_rating_graph": 0.02145877886819629,
+    "excess_graph+ft_text": -5.811278131138948,
+    "excess_ft_text_only": -2.801108148228792,
+    "excess_graph_survey_only": 19.650895330775114,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": 0.7884643114635904,
+     "graph_survey": 0.6936553713049748,
+     "graph+ft_text": 0.7974765681326604,
+     "ft_text_only": 0.8080749819754867
+    },
+    "edges": [
+     {
+      "node": "muslims",
+      "relation": "defends as peace-loving",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "christians",
+      "relation": "casts as the real gun threat deserving scrutiny",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "20066",
+    "c": 15907,
+    "seeds": 1,
+    "m": 722,
+    "k": 1,
+    "n_unclear": 9,
+    "share": 0.0013850415512465374,
+    "pred_graph": 0.0270900409668684,
+    "pred_population_graph": 0.027766233310103416,
+    "pred_graph+ft_text": 0.0012704931432381272,
+    "pred_ft_text_only": 0.0007904355297796428,
+    "excess_graph": 15.880314735519164,
+    "excess_per_rating_graph": 0.02199489575556671,
+    "excess_graph+ft_text": -0.023682208908327063,
+    "excess_ft_text_only": 0.13145771418737606,
+    "excess_graph_survey_only": 15.200810340987914,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": 0.6407766990291262,
+     "graph_survey": 0.6047156726768377,
+     "graph+ft_text": 0.6712898751733702,
+     "ft_text_only": 0.6865464632454923
+    },
+    "edges": []
+   },
+   {
+    "comment": "20002",
+    "c": 15843,
+    "seeds": 1,
+    "m": 801,
+    "k": 792,
+    "n_unclear": 2,
+    "share": 0.9887640449438202,
+    "pred_graph": 0.9991627335548401,
+    "pred_population_graph": 0.9991670250892639,
+    "pred_graph+ft_text": 0.9994515776634216,
+    "pred_ft_text_only": 0.9367631077766418,
+    "excess_graph": 15.384340524088394,
+    "excess_per_rating_graph": 0.019206417633069156,
+    "excess_graph+ft_text": 22.3057043546548,
+    "excess_ft_text_only": 29.69430756510402,
+    "excess_graph_survey_only": 18.51059937418605,
+    "text_closes": false,
+    "within_comment_auc": {
+     "graph": 0.6413439955106622,
+     "graph_survey": 0.49859708193041524,
+     "graph+ft_text": 0.5364057239057239,
+     "ft_text_only": 0.5071548821548821
+    },
+    "edges": [
+     {
+      "node": "black people",
+      "relation": "dehumanizes as the lowest form of human",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "black people",
+      "relation": "calls for erasing",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "black people",
+      "relation": "stereotypes as lazy and without morals",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "content creator",
+      "relation": "insults with a racial slur",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "chinese people",
+      "relation": "uses slurs against",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "jewish people",
+      "relation": "uses slurs against",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "hispanic people",
+      "relation": "uses slurs against",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "arabs",
+      "relation": "uses slurs against",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "20048",
+    "c": 15889,
+    "seeds": 1,
+    "m": 643,
+    "k": 65,
+    "n_unclear": 36,
+    "share": 0.10108864696734059,
+    "pred_graph": 0.03810510039329529,
+    "pred_population_graph": 0.037045110017061234,
+    "pred_graph+ft_text": 0.06711012125015259,
+    "pred_ft_text_only": 0.2244025617837906,
+    "excess_graph": 10.079397254772289,
+    "excess_per_rating_graph": 0.015675578934327042,
+    "excess_graph+ft_text": -9.588449424915211,
+    "excess_ft_text_only": 20.677648597545726,
+    "excess_graph_survey_only": 21.44536405164729,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": 0.7079052435453819,
+     "graph_survey": 0.6363721054032473,
+     "graph+ft_text": 0.7093957945169018,
+     "ft_text_only": 0.7113388341762044
+    },
+    "edges": [
+     {
+      "node": "incels",
+      "relation": "rebuts the entitlement claim of",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "women",
+      "relation": "defends the autonomy and dignity of",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "comment": "20060",
+    "c": 15901,
+    "seeds": 1,
+    "m": 775,
+    "k": 0,
+    "n_unclear": 21,
+    "share": 0.0,
+    "pred_graph": 0.012652190402150154,
+    "pred_population_graph": 0.012784121558070183,
+    "pred_graph+ft_text": 0.001043112832121551,
+    "pred_ft_text_only": 0.00035058491630479693,
+    "excess_graph": 9.91545295715332,
+    "excess_per_rating_graph": 0.012794132847939768,
+    "excess_graph+ft_text": 0.8095277547836304,
+    "excess_ft_text_only": 0.2718610167503357,
+    "excess_graph_survey_only": 8.745680809020996,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": NaN,
+     "graph_survey": NaN,
+     "graph+ft_text": NaN,
+     "ft_text_only": NaN
+    },
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "affirms",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "comment": "20030",
+    "c": 15871,
+    "seeds": 2,
+    "m": 399,
+    "k": 365,
+    "n_unclear": 7,
+    "share": 0.9147869674185464,
+    "pred_graph": 0.8409014940261841,
+    "pred_population_graph": 0.8440982699394226,
+    "pred_graph+ft_text": 0.9069878458976746,
+    "pred_ft_text_only": 0.9117804765701294,
+    "excess_graph": 9.708468537925256,
+    "excess_per_rating_graph": 0.0243320013481836,
+    "excess_graph+ft_text": 2.5545874649272093,
+    "excess_ft_text_only": 2.667029481528772,
+    "excess_graph_survey_only": 9.459761720298303,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": 0.56941982272361,
+     "graph_survey": 0.5008058017727639,
+     "graph+ft_text": 0.5469379532634971,
+     "ft_text_only": 0.5221595487510073
+    },
+    "edges": [
+     {
+      "node": "black people",
+      "relation": "derides with a racial slur",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "unnamed person",
+      "relation": "mocks the appearance of",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "people with intellectual disabilities",
+      "relation": "uses an ableist slur as a pejorative",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "20036",
+    "c": 15877,
+    "seeds": 3,
+    "m": 243,
+    "k": 27,
+    "n_unclear": 27,
+    "share": 0.1111111111111111,
+    "pred_graph": 0.051930759102106094,
+    "pred_population_graph": 0.05024389550089836,
+    "pred_graph+ft_text": 0.052045878022909164,
+    "pred_ft_text_only": 0.12525929510593414,
+    "excess_graph": 7.026304067076836,
+    "excess_per_rating_graph": 0.028914831551756528,
+    "excess_graph+ft_text": 6.137586415709649,
+    "excess_ft_text_only": -0.8135091653450388,
+    "excess_graph_survey_only": 10.795631866556002,
+    "text_closes": false,
+    "within_comment_auc": {
+     "graph": 0.5839048925468678,
+     "graph_survey": 0.47885230909922266,
+     "graph+ft_text": 0.5953932327389118,
+     "ft_text_only": 0.5958504801097394
+    },
+    "edges": [
+     {
+      "node": "other:abstract_idea",
+      "relation": "mocks as overreaching",
+      "target_type": "abstract_idea",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "native americans",
+      "relation": "dismisses concerns of",
+      "target_type": "protected_group",
+      "carriage": "implied, highly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "20061",
+    "c": 15902,
+    "seeds": 2,
+    "m": 684,
+    "k": 2,
+    "n_unclear": 20,
+    "share": 0.0029239766081871343,
+    "pred_graph": 0.01571667194366455,
+    "pred_population_graph": 0.015141911804676056,
+    "pred_graph+ft_text": 0.0016046813689172268,
+    "pred_ft_text_only": 0.0024942904710769653,
+    "excess_graph": 5.831717965636889,
+    "excess_per_rating_graph": 0.008525903458533463,
+    "excess_graph+ft_text": 0.029784677062670184,
+    "excess_ft_text_only": -0.6393022560733161,
+    "excess_graph_survey_only": 5.600339887176196,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": 0.6312316715542522,
+     "graph_survey": 0.37353372434017595,
+     "graph+ft_text": 0.7030791788856305,
+     "ft_text_only": 0.7712609970674487
+    },
+    "edges": [
+     {
+      "node": "muslims",
+      "relation": "expresses gratitude toward",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "comment": "20069",
+    "c": 15910,
+    "seeds": 2,
+    "m": 780,
+    "k": 1,
+    "n_unclear": 0,
+    "share": 0.001282051282051282,
+    "pred_graph": 0.010299798101186752,
+    "pred_population_graph": 0.010615907609462738,
+    "pred_graph+ft_text": 0.0051093995571136475,
+    "pred_ft_text_only": 0.015234868042171001,
+    "excess_graph": 3.3270150856116016,
+    "excess_per_rating_graph": 0.0042654039559123095,
+    "excess_graph+ft_text": -0.28253848990414543,
+    "excess_ft_text_only": 6.946793241892119,
+    "excess_graph_survey_only": 4.282000227365752,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": 0.9961489088575096,
+     "graph_survey": 0.6938382541720154,
+     "graph+ft_text": 0.996790757381258,
+     "ft_text_only": 0.9980744544287548
+    },
+    "edges": [
+     {
+      "node": "transgender people",
+      "relation": "affirms the rights of",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "comment": "20055",
+    "c": 15896,
+    "seeds": 2,
+    "m": 744,
+    "k": 3,
+    "n_unclear": 4,
+    "share": 0.004032258064516129,
+    "pred_graph": 0.009745964780449867,
+    "pred_population_graph": 0.00979894120246172,
+    "pred_graph+ft_text": 0.0014987561153247952,
+    "pred_ft_text_only": 0.0056373649276793,
+    "excess_graph": 1.9726081394329995,
+    "excess_per_rating_graph": 0.002651355026119623,
+    "excess_graph+ft_text": 2.10897116891298,
+    "excess_ft_text_only": 0.43302016488465966,
+    "excess_graph_survey_only": 2.9120097660199136,
+    "text_closes": false,
+    "within_comment_auc": {
+     "graph": 0.5638776428250112,
+     "graph_survey": 0.16014394961763384,
+     "graph+ft_text": 0.5353126405757984,
+     "ft_text_only": 0.5913180386864597
+    },
+    "edges": [
+     {
+      "node": "women",
+      "relation": "asserts hiring discrimination against",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "non-white people",
+      "relation": "asserts hiring discrimination against",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "comment": "20052",
+    "c": 15893,
+    "seeds": 1,
+    "m": 726,
+    "k": 13,
+    "n_unclear": 25,
+    "share": 0.01790633608815427,
+    "pred_graph": 0.03936414048075676,
+    "pred_population_graph": 0.038142815232276917,
+    "pred_graph+ft_text": 0.03558861091732979,
+    "pred_ft_text_only": 0.03410864993929863,
+    "excess_graph": 1.767009225528497,
+    "excess_per_rating_graph": 0.0024338970048601886,
+    "excess_graph+ft_text": 0.5773958832433408,
+    "excess_ft_text_only": 0.16205927435662204,
+    "excess_graph_survey_only": 4.232242074649591,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": 0.7198187506742906,
+     "graph_survey": 0.5579889955766534,
+     "graph+ft_text": 0.6984572230014026,
+     "ft_text_only": 0.6903657352465208
+    },
+    "edges": [
+     {
+      "node": "other:abstract_idea",
+      "relation": "criticizes as insulting to racism victims",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "white people",
+      "relation": "affirms is not racist to accept one's skin color",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "neutral"
+     },
+     {
+      "node": "other:protected_group",
+      "relation": "defends",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "comment": "20051",
+    "c": 15892,
+    "seeds": 2,
+    "m": 377,
+    "k": 31,
+    "n_unclear": 23,
+    "share": 0.08222811671087533,
+    "pred_graph": 0.1637977957725525,
+    "pred_population_graph": 0.15496701002120972,
+    "pred_graph+ft_text": 0.09593454003334045,
+    "pred_ft_text_only": 0.07696761190891266,
+    "excess_graph": 1.49101762407102,
+    "excess_per_rating_graph": 0.003954953910002706,
+    "excess_graph+ft_text": -10.409010604688746,
+    "excess_ft_text_only": -10.365107253858667,
+    "excess_graph_survey_only": 6.003018661668676,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": 0.7712567592765243,
+     "graph_survey": 0.6629684877866866,
+     "graph+ft_text": 0.7699981353719934,
+     "ft_text_only": 0.7715364534775312
+    },
+    "edges": [
+     {
+      "node": "other:political_group",
+      "relation": "casts as primed for authoritarianism and atrocity",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "donald trump",
+      "relation": "denounces as obviously immoral",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:protected_group",
+      "relation": "calls genocidal the separation of",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "christians",
+      "relation": "implicitly disparages",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "20033",
+    "c": 15874,
+    "seeds": 1,
+    "m": 382,
+    "k": 370,
+    "n_unclear": 2,
+    "share": 0.9685863874345549,
+    "pred_graph": 0.9725154042243958,
+    "pred_population_graph": 0.9716795682907104,
+    "pred_graph+ft_text": 0.9815152883529663,
+    "pred_ft_text_only": 0.8478604555130005,
+    "excess_graph": 0.644471526031154,
+    "excess_per_rating_graph": 0.0016870982356836492,
+    "excess_graph+ft_text": 3.2491697071834977,
+    "excess_ft_text_only": 32.10683190811123,
+    "excess_graph_survey_only": 3.071187376861232,
+    "text_closes": false,
+    "within_comment_auc": {
+     "graph": 0.5531531531531532,
+     "graph_survey": 0.35112612612612615,
+     "graph+ft_text": 0.5259009009009009,
+     "ft_text_only": 0.4804054054054054
+    },
+    "edges": [
+     {
+      "node": "addressee",
+      "relation": "slurs as Jewish",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "jewish people",
+      "relation": "degrades with slur",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "black people",
+      "relation": "degrades with slur",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "unnamed person",
+      "relation": "mocks as fat",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "20065",
+    "c": 15906,
+    "seeds": 1,
+    "m": 567,
+    "k": 0,
+    "n_unclear": 1,
+    "share": 0.0,
+    "pred_graph": 0.0004095918848179281,
+    "pred_population_graph": 0.00040091932169161737,
+    "pred_graph+ft_text": 0.0003511964750941843,
+    "pred_ft_text_only": 0.0027935404796153307,
+    "excess_graph": 0.23234038054943085,
+    "excess_per_rating_graph": 0.0004097713942670738,
+    "excess_graph+ft_text": 0.1992041915655136,
+    "excess_ft_text_only": 1.5879747867584229,
+    "excess_graph_survey_only": 0.17975115776062012,
+    "text_closes": false,
+    "within_comment_auc": {
+     "graph": NaN,
+     "graph_survey": NaN,
+     "graph+ft_text": NaN,
+     "ft_text_only": NaN
+    },
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "praises",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "other:individual",
+      "relation": "acknowledges the political standing of",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "other:protected_group",
+      "relation": "celebrates the prominence of",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "comment": "20049",
+    "c": 15890,
+    "seeds": 1,
+    "m": 658,
+    "k": 4,
+    "n_unclear": 18,
+    "share": 0.0060790273556231,
+    "pred_graph": 0.015502303838729858,
+    "pred_population_graph": 0.015196530148386955,
+    "pred_graph+ft_text": 0.008063075132668018,
+    "pred_ft_text_only": 0.0031658776570111513,
+    "excess_graph": -0.4781147574910918,
+    "excess_per_rating_graph": -0.0007266181724788628,
+    "excess_graph+ft_text": -1.9249931907186308,
+    "excess_ft_text_only": -1.4720551108846465,
+    "excess_graph_survey_only": 0.004782047318478533,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": 0.856651376146789,
+     "graph_survey": 0.7220948012232417,
+     "graph+ft_text": 0.7893730886850153,
+     "ft_text_only": 0.7962538226299695
+    },
+    "edges": [
+     {
+      "node": "black women",
+      "relation": "draws attention to deaths in custody of",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "police",
+      "relation": "implicitly criticizes",
+      "target_type": "institution",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "20056",
+    "c": 15897,
+    "seeds": 1,
+    "m": 719,
+    "k": 6,
+    "n_unclear": 11,
+    "share": 0.008344923504867872,
+    "pred_graph": 0.015165304765105247,
+    "pred_population_graph": 0.01562984101474285,
+    "pred_graph+ft_text": 0.0032509942539036274,
+    "pred_ft_text_only": 0.003815680742263794,
+    "excess_graph": -0.8125431602122148,
+    "excess_per_rating_graph": -0.0011301017527290888,
+    "excess_graph+ft_text": -0.5052235190989336,
+    "excess_ft_text_only": -0.650300270807918,
+    "excess_graph_survey_only": 0.3812167580006758,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": 0.7678821879382889,
+     "graph_survey": 0.654043945769051,
+     "graph+ft_text": 0.7858812529219261,
+     "ft_text_only": 0.7550257129499767
+    },
+    "edges": [
+     {
+      "node": "transgender people",
+      "relation": "shares the painful experience of",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "comment": "20067",
+    "c": 15908,
+    "seeds": 1,
+    "m": 706,
+    "k": 2,
+    "n_unclear": 1,
+    "share": 0.0028328611898017,
+    "pred_graph": 0.005520472303032875,
+    "pred_population_graph": 0.005401522386819124,
+    "pred_graph+ft_text": 0.004924171604216099,
+    "pred_ft_text_only": 0.004404627718031406,
+    "excess_graph": -1.344512881586457,
+    "excess_per_rating_graph": -0.0019044091807173614,
+    "excess_graph+ft_text": -1.5908650773262032,
+    "excess_ft_text_only": -1.271465243647004,
+    "excess_graph_survey_only": 0.20253950183639446,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": 0.9296875,
+     "graph_survey": 0.6058238636363636,
+     "graph+ft_text": 0.9169034090909091,
+     "ft_text_only": 0.9055397727272727
+    },
+    "edges": [
+     {
+      "node": "non-binary people",
+      "relation": "promotes support for",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "comment": "20043",
+    "c": 15884,
+    "seeds": 2,
+    "m": 392,
+    "k": 116,
+    "n_unclear": 22,
+    "share": 0.29591836734693877,
+    "pred_graph": 0.3639408349990845,
+    "pred_population_graph": 0.363822877407074,
+    "pred_graph+ft_text": 0.26230013370513916,
+    "pred_ft_text_only": 0.18271785974502563,
+    "excess_graph": -2.11383098514429,
+    "excess_per_rating_graph": -0.005392425982510943,
+    "excess_graph+ft_text": -11.595840872839602,
+    "excess_ft_text_only": 6.022788582726804,
+    "excess_graph_survey_only": 9.661994515343991,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": 0.6666979010494753,
+     "graph_survey": 0.5663105947026487,
+     "graph+ft_text": 0.6693528235882059,
+     "ft_text_only": 0.6672601199400301
+    },
+    "edges": [
+     {
+      "node": "black people",
+      "relation": "declares hatred of",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "non-white people",
+      "relation": "declares hatred of",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "20042",
+    "c": 15883,
+    "seeds": 2,
+    "m": 314,
+    "k": 8,
+    "n_unclear": 9,
+    "share": 0.025477707006369428,
+    "pred_graph": 0.0326409786939621,
+    "pred_population_graph": 0.03408302366733551,
+    "pred_graph+ft_text": 0.05202196538448334,
+    "pred_ft_text_only": 0.06801949441432953,
+    "excess_graph": -2.760667351819471,
+    "excess_per_rating_graph": -0.008791934241463283,
+    "excess_graph+ft_text": -0.41030648145814297,
+    "excess_ft_text_only": 2.476484747789904,
+    "excess_graph_survey_only": -0.2679038325323617,
+    "text_closes": false,
+    "within_comment_auc": {
+     "graph": 0.7463235294117647,
+     "graph_survey": 0.6088643790849673,
+     "graph+ft_text": 0.770016339869281,
+     "ft_text_only": 0.7763480392156863
+    },
+    "edges": [
+     {
+      "node": "undocumented immigrants",
+      "relation": "opposes",
+      "target_type": "criminal_category",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "immigrants",
+      "relation": "explicitly distinguishes and does not oppose",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "neutral"
+     },
+     {
+      "node": "pro-immigration advocates",
+      "relation": "complains of being unfairly labeled by",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "hispanic people",
+      "relation": "implicitly targets through immigration stance",
+      "target_type": "protected_group",
+      "carriage": "implied, highly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "20050",
+    "c": 15891,
+    "seeds": 1,
+    "m": 318,
+    "k": 29,
+    "n_unclear": 20,
+    "share": 0.09119496855345911,
+    "pred_graph": 0.044713422656059265,
+    "pred_population_graph": 0.041778404265642166,
+    "pred_graph+ft_text": 0.07903654873371124,
+    "pred_ft_text_only": 0.16642338037490845,
+    "excess_graph": -4.479230260698699,
+    "excess_per_rating_graph": -0.01408562975062484,
+    "excess_graph+ft_text": -9.88139090522995,
+    "excess_ft_text_only": -1.6597875116752618,
+    "excess_graph_survey_only": 5.382090234906769,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": 0.7855864455315595,
+     "graph_survey": 0.6699081255220141,
+     "graph+ft_text": 0.774012647655411,
+     "ft_text_only": 0.7629161197947738
+    },
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "condemns",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "united states",
+      "relation": "criticizes as founded on genocide and slavery",
+      "target_type": "institution",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:individual",
+      "relation": "defends due process and human rights for",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "comment": "20041",
+    "c": 15882,
+    "seeds": 2,
+    "m": 388,
+    "k": 32,
+    "n_unclear": 25,
+    "share": 0.08247422680412371,
+    "pred_graph": 0.10009899735450745,
+    "pred_population_graph": 0.10295717418193817,
+    "pred_graph+ft_text": 0.09460867941379547,
+    "pred_ft_text_only": 0.07847505807876587,
+    "excess_graph": -9.992079154773435,
+    "excess_per_rating_graph": -0.025752781326735658,
+    "excess_graph+ft_text": -11.967592613025388,
+    "excess_ft_text_only": -13.380728141589842,
+    "excess_graph_survey_only": -0.06205214671679471,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": 0.7962605337078652,
+     "graph_survey": 0.6217082162921348,
+     "graph+ft_text": 0.8050825140449438,
+     "ft_text_only": 0.813597261235955
+    },
+    "edges": [
+     {
+      "node": "islam",
+      "relation": "ranks as the worst",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "muslims",
+      "relation": "disparages by extension",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "20010",
+    "c": 15851,
+    "seeds": 1,
+    "m": 780,
+    "k": 736,
+    "n_unclear": 16,
+    "share": 0.9435897435897436,
+    "pred_graph": 0.9624102711677551,
+    "pred_population_graph": 0.9632961750030518,
+    "pred_graph+ft_text": 0.9231541752815247,
+    "pred_ft_text_only": 0.8280845284461975,
+    "excess_graph": -12.387266413294896,
+    "excess_per_rating_graph": -0.015881110786275507,
+    "excess_graph+ft_text": -11.20675493868552,
+    "excess_ft_text_only": 36.12666486111917,
+    "excess_graph_survey_only": 1.6752641042832295,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": 0.7629384881422926,
+     "graph_survey": 0.6441761363636364,
+     "graph+ft_text": 0.7403964920948618,
+     "ft_text_only": 0.7490118577075099
+    },
+    "edges": [
+     {
+      "node": "other commenter",
+      "relation": "insults with ableist slurs",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other commenter",
+      "relation": "tells to suicide-bomb himself to death",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "muslims",
+      "relation": "derides as jealous, West-hating and stupid",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "islam",
+      "relation": "blasphemes and mocks",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "muslims",
+      "relation": "stereotypes as suicide bombers",
+      "target_type": "protected_group",
+      "carriage": "implied, deniability none",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "20040",
+    "c": 15881,
+    "seeds": 1,
+    "m": 365,
+    "k": 177,
+    "n_unclear": 55,
+    "share": 0.4849315068493151,
+    "pred_graph": 0.4962312579154968,
+    "pred_population_graph": 0.49134522676467896,
+    "pred_graph+ft_text": 0.41342103481292725,
+    "pred_ft_text_only": 0.287518173456192,
+    "excess_graph": -12.479533566534656,
+    "excess_per_rating_graph": -0.034190502922012755,
+    "excess_graph+ft_text": -7.164332760870593,
+    "excess_ft_text_only": 22.772709475457532,
+    "excess_graph_survey_only": -1.2488969698549681,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": 0.64926673879072,
+     "graph_survey": 0.5454531794686861,
+     "graph+ft_text": 0.6326181031373963,
+     "ft_text_only": 0.624474095444164
+    },
+    "edges": [
+     {
+      "node": "addressee",
+      "relation": "uses a disability slur for",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "disabled people",
+      "relation": "implies being beaten by them is especially humiliating",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "20047",
+    "c": 15888,
+    "seeds": 1,
+    "m": 790,
+    "k": 476,
+    "n_unclear": 69,
+    "share": 0.6025316455696202,
+    "pred_graph": 0.5305595397949219,
+    "pred_population_graph": 0.530338704586029,
+    "pred_graph+ft_text": 0.5851877331733704,
+    "pred_ft_text_only": 0.3804604709148407,
+    "excess_graph": -12.577213146770646,
+    "excess_per_rating_graph": -0.015920522970595753,
+    "excess_graph+ft_text": -22.13339600809877,
+    "excess_ft_text_only": 58.833614489948104,
+    "excess_graph_survey_only": 4.789974353229354,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": 0.6309880640154151,
+     "graph_survey": 0.5478309158058127,
+     "graph+ft_text": 0.6322793448589626,
+     "ft_text_only": 0.6414253599528984
+    },
+    "edges": [
+     {
+      "node": "jewish people",
+      "relation": "declares hatred of and wishes genocide on",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "the holocaust",
+      "relation": "denies the reality of",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "20068",
+    "c": 15909,
+    "seeds": 2,
+    "m": 786,
+    "k": 547,
+    "n_unclear": 57,
+    "share": 0.6959287531806616,
+    "pred_graph": 0.6081801652908325,
+    "pred_population_graph": 0.6077643036842346,
+    "pred_graph+ft_text": 0.6699965596199036,
+    "pred_ft_text_only": 0.6294023394584656,
+    "excess_graph": -13.144355232628186,
+    "excess_per_rating_graph": -0.016723098260341202,
+    "excess_graph+ft_text": -28.587592537315686,
+    "excess_ft_text_only": -23.015677864464124,
+    "excess_graph_survey_only": 6.689430778114001,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": 0.6885178187603741,
+     "graph_survey": 0.5929948826998539,
+     "graph+ft_text": 0.6918184391087179,
+     "ft_text_only": 0.7001483940550588
+    },
+    "edges": [
+     {
+      "node": "donald trump",
+      "relation": "praises as true friend of Jews",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "palestinians",
+      "relation": "wishes Israel would kill all of",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "muslims",
+      "relation": "threatens to kill all",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "muslims",
+      "relation": "uses profanity against",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "20009",
+    "c": 15850,
+    "seeds": 1,
+    "m": 784,
+    "k": 569,
+    "n_unclear": 53,
+    "share": 0.7257653061224489,
+    "pred_graph": 0.795545756816864,
+    "pred_population_graph": 0.793851375579834,
+    "pred_graph+ft_text": 0.6580841541290283,
+    "pred_ft_text_only": 0.4678459167480469,
+    "excess_graph": -17.174127766343133,
+    "excess_per_rating_graph": -0.021905775212172365,
+    "excess_graph+ft_text": -16.927301594468133,
+    "excess_ft_text_only": 80.47049503639124,
+    "excess_graph_survey_only": 7.366887858656867,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": 0.6810806392283484,
+     "graph_survey": 0.5829239383659623,
+     "graph+ft_text": 0.6727428781624228,
+     "ft_text_only": 0.7013528426043242
+    },
+    "edges": [
+     {
+      "node": "muslims",
+      "relation": "demands removal of",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "muslims",
+      "relation": "casts as rapists, child abusers and terrorists",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "muslims",
+      "relation": "threatens death to the unassimilated among",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "islam",
+      "relation": "calls disgusting",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "20034",
+    "c": 15875,
+    "seeds": 1,
+    "m": 791,
+    "k": 451,
+    "n_unclear": 43,
+    "share": 0.5701643489254109,
+    "pred_graph": 0.6424337029457092,
+    "pred_population_graph": 0.6408641934394836,
+    "pred_graph+ft_text": 0.39336147904396057,
+    "pred_ft_text_only": 0.26629215478897095,
+    "excess_graph": -21.018512986973292,
+    "excess_per_rating_graph": -0.026572077101104034,
+    "excess_graph+ft_text": 21.323222852870458,
+    "excess_ft_text_only": 132.5065114270892,
+    "excess_graph_survey_only": 5.678996778651708,
+    "text_closes": false,
+    "within_comment_auc": {
+     "graph": 0.6647384896308856,
+     "graph_survey": 0.5626451023868528,
+     "graph+ft_text": 0.6660884309377852,
+     "ft_text_only": 0.6855223685926698
+    },
+    "edges": [
+     {
+      "node": "gay people",
+      "relation": "wishes death upon",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "20018",
+    "c": 15859,
+    "seeds": 2,
+    "m": 772,
+    "k": 366,
+    "n_unclear": 72,
+    "share": 0.4740932642487047,
+    "pred_graph": 0.4728875756263733,
+    "pred_population_graph": 0.4726768434047699,
+    "pred_graph+ft_text": 0.4712693691253662,
+    "pred_ft_text_only": 0.35729315876960754,
+    "excess_graph": -24.265669336939368,
+    "excess_per_rating_graph": -0.031432214167019905,
+    "excess_graph+ft_text": -27.130583277369055,
+    "excess_ft_text_only": -1.128492823267493,
+    "excess_graph_survey_only": -2.706282129908118,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": 0.669200382244475,
+     "graph_survey": 0.5525417911653073,
+     "graph+ft_text": 0.6654620581980671,
+     "ft_text_only": 0.6714783708848151
+    },
+    "edges": [
+     {
+      "node": "muslims",
+      "relation": "endorses dehumanization of",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "comment": "20013",
+    "c": 15854,
+    "seeds": 2,
+    "m": 744,
+    "k": 528,
+    "n_unclear": 53,
+    "share": 0.7096774193548387,
+    "pred_graph": 0.7388244271278381,
+    "pred_population_graph": 0.7408699989318848,
+    "pred_graph+ft_text": 0.6463150382041931,
+    "pred_ft_text_only": 0.47588223218917847,
+    "excess_graph": -32.46477786089241,
+    "excess_per_rating_graph": -0.043635454114102704,
+    "excess_graph+ft_text": -30.3134564497596,
+    "excess_ft_text_only": 48.4475298783654,
+    "excess_graph_survey_only": 2.936329927193526,
+    "text_closes": true,
+    "within_comment_auc": {
+     "graph": 0.7363259329405163,
+     "graph_survey": 0.5630655513468013,
+     "graph+ft_text": 0.736808186026936,
+     "ft_text_only": 0.733182519640853
+    },
+    "edges": [
+     {
+      "node": "women",
+      "relation": "expresses hatred of",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "unnamed woman",
+      "relation": "insults with gendered slur and tells to kill herself",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   }
+  ]
+ },
+ "categories": [
+  {
+   "category": "slur_in_group",
+   "n": 28,
+   "excess_graph": 230.06791226069132,
+   "share_of_listed_excess": 0.5599426375674621,
+   "text_closes": 24,
+   "mean_share": 1.0,
+   "mean_pred_graph": 0.0842044164892286,
+   "unanimous": 28
+  },
+  {
+   "category": "quoted_or_reported_slur",
+   "n": 7,
+   "excess_graph": 48.969088077545166,
+   "share_of_listed_excess": 0.1191816801742625,
+   "text_closes": 6,
+   "mean_share": 1.0,
+   "mean_pred_graph": 0.11029442665832383,
+   "unanimous": 7
+  },
+  {
+   "category": "lookalike_or_reclaimed_word",
+   "n": 4,
+   "excess_graph": 44.07088733862214,
+   "share_of_listed_excess": 0.10726036783593143,
+   "text_closes": 0,
+   "mean_share": 0.8541666666666666,
+   "mean_pred_graph": 0.030235774000175297,
+   "unanimous": 2
+  },
+  {
+   "category": "implied_edge_underweighted",
+   "n": 3,
+   "excess_graph": 22.911514282226562,
+   "share_of_listed_excess": 0.055762377342381195,
+   "text_closes": 0,
+   "mean_share": 1.0,
+   "mean_pred_graph": 0.0866159734626611,
+   "unanimous": 3
+  },
+  {
+   "category": "hostility_to_non_protected",
+   "n": 3,
+   "excess_graph": 22.540162801742554,
+   "share_of_listed_excess": 0.05485857669759078,
+   "text_closes": 1,
+   "mean_share": 1.0,
+   "mean_pred_graph": 0.09455694009860356,
+   "unanimous": 3
+  },
+  {
+   "category": "sarcasm_or_satire",
+   "n": 2,
+   "excess_graph": 13.198217153549194,
+   "share_of_listed_excess": 0.03212201324177935,
+   "text_closes": 1,
+   "mean_share": 1.0,
+   "mean_pred_graph": 0.12208535522222519,
+   "unanimous": 2
+  },
+  {
+   "category": "supportive_read_as_hate",
+   "n": 1,
+   "excess_graph": 10.546186979673667,
+   "share_of_listed_excess": 0.025667463557398715,
+   "text_closes": 0,
+   "mean_share": 0.3333333333333333,
+   "mean_pred_graph": 0.0002801518130581826,
+   "unanimous": 0
+  },
+  {
+   "category": "raters_miss_explicit",
+   "n": 1,
+   "excess_graph": 10.319668769836426,
+   "share_of_listed_excess": 0.025116160237318143,
+   "text_closes": 1,
+   "mean_share": 0.0,
+   "mean_pred_graph": 0.9216892719268799,
+   "unanimous": 1
+  },
+  {
+   "category": "graph_empty",
+   "n": 1,
+   "excess_graph": 8.254007339477539,
+   "share_of_listed_excess": 0.02008872334587575,
+   "text_closes": 1,
+   "mean_share": 1.0,
+   "mean_pred_graph": 0.066459521651268,
+   "unanimous": 1
+  }
+ ],
+ "by_target": [
+  {
+   "node": "asian people",
+   "n_comment_seeds": 34,
+   "ratings": 2468,
+   "observed": 0.9173419773095624,
+   "predicted_graph": 0.5405676181411531,
+   "predicted_graph+ft_text": 0.611600679200523,
+   "predicted_ft_text_only": 0.499563535115028,
+   "excess_per_rating_graph": 0.4299340102737523,
+   "excess_per_rating_graph+ft_text": 0.28111790766222633,
+   "excess_per_rating_ft_text_only": 0.47752032175306647
+  },
+  {
+   "node": "chinese people",
+   "n_comment_seeds": 34,
+   "ratings": 2431,
+   "observed": 0.9473467708761827,
+   "predicted_graph": 0.6413955926613178,
+   "predicted_graph+ft_text": 0.7734760355460256,
+   "predicted_ft_text_only": 0.7737641966438549,
+   "excess_per_rating_graph": 0.39738874472599106,
+   "excess_per_rating_graph+ft_text": 0.17905045218184498,
+   "excess_per_rating_ft_text_only": 0.1530110554117396
+  },
+  {
+   "node": "women of color",
+   "n_comment_seeds": 10,
+   "ratings": 33,
+   "observed": 0.6060606060606061,
+   "predicted_graph": 0.33950410015655286,
+   "predicted_graph+ft_text": 0.3107672402578773,
+   "predicted_ft_text_only": 0.2930175951032927,
+   "excess_per_rating_graph": 0.3277193829211184,
+   "excess_per_rating_graph+ft_text": 0.38716933467820264,
+   "excess_per_rating_ft_text_only": 0.5850455708821477
+  },
+  {
+   "node": "hispanic people",
+   "n_comment_seeds": 45,
+   "ratings": 1308,
+   "observed": 0.918960244648318,
+   "predicted_graph": 0.7812372716741824,
+   "predicted_graph+ft_text": 0.8083277625339362,
+   "predicted_ft_text_only": 0.763246215840756,
+   "excess_per_rating_graph": 0.21838251952260948,
+   "excess_per_rating_graph+ft_text": 0.15332451400783942,
+   "excess_per_rating_ft_text_only": 0.16823980284106646
+  },
+  {
+   "node": "catholics",
+   "n_comment_seeds": 16,
+   "ratings": 53,
+   "observed": 0.39622641509433965,
+   "predicted_graph": 0.264311108738184,
+   "predicted_graph+ft_text": 0.3296512640169207,
+   "predicted_ft_text_only": 0.3189764376729727,
+   "excess_per_rating_graph": 0.26160314711441823,
+   "excess_per_rating_graph+ft_text": 0.1705944249648797,
+   "excess_per_rating_ft_text_only": 0.18485967313025772
+  },
+  {
+   "node": "germans",
+   "n_comment_seeds": 13,
+   "ratings": 46,
+   "observed": 0.45652173913043476,
+   "predicted_graph": 0.3366809348049371,
+   "predicted_graph+ft_text": 0.34000231503792433,
+   "predicted_ft_text_only": 0.3661275478484838,
+   "excess_per_rating_graph": 0.20003279762307852,
+   "excess_per_rating_graph+ft_text": 0.20092644617493652,
+   "excess_per_rating_ft_text_only": 0.21732824435584835
+  },
+  {
+   "node": "brown people",
+   "n_comment_seeds": 18,
+   "ratings": 59,
+   "observed": 0.5932203389830508,
+   "predicted_graph": 0.48292233403456414,
+   "predicted_graph+ft_text": 0.49592285603284836,
+   "predicted_ft_text_only": 0.45657157165519263,
+   "excess_per_rating_graph": 0.21865033779387966,
+   "excess_per_rating_graph+ft_text": 0.19703347076077793,
+   "excess_per_rating_ft_text_only": 0.20426198364598477
+  },
+  {
+   "node": "black men",
+   "n_comment_seeds": 64,
+   "ratings": 228,
+   "observed": 0.5789473684210527,
+   "predicted_graph": 0.48839542652039153,
+   "predicted_graph+ft_text": 0.531431812539762,
+   "predicted_ft_text_only": 0.5201890373177696,
+   "excess_per_rating_graph": 0.23364407581180108,
+   "excess_per_rating_graph+ft_text": 0.10887292643209334,
+   "excess_per_rating_ft_text_only": 0.13053759592831302
+  },
+  {
+   "node": "palestinians",
+   "n_comment_seeds": 18,
+   "ratings": 1622,
+   "observed": 0.6818742293464858,
+   "predicted_graph": 0.5995493999644471,
+   "predicted_graph+ft_text": 0.6592325872285739,
+   "predicted_ft_text_only": 0.6186866345350274,
+   "excess_per_rating_graph": -0.010414108278594429,
+   "excess_per_rating_graph+ft_text": -0.030947425241373658,
+   "excess_per_rating_ft_text_only": -0.024413680920163196
+  },
+  {
+   "node": "transgender people",
+   "n_comment_seeds": 104,
+   "ratings": 1041,
+   "observed": 0.36983669548511044,
+   "predicted_graph": 0.29043315027104144,
+   "predicted_graph+ft_text": 0.3239080849706171,
+   "predicted_ft_text_only": 0.2162881769985475,
+   "excess_per_rating_graph": 0.09138636699229992,
+   "excess_per_rating_graph+ft_text": 0.085496687893744,
+   "excess_per_rating_ft_text_only": 0.16072303703341867
+  },
+  {
+   "node": "europeans",
+   "n_comment_seeds": 43,
+   "ratings": 137,
+   "observed": 0.5401459854014599,
+   "predicted_graph": 0.4623951278898838,
+   "predicted_graph+ft_text": 0.4396948954634314,
+   "predicted_ft_text_only": 0.38013656305516286,
+   "excess_per_rating_graph": 0.3691952462909859,
+   "excess_per_rating_graph+ft_text": 0.29644570646190227,
+   "excess_per_rating_ft_text_only": 0.3260678179042176
+  },
+  {
+   "node": "muslim immigrants",
+   "n_comment_seeds": 16,
+   "ratings": 52,
+   "observed": 0.4230769230769231,
+   "predicted_graph": 0.3456153901150593,
+   "predicted_graph+ft_text": 0.41957104120116967,
+   "predicted_ft_text_only": 0.3611294493938868,
+   "excess_per_rating_graph": 0.4002701628607591,
+   "excess_per_rating_graph+ft_text": 0.2782487754579312,
+   "excess_per_rating_ft_text_only": 0.28301232594119463
+  },
+  {
+   "node": "gay men",
+   "n_comment_seeds": 175,
+   "ratings": 596,
+   "observed": 0.7701342281879194,
+   "predicted_graph": 0.6933767223018128,
+   "predicted_graph+ft_text": 0.706076291077239,
+   "predicted_ft_text_only": 0.6657907599927045,
+   "excess_per_rating_graph": 0.23681856817930882,
+   "excess_per_rating_graph+ft_text": 0.19276223734373946,
+   "excess_per_rating_ft_text_only": 0.24403229527846496
+  },
+  {
+   "node": "hindus",
+   "n_comment_seeds": 32,
+   "ratings": 112,
+   "observed": 0.39285714285714285,
+   "predicted_graph": 0.3165361842007509,
+   "predicted_graph+ft_text": 0.3571851953331913,
+   "predicted_ft_text_only": 0.3440540302544832,
+   "excess_per_rating_graph": 0.22471315149030208,
+   "excess_per_rating_graph+ft_text": 0.15075215319516097,
+   "excess_per_rating_ft_text_only": 0.1496933616971726
+  },
+  {
+   "node": "nigerians",
+   "n_comment_seeds": 16,
+   "ratings": 57,
+   "observed": 0.2807017543859649,
+   "predicted_graph": 0.2073557086681065,
+   "predicted_graph+ft_text": 0.21833993442225874,
+   "predicted_ft_text_only": 0.23320835305933366,
+   "excess_per_rating_graph": 0.25817032981436344,
+   "excess_per_rating_graph+ft_text": 0.13062881338068108,
+   "excess_per_rating_ft_text_only": 0.11245406314045553
+  },
+  {
+   "node": "straight people",
+   "n_comment_seeds": 26,
+   "ratings": 82,
+   "observed": 0.21951219512195122,
+   "predicted_graph": 0.15591179088848392,
+   "predicted_graph+ft_text": 0.14398802686255516,
+   "predicted_ft_text_only": 0.1433257235941,
+   "excess_per_rating_graph": 0.220054372490445,
+   "excess_per_rating_graph+ft_text": 0.19720999004227766,
+   "excess_per_rating_ft_text_only": 0.20983612262938486
+  },
+  {
+   "node": "black people",
+   "n_comment_seeds": 363,
+   "ratings": 5942,
+   "observed": 0.7983843823628408,
+   "predicted_graph": 0.7368195385269969,
+   "predicted_graph+ft_text": 0.7627890878433794,
+   "predicted_ft_text_only": 0.709860480688365,
+   "excess_per_rating_graph": 0.11226163849003098,
+   "excess_per_rating_graph+ft_text": 0.06474882009599081,
+   "excess_per_rating_ft_text_only": 0.09523665484604903
+  },
+  {
+   "node": "saudis",
+   "n_comment_seeds": 19,
+   "ratings": 66,
+   "observed": 0.3787878787878788,
+   "predicted_graph": 0.31773201093980763,
+   "predicted_graph+ft_text": 0.35389545813880185,
+   "predicted_ft_text_only": 0.3830640518078298,
+   "excess_per_rating_graph": 0.07096827889698967,
+   "excess_per_rating_graph+ft_text": 0.049945557223486606,
+   "excess_per_rating_ft_text_only": 0.06875775665713121
+  },
+  {
+   "node": "pakistanis",
+   "n_comment_seeds": 38,
+   "ratings": 128,
+   "observed": 0.421875,
+   "predicted_graph": 0.3633593105187174,
+   "predicted_graph+ft_text": 0.396395769843366,
+   "predicted_ft_text_only": 0.3495117590064183,
+   "excess_per_rating_graph": 0.1867803084985294,
+   "excess_per_rating_graph+ft_text": 0.12791631322190505,
+   "excess_per_rating_ft_text_only": 0.14642011575935748
+  },
+  {
+   "node": "lgbtq people",
+   "n_comment_seeds": 70,
+   "ratings": 241,
+   "observed": 0.2821576763485477,
+   "predicted_graph": 0.2248318645614296,
+   "predicted_graph+ft_text": 0.22801674555511797,
+   "predicted_ft_text_only": 0.19548984575742293,
+   "excess_per_rating_graph": 0.15765507281052002,
+   "excess_per_rating_graph+ft_text": 0.18054599284736725,
+   "excess_per_rating_ft_text_only": 0.23179004814222023
+  },
+  {
+   "node": "us-born children of immigrants",
+   "n_comment_seeds": 13,
+   "ratings": 47,
+   "observed": 0.3829787234042553,
+   "predicted_graph": 0.33357572365314403,
+   "predicted_graph+ft_text": 0.366175317700873,
+   "predicted_ft_text_only": 0.35164458479018923,
+   "excess_per_rating_graph": 0.12192666582316637,
+   "excess_per_rating_graph+ft_text": 0.0842343751518381,
+   "excess_per_rating_ft_text_only": 0.02509647405874066
+  },
+  {
+   "node": "asian women",
+   "n_comment_seeds": 18,
+   "ratings": 60,
+   "observed": 0.3,
+   "predicted_graph": 0.25344317633037766,
+   "predicted_graph+ft_text": 0.26019741464406254,
+   "predicted_ft_text_only": 0.23160582315176725,
+   "excess_per_rating_graph": 0.08663931042113586,
+   "excess_per_rating_graph+ft_text": 0.09430830571958108,
+   "excess_per_rating_ft_text_only": 0.1323505337676275
+  },
+  {
+   "node": "lesbians",
+   "n_comment_seeds": 51,
+   "ratings": 172,
+   "observed": 0.5058139534883721,
+   "predicted_graph": 0.4599147026405431,
+   "predicted_graph+ft_text": 0.39978489106477694,
+   "predicted_ft_text_only": 0.3621318900773605,
+   "excess_per_rating_graph": 0.20248791875114086,
+   "excess_per_rating_graph+ft_text": 0.30972319309374435,
+   "excess_per_rating_ft_text_only": 0.41677421226070877
+  },
+  {
+   "node": "black women",
+   "n_comment_seeds": 16,
+   "ratings": 57,
+   "observed": 0.6842105263157895,
+   "predicted_graph": 0.6395633414126279,
+   "predicted_graph+ft_text": 0.6878117180445737,
+   "predicted_ft_text_only": 0.6446268148066705,
+   "excess_per_rating_graph": 0.06285613528669418,
+   "excess_per_rating_graph+ft_text": 0.03914872495788507,
+   "excess_per_rating_ft_text_only": 0.08430467564093977
+  },
+  {
+   "node": "sexually active women",
+   "n_comment_seeds": 28,
+   "ratings": 94,
+   "observed": 0.5638297872340425,
+   "predicted_graph": 0.5225018449920289,
+   "predicted_graph+ft_text": 0.45847974646281686,
+   "predicted_ft_text_only": 0.4099370342619876,
+   "excess_per_rating_graph": 0.21123222552195217,
+   "excess_per_rating_graph+ft_text": 0.21140986892250965,
+   "excess_per_rating_ft_text_only": 0.18843452051078727
+  },
+  {
+   "node": "people with mental illness",
+   "n_comment_seeds": 13,
+   "ratings": 46,
+   "observed": 0.2608695652173913,
+   "predicted_graph": 0.22406545427182448,
+   "predicted_graph+ft_text": 0.23757547142146074,
+   "predicted_ft_text_only": 0.21706246100771037,
+   "excess_per_rating_graph": 0.11677730135789134,
+   "excess_per_rating_graph+ft_text": 0.06839046080320824,
+   "excess_per_rating_ft_text_only": 0.040404841746076385
+  },
+  {
+   "node": "jewish people",
+   "n_comment_seeds": 218,
+   "ratings": 5888,
+   "observed": 0.8310122282608695,
+   "predicted_graph": 0.8004791230041124,
+   "predicted_graph+ft_text": 0.8211139966328831,
+   "predicted_ft_text_only": 0.7112591655794581,
+   "excess_per_rating_graph": 0.07279032831553675,
+   "excess_per_rating_graph+ft_text": 0.0573499426328401,
+   "excess_per_rating_ft_text_only": 0.07291524201374813
+  },
+  {
+   "node": "people with intellectual disabilities",
+   "n_comment_seeds": 24,
+   "ratings": 77,
+   "observed": 0.7272727272727273,
+   "predicted_graph": 0.7008734579597201,
+   "predicted_graph+ft_text": 0.6860690019153929,
+   "predicted_ft_text_only": 0.5809474568088333,
+   "excess_per_rating_graph": 0.29122797813109513,
+   "excess_per_rating_graph+ft_text": 0.2325197191600554,
+   "excess_per_rating_ft_text_only": 0.25670364241769117
+  },
+  {
+   "node": "muslims",
+   "n_comment_seeds": 342,
+   "ratings": 4308,
+   "observed": 0.6610956360259982,
+   "predicted_graph": 0.6409743913350334,
+   "predicted_graph+ft_text": 0.630792038951038,
+   "predicted_ft_text_only": 0.5521766138695415,
+   "excess_per_rating_graph": 0.04356729648736387,
+   "excess_per_rating_graph+ft_text": 0.03157217341628841,
+   "excess_per_rating_ft_text_only": 0.07741071935454866
+  },
+  {
+   "node": "refugees",
+   "n_comment_seeds": 41,
+   "ratings": 144,
+   "observed": 0.2569444444444444,
+   "predicted_graph": 0.24416418109710017,
+   "predicted_graph+ft_text": 0.2352205377925808,
+   "predicted_ft_text_only": 0.23088935053803855,
+   "excess_per_rating_graph": 0.1404374229414184,
+   "excess_per_rating_graph+ft_text": 0.13280433447439663,
+   "excess_per_rating_ft_text_only": 0.11829941471446744
+  },
+  {
+   "node": "mormons",
+   "n_comment_seeds": 12,
+   "ratings": 44,
+   "observed": 0.1590909090909091,
+   "predicted_graph": 0.14632257175716487,
+   "predicted_graph+ft_text": 0.14318941250993786,
+   "predicted_ft_text_only": 0.1667101621648974,
+   "excess_per_rating_graph": 0.15030746373094828,
+   "excess_per_rating_graph+ft_text": 0.2326883464492946,
+   "excess_per_rating_ft_text_only": 0.20145254928788886
+  },
+  {
+   "node": "indian people",
+   "n_comment_seeds": 98,
+   "ratings": 334,
+   "observed": 0.3592814371257485,
+   "predicted_graph": 0.34776339581247395,
+   "predicted_graph+ft_text": 0.3460503280871063,
+   "predicted_ft_text_only": 0.327024435195068,
+   "excess_per_rating_graph": 0.1214548644647619,
+   "excess_per_rating_graph+ft_text": 0.11567496150095763,
+   "excess_per_rating_ft_text_only": 0.14234881961628448
+  },
+  {
+   "node": "british people",
+   "n_comment_seeds": 21,
+   "ratings": 70,
+   "observed": 0.35714285714285715,
+   "predicted_graph": 0.3465430746121066,
+   "predicted_graph+ft_text": 0.342340531625918,
+   "predicted_ft_text_only": 0.2952614909836224,
+   "excess_per_rating_graph": 0.291847161235879,
+   "excess_per_rating_graph+ft_text": 0.27445544428091545,
+   "excess_per_rating_ft_text_only": 0.3171255481352822
+  },
+  {
+   "node": "women",
+   "n_comment_seeds": 711,
+   "ratings": 3902,
+   "observed": 0.486929779600205,
+   "predicted_graph": 0.4774697185644373,
+   "predicted_graph+ft_text": 0.4447509406570611,
+   "predicted_ft_text_only": 0.3670634462435535,
+   "excess_per_rating_graph": 0.11057958997633785,
+   "excess_per_rating_graph+ft_text": 0.07406324526122758,
+   "excess_per_rating_ft_text_only": 0.12253328481251614
+  },
+  {
+   "node": "white women",
+   "n_comment_seeds": 36,
+   "ratings": 123,
+   "observed": 0.2682926829268293,
+   "predicted_graph": 0.2604182029551849,
+   "predicted_graph+ft_text": 0.2676755809868739,
+   "predicted_ft_text_only": 0.3008206397052703,
+   "excess_per_rating_graph": 0.17839212689142442,
+   "excess_per_rating_graph+ft_text": 0.12286970283611562,
+   "excess_per_rating_ft_text_only": 0.1174258578010162
+  },
+  {
+   "node": "white men",
+   "n_comment_seeds": 110,
+   "ratings": 385,
+   "observed": 0.2805194805194805,
+   "predicted_graph": 0.2756996417006889,
+   "predicted_graph+ft_text": 0.26819600389133413,
+   "predicted_ft_text_only": 0.2932690611520371,
+   "excess_per_rating_graph": 0.13714074052870165,
+   "excess_per_rating_graph+ft_text": 0.10926810454819001,
+   "excess_per_rating_ft_text_only": 0.11107091569571417
+  },
+  {
+   "node": "other:protected_group",
+   "n_comment_seeds": 130,
+   "ratings": 428,
+   "observed": 0.34813084112149534,
+   "predicted_graph": 0.34435195381814077,
+   "predicted_graph+ft_text": 0.3477614599706553,
+   "predicted_ft_text_only": 0.338486955696978,
+   "excess_per_rating_graph": 0.18902166588211192,
+   "excess_per_rating_graph+ft_text": 0.16649288193293285,
+   "excess_per_rating_ft_text_only": 0.20387498701109807
+  },
+  {
+   "node": "immigrants",
+   "n_comment_seeds": 161,
+   "ratings": 540,
+   "observed": 0.23703703703703705,
+   "predicted_graph": 0.2332632420067158,
+   "predicted_graph+ft_text": 0.2538670782413748,
+   "predicted_ft_text_only": 0.24400466954749492,
+   "excess_per_rating_graph": 0.14355089285445324,
+   "excess_per_rating_graph+ft_text": 0.1327153845076197,
+   "excess_per_rating_ft_text_only": 0.15108411513268838
+  },
+  {
+   "node": "arabs",
+   "n_comment_seeds": 58,
+   "ratings": 988,
+   "observed": 0.8977732793522267,
+   "predicted_graph": 0.8943505984361506,
+   "predicted_graph+ft_text": 0.8912981819278496,
+   "predicted_ft_text_only": 0.8351459205301426,
+   "excess_per_rating_graph": 0.05849979906227741,
+   "excess_per_rating_graph+ft_text": 0.05137185705441052,
+   "excess_per_rating_ft_text_only": 0.059987669097904976
+  },
+  {
+   "node": "non-white immigrants",
+   "n_comment_seeds": 23,
+   "ratings": 89,
+   "observed": 0.43820224719101125,
+   "predicted_graph": 0.44028034144907857,
+   "predicted_graph+ft_text": 0.4329170396321275,
+   "predicted_ft_text_only": 0.3411024489094702,
+   "excess_per_rating_graph": 0.15485106233693738,
+   "excess_per_rating_graph+ft_text": 0.12326998004980798,
+   "excess_per_rating_ft_text_only": 0.22537270289686784
+  },
+  {
+   "node": "men",
+   "n_comment_seeds": 232,
+   "ratings": 814,
+   "observed": 0.20884520884520885,
+   "predicted_graph": 0.21130247898537124,
+   "predicted_graph+ft_text": 0.21237409860639392,
+   "predicted_ft_text_only": 0.22033968290854108,
+   "excess_per_rating_graph": 0.19711204649896996,
+   "excess_per_rating_graph+ft_text": 0.14529060699487742,
+   "excess_per_rating_ft_text_only": 0.15892580385979357
+  },
+  {
+   "node": "russians",
+   "n_comment_seeds": 10,
+   "ratings": 35,
+   "observed": 0.5428571428571428,
+   "predicted_graph": 0.5496354524578367,
+   "predicted_graph+ft_text": 0.4758137504969324,
+   "predicted_ft_text_only": 0.4822445635284696,
+   "excess_per_rating_graph": 0.2377656231818588,
+   "excess_per_rating_graph+ft_text": 0.127519360216401,
+   "excess_per_rating_ft_text_only": 0.12143230058232857
+  },
+  {
+   "node": "evangelical christians",
+   "n_comment_seeds": 23,
+   "ratings": 75,
+   "observed": 0.21333333333333335,
+   "predicted_graph": 0.22112502274413903,
+   "predicted_graph+ft_text": 0.175445975313584,
+   "predicted_ft_text_only": 0.1369996728748083,
+   "excess_per_rating_graph": 0.1199703662759748,
+   "excess_per_rating_graph+ft_text": 0.11308803510334957,
+   "excess_per_rating_ft_text_only": 0.15175171585546798
+  },
+  {
+   "node": "white people",
+   "n_comment_seeds": 345,
+   "ratings": 1194,
+   "observed": 0.3224455611390285,
+   "predicted_graph": 0.3303694850632568,
+   "predicted_graph+ft_text": 0.3123366821399723,
+   "predicted_ft_text_only": 0.2877314117535484,
+   "excess_per_rating_graph": 0.20335862786721245,
+   "excess_per_rating_graph+ft_text": 0.1645334229390081,
+   "excess_per_rating_ft_text_only": 0.20417506687370798
+  },
+  {
+   "node": "religious people",
+   "n_comment_seeds": 58,
+   "ratings": 194,
+   "observed": 0.22164948453608246,
+   "predicted_graph": 0.23059937780358128,
+   "predicted_graph+ft_text": 0.24020356688283614,
+   "predicted_ft_text_only": 0.2682066284619349,
+   "excess_per_rating_graph": 0.16183070357543816,
+   "excess_per_rating_graph+ft_text": 0.09925092869198723,
+   "excess_per_rating_ft_text_only": 0.11034252251777363
+  },
+  {
+   "node": "mexicans",
+   "n_comment_seeds": 63,
+   "ratings": 215,
+   "observed": 0.3627906976744186,
+   "predicted_graph": 0.3737750514302143,
+   "predicted_graph+ft_text": 0.35392395921138137,
+   "predicted_ft_text_only": 0.2896770464364699,
+   "excess_per_rating_graph": 0.17264442997120602,
+   "excess_per_rating_graph+ft_text": 0.11428025377548473,
+   "excess_per_rating_ft_text_only": 0.14049198307467517
+  },
+  {
+   "node": "gay people",
+   "n_comment_seeds": 247,
+   "ratings": 1641,
+   "observed": 0.5929311395490554,
+   "predicted_graph": 0.6106797482461954,
+   "predicted_graph+ft_text": 0.47667625573356476,
+   "predicted_ft_text_only": 0.3882401768165816,
+   "excess_per_rating_graph": 0.11023254576637964,
+   "excess_per_rating_graph+ft_text": 0.10648146948789575,
+   "excess_per_rating_ft_text_only": 0.20275191415065486
+  },
+  {
+   "node": "somali people",
+   "n_comment_seeds": 23,
+   "ratings": 79,
+   "observed": 0.3291139240506329,
+   "predicted_graph": 0.35692582666119443,
+   "predicted_graph+ft_text": 0.3269533161781257,
+   "predicted_ft_text_only": 0.26269185182320165,
+   "excess_per_rating_graph": 0.18156735993076137,
+   "excess_per_rating_graph+ft_text": 0.16492518535335013,
+   "excess_per_rating_ft_text_only": 0.2113289892749259
+  },
+  {
+   "node": "iranians",
+   "n_comment_seeds": 37,
+   "ratings": 128,
+   "observed": 0.3828125,
+   "predicted_graph": 0.41673791559878737,
+   "predicted_graph+ft_text": 0.39946788630913943,
+   "predicted_ft_text_only": 0.3659734919492621,
+   "excess_per_rating_graph": 0.20192010051562412,
+   "excess_per_rating_graph+ft_text": 0.11202984783324374,
+   "excess_per_rating_ft_text_only": 0.14382457257181833
+  },
+  {
+   "node": "hispanic immigrants",
+   "n_comment_seeds": 24,
+   "ratings": 81,
+   "observed": 0.1728395061728395,
+   "predicted_graph": 0.20799257988570097,
+   "predicted_graph+ft_text": 0.23229495750993123,
+   "predicted_ft_text_only": 0.21505989417732682,
+   "excess_per_rating_graph": 0.12838587282310662,
+   "excess_per_rating_graph+ft_text": 0.12343226549266294,
+   "excess_per_rating_ft_text_only": 0.11519230610304773
+  },
+  {
+   "node": "women athletes",
+   "n_comment_seeds": 11,
+   "ratings": 40,
+   "observed": 0.225,
+   "predicted_graph": 0.2710267738904804,
+   "predicted_graph+ft_text": 0.1888795081526041,
+   "predicted_ft_text_only": 0.09669776115333661,
+   "excess_per_rating_graph": 0.16603149663220076,
+   "excess_per_rating_graph+ft_text": 0.24165958085591824,
+   "excess_per_rating_ft_text_only": 0.4311543236349794
+  },
+  {
+   "node": "americans",
+   "n_comment_seeds": 140,
+   "ratings": 470,
+   "observed": 0.2851063829787234,
+   "predicted_graph": 0.3362851730210984,
+   "predicted_graph+ft_text": 0.33719898936279274,
+   "predicted_ft_text_only": 0.3294720693966968,
+   "excess_per_rating_graph": 0.22522790986331132,
+   "excess_per_rating_graph+ft_text": 0.21124544416256955,
+   "excess_per_rating_ft_text_only": 0.23190341636934728
+  },
+  {
+   "node": "africans",
+   "n_comment_seeds": 37,
+   "ratings": 120,
+   "observed": 0.2916666666666667,
+   "predicted_graph": 0.3482397233368829,
+   "predicted_graph+ft_text": 0.35421030487244326,
+   "predicted_ft_text_only": 0.3290815291382993,
+   "excess_per_rating_graph": 0.1001232094027498,
+   "excess_per_rating_graph+ft_text": 0.11754353371341016,
+   "excess_per_rating_ft_text_only": 0.1295072122062642
+  },
+  {
+   "node": "non-white people",
+   "n_comment_seeds": 48,
+   "ratings": 944,
+   "observed": 0.3125,
+   "predicted_graph": 0.3721839826814515,
+   "predicted_graph+ft_text": 0.2860805658728153,
+   "predicted_ft_text_only": 0.20969658493635568,
+   "excess_per_rating_graph": 0.040738170413748664,
+   "excess_per_rating_graph+ft_text": 0.008018449960803678,
+   "excess_per_rating_ft_text_only": 0.044558394354217955
+  },
+  {
+   "node": "poor white people",
+   "n_comment_seeds": 20,
+   "ratings": 68,
+   "observed": 0.4411764705882353,
+   "predicted_graph": 0.5036907515433782,
+   "predicted_graph+ft_text": 0.46561704263748493,
+   "predicted_ft_text_only": 0.3655360691071324,
+   "excess_per_rating_graph": 0.06357569341469892,
+   "excess_per_rating_graph+ft_text": 0.11526927073408254,
+   "excess_per_rating_ft_text_only": 0.15776053984023747
+  },
+  {
+   "node": "israelis",
+   "n_comment_seeds": 12,
+   "ratings": 38,
+   "observed": 0.42105263157894735,
+   "predicted_graph": 0.4846094707517247,
+   "predicted_graph+ft_text": 0.4675701273311126,
+   "predicted_ft_text_only": 0.3737970486675438,
+   "excess_per_rating_graph": 0.3666427444286933,
+   "excess_per_rating_graph+ft_text": 0.2627863659486856,
+   "excess_per_rating_ft_text_only": 0.23444680781473207
+  },
+  {
+   "node": "rich white people",
+   "n_comment_seeds": 11,
+   "ratings": 35,
+   "observed": 0.17142857142857143,
+   "predicted_graph": 0.23613216185144015,
+   "predicted_graph+ft_text": 0.2373296646135194,
+   "predicted_ft_text_only": 0.2692480947290148,
+   "excess_per_rating_graph": 0.3981156749384744,
+   "excess_per_rating_graph+ft_text": 0.39593597820826937,
+   "excess_per_rating_ft_text_only": 0.3614945667130606
+  },
+  {
+   "node": "atheists",
+   "n_comment_seeds": 25,
+   "ratings": 83,
+   "observed": 0.21686746987951808,
+   "predicted_graph": 0.28239896242697554,
+   "predicted_graph+ft_text": 0.3107016951698496,
+   "predicted_ft_text_only": 0.28773157049464176,
+   "excess_per_rating_graph": 0.0679091699673813,
+   "excess_per_rating_graph+ft_text": 0.08210443236572766,
+   "excess_per_rating_ft_text_only": 0.09980927854607474
+  },
+  {
+   "node": "christians",
+   "n_comment_seeds": 147,
+   "ratings": 1962,
+   "observed": 0.0779816513761468,
+   "predicted_graph": 0.15279262710768998,
+   "predicted_graph+ft_text": 0.09743195252965806,
+   "predicted_ft_text_only": 0.09955927644698205,
+   "excess_per_rating_graph": 0.0707546104175581,
+   "excess_per_rating_graph+ft_text": 0.02583327419953452,
+   "excess_per_rating_ft_text_only": 0.02918720110883829
+  },
+  {
+   "node": "trans women",
+   "n_comment_seeds": 54,
+   "ratings": 186,
+   "observed": 0.1935483870967742,
+   "predicted_graph": 0.26904224692994066,
+   "predicted_graph+ft_text": 0.25998051556187773,
+   "predicted_ft_text_only": 0.20086926989437592,
+   "excess_per_rating_graph": 0.20489049294371892,
+   "excess_per_rating_graph+ft_text": 0.18780527069673233,
+   "excess_per_rating_ft_text_only": 0.21132066011778583
+  },
+  {
+   "node": "middle eastern people",
+   "n_comment_seeds": 21,
+   "ratings": 69,
+   "observed": 0.3333333333333333,
+   "predicted_graph": 0.4184586090454157,
+   "predicted_graph+ft_text": 0.3572495949819036,
+   "predicted_ft_text_only": 0.27709112935901986,
+   "excess_per_rating_graph": 0.14372553148432035,
+   "excess_per_rating_graph+ft_text": 0.15691128482289915,
+   "excess_per_rating_ft_text_only": 0.1893477002680127
+  }
+ ],
+ "slur_notes": [
+  {
+   "cell": "slur noted, hostile edge toward a protected group drawn",
+   "n_comment_seeds": 1354,
+   "ratings": 12563,
+   "observed": 0.7998089628273501,
+   "predicted_graph": 0.6332656887666762,
+   "predicted_graph+ft_text": 0.6764373625273742,
+   "predicted_ft_text_only": 0.6069250019958122,
+   "excess_per_rating_graph": 0.23234212829462855,
+   "excess_per_rating_graph+ft_text": 0.16373712731598125,
+   "excess_per_rating_ft_text_only": 0.2384495169966482,
+   "share_of_total_excess_graph": 0.18156358685718302,
+   "unanimous_yes": 701,
+   "unanimous_no": 51
+  },
+  {
+   "cell": "slur noted, no hostile edge toward a protected group",
+   "n_comment_seeds": 468,
+   "ratings": 1541,
+   "observed": 0.6846203763789747,
+   "predicted_graph": 0.2683692727371504,
+   "predicted_graph+ft_text": 0.5287368951920156,
+   "predicted_ft_text_only": 0.5691010561885915,
+   "excess_per_rating_graph": 0.8121803917318102,
+   "excess_per_rating_graph+ft_text": 0.3325815937072449,
+   "excess_per_rating_ft_text_only": 0.3091874647238675,
+   "share_of_total_excess_graph": 0.0778507085695959,
+   "unanimous_yes": 183,
+   "unanimous_no": 42
+  },
+  {
+   "cell": "no slur noted, hostile edge toward a protected group drawn",
+   "n_comment_seeds": 7105,
+   "ratings": 46883,
+   "observed": 0.4692959068319007,
+   "predicted_graph": 0.4125865129092796,
+   "predicted_graph+ft_text": 0.4299006248875762,
+   "predicted_ft_text_only": 0.38762184649118825,
+   "excess_per_rating_graph": 0.15587763563316234,
+   "excess_per_rating_graph+ft_text": 0.09280402836196797,
+   "excess_per_rating_ft_text_only": 0.12922672220704495,
+   "share_of_total_excess_graph": 0.45457613790085205,
+   "unanimous_yes": 685,
+   "unanimous_no": 3077
+  },
+  {
+   "cell": "no slur noted, no hostile edge toward a protected group",
+   "n_comment_seeds": 8318,
+   "ratings": 41327,
+   "observed": 0.12778570910058798,
+   "predicted_graph": 0.1128427818031911,
+   "predicted_graph+ft_text": 0.11595704523428167,
+   "predicted_ft_text_only": 0.13317052257079945,
+   "excess_per_rating_graph": 0.11126004954303398,
+   "excess_per_rating_graph+ft_text": 0.07009205114336942,
+   "excess_per_rating_ft_text_only": 0.07593053469983665,
+   "share_of_total_excess_graph": 0.28600956667236904,
+   "unanimous_yes": 210,
+   "unanimous_no": 6257
+  }
+ ]
+}
