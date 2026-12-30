@@ -6,7 +6,7 @@ an identity of the model; this script tests whether it is also a finding.
 
   bootstrap   B refits of the one-axis model with the comment effect (rater_scalar+comment, seed 0) on bootstrap
               resamples of the training comments; each replicate's edge weights, loadings, rater positions and the
-              other terms of u for every comment and rater -> outputs/joint/boot/rep<b>.npz
+              other terms of u for every comment and rater -> outputs/joint/boot_seed<seed>/rep<b>.npz
   intervals   from the replicates: an interval on every edge's pool weight and on every term of the figure's
               decomposition; how many per-edge explanations of a rater pair's gap keep their sign and rank
   pairs       observational counterfactuals, no new labels: pairs of comments whose graphs differ by one edge (the
@@ -41,7 +41,11 @@ from ihl.device import describe, pick_device  # noqa: E402
 from ihl.joint import cuts_from  # noqa: E402
 
 OUT = ROOT / "results" / "exp5" / "explanations.json"
-BOOT = J.JOINT / "boot"
+
+
+def boot_dir(seed):
+    """The replicates of one split seed: a resample and its intervals never mix seeds."""
+    return J.JOINT / f"boot_seed{seed}"
 FIGURE = ROOT / "results" / "exp5" / "one_graph_figure.json"
 CONFIG = "rater_scalar+comment"
 CARRIAGE = ["stated", "implied_none", "implied_plausible", "implied_high"]
@@ -108,6 +112,7 @@ def cmd_bootstrap(args):
     rc = d["rating_c"].cpu().numpy()
     tr_c = np.unique(rc[sp["tr"]])
     by_c = pd.Series(sp["tr"]).groupby(rc[sp["tr"]]).apply(lambda s: s.to_numpy())
+    BOOT = boot_dir(args.seed)
     BOOT.mkdir(parents=True, exist_ok=True)
     # replicate 0 is the saved MAP fit itself
     if not (BOOT / "rep0.npz").exists():
@@ -128,15 +133,15 @@ def cmd_bootstrap(args):
               f"epoch {res['best_epoch']} ({(time.time() - t0) / 60:.1f} min)", flush=True)
 
 
-def load_reps():
-    reps = sorted(BOOT.glob("rep*.npz"), key=lambda p: int(p.stem[3:]))
+def load_reps(seed):
+    reps = sorted(boot_dir(seed).glob("rep*.npz"), key=lambda p: int(p.stem[3:]))
     return [dict(np.load(p)) for p in reps]
 
 
 # --------------------------------------------------------------------------------------------------- intervals
 
 def cmd_intervals(args):
-    reps = load_reps()
+    reps = load_reps(args.seed)
     T0, B = reps[0], len(reps) - 1
     d = torch.load(J.DATA, weights_only=False)
     sp = J.rating_splits(d, args.seed)
