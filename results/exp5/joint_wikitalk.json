@@ -1833,7 +1833,7 @@
    }
   },
   "toxicity": {
-   "no_rater+comment [aux_weight=None, holdout_raters=None]": {
+   "no_rater+comment": {
     "seeds": 5,
     "vote_nll": 0.2649051708849176,
     "vote_nll_sd": 0.0027246906092675497,
@@ -1948,19 +1948,6 @@
      11,
      9,
      11
-    ],
-    "lam_z": 1000.0,
-    "lam_b": 100.0
-   },
-   "no_rater+comment [aux_weight=0.5, holdout_raters=0.0]": {
-    "seeds": 1,
-    "vote_nll": 0.264337513323825,
-    "vote_nll_sd": 0.0,
-    "each_vote_alone": 0.2880910185575118,
-    "rating_auc": 0.8605325967572832,
-    "severity_rho": 0.6293164138306342,
-    "best_epoch": [
-     7
     ],
     "lam_z": 1000.0,
     "lam_b": 100.0

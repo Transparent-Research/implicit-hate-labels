@@ -263,6 +263,16 @@ def run_key(name, seed, cfg, extra=None):
     return {"config": name, "seed": seed, "lam_z": cfg["lam_z"], "lam_b": cfg["lam_b"], "lr": cfg["lr"], "d_z": cfg["d_z"], **(extra or {})}
 
 
+def normalize(r):
+    """A run record with every identity field present: records written before aux_weight and holdout_raters joined the
+    key carry them from the stored configuration (aux_weight) and the protocol (no raters held out)."""
+    return {"aux_weight": r["cfg"]["aux_weight"], "holdout_raters": 0.0, **r}
+
+
+def matches(r, key):
+    return all(normalize(r).get(k_) == v for k_, v in key.items())
+
+
 def init_cuts_builder(d, seed, inner=None):
     """A model whose cutpoints start at the level frequencies of the seed's training ratings (JointModel.init_cuts):
     the aggression scale has seven levels with two thirds of the ratings on one, and from the default spread the fit
@@ -281,7 +291,7 @@ def init_cuts_builder(d, seed, inner=None):
 def fit_and_record(name, cfg, d, seed, device, runs_path, tag, save_as=None, builder=None, verbose=False, extra=None, holdout_raters=0.0):
     prev = load(runs_path) or {"runs": []}
     key = run_key(name, seed, cfg, {**(extra or {}), "holdout_raters": holdout_raters, "aux_weight": cfg["aux_weight"]})
-    recorded = any(all(r.get(k_) == v for k_, v in key.items()) for r in prev["runs"])
+    recorded = any(matches(r, key) for r in prev["runs"])
     artifacts = save_as is None or (Path(save_as).exists() and J.cfg_path(save_as).exists() and Path(str(save_as).replace(".pt", "_percomment.npz")).exists()
                                     and json.loads(J.cfg_path(save_as).read_text()) == cfg)
     if recorded and artifacts:   # a cached fit is skipped only when everything asked for exists and matches
@@ -292,7 +302,7 @@ def fit_and_record(name, cfg, d, seed, device, runs_path, tag, save_as=None, bui
           f"rating auc {t['rating_auc']:.4f} item nll {t['item_nll_per_rating']:.4f} rho(mean score) {t['severity_rho']:.3f} epoch {res['best_epoch']} ({res['minutes']} min)"
           + (f"; held-out raters: demographics {res['held_out_raters']['demographics']['vote_nll']:.4f}, population "
              f"{res['held_out_raters']['population']['vote_nll']:.4f}" if "held_out_raters" in res else ""), flush=True)
-    prev["runs"] = [r for r in prev["runs"] if not all(r.get(k_) == v for k_, v in key.items())] + [{**key, "tag": tag, "cfg": cfg, **res}]
+    prev["runs"] = [r for r in prev["runs"] if not matches(r, key)] + [{**key, "tag": tag, "cfg": cfg, **res}]
     prev["meta"] = {"protocol": "70/10/20 by comment (ihl.mhs.split) within the task's sample, test comments with 3+ raters", **describe(device)}
     save(prev, runs_path)
     if save_as:
@@ -561,7 +571,8 @@ def table_rows(runs):
     its own row, labeled with the values that differ, so two models never average into one."""
     groups = {}
     for r in runs:
-        groups.setdefault((r["config"], *(r.get(k) for k in HP)), []).append(r)
+        r = normalize(r)
+        groups.setdefault((r["config"], *(r[k] for k in HP)), []).append(r)
     by_name = {}
     for key in groups:
         by_name.setdefault(key[0], []).append(key)
