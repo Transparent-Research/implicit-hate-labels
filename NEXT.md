@@ -626,7 +626,16 @@ stated claim rather than chosen by what moved.
    predicts and must be said as such; within a corpus one axis suffices on MHS (17 ratings per rater). Deliverable:
    the claim and what would refute it, a worked figure (one comment, its graph, two raters' weights on its edges,
    their predicted and observed votes), and the list of numbers that support or cut against it.
-4. Explanations that can be wrong. u_ij is a sum over a comment's edges, so the difference between two raters'
+4. Done 2026-12-30: report/explanations.md (experiments/explanations.py). (a) by bootstrap over training comments
+   (twenty refits; Laplace is wrong at an early-stopped MAP): a single edge's weight has an interval as wide as
+   itself, carriage's ordering holds in 19 of 20; between two raters of one comment the top edge's term excludes
+   zero in 7.8% of pairs, the threshold difference in 52.8%. (b) on 28,380 pairs of held-out comments differing by
+   one edge: the attribution to that edge is calibrated (0.93 of the observed effect), deniability steps move the
+   yes share 6 to 11 points as predicted, edges + text 0.682 against text 0.641 and graph 0.572; the rater-type
+   contrast predicted at r 0.21. (c) scoped and costed in the report (200 comments, 400 edits, 60 raters, about
+   USD 940); to run only for the causal question on carriage. The explanation holds between comments, not between
+   raters, at MHS's depth. Original plan:
+   Explanations that can be wrong. u_ij is a sum over a comment's edges, so the difference between two raters'
    predicted votes decomposes exactly into per-edge contributions; that is the explanation. Three tests of it:
    a. Intervals. Extend the sampler (ihl.joint, now over raters) to the edge weights, or a Laplace approximation
       at the MAP, so every per-edge contribution carries an interval; report how many explanations survive it.
@@ -639,7 +648,13 @@ stated claim rather than chosen by what moved.
       only that edge moved; the model's per-rater predictions for the edit are its claim. Validation needs new
       human ratings of the edits from raters with known positions (a small paid panel, scoped and costed before
       any run), so (c) is designed after (b) shows the decomposition holds observationally.
-1. The black-box gap. The backbone fine-tuned on the votes alone reaches 0.362 nats (report/graph-heads.md), 0.004
+1. Done 2026-12-30: report/finetune-residual.md (experiments/finetune_residual.py) and the Latent Hatred test in
+   report/one-graph-many-readers.md (experiments/lh_edges_query.py). The fine-tuned backbone as the residual: 0.351
+   nats, 0.011 below the backbone alone on every seed, the residual alone equal to the backbone; "beats the
+   fine-tune and explains it". The full edge reading of Latent Hatred's crowd: 0.825 AUC (coarse edges 0.841, the
+   45 columns 0.835) against Opus told who the judge is 0.856; the gap does not close, the graph adds 0.016 to Opus
+   in a stack. Original plan:
+   The black-box gap. The backbone fine-tuned on the votes alone reaches 0.362 nats (report/graph-heads.md), 0.004
    from the joint model with Opus's edges and the frozen text residual (0.358). Put the fine-tuned backbone (the five
    saved control models, outputs/graph_heads/control_seed<k>.pt; inference only) in as the joint model's text
    residual beside Opus's edges. If the edges still add, the claim is "beats the fine-tune and explains it"; if not,
@@ -648,7 +663,13 @@ stated claim rather than chosen by what moved.
    to Latent Hatred's crowd on the final-assessment split, against Opus told who the annotators were (0.857 AUC)
    and the 45-column query (0.836). If the full reading closes the gap, the judge-aware reading was weights on the
    one graph; if not, something Opus does when it knows the judge is not.
-2. Wikipedia Talk: is a reader's transformation more than one axis? MHS raters average about 17 ratings, too few
+2. In progress 2026-12-30 (ihl.wikitalk, experiments/wikitalk_graph.py, experiments/joint_wikitalk.py): the nine
+   figshare files fetched; the same 4,053 workers rated toxicity and attack/aggression, with the attack and
+   aggression judgments on the same (comment, worker) pairs; 500 core workers chosen and 14,000 toxicity + 6,000
+   attack comments (at most 1,500 characters) that concentrate their ratings (about 150 core ratings per worker),
+   recorded in data/wikitalk/sample.json; graphing with the v8 prompt on the subscription lane. Then the node map
+   pass, the data build, fits at K = 0, 1, 2, 4, 8 per task, and the cross-question test. Original plan:
+   Wikipedia Talk: is a reader's transformation more than one axis? MHS raters average about 17 ratings, too few
    for a second dimension to show. Wikipedia Talk Toxicity (Wulczyn et al. 2017; 159,686 comments, 1,598,289
    ratings, 4,301 workers, median 428 ratings per worker, gender / English first language / age group / education
    for 83% of workers, CC0 on figshare) and Personal Attacks / Aggression (115,864 comments, 4,053 workers,
@@ -663,7 +684,12 @@ stated claim rather than chosen by what moved.
    carries from one question to the other is measured within one rater pool, where MHS and D3CODE could only
    compare pools. Incivility is not hate, which the report says up front; the claim in 5 is about readers, not
    about hate.
-3. A rater embedding per target group. D3CODE's regions show a sensitivity to comments about Muslims that one axis
+3. Done on D3CODE 2026-12-30: report/group-axis.md (experiments/joint_groups.py; ihl.joint n_groups, group_demog,
+   group_mode). A free (rater, group) term is shrunk to nothing at 24 ratings per rater; read from demographics it
+   recovers a third of the Muslim miss (Arab Culture 0.494 to 0.539 against 0.615) and tightens the regional cells
+   (r 0.884 to 0.915) at no likelihood gain, and only added to the utility, not as a factor, because D3CODE's pool
+   weighs edges at nothing. Wikipedia Talk's sample next, if its targets include groups. Original plan:
+   A rater embedding per target group. D3CODE's regions show a sensitivity to comments about Muslims that one axis
    misses. A rater's scale on edges toward group g as a shared axis plus a low-rank group term, shrunk toward zero;
    fitted on D3CODE, then on Wikipedia Talk's sample if it has the group coverage, against one axis.
 

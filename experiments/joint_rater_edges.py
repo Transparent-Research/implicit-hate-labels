@@ -75,6 +75,8 @@ CONFIGS = {
     "rater_scalar+hard_edges+comment": {"d_z": 1, "edge_mode": "carriage", "comment_effect": "graph"},
     "no_edges+comment": {"d_z": 1, "use_edges": False, "comment_effect": "graph"},
     "rater_4d+comment": {"d_z": 4, "comment_effect": "graph"},
+    # text alone: no edges and the non-edge features zeroed (zero_x), so the comment enters only through its embedding
+    "text_only+comment": {"d_z": 1, "use_edges": False, "text": True, "comment_effect": "global", "zero_x": True},
 }
 DEFAULTS = {"d_z": 16, "d_h": 32, "edge_mode": "full", "use_edges": True, "rater_bias": True, "demographics": True, "text": False,
             "aux_weight": 0.5, "freeze_offsets": False, "lam_z": 300.0, "lam_b": 10.0, "lr": 3e-3}   # priors and aux weight chosen on seed-0 validation (report)
@@ -234,7 +236,8 @@ def build(cfg, d, device):
                       d_demog=d["demog"].shape[1], item_levels=d.get("levels", LEVELS), hate_item=0, yes_from=d.get("yes_from"), d_h=cfg["d_h"], d_z=cfg["d_z"], edge_mode=cfg["edge_mode"],
                       use_edges=cfg["use_edges"], rater_bias=cfg["rater_bias"], demographics=cfg["demographics"],
                       d_text=d["text"].shape[1] if cfg["text"] else 0, x_hidden=cfg.get("x_hidden", 0),
-                      comment_effect=cfg.get("comment_effect", "none")).to(device)
+                      comment_effect=cfg.get("comment_effect", "none"), n_groups=cfg.get("n_groups", 0), lam_g=cfg.get("lam_g", 100.0),
+                      group_demog=bool(cfg.get("group_demog", False)), group_mode=cfg.get("group_mode", "factor")).to(device)
 
 
 def cfg_path(path):
@@ -344,14 +347,25 @@ def encoder_loss(model, cfg, d):
     return cfg["lam_graph"] * enc.aux_loss(d)
 
 
-def fit(cfg, d, seed, device, *, epochs=40, batch=2048, lr=3e-3, patience=6, min_epochs=12, holdout_raters=0.0, verbose=True, builder=None):
+def zero_x(d):
+    """The data with the non-edge graph features zeroed (configs with zero_x): a . x and the comment draw's sd become constants."""
+    return {**d, "x": torch.zeros_like(d["x"])}
+
+
+def fit(cfg, d, seed, device, *, epochs=40, batch=2048, lr=3e-3, patience=6, min_epochs=12, holdout_raters=0.0, verbose=True, builder=None,
+        train_idx=None):
     """Early stopping on validation vote NLL, but never before min_epochs: the curve is non-monotone (good at epoch 1,
-    worse while the rater offsets fit, better again from epoch 10 or so), and a short patience stops at the first dip."""
+    worse while the rater offsets fit, better again from epoch 10 or so), and a short patience stops at the first dip.
+    train_idx replaces the training ratings (a bootstrap resample of training comments, repeats included)."""
     seed_everything(seed)
+    if cfg.get("zero_x"):
+        d = zero_x(d)
     sp = rating_splits(d, seed, holdout_raters)
+    if train_idx is not None:
+        sp["tr"] = np.asarray(train_idx)
     model = (builder or build)(cfg, d, device)
     weights = item_weights(cfg, device, d["items"].shape[1])
-    offset_params = [getattr(model, n) for n in ("eps_z", "eps_b") if hasattr(model, n)]
+    offset_params = [getattr(model, n) for n in ("eps_z", "eps_b", "eps_g") if hasattr(model, n)]
     if cfg["freeze_offsets"]:
         for q in offset_params:
             q.requires_grad_(False)
@@ -532,7 +546,7 @@ def population_p_yes(model, d, comment_idx, ci_device, eps_z_samples=None, eps_b
             b = model.rater_b(raters, d["demog"], eb)
             for a in range(0, len(comment_idx), chunk):
                 cc = torch.as_tensor(comment_idx[a: a + chunk], device=ci_device)
-                u = model.utility_grid(cc, z, b, d)
+                u = model.utility_grid(cc, z, b, d, ri=raters)
                 out[a: a + chunk] += model.p_yes(u, model.comment_s(cc, d)[:, None].expand_as(u)).mean(1)
     return (out / S).cpu().numpy()
 

@@ -41,7 +41,7 @@ the same model leads on a second corpus with per-rater labels, D3CODE: [report/j
 
 | Task | Best here | Inputs | Published reference |
 |---|---|---|---|
-| Predict each rater's vote (nats per vote, lower is better) | 0.358 | joint model: learned edge weights x a rater axis + a shared draw per comment, + text (boosted probit with rater severity: 0.383) | none |
+| Predict each rater's vote (nats per vote, lower is better) | 0.351 | joint model: learned edge weights x a rater axis + a shared draw per comment, + the fine-tuned backbone as text residual (the backbone alone 0.362; frozen text 0.358; boosted probit with rater severity 0.383) | none |
 | The same from the graph alone | 0.390 | joint model, no text (boosted probit with rater severity: 0.412) | none |
 | Predict which comments split the raters (AUC) | 0.793 | embeddings + graph | none |
 | Severity, the dataset's IRT score (MAE / Pearson) | 0.84 / 0.87 | embeddings + graph, no fine-tuning | 0.861 / 0.839, fine-tuned RoBERTa-Large (Kennedy et al. 2020) |
@@ -164,7 +164,19 @@ Coded substitution applies to the 101 harmful posts that name a group in the lex
   reads other parts of the same graph. On one held-out comment with 786 raters, two raters' gap splits exactly into
   edges (0.11), axis (-0.17) and threshold (0.93), and the raters in fifths by either parameter are ordered as
   predicted. Against it: Opus told who Latent Hatred's annotators were predicts them at 0.857 with no labels, above
-  its graph read by a crowd-fitted query (0.836), a gap the full edge reading has yet to be tested on.
+  its graph read by a crowd-fitted query (0.836) or by the full edge model (0.825; coarse edges 0.841), a gap that
+  did not close, though the graph adds 0.016 to Opus in a stack.
+- **The claim's tests.** The backbone fine-tuned on the votes, put in as the joint model's text residual beside
+  Opus's edges, gives 0.351 nats per vote against 0.362 for the backbone alone, 0.011 on every seed, with the
+  residual alone equal to the backbone ([report/finetune-residual.md](report/finetune-residual.md)): the edges add
+  beside a text model trained on the same votes. The per-edge explanation of a vote difference
+  ([report/explanations.md](report/explanations.md)) holds between comments and not between raters: on 28,380 pairs
+  of held-out comments whose graphs differ by one edge, the model's attribution to that edge is calibrated (0.93 of
+  the observed effect) and a step of deniability moves the yes share 6 to 11 points as predicted, while between two
+  raters of one comment the top edge's term survives its bootstrap interval in 7.8% of pairs and the threshold
+  difference in 52.8%; a single edge's weight has an interval as wide as itself, carriage's ordering holds in 19
+  of 20 refits. A rater term per target group on D3CODE ([report/group-axis.md](report/group-axis.md)) is shrunk to
+  nothing per rater and, read from demographics, recovers a third of the regional miss on comments about Muslims.
 - **Edge weights learned from the judges work where asking for them did not.** A joint model of 135,556 Measuring
   Hate Speech ratings gives every edge a continuous weight from its target, relation and carriage, and every
   rater a threshold and a position on one axis that scales the edges ([report/joint-rater-edges.md](report/joint-rater-edges.md)).

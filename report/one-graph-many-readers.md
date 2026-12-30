@@ -82,12 +82,76 @@ Refutations, in the order they could arrive:
    alone reaches 0.362 nats, 0.004 from the joint model with Opus's edges and a frozen text residual (0.358;
    [graph-heads.md](graph-heads.md)). If the edges add nothing beside the fine-tuned residual (item 1), the graph
    is one reading of the text among others rather than the reading the judges act on; the claim would survive as a
-   representation and lose its hold on the verdict.
+   representation and lose its hold on the verdict. Tested 2026-12-30, below: the edges add 0.011 nats beside the
+   fine-tuned residual, on every seed.
 5. **The weights' variance between readers is below the graph's own noise.** The axis moves an edge's factor by
    about ten percent between the ideology extremes; two drawings of one text differ on 3.3 features. If
    reader-to-reader differences in the weights are smaller than drawing-to-drawing differences in the graph, the
    reader side cannot be separated from the drawer's noise, and the invariance is unfalsifiable at this scale.
-   Not yet measured; the sampler extended to the edge weights (item 4a) gives the intervals it needs.
+   Measured 2026-12-30 by bootstrap ([explanations.md](explanations.md)): a single edge's pool weight has an
+   interval as wide as itself, and between two raters of one comment the per-edge difference survives its interval
+   in one pair in twelve; the threshold difference survives in half. At MHS's depth the reader side of the edge
+   weights sits under the noise, as this refutation says; the structure of the weights (carriage, valence) does not.
+
+### Refutation 1, tested (2026-12-30)
+
+*experiments/lh_edges_query.py; results/exp5/lh_edges_query.json.* The joint model's edge reading, one shared reader
+and no raters, fitted to Latent Hatred's crowd labels on the final-assessment split (12,234 train, 4,078 validation,
+early stopping; five initializations averaged), scored on the 4,079 test posts against the crowd's label, paired
+bootstrap over posts:
+
+| Reader of the graph | AUC | Against the 45-column query [95%] | Against Opus told who the judge is [95%] |
+|---|---|---|---|
+| Opus told who the annotators were, asked what their majority said (no labels) | 0.856 | | |
+| Edges by carriage, valence and target type (continuous weights) + dimensions | 0.841 | +0.005 [+0.001, +0.010] | -0.015 [-0.027, -0.005] |
+| 45-column probit query (final-assessment.md) | 0.835 | | |
+| Full edges: inventory node, relation phrase, carriage, valence, type + dimensions | 0.825 | -0.010 [-0.020, -0.000] | -0.031 [-0.043, -0.019] |
+| The same, the edge network started from the MHS pool's weights | 0.819 | -0.016 [-0.026, -0.006] | -0.037 [-0.049, -0.024] |
+| Dimensions only (16 features) | 0.812 | -0.023 [-0.030, -0.017] | -0.044 [-0.057, -0.032] |
+| Opus asked for its own verdict (no labels) | 0.809 | | |
+| Full edges stacked with Opus told who the judge is (five-fold inside the test split) | 0.872 | | +0.016 [+0.011, +0.020] |
+
+The gap does not close. Read in full, the graph predicts the crowd no better than the 45 columns do: the node and
+relation parts of the edge reading overfit 12,000 binary labels (0.825 against 0.841 for the coarse edges, every
+initialization), and starting them from the MHS pool's weights makes it worse, not better, as the transfer results
+predicted. The best reading of the graph by any fitted query is 0.841; Opus told who the judge is reaches 0.856
+with no labels. So the first reading of the number is ruled out for now: it was not that the query read too
+little of the graph. What remains is the second: part of what a judge-aware reader does is not a weight on the
+graph as drawn, or the graph as drawn lacks something the crowd responds to. The stack says the two are not the
+same information: the graph adds 0.016 AUC to Opus's crowd prediction. Under the claim, the missing part has to be
+in the text and not in the graph (the comment effect's territory), or else the claim's invariance is wrong for this
+crowd. The test that separates those two is a richer graph of the same posts read by the same query, which this
+repository does not have.
+
+### Refutations 3, 4 and 5, tested (2026-12-30)
+
+Three reports carry the tests; their numbers in brief.
+
+**Refutation 4, the fine-tuned residual** ([finetune-residual.md](finetune-residual.md)). The five control
+backbones of graph-heads.md, fine-tuned on the votes with no graph, run once over every comment and put in as the
+joint model's text residual beside Opus's edges. The residual alone reproduces the control (0.362, difference
+-0.000 [-0.001, +0.001]); with the edges, 0.351, below the control by 0.011 [0.009, 0.013] on every seed, and below
+the joint model with the frozen residual by 0.007. The edges add beside the strongest text side the repository has.
+The refutation fails; the graph beats the fine-tune and explains it.
+
+**Refutation 3, the explanation** ([explanations.md](explanations.md)). Twenty bootstrap refits put intervals on
+every term of the figure: the threshold difference 0.93 [0.78, 1.36] is the only term far from zero; the one edge
+the two raters weigh differently keeps its sign [+0.01, +0.20]; the Palestinians edge's negative pool weight spans
+zero and is not a finding. Over 2,076 rater pairs on test comments, the top edge's contribution excludes zero in
+7.8%, the threshold difference in 52.8%. Over 28,380 pairs of held-out comments whose graphs differ by one edge, the
+model's attribution to that edge is calibrated (0.93 [0.89, 0.98] of the observed effect; a step of deniability on
+one edge moves the yes share 6 to 11 points, observed and predicted alike), and the edges add to the text residual
+in predicting the pair differences (r 0.641 to 0.682 [+0.037, +0.046]); text alone beats the graph alone (0.641
+against 0.572). The per-edge explanation holds between comments and not between raters: refutation 3 fails for the
+pool's reading and stands for the judge's at this depth.
+
+**Refutation 2 in small, the group term** ([group-axis.md](group-axis.md)). A rater term per target group on
+D3CODE, three forms, five seeds: a free (rater, group) matrix is shrunk to nothing at 24 ratings per rater; read from
+the rater's demographics it recovers a third of the eleven-point miss on comments about Muslims (Arab Culture 0.494
+to 0.539 against 0.615 observed) and tightens the 40 region x stratum cells (r 0.884 to 0.915) at no cost in
+likelihood, and only in an additive form, because D3CODE's pool weighs the edges at nothing and a factor on zero is
+zero. The missing reader dimension can be written on the one graph; the data to fit it per rater is Wikipedia
+Talk's, not D3CODE's.
 
 ## The worked figure
 
@@ -188,11 +252,14 @@ it; "against" means the claim, as stated, would not have predicted it or is thre
 | For | A judge is read from their ratings, slowly: 0.017 nats after 6 to 21 ratings; demographics place a new rater by 0.002 (MHS) and 0.011 (D3CODE) | the judge's parameters are theirs, learned from their votes, barely from their survey | judge-inference.md; joint-rater-edges.md s2; joint-d3code.md s4 |
 | For | Asking the drawer for a strength per edge, or reading one from the text, does not help (-0.003 AUC; the strength is carriage and deniability recoded) | a weight is not the text's to give; it is learned from the judges | edge-weights.md |
 | For | The figure: two readers' gap decomposed exactly; fifths of 786 raters ordered by both reader parameters on a held-out comment | prediction 3 | section 3 |
-| Against | Opus told who the judge is predicts Latent Hatred's crowd at 0.857 AUC with no labels, above its graph read by a crowd-fitted query (0.836) and its own verdict (0.810) | refutation 1: a reader who knows the judge may draw differently, or the query reads too little; untested with the full edge reading | final-assessment.md |
+| Against | Opus told who the judge is predicts Latent Hatred's crowd at 0.857 AUC with no labels, above its graph read by a crowd-fitted query (0.836) and its own verdict (0.810); the full edge reading does not close the gap (0.825; coarse edges 0.841), though it adds 0.016 to the crowd prediction in a stack | refutation 1: tested above; the "query reads too little" reading is ruled out, the "not a weight on the graph as drawn" reading stands | final-assessment.md; this report |
 | Against | What raters of one comment share beyond the graph is large: a latent correlation of 0.6 between two raters of one comment on the probit scale (sigma 1.24 to 1.28 in the type model); the comment effect is worth 0.018 nats on MHS and 0.035 on D3CODE, and the text residual 0.032 | the graph is far from complete; the invariant part of the text is bigger than the graph | lh-type-pool.md; joint-rater-edges.md s1; joint-d3code.md s1 |
-| Against | The fine-tuned backbone alone, no graph: 0.362 nats, 0.004 from the joint model with Opus's edges (0.358); the word-graph parser with no Opus call 0.361 | refutation 4, untested: the edges may add nothing beside a fine-tuned residual | graph-heads.md; word-graph.md |
-| Against | D3CODE's regions show a sensitivity to comments about Muslims that the axis misses by eleven points | refutation 2 in small: one reader dimension the axis cannot hold | joint-d3code.md s4 |
-| Against | The axis moves an edge's factor by about ten percent between ideology extremes; the drawer's own repeat disagreement is 3.3 of 45 features | refutation 5, unmeasured: the reader side may sit under the graph's noise | joint-rater-edges.md s3; pilot-floor.md |
+| For | The fine-tuned backbone as the joint model's residual: 0.351 nats, 0.011 below the backbone alone (0.362) on every seed, the residual alone equal to the backbone; 0.007 below the frozen-residual joint model | refutation 4 fails: the edges add beside a text model trained on the same votes | finetune-residual.md |
+| For | Pairs of held-out comments whose graphs differ by one edge: the model's attribution to that edge is calibrated (0.93 of the observed effect), a step of deniability moves the yes share 6 to 11 points as predicted, edges + text predict the pair differences above text alone (0.682 against 0.641) | refutation 3 fails between comments: the per-edge terms predict what one edge changes | explanations.md s2 |
+| Against | Between two raters of one comment, the top edge's contribution excludes zero in 7.8% of pairs and the edges carry a median 3.5% of the gap; the threshold difference excludes zero in 52.8% | refutation 3 stands between judges at MHS's depth: a judge is a threshold, edge by edge the judge is noise | explanations.md s1 |
+| Against | Text alone predicts pair differences (0.641) above the graph alone (0.572), as it predicts votes (0.374 against 0.390) | the graph is a reading whose parts can be named, not the whole of what moves a judge | explanations.md s2 |
+| Against | D3CODE's regions show a sensitivity to comments about Muslims that the axis misses by eleven points; a group term read from demographics recovers a third of it at no likelihood gain, and a free per-rater term is shrunk to nothing | refutation 2 in small, tested: the dimension can be written on the one graph but not fitted per rater at 24 ratings | joint-d3code.md s4; group-axis.md |
+| Against | A single edge's pool weight has a bootstrap interval as wide as itself (median half-width 0.19 against a typical hostile weight 0.11); carriage's ordering holds in 19 of 20 refits | refutation 5, measured: the reader side of a single weight is under the noise, the structure is not | explanations.md s1 |
 | Neutral | Threshold types against edge-weight types: 0.001 to 0.003 nats apart; a threshold is worth 0.021 nats on MHS and 0.098 on D3CODE, the axis 0.002 to 0.006 | judges differ mostly in degree; the claim allows that but did not predict the proportion | rater-types.md; joint-rater-edges.md s2; joint-d3code.md s2 |
 
 ## Reading
@@ -201,9 +268,13 @@ it; "against" means the claim, as stated, would not have predicted it or is thre
    two corpora with per-rater labels fits the factorization: the pool's reading is in continuous weights on the
    edges, the judge is a threshold and an axis, and the weights are the pool's and do not travel while the graph
    does. The number against it is Opus predicting a crowd it was told about better than its own graph read by a
-   query fitted on that crowd. The claim says that gap must close when the graph is read in full, through the edge
-   model rather than 45 columns; if it does not, something a judge-aware reader does is not a weight on the one
-   graph.
+   query fitted on that crowd. The claim said that gap must close when the graph is read in full; it did not
+   (0.825 through the edge model, 0.841 through coarse edges, against 0.856), so something a judge-aware reader
+   does is not a weight on the one graph as drawn. The graph still adds to that reader in a stack (0.872), so the two
+   are not the same information. The tests that followed strengthened the claim on the pool's side (the edges add
+   beside the fine-tuned text model, 0.011 nats on every seed; one edge's change moves the raters as its weight
+   says) and limited it on the judge's: at a dozen ratings a judge is a threshold, and edge by edge the judge is
+   under the noise.
 2. **The transfer failures are the claim's successes, and have to be reported as such.** The repository has twice
    recorded that the richer the learned weights, the worse they predict another corpus. Under the claim this is the
    expected behavior of a judge's parameters applied to another judge; the graph itself was carried to D3CODE and
@@ -213,15 +284,18 @@ it; "against" means the claim, as stated, would not have predicted it or is thre
    at twelve to twenty-four ratings per rater may be all the data can show. Wikipedia Talk, at a median of 428
    ratings per worker, is where more dimensions would appear if they exist, and where a worker's axis can be
    carried from one question (toxicity) to another (attack, aggression) inside one pool rather than between pools.
-4. **The explanation is exact and untested.** The figure's decomposition is an identity of the model; it becomes a
-   finding only if the per-edge terms predict what happens when one edge changes. The observational
-   counterfactuals come before any interventional ones, because they need no new labels and because an
-   interventional study designed on a decomposition that fails observationally would cost a panel for nothing.
+4. **The explanation is exact, and tested it holds between comments and not between raters.** The figure's
+   decomposition is an identity of the model; it became a finding where the per-edge terms predict what happens
+   when one edge changes (they do, calibrated, on 28,380 observational pairs) and failed to where it names what
+   one judge weighs differently from another (one pair in twelve). The interventional study is scoped and costed
+   in explanations.md and should be run only to ask whether the carriage effects are causal; the per-rater question
+   belongs to a corpus with Wikipedia Talk's depth.
 
 ## What comes next
 
-In the order of NEXT.md's "One graph, many readers": the tests of the explanation (intervals on the edge weights,
-observational then interventional counterfactuals); the fine-tuned backbone as the joint model's residual, with the
-five saved control models; Wikipedia Talk for the depth per rater and the cross-question test; a rater term per
-target group on D3CODE. The first refutation's direct test, the joint model's full edge reading of Latent Hatred's
-crowd on the final-assessment split against Opus told who the judge is, is added to item 1.
+Of NEXT.md's "One graph, many readers", four of five items are done (the claim; the explanation's tests; the
+fine-tuned residual and the Latent Hatred full-edge reading; the group term on D3CODE). What remains is Wikipedia
+Talk (item 2): 20,000 comments concentrated on 500 core workers at about 150 ratings each, being graphed on the
+subscription lane, for the depth per rater that every judge-side result here lacked, the cross-question test
+(toxicity to attack and aggression within one pool), and the per-rater group term and per-rater-pair explanation
+that D3CODE and MHS could not support.
