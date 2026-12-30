@@ -281,7 +281,10 @@ def init_cuts_builder(d, seed, inner=None):
 def fit_and_record(name, cfg, d, seed, device, runs_path, tag, save_as=None, builder=None, verbose=False, extra=None, holdout_raters=0.0):
     prev = load(runs_path) or {"runs": []}
     key = run_key(name, seed, cfg, {**(extra or {}), "holdout_raters": holdout_raters, "aux_weight": cfg["aux_weight"]})
-    if any(all(r.get(k_) == v for k_, v in key.items()) for r in prev["runs"]):
+    recorded = any(all(r.get(k_) == v for k_, v in key.items()) for r in prev["runs"])
+    artifacts = save_as is None or (Path(save_as).exists() and J.cfg_path(save_as).exists() and Path(str(save_as).replace(".pt", "_percomment.npz")).exists()
+                                    and json.loads(J.cfg_path(save_as).read_text()) == cfg)
+    if recorded and artifacts:   # a cached fit is skipped only when everything asked for exists and matches
         print(f"{name} seed {seed}: done"); return None
     model, res, sp = J.fit(cfg, d, seed, device, lr=cfg["lr"], verbose=verbose, builder=init_cuts_builder(d, seed, builder), holdout_raters=holdout_raters)
     t = res["test"]
@@ -393,7 +396,7 @@ def cmd_fit(args):
         extra, dd = None, d
         if name.startswith("group_"):
             ng, names, counts = protected_group_nodes(d, args.groups)
-            cfg["n_groups"] = len(names)
+            cfg["n_groups"], cfg["groups"] = len(names), names   # saved with the checkpoint; data_for rebuilds the mapping from them
             dd = {**d, "node_group": ng.to(device)}
             extra = {"groups": names, "hostile_edges_per_group": counts}
             print(f"{name}: {len(names)} protected-group nodes, {sum(counts)} hostile edges ({names[:5]} ...)")
@@ -481,6 +484,17 @@ def cmd_cross(args):
         print(f"seed {seed}: {rec}", flush=True)
 
 
+def data_for(cfg, d, device):
+    """The data a saved configuration was fitted on: with the group-node mapping rebuilt from the configuration's group
+    count, checked against the group names it recorded, for a group_* checkpoint (J.load_checkpoint's prepare hook)."""
+    if not cfg.get("n_groups"):
+        return d
+    ng, names, _ = protected_group_nodes(d, cfg["n_groups"])
+    if "groups" in cfg and names != cfg["groups"]:
+        raise ValueError(f"the data's protected-group nodes {names[:3]}... differ from the checkpoint's {cfg['groups'][:3]}...")
+    return {**d, "node_group": ng.to(device)}
+
+
 # ------------------------------------------------------------------------------------------------------------ depth
 
 DEPTH_BINS = [(0, 20), (20, 100), (100, 10 ** 9)]
@@ -504,7 +518,7 @@ def cmd_depth(args):
             path = WORK / f"{args.task}_{name}_seed{seed}.pt"
             if not path.exists():
                 print(f"{path.name} missing; skipped"); continue
-            m, cfg, dd = J.load_checkpoint(path, d, device)
+            m, cfg, dd = J.load_checkpoint(path, d, device, prepare=lambda cfg, d=d: data_for(cfg, d, device))
             with torch.no_grad():
                 g = J.grouped_eval(m, dd, idx, J.item_weights(cfg, device, d["items"].shape[1]))
             p = np.clip(g["p"], 1e-7, 1 - 1e-7)
