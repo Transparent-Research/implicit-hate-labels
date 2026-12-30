@@ -701,6 +701,46 @@ stated claim rather than chosen by what moved.
    misses. A rater's scale on edges toward group g as a shared axis plus a low-rank group term, shrunk toward zero;
    fitted on D3CODE, then on Wikipedia Talk's sample if it has the group coverage, against one axis.
 
+## Reading the residuals (2026-12-30)
+
+Why. The program above was run on aggregates: nats per vote, paired differences, correlations between fitted
+parameters. None of it says what the model gets wrong, on which comments, for which readers, or whether the
+misses are the graph's (an edge Opus did not draw, or drew and the pool weighs wrongly), the reader's (a rater the
+threshold and axis do not place) or the votes' (a split the model calls with confidence, or a confident model
+against a split crowd). The joint model scores every rating as its own observation through a probit on one latent
+utility, so there is no majority label anywhere in it and the natural residual is a comment's observed yes share
+against the share the model predicts for its raters, integrated over the comment's draw; the per-rating residual
+is the vote's probability. Both are already computable from saved checkpoints; no fit is needed. Each item below
+reads examples and writes what it found into report/ with the comments paraphrased (README, data rules: text is
+printed to the terminal for the writer and never saved), and the counts by category beside them.
+
+1. The MHS residual list (experiments/residuals.py; report/residuals.md). On the test comments of the five seeds,
+   with the graph-only joint model (rater_scalar+comment), the model with the fine-tuned text residual
+   (ft_text+comment) and the text-only model (ft_text_only+comment): (a) comments ranked by the gap between
+   observed and predicted yes share, the worst fifty read and sorted by whether the text residual closes the gap
+   (something Opus's graph does not carry) or does not (something neither sees), with the edges the graph did draw
+   listed beside each; (b) the split itself: comments where the model is confident (predicted share under 0.1 or
+   over 0.9) and the raters divide, and comments where the model predicts a division and the raters agree, against
+   the rater-side decomposition (whose threshold or axis the model misplaces); (c) raters ranked by per-vote NLL
+   relative to the population's on the same comments, with their depth. Category counts for the fifty, and the
+   share of the total excess NLL each category carries, so the next fix is chosen by what it would buy.
+2. Wikipedia Talk the same way (the same script on outputs/joint_wikitalk), on attack, where the threshold and
+   axis are worth 0.040 nats, and toxicity, where they are worth nothing: the deep workers' worst-predicted votes
+   are the test of what one axis and a threshold leave out at depth, read against the surveys.
+3. The Latent Hatred miss list. On the 3,985 test posts, the full edge reading (outputs/preds/lh_edges_query_full_edges.npy)
+   against Opus told who the judge is (data/exp2/opus_crowd_lh_test): the posts where they disagree, by which one
+   the crowd sides with, tabulated by the graph's carriage, deniability and target type and by the implicit-hate
+   class; the fifty where Opus is right and the edges are not, read for what Opus knew that is not an edge as
+   drawn. This is the one refutation that stands, and the only corpus here with a single consensus label.
+4. The worked figure, drawn. experiments/one_graph_figure.py already writes the decomposition for one comment and
+   two raters as a table; draw it (SVG under report/figures/, from results JSON, no text): each edge's pool weight,
+   the same edges after each rater's scaling, the non-edge term, each rater's threshold, the resulting utility
+   against the cutpoints, the predicted and observed level, two or three raters side by side so the disagreement
+   is placed on the threshold or on the axis. One MHS comment from the figure in report/one-graph-many-readers.md,
+   one attack comment from Wikipedia Talk with a deep worker, one residual-list miss from item 1.
+
+Order: 1, 2 (one script), 3, 4. Each item its own PR in the standing loop.
+
 ## Long run: the stuff of thought in attention
 
 Not this repo's program; recorded so it is not lost. Pinker (The Stuff of Thought, 2007), after Talmy's force
