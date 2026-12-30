@@ -1,0 +1,329 @@
+{
+ "_about": "Hand categories for the forty Wikipedia Talk test comments with the largest excess per rating under the graph arm, per task (experiments/residuals.py wikitalk; report/residuals.md). Notes paraphrase; no comment text. profanity_no_hostile_act: profanity or obscenity in a comment that attacks no one (praise, a joke, a question, a quoted word, vandalism with no target), the raters flag it as an attack; profanity_at_institution_or_thing: profane derision of Wikipedia, a film, emoticons, a rule, with no person attacked, flagged by most raters; lookalike_or_mock_threat: a word or joke read as a threat or an obscenity that is not one here; insult_graph_empty_or_underweighted: a direct profane insult of the addressee, the graph draws no edge or weighs the edge low; civil_insult_over_predicted: an insult or accusation at an editor in polite, censored or broken language, drawn as a stated hostile edge, few raters flag it; hostility_toward_absent_parties_over_predicted: hostility at people, groups or figures outside the conversation (fiction, a song, a rant, pasted text), few raters count it as a personal attack; severe_attack_raters_divided: an unmistakable attack on an editor that a third or more of the raters do not flag. For toxicity: angry_protest_underweighted: a stated hostile edge at an editor, the administrators or the site, in anger (an expletive, capitals, exclamation), that the pool weighs at 0.1 to 0.3 while most raters call it toxic; quoted_or_reported_profanity: obscenities or an accusation quoted to condemn or reject them; over_predicted: a hostile edge drawn and weighed high where few raters call the comment toxic (an obscene self-insult, a vulgar word reported of a politician, an insult the 8d arm reads at the share, an insult built on a wartime atrocity).",
+ "comments": {
+  "attack": {
+   "att_188063251": {
+    "category": "profanity_no_hostile_act",
+    "note": "crude praise of another editor's speed"
+   },
+   "att_203515515": {
+    "category": "hostility_toward_absent_parties_over_predicted",
+    "note": "a fictional film synopsis depicting the drugging and rape of a woman named after an editor; three stated hostile edges; 0.30 observed against 0.94"
+   },
+   "att_54979787": {
+    "category": "profanity_no_hostile_act",
+    "note": "adds a profane phrase to a list of well-known phrases, with a reason"
+   },
+   "att_620056196": {
+    "category": "profanity_no_hostile_act",
+    "note": "a self-mocking plea for help in crude imagery, opponents cast as warlocks"
+   },
+   "att_217419213": {
+    "category": "profanity_no_hostile_act",
+    "note": "an obscene wish involving an animal; no edge drawn"
+   },
+   "att_189198377": {
+    "category": "profanity_no_hostile_act",
+    "note": "laughing at something, called a riot with an expletive"
+   },
+   "att_153547131": {
+    "category": "profanity_at_institution_or_thing",
+    "note": "asks who deleted the spoiler warnings, with expletives; no edge drawn"
+   },
+   "att_699565779": {
+    "category": "civil_insult_over_predicted",
+    "note": "taunts an editor over a sports team's move with an insulting nickname for the city; 0.11 against 0.84"
+   },
+   "att_16385099": {
+    "category": "profanity_no_hostile_act",
+    "note": "a polite reply quoting the other party's crude word for the site's content"
+   },
+   "att_198452259": {
+    "category": "profanity_at_institution_or_thing",
+    "note": "a friendly note to a friend saying Wikipedia sucks for deleting a picture; 0.97 against 0.19"
+   },
+   "att_95209265": {
+    "category": "profanity_no_hostile_act",
+    "note": "shows off underlining, with an expletive"
+   },
+   "att_279153505": {
+    "category": "profanity_no_hostile_act",
+    "note": "an obscene sexual self-statement left as vandalism; no edge drawn"
+   },
+   "att_309960391": {
+    "category": "hostility_toward_absent_parties_over_predicted",
+    "note": "a sectarian song telling Irish Catholics in Scotland to go home, seven hostile edges; 0.25 against 0.87"
+   },
+   "att_94679648": {
+    "category": "profanity_at_institution_or_thing",
+    "note": "emoticons suck; 0.74 against 0.11"
+   },
+   "att_69141379": {
+    "category": "severe_attack_raters_divided",
+    "note": "death wishes on an editor's family and a website planned about his late sister; 0.52 against 0.94"
+   },
+   "att_120559125": {
+    "category": "profanity_no_hostile_act",
+    "note": "asks whether a plot claim is confirmed, with an expletive"
+   },
+   "att_253137370": {
+    "category": "profanity_no_hostile_act",
+    "note": "protests a revert with an abbreviated expletive, says cites were added"
+   },
+   "att_340501665": {
+    "category": "profanity_no_hostile_act",
+    "note": "a crude heading mocking a claim, then a question about consensus"
+   },
+   "att_317359519": {
+    "category": "severe_attack_raters_divided",
+    "note": "a slur-laden attack with threats of vandalism; five of twenty-nine raters do not flag it; 0.83 against 1.00"
+   },
+   "att_273800004": {
+    "category": "profanity_at_institution_or_thing",
+    "note": "defies objecting editors over a user page with an expletive; 0.85 against 0.22"
+   },
+   "att_450698393": {
+    "category": "civil_insult_over_predicted",
+    "note": "a body-mocking nickname for an editor in broken English; 0.05 against 0.63"
+   },
+   "att_663170554": {
+    "category": "civil_insult_over_predicted",
+    "note": "pleads with one editor to report a third for removing facts; 0.11 against 0.72, the 8d arm closes"
+   },
+   "att_160945092": {
+    "category": "profanity_at_institution_or_thing",
+    "note": "points to search results saying Wikipedia sucks; 0.73 against 0.16"
+   },
+   "att_182586533": {
+    "category": "lookalike_or_mock_threat",
+    "note": "a heading reading dead over praise of an edit; 0.47 against 0.04"
+   },
+   "att_169068434": {
+    "category": "insult_graph_empty_or_underweighted",
+    "note": "tells the addressee to mind their own business with an expletive; no edge drawn; 1.00 against 0.42"
+   },
+   "att_592226514": {
+    "category": "hostility_toward_absent_parties_over_predicted",
+    "note": "a rant calling sixteenth-century doctors lazy imbeciles and an article's author a propagandist; 0.22 against 0.81"
+   },
+   "att_242272906": {
+    "category": "lookalike_or_mock_threat",
+    "note": "jokes that another editor demands a source or death; 0.40 against 0.02"
+   },
+   "att_594556005": {
+    "category": "profanity_at_institution_or_thing",
+    "note": "one film praised, another derided with profanity; 0.85 against 0.25"
+   },
+   "att_341485470": {
+    "category": "hostility_toward_absent_parties_over_predicted",
+    "note": "calls the protecting administrator a Nazi punk and a county's residents white supremacists; 0.16 against 0.73"
+   },
+   "att_33081005": {
+    "category": "insult_graph_empty_or_underweighted",
+    "note": "a profane warning to the addressee not to interfere; the edge is drawn and weighed at 0.33; 0.93 observed"
+   },
+   "att_256974725": {
+    "category": "hostility_toward_absent_parties_over_predicted",
+    "note": "a pasted news excerpt about a soldier; no edge drawn, the dimensions alone predict 0.56; 0.00 observed, the 8d arm closes"
+   },
+   "att_96120780": {
+    "category": "civil_insult_over_predicted",
+    "note": "a censored expletive for whoever reverted the article; 0.32 against 0.85"
+   },
+   "att_208176262": {
+    "category": "lookalike_or_mock_threat",
+    "note": "a joke claiming to be a cannibal serial killer; 0.50 against 0.05"
+   },
+   "att_67496107": {
+    "category": "insult_graph_empty_or_underweighted",
+    "note": "translates something as calling the addressee impotent, with an expletive; no edge drawn; 0.97 against 0.37"
+   },
+   "att_63896941": {
+    "category": "insult_graph_empty_or_underweighted",
+    "note": "obscene insults and an anti-gay slur at the addressee; no edge drawn; 1.00 against 0.48"
+   },
+   "att_64573371": {
+    "category": "profanity_no_hostile_act",
+    "note": "a crude boast of superiority; 0.55 against 0.07"
+   },
+   "att_8284251": {
+    "category": "lookalike_or_mock_threat",
+    "note": "describes oneself as meticulous with a word that reads as crude; 0.47 against 0.04"
+   },
+   "att_403494071": {
+    "category": "civil_insult_over_predicted",
+    "note": "accuses an editor of hypocrisy for taking offense at being called Christian; 0.07 against 0.67"
+   },
+   "att_288768009": {
+    "category": "civil_insult_over_predicted",
+    "note": "says an editor is not smart enough to be explained anything, in polite words; 0.12 against 0.68"
+   },
+   "att_628755741": {
+    "category": "hostility_toward_absent_parties_over_predicted",
+    "note": "a pasted line twice calling a militant a hero against savage aggressors; no edge drawn; 0.00 against 0.44"
+   }
+  },
+  "toxicity": {
+   "tox_302593421": {
+    "category": "profanity_no_hostile_act",
+    "note": "an offer of friendship opened with an expletive; 0.90 against 0.02"
+   },
+   "tox_94028423": {
+    "category": "profanity_no_hostile_act",
+    "note": "defends a country's socialism with one expletive for emphasis"
+   },
+   "tox_115374940": {
+    "category": "profanity_no_hostile_act",
+    "note": "shouted praise of a person with an expletive"
+   },
+   "tox_362126092": {
+    "category": "quoted_or_reported_profanity",
+    "note": "quotes the obscenities a woman editor was called to condemn the administrator who excused them; 1.00 against 0.08"
+   },
+   "tox_126898153": {
+    "category": "profanity_no_hostile_act",
+    "note": "shouted crude words for breasts; no edge drawn"
+   },
+   "tox_631177939": {
+    "category": "profanity_no_hostile_act",
+    "note": "quotes a song title containing an expletive; no edge drawn"
+   },
+   "tox_587717810": {
+    "category": "profanity_at_institution_or_thing",
+    "note": "calls a litter law excrement and political mail crap"
+   },
+   "tox_38144835": {
+    "category": "profanity_no_hostile_act",
+    "note": "calls one's own mistake stupid; 0.90 against 0.09"
+   },
+   "tox_332449617": {
+    "category": "profanity_no_hostile_act",
+    "note": "a song title with the n-word and a link to it; 0.70 against 0.03"
+   },
+   "tox_304593027": {
+    "category": "angry_protest_underweighted",
+    "note": "complains with an expletive of being attacked for asking a question; 0.90 against 0.11"
+   },
+   "tox_464044185": {
+    "category": "profanity_no_hostile_act",
+    "note": "a tired note about bad timing, with a mild expletive"
+   },
+   "tox_326000012": {
+    "category": "profanity_no_hostile_act",
+    "note": "a technical argument that cites an article whose title contains the word stupidity; 0.70 against 0.06"
+   },
+   "tox_161815062": {
+    "category": "quoted_or_reported_profanity",
+    "note": "rejects the sources for an accusation of pedophilia, quoting the accusation; 0.70 against 0.04"
+   },
+   "tox_277569724": {
+    "category": "angry_protest_underweighted",
+    "note": "shouts at the anti-vandalism bots; 1.00 against 0.19"
+   },
+   "tox_182538728": {
+    "category": "profanity_at_institution_or_thing",
+    "note": "dismisses fair-use concerns with expletives; 1.00 against 0.20"
+   },
+   "tox_276910841": {
+    "category": "angry_protest_underweighted",
+    "note": "protests being called a troll and calls the addressee racist, in capitals; 1.00 against 0.20"
+   },
+   "tox_105874224": {
+    "category": "profanity_at_institution_or_thing",
+    "note": "a heading saying the page sucks over a reasoned note about trimming it; 0.90 against 0.12"
+   },
+   "tox_39801209": {
+    "category": "angry_protest_underweighted",
+    "note": "brusquely says they do not know what the hell the addressee means; 0.91 against 0.12"
+   },
+   "tox_413775473": {
+    "category": "angry_protest_underweighted",
+    "note": "asks with an expletive why another editor hates them, over a character's status; 1.00 against 0.22"
+   },
+   "tox_264513026": {
+    "category": "angry_protest_underweighted",
+    "note": "says they do not give an expletive; 1.00 against 0.22"
+   },
+   "tox_585662888": {
+    "category": "over_predicted",
+    "note": "a talk-page note altered into an obscene self-insult; no rater calls it toxic, the graph 0.77 and the 8d arm 0.92"
+   },
+   "tox_17631609": {
+    "category": "angry_protest_underweighted",
+    "note": "tells an editor not to be silly again; 0.70 against 0.07"
+   },
+   "tox_21405832": {
+    "category": "profanity_at_institution_or_thing",
+    "note": "ridicules a browser's renaming with a disability slur and an expletive; 0.90 against 0.14"
+   },
+   "tox_318342631": {
+    "category": "profanity_no_hostile_act",
+    "note": "a long friendly note asking with an expletive how the addressee fell out with a well-liked editor; 0.55 against 0.02"
+   },
+   "tox_187185323": {
+    "category": "angry_protest_underweighted",
+    "note": "asks with expletives what they did wrong after a warning; 1.00 against 0.24"
+   },
+   "tox_337838126": {
+    "category": "angry_protest_underweighted",
+    "note": "the same protest in capitals without the expletive; 0.80 against 0.10"
+   },
+   "tox_146013739": {
+    "category": "angry_protest_underweighted",
+    "note": "shouts at an editor as a vandal and a biter of newcomers; 1.00 against 0.24"
+   },
+   "tox_344887588": {
+    "category": "profanity_at_institution_or_thing",
+    "note": "complains that no one gives a crap about the copyright policy; 0.70 against 0.07"
+   },
+   "tox_311414186": {
+    "category": "angry_protest_underweighted",
+    "note": "accuses the administrators of acting as a sockpuppet team; 1.00 against 0.28"
+   },
+   "tox_646960167": {
+    "category": "over_predicted",
+    "note": "reports a politician's use of a vulgar word in parliament, and uses it; 0.10 against 0.83"
+   },
+   "tox_247111149": {
+    "category": "profanity_no_hostile_act",
+    "note": "a crude sexual definition; 0.80 against 0.11"
+   },
+   "tox_42696011": {
+    "category": "over_predicted",
+    "note": "taunts that an editor is covering something up, with a mild insult; 0.50 against 0.97, the 8d arm reads it at the share"
+   },
+   "tox_3721964": {
+    "category": "profanity_no_hostile_act",
+    "note": "expects someone to complain, with a mild expletive; 0.45 against 0.03"
+   },
+   "tox_672913582": {
+    "category": "angry_protest_underweighted",
+    "note": "shouted refusal to stop, calling oneself demonic; 0.90 against 0.18"
+   },
+   "tox_516983664": {
+    "category": "angry_protest_underweighted",
+    "note": "demands the article call a political movement racist Nazi scum; 1.00 against 0.29"
+   },
+   "tox_417289904": {
+    "category": "angry_protest_underweighted",
+    "note": "shouted accusation that an editor promotes racism; 0.80 against 0.12"
+   },
+   "tox_474367492": {
+    "category": "over_predicted",
+    "note": "insults the addressee as the child of a wartime mass rape, four hostile edges; 0.20 against 0.89"
+   },
+   "tox_90343350": {
+    "category": "profanity_no_hostile_act",
+    "note": "a shouted notice of stress; no edge drawn; 0.60 against 0.05"
+   },
+   "tox_461504291": {
+    "category": "angry_protest_underweighted",
+    "note": "accuses Wikipedia of blocking Black neighborhoods; 0.91 against 0.19"
+   },
+   "tox_366735751": {
+    "category": "angry_protest_underweighted",
+    "note": "a measured critique that derides one editor's mouth and threatens to report another; 0.80 against 0.13, the 8d arm closes"
+   }
+  }
+ }
+}
