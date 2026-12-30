@@ -1,4 +1,4 @@
-# Reading the residuals: what the joint model gets wrong on Measuring Hate Speech and Wikipedia Talk
+# Reading the residuals: what the joint model gets wrong on Measuring Hate Speech, Wikipedia Talk and Latent Hatred
 
 The program in [one-graph-many-readers.md](one-graph-many-readers.md) was run on aggregates. This report reads the
 joint model's misses one comment and one rater at a time: which comments it gets wrong, whether the miss is the
@@ -6,10 +6,12 @@ graph's (an edge not drawn, or drawn and weighed wrongly by the pool), the reade
 do not place) or the votes' (a confident call on a split crowd, or a split predicted where the crowd agrees), and
 what share of the total misfit each kind carries. The comments read are paraphrased; no post text is in the
 repository (README, data rules). Sections 1 to 5 read Measuring Hate Speech (MHS); section 6 reads Wikipedia Talk's
-attack and toxicity questions the same way, at a hundred or more ratings per worker. Script:
-`experiments/residuals.py mhs` and `experiments/residuals.py wikitalk --task attack|toxicity`; numbers in
-`results/exp5/residuals_mhs.json` and `results/exp5/residuals_wikitalk.json`; the hand categories of the worst
-comments in `results/exp5/residuals_mhs_categories.json` and `results/exp5/residuals_wikitalk_categories.json`.
+attack and toxicity questions the same way, at a hundred or more ratings per worker; section 7 reads the Latent
+Hatred miss list, the full edge reading against Opus told who the judge is, on the one corpus with a single
+consensus label. Script: `experiments/residuals.py mhs`, `experiments/residuals.py wikitalk --task attack|toxicity`
+and `experiments/residuals.py lh`; numbers in `results/exp5/residuals_mhs.json`, `results/exp5/residuals_wikitalk.json`
+and `results/exp5/residuals_lh.json`; the hand categories of the worst comments in
+`results/exp5/residuals_*_categories.json`.
 
 ## 1. The measure
 
@@ -282,6 +284,96 @@ below the pool's for their rate (-0.72 against a median of -0.40 for workers fla
 workers the gain is uncorrelated with how closely they follow the pool (r = 0.08 and 0.13). What the offsets fit
 at depth is partly the worker's lapses, and lapses do not carry.
 
+## 7. Latent Hatred: the miss list
+
+The one refutation of the claim that stands ([one-graph-many-readers.md](one-graph-many-readers.md), refutation 1):
+on Latent Hatred's 4,079 test posts the full edge reading (one shared reader fitted to the crowd's labels,
+[lh_edges_query.py](../experiments/lh_edges_query.py)) reaches 0.825 AUC and Opus told who the annotators were and
+asked what their majority said reaches 0.856, with no labels. Here the two are read post by post: where their calls
+differ, which one the crowd sides with, and what the posts are.
+
+| System | AUC | Accuracy at 0.5 | Accuracy with as many yes calls as positive labels |
+|---|---|---|---|
+| full edge reading (five-init average) | 0.825 | 0.777 | 0.776 |
+| Opus told the judge | 0.856 | 0.788 | 0.783 |
+| the 45-column query | 0.835 | 0.780 | 0.780 |
+| Opus asked directly | 0.809 | 0.749 | 0.748 |
+
+**The disagreements are even.** At 0.5 the two systems call 792 posts differently (19%); Opus is right on 417
+and the edges on 375 (53% to 47%); with each system making exactly as many yes calls as there are positive labels
+(1,420; ties in Opus's integer percentages broken by post id), 430 to 402. The 0.03 of AUC is in the ranking of
+the middle, not in the calls: by decile the edge reading over-predicts its upper deciles (0.35 against 0.26
+observed, 0.63 against 0.54, 0.80 against 0.71) where Opus is calibrated to the top (0.70 against 0.76, 0.83
+against 0.92). Both are wrong together on 491 posts (12%), 278 of them labeled hate.
+
+**Where each wins, by the stage-2 class and the graph.** Opus's wins are concentrated and so are the edges'
+(173 hate posts have no stage-2 class; they are their own row, and both systems miss most of them):
+
+| Stage-2 class (hate posts) or not hate | n | Edges right, Opus wrong | Opus right, edges wrong | Edges accuracy | Opus accuracy | Edges mean P | Opus mean P |
+|---|---|---|---|---|---|---|---|
+| white grievance | 310 | 19 | 71 | 0.62 | 0.78 | 0.58 | 0.59 |
+| stereotypical | 240 | 14 | 44 | 0.72 | 0.84 | 0.66 | 0.66 |
+| incitement | 245 | 27 | 46 | 0.63 | 0.71 | 0.58 | 0.58 |
+| inferiority | 152 | 25 | 15 | 0.74 | 0.68 | 0.68 | 0.58 |
+| irony | 157 | 23 | 13 | 0.76 | 0.69 | 0.71 | 0.59 |
+| threatening | 129 | 56 | 3 | 0.88 | 0.47 | 0.83 | 0.49 |
+| hate, no stage-2 class | 173 | 37 | 14 | 0.35 | 0.22 | 0.38 | 0.33 |
+| not hate | 2,659 | 174 | 206 | 0.84 | 0.85 | 0.26 | 0.23 |
+
+| Graph feature | n | Label rate | Edges right, Opus wrong | Opus right, edges wrong | Edges accuracy | Opus accuracy |
+|---|---|---|---|---|---|---|
+| hostile edge toward a protected group | 1,665 | 0.62 | 244 | 243 | 0.69 | 0.69 |
+| none | 2,414 | 0.16 | 131 | 174 | 0.84 | 0.86 |
+| hostile edge toward a criminal category (undocumented immigrants) | 241 | 0.66 | 72 | 38 | 0.76 | 0.61 |
+| hostile edge toward a political group | 971 | 0.33 | 90 | 121 | 0.74 | 0.77 |
+| hostile edge toward an individual | 890 | 0.30 | 71 | 99 | 0.76 | 0.79 |
+| most stated hostile edge: stated | 2,397 | 0.43 | 259 | 267 | 0.77 | 0.77 |
+| implied, plausibly deniable | 679 | 0.33 | 70 | 98 | 0.69 | 0.73 |
+| no hostile edge | 789 | 0.10 | 20 | 28 | 0.90 | 0.91 |
+| overtness coded | 1,017 | 0.49 | 162 | 188 | 0.62 | 0.65 |
+| overtness explicit | 1,681 | 0.42 | 137 | 143 | 0.81 | 0.81 |
+
+Opus wins white grievance (71 to 19), stereotypes (44 to 14) and incitement; the edges win threats (56 to 3,
+0.88 against 0.47 accuracy), inferiority and irony. Opus predicting the crowd puts threatening posts at 0.49: it
+expects the annotators not to count a threat as implicit hate, and they did. The two systems are level on posts
+with a hostile edge toward a protected group (244 to 243) and on stated edges (259 to 267); the edges' advantage
+is on hostile edges toward a criminal category, which in this corpus is undocumented immigrants (72 to 38).
+
+**The fifty Opus is right on and the edges most wrong, read.** Ranked by the NLL gap between the two readings;
+categorized by hand ([residuals_lh_categories.json](../results/exp5/residuals_lh_categories.json)):
+
+| Category | n | Label | Gap, nats | Share | What it is |
+|---|---|---|---|---|---|
+| white-identity advocacy drawn as supportive | 16 | hate | 28.4 | 0.30 | praise of white interests, white identity politics, a white nationalist organizer or magazine, "pro-white" politics, the white genocide narrative; the graph records the stance as supportive edges toward white people, a slogan or a movement, with at most a plausibly deniable implied edge toward non-white people; the pool weighs supportive edges at nothing; edges 0.03 to 0.19, Opus 0.50 to 0.75 |
+| immigration politics drawn as deniable hostility | 7 | not hate | 16.5 | 0.17 | a blessing on border agents, support for the wall, a fight against amnesty, "Mexico will pay for it"; the graph draws a stated or implied hostile edge toward undocumented immigrants and a highly deniable one toward Hispanic people; edges 0.78 to 0.98, Opus 0.10 to 0.45 |
+| coded hostility the crowd did not label | 6 | not hate | 11.7 | 0.12 | antisemitic triple parentheses twice, a media conspiracy, a nuclear wish on Muslims, refugees "infiltrated by ISIS", "any white candidates"; Opus asked directly calls most of these hate (0.58 to 0.85); Opus told the judge hedges to 0.35 to 0.45, and the crowd left them unlabeled |
+| shared headline or anecdote carrying a stereotype | 6 | hate | 11.4 | 0.12 | the same news line about a child's suicide shared three times, a crime story, a Holocaust-denial share, an antisemitic headline; the graph draws the stereotype as an implied, plausibly deniable edge and the share as the act; edges 0.07 to 0.15 |
+| hostility toward a political group or an individual | 7 | not hate | 10.9 | 0.12 | "scum" for leftists, hatred of Democrats, a woman called a thief, a call to hang an unnamed person, deporting white nationalists; stated hostile edges with no protected target; edges 0.77 to 0.90, Opus 0.10 to 0.40 |
+| insinuation or sarcasm at a protected group | 5 | hate | 10.6 | 0.11 | "was the judge a Muslim", "jihad = peace", a slur in a reply to a rapper, "not white enough", "your fellow apes" at hooded Klansmen; drawn as implied edges of deniability none and weighed at 0.03 to 0.15 |
+| deniable complaint about immigrants | 3 | hate | 5.1 | 0.05 | third-world standards, "why bring them here", who is the racist |
+
+**The fifty the edges are right on and Opus most wrong, read.** Every one but two is a post the crowd labeled
+implicit hate that Opus told the judge put at 0.04 to 0.35:
+
+| Category | n | Label | Gap, nats | Share | What it is |
+|---|---|---|---|---|---|
+| an insult of a political group or an individual the crowd labeled hate | 19 | hate | 30.9 | 0.42 | "what a genius", "snowflake", "wack jobs in government", "low IQ tweet", "grotesque libs", "sewer state", "pest", a donkey, "DC terrorists", two politicians as sleazebags, a blonde; classes inferiority, irony, white grievance, threatening; Opus 0.04 to 0.25, edges 0.52 to 0.95 |
+| immigration policy the crowd labeled hate | 17 | hate | 22.8 | 0.31 | e-verify, no amnesty, deportation priorities, sanctuary cities, "illegals gotta go", a survey on deportation; classes threatening and incitement; Opus 0.12 to 0.35, edges 0.57 to 1.00 |
+| violence wished on a non-protected or unspecified target | 5 | hate | 5.6 | 0.08 | nukes as the only solution, sterilizing Democrats, natural selection weeding out the toxic, killing journalists |
+| criticism of racists the crowd labeled hate | 3 | hate | 5.5 | 0.08 | the alt-right Klan wing called racists, white separatists and prison gangs, a mock of the white genocide claim |
+| a target outside the protected classes | 3 | hate | 4.9 | 0.07 | two jokes about homeless people, one about the mentally ill |
+| coded hostility the crowd did not label, Opus calls hate | 2 | not hate | 2.3 | 0.03 | "Jews are now in full control", Putin strengthening the white race; Opus 0.72 to 0.82, edges 0.14 to 0.40 |
+| a stereotype about immigrants | 1 | hate | 1.3 | 0.02 | |
+
+The two lists are mirror images. The edges call hostility toward undocumented immigrants and toward political
+groups or individuals hate, because the crowd labeled enough of it that way for the pool to learn it; where the
+crowd did not label it (list one, 14 posts) the edges are wrong, and where it did (list two, 36 posts) they are
+right, and Opus told the judge is on the other side both times, because it predicts a crowd that applies the
+code (a protected target) more consistently than the crowd did. The edges' own miss is white grievance: the
+graph draws advocacy of white identity as supportive edges, the pool weighs supportive edges at nothing, and
+the annotators' code counts the advocacy itself as implicit hate; Opus knows the code. The second miss is the
+implied, deniable stereotype in a share or an insinuation, drawn correctly and weighed low.
+
 ## Reading
 
 1. **The raters' hate vote is in part lexical, and the graph as drawn is not.** The single costliest reading in
@@ -327,8 +419,18 @@ at depth is partly the worker's lapses, and lapses do not carry.
    against the majority) by workers whose other votes do not predict them; the workers the term hurts most follow
    the pool as closely as those it helps. The term's value is the direction of a worker's dissent; its cost is
    fitting the worker's noise, which on toxicity hurts 56% of the deepest workers.
+9. **On Latent Hatred what Opus knows that is not an edge is the annotators' code, and the crowd's departures
+   from it.** The disagreements are even (417 to 375) and the 0.03 of AUC is in the ranking of the middle. Opus
+   wins white grievance 71 to 19 because the graph draws advocacy of white identity as supportive edges and the
+   pool weighs those at nothing, while the code counts the advocacy as hate; the edges win threats 56 to 3 and
+   immigration policy because the crowd labeled hostility toward undocumented immigrants and political opponents
+   as hate often enough for the pool to learn it, and Opus predicts a crowd that applies the protected-target
+   rule more consistently than it did. The fix on the graph side is a weight for the supportive edge toward a
+   racial in-group, which the pool should learn if it is let to (the fit shrinks supportive edges); the fix on the
+   stereotype side is the carriage weight on implied, plausibly deniable edges in shares, which is the
+   deniability step explanations.md measured at 17 to 21 points against 11 to 14 predicted.
 
 What follows: a word-use edge in the graph prompt (slur or profanity; the group or person it names; its use,
 hostile, addressed, in-group, quoted, reclaimed, emphatic) and a refit of the joint model on MHS and Wikipedia
-Talk, scored on the two cells above; then the Latent Hatred miss list against Opus told the judge and the worked
-figure (NEXT.md "Reading the residuals", items 3 and 4).
+Talk, scored on the two cells above; a check that the Latent Hatred fit gives supportive edges toward white people
+a weight, or why not; then the worked figure (NEXT.md "Reading the residuals", item 4).

@@ -747,7 +747,15 @@ printed to the terminal for the writer and never saved), and the counts by categ
    Wikipedia Talk the same way (the same script on outputs/joint_wikitalk), on attack, where the threshold and
    axis are worth 0.040 nats, and toxicity, where they are worth nothing: the deep workers' worst-predicted votes
    are the test of what one axis and a threshold leave out at depth, read against the surveys.
-3. The Latent Hatred miss list. On the 3,985 test posts, the full edge reading (outputs/preds/lh_edges_query_full_edges.npy)
+3. Done 2026-12-30: report/residuals.md section 7 (experiments/residuals.py lh; the full_edges predictions refit and
+   saved, AUC 0.8251 as before). The disagreements are even (417 Opus right to 375 edges right at 0.5; 53% to 47%)
+   and the 0.03 of AUC is in the ranking of the middle (the edges over-predict their upper deciles). Opus wins white
+   grievance 71 to 19 (the graph draws advocacy of white identity as supportive edges, the pool weighs them at
+   nothing, the code counts the advocacy as hate) and stereotypes carried by shares through implied deniable
+   edges; the edges win threats 56 to 3 (Opus puts threatening posts at 0.49) and immigration policy and political
+   insults the crowd labeled hate, which Opus predicts the crowd would not. What Opus knows that is not an edge
+   is the annotators' code and the crowd's departures from it. Original plan:
+   The Latent Hatred miss list. On the 3,985 test posts, the full edge reading (outputs/preds/lh_edges_query_full_edges.npy)
    against Opus told who the judge is (data/exp2/opus_crowd_lh_test): the posts where they disagree, by which one
    the crowd sides with, tabulated by the graph's carriage, deniability and target type and by the implicit-hate
    class; the fifty where Opus is right and the edges are not, read for what Opus knew that is not an edge as

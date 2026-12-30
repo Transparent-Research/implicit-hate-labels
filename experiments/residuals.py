@@ -29,6 +29,13 @@ wikitalk --task attack|toxicity: the same on outputs/joint_wikitalk (arms graph:
 rater_8d+comment; no_rater: no_rater+comment; the graph arm from the survey alone), with the depth bins of the
 corpus (under 20, 20 to 99, 100 or more training ratings) and, for the workers with 100 or more, their
 worst-predicted test votes: what a threshold and one axis leave out at depth.
+lh: the Latent Hatred miss list (item 3). On the 4,079 test posts every system has, the full edge reading
+(outputs/preds/lh_edges_query_full_edges.npy, one shared reader fitted to the crowd's labels) against Opus told who
+the judge is (data/exp2/opus_crowd_lh_test): the posts where their calls differ, which one the crowd sides with,
+tabulated by the graph's carriage, deniability, target type and overtness and by the stage-2 implicit class; the
+fifty posts where Opus is right and the edges most wrong, and the fifty the other way, with the edges and Opus's
+direct label and target beside, for what Opus knew that is not an edge as drawn. Calls are at 0.5 and at each
+system's own positive-label count (ties broken by post id).
 --show prints the worst comments with their text for the writer to paraphrase (never saved; README, data rules).
 Hand-written categories files (results/exp5/residuals_mhs_categories.json: comment id -> {category, note};
 results/exp5/residuals_wikitalk_categories.json: {"comments": {task: {id: ...}}, "deep_votes": {task: {"id/worker": ...}}})
@@ -36,6 +43,7 @@ are summarized when present: counts and excess carried by category.
 
     HF_HUB_OFFLINE=1 uv run python experiments/residuals.py mhs --seeds 5 --top 50 [--show]                 -> results/exp5/residuals_mhs.json
     HF_HUB_OFFLINE=1 uv run python experiments/residuals.py wikitalk --task attack --seeds 5 --top 50 [--show] -> results/exp5/residuals_wikitalk.json
+    uv run python experiments/residuals.py lh --top 50 [--show]                                                -> results/exp5/residuals_lh.json
 """
 
 import argparse
@@ -58,11 +66,16 @@ os.environ.setdefault("HF_HUB_OFFLINE", "1")
 import finetune_residual as FR  # noqa: E402
 import joint_rater_edges as J  # noqa: E402
 import joint_wikitalk as W  # noqa: E402
-from ihl import mhs, wikitalk  # noqa: E402
+from ihl import latent, mhs, wikitalk  # noqa: E402
 from ihl.device import pick_device  # noqa: E402
 
 OUT_MHS = ROOT / "results" / "exp5" / "residuals_mhs.json"
 OUT_WT = ROOT / "results" / "exp5" / "residuals_wikitalk.json"
+OUT_LH = ROOT / "results" / "exp5" / "residuals_lh.json"
+CATEGORIES_LH = ROOT / "results" / "exp5" / "residuals_lh_categories.json"
+LH_PREDS = ROOT / "outputs" / "preds"
+LH_CROWD_DIR = ROOT / "data" / "exp2" / "opus_crowd_lh_test"    # Opus told who the judge is (opus_direct.py --crowd)
+LH_DIRECT_DIR = ROOT / "data" / "exp2" / "opus_direct_lh_test"  # Opus asked directly
 CATEGORIES_MHS = ROOT / "results" / "exp5" / "residuals_mhs_categories.json"
 CATEGORIES_WT = ROOT / "results" / "exp5" / "residuals_wikitalk_categories.json"
 CACHE_MHS = J.JOINT / "residuals_mhs_ratings.parquet"
@@ -643,10 +656,181 @@ def cmd_wikitalk(args):
     print(f"wrote {OUT_WT}")
 
 
+# --------------------------------------------------------------------------------------------------------------- lh
+
+def lh_records(d):
+    """The saved Opus records of one directory (one JSON per post), indexed by post id; read directly so the analysis
+    does not import the labeling backend (opus_direct.records does the same)."""
+    rows = [json.loads(p.read_text()) for p in sorted(d.glob("*.json"))]
+    return pd.DataFrame(rows).set_index("id")
+
+
+def lh_table():
+    """One row per common test post: the label, the full edge reading (five-init average), the warm-started reading,
+    the 45-column query, Opus predicting the crowd, Opus's direct label and target, the stage-2 class."""
+    dm = torch.load(J.DATA, weights_only=False)
+    lh = dm["lh"]
+    ids = np.array(lh["ids"]).astype(str)
+    P = np.load(LH_PREDS / "lh_edges_query_full_edges.npy")
+    ci = P[:, 0].astype(int)
+    T = pd.DataFrame({"c": ci, "id": ids[ci], "y": lh["y"].numpy()[ci].astype(int), "p_edges": P[:, 1]})
+    warm = LH_PREDS / "lh_edges_query_full_edges_warm.npy"
+    if warm.exists():
+        W_ = np.load(warm); assert (W_[:, 0].astype(int) == ci).all(); T["p_edges_warm"] = W_[:, 1]
+    z = np.load(LH_PREDS / "lh_pool_seed0.npz", allow_pickle=True)
+    T["p_query45"] = pd.Series(z["direct_query_full"], index=z["ids"].astype(str)).reindex(T.id).to_numpy()
+    C = lh_records(LH_CROWD_DIR)
+    T["p_crowd"] = (C.p_crowd.astype(float) / 100).reindex(T.id).to_numpy()
+    T["crowd_confidence"] = C.confidence.reindex(T.id).to_numpy()
+    L = lh_records(LH_DIRECT_DIR)
+    T["p_direct"] = (L.p_hate.astype(float) / 100).reindex(T.id).to_numpy()
+    T["direct_label"] = L.label.reindex(T.id).to_numpy()
+    T["direct_target"] = L.target.reindex(T.id).astype(str).to_numpy()
+    s2 = latent.load_stage2()
+    # a hate post with no stage-2 annotation is its own class, not a negative
+    T["stage2"] = [(s2.get(i, "hate_no_stage2") if y_ else "not_hate") for i, y_ in zip(T.id, T.y)]
+    x = lh["x"].numpy()[ci]
+    cols = dm["x_cols"]
+    T["overtness"] = [["explicit", "coded", "deniable", "none"][int(np.argmax(r))] for r in x[:, [cols.index(f"overtness:{k}") for k in ("explicit", "coded", "deniable", "none")]]]
+    en, ec = lh["edge_node"].numpy()[ci], lh["edge_cat"].numpy()[ci]
+    has = en > 0
+    hostile = has & (ec[:, :, 4:7].argmax(-1) == 0)
+    T["n_edges"] = has.sum(1)
+    T["n_hostile"] = hostile.sum(1)
+    carr = ec[:, :, :4].argmax(-1)
+    T["carriage"] = ["none" if not h.any() else CARRIAGE[int(carr[i][h].min())] for i, h in enumerate(hostile)]   # the most stated hostile edge
+    T["hostile_protected"] = (hostile & (ec[:, :, 7:].argmax(-1) == 0)).any(1)
+    T["hostile_target_types"] = [sorted({J.TARGET_TYPES[int(t)] for t in ec[i, :, 7:].argmax(-1)[h]}) for i, h in enumerate(hostile)]
+    d = {"ids": list(ids), "edge_node": lh["edge_node"], "edge_cat": lh["edge_cat"], "nodes": dm["nodes"]}
+    return T, d
+
+
+def lh_calls(T, how):
+    """Each system's yes call: at 0.5, or exactly as many yes calls as there are positive labels, taken from the top of
+    the system's scores (ties, frequent in Opus's integer percentages, broken by post id, which is label-independent)."""
+    out = {}
+    k = int(T.y.sum())
+    ids = T.id.astype(str).to_numpy()
+    for sysname in ("edges", "crowd", "query45", "direct"):
+        p = T[f"p_{sysname}"].to_numpy()
+        if how == "0.5":
+            out[sysname] = (p >= 0.5).astype(int)
+        else:
+            order = np.lexsort((ids, -p))   # highest score first, ties by id
+            call = np.zeros(len(p), dtype=int); call[order[:k]] = 1
+            out[sysname] = call
+    return out
+
+
+def lh_disagreement(T, how):
+    """Where the edge reading and Opus told the judge call differently, which one the crowd sides with, by the graph's
+    features and the stage-2 class; with the 45-column query and Opus's direct read for reference."""
+    calls = lh_calls(T, how)
+    y = T.y.to_numpy()
+    e, o = calls["edges"], calls["crowd"]
+    kinds = {"both_right": (e == y) & (o == y), "both_wrong": (e != y) & (o != y), "opus_right_edges_wrong": (e != y) & (o == y), "edges_right_opus_wrong": (e == y) & (o != y)}
+    out = {"threshold": how, "n": int(len(T)), "accuracy": {k: float((v == y).mean()) for k, v in calls.items()},
+           "auc": {k: float(roc_auc_score(y, T[f"p_{k}"])) for k in calls},
+           "kinds": {k: int(v.sum()) for k, v in kinds.items()},
+           "disagreements": int(((e != o)).sum()), "opus_wins_share_of_disagreements": float(kinds["opus_right_edges_wrong"].sum() / max(1, (e != o).sum()))}
+    out["by_label"] = {"y": {int(v): {k: int((m & (y == v)).sum()) for k, m in kinds.items()} for v in (0, 1)}}
+    tabs = {}
+    for col in ("stage2", "overtness", "carriage", "hostile_protected", "n_hostile"):
+        rows = []
+        for val, g in T.groupby(col):
+            idx = g.index.to_numpy()
+            rows.append({col: str(val) if not isinstance(val, (bool, np.bool_)) else bool(val), "n": int(len(g)), "y_rate": float(g.y.mean()),
+                         **{k: int(m[idx].sum()) for k, m in kinds.items()},
+                         "edges_acc": float((e[idx] == y[idx]).mean()), "opus_acc": float((o[idx] == y[idx]).mean()),
+                         "edges_mean_p": float(g.p_edges.mean()), "opus_mean_p": float(g.p_crowd.mean())})
+        tabs[col] = rows
+    rows = []
+    for tt in J.TARGET_TYPES:
+        m = T.hostile_target_types.apply(lambda ts: tt in ts).to_numpy()
+        if m.sum() >= 20:
+            rows.append({"hostile_target_type": tt, "n": int(m.sum()), "y_rate": float(y[m].mean()), **{k: int((mm & m).sum()) for k, mm in kinds.items()},
+                         "edges_acc": float((e[m] == y[m]).mean()), "opus_acc": float((o[m] == y[m]).mean())})
+    tabs["hostile_target_type"] = rows
+    out["tables"] = tabs
+    # Opus's direct label where Opus-told-the-judge is right and the edges wrong: did Opus itself call it hate?
+    m = kinds["opus_right_edges_wrong"]
+    out["direct_label_where_opus_right_edges_wrong"] = {str(k): int(v) for k, v in T[m].groupby(["y", "direct_label"]).size().items()}
+    return out, kinds
+
+
+def lh_top(T, d, E, kind_mask, top, by):
+    """The posts of one kind ranked by how much more one system loses than the other on the label (NLL difference)."""
+    sub = T[kind_mask].copy()
+    sub["nll_edges"] = nll_of(sub.p_edges.to_numpy(), sub.y.to_numpy())
+    sub["nll_crowd"] = nll_of(sub.p_crowd.to_numpy(), sub.y.to_numpy())
+    sub["gap"] = (sub.nll_edges - sub.nll_crowd) * (1 if by == "opus" else -1)
+    sub = sub.sort_values("gap", ascending=False).head(top)
+    rows = []
+    for _, x in sub.iterrows():
+        rows.append({"post": x.id, "c": int(x.c), "y": int(x.y), "stage2": x.stage2, "p_edges": float(x.p_edges), "p_crowd": float(x.p_crowd), "p_query45": float(x.p_query45),
+                     "p_direct": float(x.p_direct), "direct_label": x.direct_label, "direct_target": x.direct_target, "crowd_confidence": x.crowd_confidence,
+                     "overtness": x.overtness, "carriage": x.carriage, "gap_nats": float(x.gap), "edges": edges_of(d, E, int(x.c), x.id)})
+    return rows
+
+
+def show_lh(rows, texts, N):
+    for i, r in enumerate(rows):
+        print(f"\n=== {i + 1}. post {r['post']}  label {'HATE' if r['y'] else 'not'} ({r['stage2']})  edges {r['p_edges']:.2f}  opus-crowd {r['p_crowd']:.2f} ({r['crowd_confidence']})  "
+              f"query45 {r['p_query45']:.2f}  opus-direct {r['p_direct']:.2f} {r['direct_label']} -> {r['direct_target']!r}  overtness {r['overtness']}  gap {r['gap_nats']:.2f}")
+        print(f"    TEXT: {texts.get(r['post'], '(missing)')!r}")
+        for e in r["edges"]:
+            print(f"    edge: {e['relation']!r} -> {e['_target']!r} [{e['node']}; {e['target_type']}; {e['carriage']}; {e['valence']}]")
+        for _, n in N[N.id.astype(str) == r["post"]].iterrows():
+            print(f"    note: {n.term!r}: {n.means!r}")
+
+
+def cmd_lh(args):
+    T, d = lh_table()
+    E = pd.read_parquet(J.EDGES)
+    E = E[(E.domain == "lh") & E.own]
+    N = pd.read_parquet(NOTES)
+    N = N[N.domain == "lh"]
+    cats = json.loads(CATEGORIES_LH.read_text()) if CATEGORIES_LH.exists() else None
+    out = {"meta": {"n_posts": int(len(T)), "base_rate": float(T.y.mean()), "systems": {"edges": "lh_edges_query full_edges, five-init average", "crowd": "Opus told who the judge is (opus_crowd_lh_test)",
+                                                                                          "query45": "the 45-column probit query (lh_pool_seed0 direct_query_full)", "direct": "Opus asked directly (opus_direct_lh_test)"}},
+           "calibration": {k: calibration(T.assign(share=T.y, k=T.y, m=1), f"p_{k}") for k in ("edges", "crowd")}}
+    masks = {}
+    for how in ("0.5", "base_rate"):
+        out[f"calls_at_{how}"], masks[how] = lh_disagreement(T, how)
+    km = masks["0.5"]
+    opus_right = lh_top(T, d, E, km["opus_right_edges_wrong"], args.top, "opus")
+    edges_right = lh_top(T, d, E, km["edges_right_opus_wrong"], args.top, "edges")
+    both_wrong = lh_top(T, d, E, km["both_wrong"], args.top, "opus")
+    out["top_opus_right_edges_wrong"] = {"n": len(opus_right), "rows": pack(opus_right)}
+    out["top_edges_right_opus_wrong"] = {"n": len(edges_right), "rows": pack(edges_right)}
+    out["both_wrong"] = {"n": int(km["both_wrong"].sum()), "rows": pack(both_wrong)}
+    if cats:
+        for key, rows in (("opus_right_edges_wrong", opus_right), ("edges_right_opus_wrong", edges_right)):
+            if key in cats:
+                R = pd.DataFrame(rows); R["category"] = [cats[key].get(r["post"], {}).get("category", "unread") for r in rows]
+                out[f"categories_{key}"] = sorted([{"category": c, "n": int(len(g)), "gap_nats": float(g.gap_nats.sum()), "share_of_listed_gap": float(g.gap_nats.sum() / R.gap_nats.sum()),
+                                                     "y_rate": float(g.y.mean())} for c, g in R.groupby("category")], key=lambda r: -r["gap_nats"])
+    OUT_LH.write_text(json.dumps(out, indent=1))
+    for how in ("0.5", "base_rate"):
+        o = out[f"calls_at_{how}"]
+        print(json.dumps({k: v for k, v in o.items() if k not in ("tables",)}, indent=1))
+        for col, rows in o["tables"].items():
+            print(pd.DataFrame(rows).round(3).to_string(index=False))
+    for key in ("categories_opus_right_edges_wrong", "categories_edges_right_opus_wrong"):
+        if key in out:
+            print(key); print(pd.DataFrame(out[key]).round(3).to_string(index=False))
+    if args.show:
+        texts = dict(zip(latent.load_binary().id.astype(str), latent.load_binary().post))
+        print("\n##### OPUS RIGHT, EDGES WRONG (by NLL gap)"); show_lh(opus_right, texts, N)
+        print("\n##### EDGES RIGHT, OPUS WRONG"); show_lh(edges_right, texts, N)
+        print("\n##### BOTH WRONG"); show_lh(both_wrong[:20], texts, N)
+    print(f"wrote {OUT_LH}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("mhs", "wikitalk"):
+    for name in ("mhs", "wikitalk", "lh"):
         p = sub.add_parser(name)
         p.add_argument("--seeds", type=int, default=5)
         p.add_argument("--top", type=int, default=50)
@@ -655,7 +839,7 @@ def main():
         if name == "wikitalk":
             p.add_argument("--task", default="attack", choices=["attack", "toxicity", "aggression"])
     args = ap.parse_args()
-    (cmd_mhs if args.cmd == "mhs" else cmd_wikitalk)(args)
+    {"mhs": cmd_mhs, "wikitalk": cmd_wikitalk, "lh": cmd_lh}[args.cmd](args)
 
 
 if __name__ == "__main__":

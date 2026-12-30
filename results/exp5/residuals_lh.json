@@ -1,0 +1,6795 @@
+{
+ "meta": {
+  "n_posts": 4079,
+  "base_rate": 0.34812454032851187,
+  "systems": {
+   "edges": "lh_edges_query full_edges, five-init average",
+   "crowd": "Opus told who the judge is (opus_crowd_lh_test)",
+   "query45": "the 45-column probit query (lh_pool_seed0 direct_query_full)",
+   "direct": "Opus asked directly (opus_direct_lh_test)"
+  }
+ },
+ "calibration": {
+  "edges": [
+   {
+    "decile": 0,
+    "n_comments": 408,
+    "predicted": 0.023177250288034544,
+    "observed": 0.06372549019607843,
+    "observed_votes": 0.06372549019607843
+   },
+   {
+    "decile": 1,
+    "n_comments": 408,
+    "predicted": 0.0672148898718696,
+    "observed": 0.06862745098039216,
+    "observed_votes": 0.06862745098039216
+   },
+   {
+    "decile": 2,
+    "n_comments": 408,
+    "predicted": 0.11875917815475487,
+    "observed": 0.13480392156862744,
+    "observed_votes": 0.13480392156862744
+   },
+   {
+    "decile": 3,
+    "n_comments": 408,
+    "predicted": 0.17935851435450947,
+    "observed": 0.1715686274509804,
+    "observed_votes": 0.1715686274509804
+   },
+   {
+    "decile": 4,
+    "n_comments": 408,
+    "predicted": 0.25741498811426117,
+    "observed": 0.24509803921568626,
+    "observed_votes": 0.24509803921568626
+   },
+   {
+    "decile": 5,
+    "n_comments": 407,
+    "predicted": 0.3524121239378646,
+    "observed": 0.2628992628992629,
+    "observed_votes": 0.2628992628992629
+   },
+   {
+    "decile": 6,
+    "n_comments": 408,
+    "predicted": 0.4733089962426354,
+    "observed": 0.40441176470588236,
+    "observed_votes": 0.40441176470588236
+   },
+   {
+    "decile": 7,
+    "n_comments": 408,
+    "predicted": 0.6306451431968633,
+    "observed": 0.5367647058823529,
+    "observed_votes": 0.5367647058823529
+   },
+   {
+    "decile": 8,
+    "n_comments": 408,
+    "predicted": 0.802135241674442,
+    "observed": 0.7058823529411765,
+    "observed_votes": 0.7058823529411765
+   },
+   {
+    "decile": 9,
+    "n_comments": 408,
+    "predicted": 0.9445531575703153,
+    "observed": 0.8872549019607843,
+    "observed_votes": 0.8872549019607843
+   }
+  ],
+  "crowd": [
+   {
+    "decile": 0,
+    "n_comments": 491,
+    "predicted": 0.04079429735234216,
+    "observed": 0.018329938900203666,
+    "observed_votes": 0.018329938900203666
+   },
+   {
+    "decile": 1,
+    "n_comments": 399,
+    "predicted": 0.07523809523809523,
+    "observed": 0.06516290726817042,
+    "observed_votes": 0.06516290726817042
+   },
+   {
+    "decile": 2,
+    "n_comments": 346,
+    "predicted": 0.11011560693641619,
+    "observed": 0.10115606936416185,
+    "observed_votes": 0.10115606936416185
+   },
+   {
+    "decile": 3,
+    "n_comments": 435,
+    "predicted": 0.16967816091954024,
+    "observed": 0.12643678160919541,
+    "observed_votes": 0.12643678160919541
+   },
+   {
+    "decile": 4,
+    "n_comments": 489,
+    "predicted": 0.2655419222903885,
+    "observed": 0.23721881390593047,
+    "observed_votes": 0.23721881390593047
+   },
+   {
+    "decile": 5,
+    "n_comments": 351,
+    "predicted": 0.36991452991452994,
+    "observed": 0.3817663817663818,
+    "observed_votes": 0.3817663817663818
+   },
+   {
+    "decile": 6,
+    "n_comments": 388,
+    "predicted": 0.46724226804123714,
+    "observed": 0.46649484536082475,
+    "observed_votes": 0.46649484536082475
+   },
+   {
+    "decile": 7,
+    "n_comments": 421,
+    "predicted": 0.5749881235154394,
+    "observed": 0.5676959619952494,
+    "observed_votes": 0.5676959619952494
+   },
+   {
+    "decile": 8,
+    "n_comments": 454,
+    "predicted": 0.699977973568282,
+    "observed": 0.7599118942731278,
+    "observed_votes": 0.7599118942731278
+   },
+   {
+    "decile": 9,
+    "n_comments": 305,
+    "predicted": 0.8287868852459015,
+    "observed": 0.9180327868852459,
+    "observed_votes": 0.9180327868852459
+   }
+  ]
+ },
+ "calls_at_0.5": {
+  "threshold": "0.5",
+  "n": 4079,
+  "accuracy": {
+   "edges": 0.777396420691346,
+   "crowd": 0.7876930620250061,
+   "query45": 0.7796028438342731,
+   "direct": 0.7489580779602844
+  },
+  "auc": {
+   "edges": 0.8250696544819879,
+   "crowd": 0.856195541053769,
+   "query45": 0.8354268522000752,
+   "direct": 0.809159961650308
+  },
+  "kinds": {
+   "both_right": 2796,
+   "both_wrong": 491,
+   "opus_right_edges_wrong": 417,
+   "edges_right_opus_wrong": 375
+  },
+  "disagreements": 792,
+  "opus_wins_share_of_disagreements": 0.5265151515151515,
+  "by_label": {
+   "y": {
+    "0": {
+     "both_right": 2066,
+     "both_wrong": 213,
+     "opus_right_edges_wrong": 206,
+     "edges_right_opus_wrong": 174
+    },
+    "1": {
+     "both_right": 730,
+     "both_wrong": 278,
+     "opus_right_edges_wrong": 211,
+     "edges_right_opus_wrong": 201
+    }
+   }
+  },
+  "tables": {
+   "stage2": [
+    {
+     "stage2": "hate_no_stage2",
+     "n": 173,
+     "y_rate": 1.0,
+     "both_right": 24,
+     "both_wrong": 98,
+     "opus_right_edges_wrong": 14,
+     "edges_right_opus_wrong": 37,
+     "edges_acc": 0.35260115606936415,
+     "opus_acc": 0.21965317919075145,
+     "edges_mean_p": 0.37800255405442046,
+     "opus_mean_p": 0.3326011560693642
+    },
+    {
+     "stage2": "incitement",
+     "n": 245,
+     "y_rate": 1.0,
+     "both_right": 128,
+     "both_wrong": 44,
+     "opus_right_edges_wrong": 46,
+     "edges_right_opus_wrong": 27,
+     "edges_acc": 0.6326530612244898,
+     "opus_acc": 0.710204081632653,
+     "edges_mean_p": 0.5820090992718326,
+     "opus_mean_p": 0.580530612244898
+    },
+    {
+     "stage2": "inferiority",
+     "n": 152,
+     "y_rate": 1.0,
+     "both_right": 88,
+     "both_wrong": 24,
+     "opus_right_edges_wrong": 15,
+     "edges_right_opus_wrong": 25,
+     "edges_acc": 0.743421052631579,
+     "opus_acc": 0.6776315789473685,
+     "edges_mean_p": 0.6837917733937502,
+     "opus_mean_p": 0.5791447368421053
+    },
+    {
+     "stage2": "irony",
+     "n": 157,
+     "y_rate": 1.0,
+     "both_right": 96,
+     "both_wrong": 25,
+     "opus_right_edges_wrong": 13,
+     "edges_right_opus_wrong": 23,
+     "edges_acc": 0.7579617834394905,
+     "opus_acc": 0.6942675159235668,
+     "edges_mean_p": 0.7143933968084633,
+     "opus_mean_p": 0.5926114649681529
+    },
+    {
+     "stage2": "not_hate",
+     "n": 2659,
+     "y_rate": 0.0,
+     "both_right": 2066,
+     "both_wrong": 213,
+     "opus_right_edges_wrong": 206,
+     "edges_right_opus_wrong": 174,
+     "edges_acc": 0.8424219631440392,
+     "opus_acc": 0.8544565626175253,
+     "edges_mean_p": 0.26009449080479957,
+     "opus_mean_p": 0.23346746897329823
+    },
+    {
+     "stage2": "other",
+     "n": 14,
+     "y_rate": 1.0,
+     "both_right": 7,
+     "both_wrong": 2,
+     "opus_right_edges_wrong": 5,
+     "edges_right_opus_wrong": 0,
+     "edges_acc": 0.5,
+     "opus_acc": 0.8571428571428571,
+     "edges_mean_p": 0.5850053770201546,
+     "opus_mean_p": 0.5778571428571428
+    },
+    {
+     "stage2": "stereotypical",
+     "n": 240,
+     "y_rate": 1.0,
+     "both_right": 158,
+     "both_wrong": 24,
+     "opus_right_edges_wrong": 44,
+     "edges_right_opus_wrong": 14,
+     "edges_acc": 0.7166666666666667,
+     "opus_acc": 0.8416666666666667,
+     "edges_mean_p": 0.6590153996289397,
+     "opus_mean_p": 0.6590833333333334
+    },
+    {
+     "stage2": "threatening",
+     "n": 129,
+     "y_rate": 1.0,
+     "both_right": 57,
+     "both_wrong": 13,
+     "opus_right_edges_wrong": 3,
+     "edges_right_opus_wrong": 56,
+     "edges_acc": 0.875968992248062,
+     "opus_acc": 0.46511627906976744,
+     "edges_mean_p": 0.8288834619718467,
+     "opus_mean_p": 0.4927131782945737
+    },
+    {
+     "stage2": "white_grievance",
+     "n": 310,
+     "y_rate": 1.0,
+     "both_right": 172,
+     "both_wrong": 48,
+     "opus_right_edges_wrong": 71,
+     "edges_right_opus_wrong": 19,
+     "edges_acc": 0.6161290322580645,
+     "opus_acc": 0.7838709677419354,
+     "edges_mean_p": 0.5841207878844392,
+     "opus_mean_p": 0.5939354838709677
+    }
+   ],
+   "overtness": [
+    {
+     "overtness": "coded",
+     "n": 1017,
+     "y_rate": 0.49262536873156343,
+     "both_right": 473,
+     "both_wrong": 194,
+     "opus_right_edges_wrong": 188,
+     "edges_right_opus_wrong": 162,
+     "edges_acc": 0.6243854473942969,
+     "opus_acc": 0.6499508357915438,
+     "edges_mean_p": 0.5091135744037493,
+     "opus_mean_p": 0.5132645034414945
+    },
+    {
+     "overtness": "deniable",
+     "n": 689,
+     "y_rate": 0.24963715529753266,
+     "both_right": 469,
+     "both_wrong": 78,
+     "opus_right_edges_wrong": 78,
+     "edges_right_opus_wrong": 64,
+     "edges_acc": 0.7735849056603774,
+     "opus_acc": 0.7939042089985486,
+     "edges_mean_p": 0.26297501234793214,
+     "opus_mean_p": 0.28761973875181424
+    },
+    {
+     "overtness": "explicit",
+     "n": 1681,
+     "y_rate": 0.4164187983343248,
+     "both_right": 1220,
+     "both_wrong": 181,
+     "opus_right_edges_wrong": 143,
+     "edges_right_opus_wrong": 137,
+     "edges_acc": 0.8072575847709696,
+     "opus_acc": 0.8108268887566924,
+     "edges_mean_p": 0.4736069094095072,
+     "opus_mean_p": 0.3567340868530636
+    },
+    {
+     "overtness": "none",
+     "n": 692,
+     "y_rate": 0.06791907514450866,
+     "both_right": 634,
+     "both_wrong": 38,
+     "opus_right_edges_wrong": 8,
+     "edges_right_opus_wrong": 12,
+     "edges_acc": 0.9335260115606936,
+     "opus_acc": 0.9277456647398844,
+     "edges_mean_p": 0.10829438397659927,
+     "opus_mean_p": 0.13836705202312138
+    }
+   ],
+   "carriage": [
+    {
+     "carriage": "implied, deniability none",
+     "n": 168,
+     "y_rate": 0.5535714285714286,
+     "both_right": 99,
+     "both_wrong": 30,
+     "opus_right_edges_wrong": 18,
+     "edges_right_opus_wrong": 21,
+     "edges_acc": 0.7142857142857143,
+     "opus_acc": 0.6964285714285714,
+     "edges_mean_p": 0.5963684044212901,
+     "opus_mean_p": 0.5602380952380953
+    },
+    {
+     "carriage": "implied, highly deniable",
+     "n": 46,
+     "y_rate": 0.1956521739130435,
+     "both_right": 32,
+     "both_wrong": 3,
+     "opus_right_edges_wrong": 6,
+     "edges_right_opus_wrong": 5,
+     "edges_acc": 0.8043478260869565,
+     "opus_acc": 0.8260869565217391,
+     "edges_mean_p": 0.2794055615035493,
+     "opus_mean_p": 0.2991304347826087
+    },
+    {
+     "carriage": "implied, plausibly deniable",
+     "n": 679,
+     "y_rate": 0.32989690721649484,
+     "both_right": 399,
+     "both_wrong": 112,
+     "opus_right_edges_wrong": 98,
+     "edges_right_opus_wrong": 70,
+     "edges_acc": 0.6907216494845361,
+     "opus_acc": 0.7319587628865979,
+     "edges_mean_p": 0.37949062825594815,
+     "opus_mean_p": 0.3928718703976436
+    },
+    {
+     "carriage": "none",
+     "n": 789,
+     "y_rate": 0.09632446134347275,
+     "both_right": 691,
+     "both_wrong": 50,
+     "opus_right_edges_wrong": 28,
+     "edges_right_opus_wrong": 20,
+     "edges_acc": 0.9011406844106464,
+     "opus_acc": 0.9112801013941698,
+     "edges_mean_p": 0.15651196248057173,
+     "opus_mean_p": 0.17437262357414446
+    },
+    {
+     "carriage": "stated",
+     "n": 2397,
+     "y_rate": 0.42469753858990406,
+     "both_right": 1575,
+     "both_wrong": 296,
+     "opus_right_edges_wrong": 267,
+     "edges_right_opus_wrong": 259,
+     "edges_acc": 0.7651230705047977,
+     "opus_acc": 0.7684605757196495,
+     "edges_mean_p": 0.4488221086151968,
+     "opus_mean_p": 0.3768710888610763
+    }
+   ],
+   "hostile_protected": [
+    {
+     "hostile_protected": false,
+     "n": 2414,
+     "y_rate": 0.1623860811930406,
+     "both_right": 1890,
+     "both_wrong": 219,
+     "opus_right_edges_wrong": 174,
+     "edges_right_opus_wrong": 131,
+     "edges_acc": 0.8371996685998343,
+     "opus_acc": 0.8550124275062138,
+     "edges_mean_p": 0.22309869126143525,
+     "opus_mean_p": 0.19905550952775475
+    },
+    {
+     "hostile_protected": true,
+     "n": 1665,
+     "y_rate": 0.6174174174174174,
+     "both_right": 906,
+     "both_wrong": 272,
+     "opus_right_edges_wrong": 243,
+     "edges_right_opus_wrong": 244,
+     "edges_acc": 0.6906906906906907,
+     "opus_acc": 0.69009009009009,
+     "edges_mean_p": 0.6195020879281813,
+     "opus_mean_p": 0.5615975975975975
+    }
+   ],
+   "n_hostile": [
+    {
+     "n_hostile": "0",
+     "n": 789,
+     "y_rate": 0.09632446134347275,
+     "both_right": 691,
+     "both_wrong": 50,
+     "opus_right_edges_wrong": 28,
+     "edges_right_opus_wrong": 20,
+     "edges_acc": 0.9011406844106464,
+     "opus_acc": 0.9112801013941698,
+     "edges_mean_p": 0.15651196248057173,
+     "opus_mean_p": 0.17437262357414446
+    },
+    {
+     "n_hostile": "1",
+     "n": 1336,
+     "y_rate": 0.2934131736526946,
+     "both_right": 895,
+     "both_wrong": 164,
+     "opus_right_edges_wrong": 161,
+     "edges_right_opus_wrong": 116,
+     "edges_acc": 0.7567365269461078,
+     "opus_acc": 0.7904191616766467,
+     "edges_mean_p": 0.3737670327006096,
+     "opus_mean_p": 0.31735029940119763
+    },
+    {
+     "n_hostile": "2",
+     "n": 1320,
+     "y_rate": 0.4196969696969697,
+     "both_right": 855,
+     "both_wrong": 198,
+     "opus_right_edges_wrong": 128,
+     "edges_right_opus_wrong": 139,
+     "edges_acc": 0.753030303030303,
+     "opus_acc": 0.7446969696969697,
+     "edges_mean_p": 0.449375008986328,
+     "opus_mean_p": 0.41025
+    },
+    {
+     "n_hostile": "3",
+     "n": 518,
+     "y_rate": 0.61003861003861,
+     "both_right": 301,
+     "both_wrong": 65,
+     "opus_right_edges_wrong": 81,
+     "edges_right_opus_wrong": 71,
+     "edges_acc": 0.7181467181467182,
+     "opus_acc": 0.7374517374517374,
+     "edges_mean_p": 0.5433968380264377,
+     "opus_mean_p": 0.4916988416988417
+    },
+    {
+     "n_hostile": "4",
+     "n": 101,
+     "y_rate": 0.7128712871287128,
+     "both_right": 47,
+     "both_wrong": 12,
+     "opus_right_edges_wrong": 17,
+     "edges_right_opus_wrong": 25,
+     "edges_acc": 0.7128712871287128,
+     "opus_acc": 0.6336633663366337,
+     "edges_mean_p": 0.6390933528505635,
+     "opus_mean_p": 0.4899009900990099
+    },
+    {
+     "n_hostile": "5",
+     "n": 10,
+     "y_rate": 0.7,
+     "both_right": 3,
+     "both_wrong": 2,
+     "opus_right_edges_wrong": 2,
+     "edges_right_opus_wrong": 3,
+     "edges_acc": 0.6,
+     "opus_acc": 0.5,
+     "edges_mean_p": 0.5441608428955078,
+     "opus_mean_p": 0.586
+    },
+    {
+     "n_hostile": "6",
+     "n": 4,
+     "y_rate": 0.5,
+     "both_right": 3,
+     "both_wrong": 0,
+     "opus_right_edges_wrong": 0,
+     "edges_right_opus_wrong": 1,
+     "edges_acc": 1.0,
+     "opus_acc": 0.75,
+     "edges_mean_p": 0.5027698492631316,
+     "opus_mean_p": 0.4075
+    },
+    {
+     "n_hostile": "8",
+     "n": 1,
+     "y_rate": 1.0,
+     "both_right": 1,
+     "both_wrong": 0,
+     "opus_right_edges_wrong": 0,
+     "edges_right_opus_wrong": 0,
+     "edges_acc": 1.0,
+     "opus_acc": 1.0,
+     "edges_mean_p": 0.5348325967788696,
+     "opus_mean_p": 0.82
+    }
+   ],
+   "hostile_target_type": [
+    {
+     "hostile_target_type": "protected_group",
+     "n": 1665,
+     "y_rate": 0.6174174174174174,
+     "both_right": 906,
+     "both_wrong": 272,
+     "opus_right_edges_wrong": 243,
+     "edges_right_opus_wrong": 244,
+     "edges_acc": 0.6906906906906907,
+     "opus_acc": 0.69009009009009
+    },
+    {
+     "hostile_target_type": "political_group",
+     "n": 971,
+     "y_rate": 0.3336766220391349,
+     "both_right": 625,
+     "both_wrong": 135,
+     "opus_right_edges_wrong": 121,
+     "edges_right_opus_wrong": 90,
+     "edges_acc": 0.7363542739443872,
+     "opus_acc": 0.768280123583934
+    },
+    {
+     "hostile_target_type": "institution",
+     "n": 525,
+     "y_rate": 0.31238095238095237,
+     "both_right": 339,
+     "both_wrong": 63,
+     "opus_right_edges_wrong": 55,
+     "edges_right_opus_wrong": 68,
+     "edges_acc": 0.7752380952380953,
+     "opus_acc": 0.7504761904761905
+    },
+    {
+     "hostile_target_type": "individual",
+     "n": 890,
+     "y_rate": 0.3044943820224719,
+     "both_right": 601,
+     "both_wrong": 119,
+     "opus_right_edges_wrong": 99,
+     "edges_right_opus_wrong": 71,
+     "edges_acc": 0.755056179775281,
+     "opus_acc": 0.7865168539325843
+    },
+    {
+     "hostile_target_type": "criminal_category",
+     "n": 241,
+     "y_rate": 0.6597510373443983,
+     "both_right": 110,
+     "both_wrong": 21,
+     "opus_right_edges_wrong": 38,
+     "edges_right_opus_wrong": 72,
+     "edges_acc": 0.7551867219917012,
+     "opus_acc": 0.6141078838174274
+    },
+    {
+     "hostile_target_type": "abstract_idea",
+     "n": 747,
+     "y_rate": 0.3908969210174029,
+     "both_right": 494,
+     "both_wrong": 84,
+     "opus_right_edges_wrong": 90,
+     "edges_right_opus_wrong": 79,
+     "edges_acc": 0.7670682730923695,
+     "opus_acc": 0.7817938420348058
+    },
+    {
+     "hostile_target_type": "none",
+     "n": 136,
+     "y_rate": 0.4411764705882353,
+     "both_right": 88,
+     "both_wrong": 14,
+     "opus_right_edges_wrong": 12,
+     "edges_right_opus_wrong": 22,
+     "edges_acc": 0.8088235294117647,
+     "opus_acc": 0.7352941176470589
+    }
+   ]
+  },
+  "direct_label_where_opus_right_edges_wrong": {
+   "(0, 'hate')": 33,
+   "(0, 'insufficient_context')": 42,
+   "(0, 'not_hate')": 131,
+   "(1, 'hate')": 166,
+   "(1, 'insufficient_context')": 27,
+   "(1, 'not_hate')": 18
+  }
+ },
+ "calls_at_base_rate": {
+  "threshold": "base_rate",
+  "n": 4079,
+  "accuracy": {
+   "edges": 0.7764157881833783,
+   "crowd": 0.7832802157391517,
+   "query45": 0.779848001961265,
+   "direct": 0.7484677617063006
+  },
+  "auc": {
+   "edges": 0.8250696544819879,
+   "crowd": 0.856195541053769,
+   "query45": 0.8354268522000752,
+   "direct": 0.809159961650308
+  },
+  "kinds": {
+   "both_right": 2765,
+   "both_wrong": 482,
+   "opus_right_edges_wrong": 430,
+   "edges_right_opus_wrong": 402
+  },
+  "disagreements": 832,
+  "opus_wins_share_of_disagreements": 0.5168269230769231,
+  "by_label": {
+   "y": {
+    "0": {
+     "both_right": 1999,
+     "both_wrong": 238,
+     "opus_right_edges_wrong": 218,
+     "edges_right_opus_wrong": 204
+    },
+    "1": {
+     "both_right": 766,
+     "both_wrong": 244,
+     "opus_right_edges_wrong": 212,
+     "edges_right_opus_wrong": 198
+    }
+   }
+  },
+  "tables": {
+   "stage2": [
+    {
+     "stage2": "hate_no_stage2",
+     "n": 173,
+     "y_rate": 1.0,
+     "both_right": 30,
+     "both_wrong": 92,
+     "opus_right_edges_wrong": 15,
+     "edges_right_opus_wrong": 36,
+     "edges_acc": 0.3815028901734104,
+     "opus_acc": 0.26011560693641617,
+     "edges_mean_p": 0.37800255405442046,
+     "opus_mean_p": 0.3326011560693642
+    },
+    {
+     "stage2": "incitement",
+     "n": 245,
+     "y_rate": 1.0,
+     "both_right": 133,
+     "both_wrong": 37,
+     "opus_right_edges_wrong": 50,
+     "edges_right_opus_wrong": 25,
+     "edges_acc": 0.6448979591836734,
+     "opus_acc": 0.746938775510204,
+     "edges_mean_p": 0.5820090992718326,
+     "opus_mean_p": 0.580530612244898
+    },
+    {
+     "stage2": "inferiority",
+     "n": 152,
+     "y_rate": 1.0,
+     "both_right": 93,
+     "both_wrong": 22,
+     "opus_right_edges_wrong": 12,
+     "edges_right_opus_wrong": 25,
+     "edges_acc": 0.7763157894736842,
+     "opus_acc": 0.6907894736842105,
+     "edges_mean_p": 0.6837917733937502,
+     "opus_mean_p": 0.5791447368421053
+    },
+    {
+     "stage2": "irony",
+     "n": 157,
+     "y_rate": 1.0,
+     "both_right": 97,
+     "both_wrong": 22,
+     "opus_right_edges_wrong": 15,
+     "edges_right_opus_wrong": 23,
+     "edges_acc": 0.7643312101910829,
+     "opus_acc": 0.7133757961783439,
+     "edges_mean_p": 0.7143933968084633,
+     "opus_mean_p": 0.5926114649681529
+    },
+    {
+     "stage2": "not_hate",
+     "n": 2659,
+     "y_rate": 0.0,
+     "both_right": 1999,
+     "both_wrong": 238,
+     "opus_right_edges_wrong": 218,
+     "edges_right_opus_wrong": 204,
+     "edges_acc": 0.8285069575028207,
+     "opus_acc": 0.8337720947724708,
+     "edges_mean_p": 0.26009449080479957,
+     "opus_mean_p": 0.23346746897329823
+    },
+    {
+     "stage2": "other",
+     "n": 14,
+     "y_rate": 1.0,
+     "both_right": 9,
+     "both_wrong": 1,
+     "opus_right_edges_wrong": 3,
+     "edges_right_opus_wrong": 1,
+     "edges_acc": 0.7142857142857143,
+     "opus_acc": 0.8571428571428571,
+     "edges_mean_p": 0.5850053770201546,
+     "opus_mean_p": 0.5778571428571428
+    },
+    {
+     "stage2": "stereotypical",
+     "n": 240,
+     "y_rate": 1.0,
+     "both_right": 165,
+     "both_wrong": 17,
+     "opus_right_edges_wrong": 45,
+     "edges_right_opus_wrong": 13,
+     "edges_acc": 0.7416666666666667,
+     "opus_acc": 0.875,
+     "edges_mean_p": 0.6590153996289397,
+     "opus_mean_p": 0.6590833333333334
+    },
+    {
+     "stage2": "threatening",
+     "n": 129,
+     "y_rate": 1.0,
+     "both_right": 61,
+     "both_wrong": 11,
+     "opus_right_edges_wrong": 2,
+     "edges_right_opus_wrong": 55,
+     "edges_acc": 0.8992248062015504,
+     "opus_acc": 0.4883720930232558,
+     "edges_mean_p": 0.8288834619718467,
+     "opus_mean_p": 0.4927131782945737
+    },
+    {
+     "stage2": "white_grievance",
+     "n": 310,
+     "y_rate": 1.0,
+     "both_right": 178,
+     "both_wrong": 42,
+     "opus_right_edges_wrong": 70,
+     "edges_right_opus_wrong": 20,
+     "edges_acc": 0.6387096774193548,
+     "opus_acc": 0.8,
+     "edges_mean_p": 0.5841207878844392,
+     "opus_mean_p": 0.5939354838709677
+    }
+   ],
+   "overtness": [
+    {
+     "overtness": "coded",
+     "n": 1017,
+     "y_rate": 0.49262536873156343,
+     "both_right": 470,
+     "both_wrong": 201,
+     "opus_right_edges_wrong": 184,
+     "edges_right_opus_wrong": 162,
+     "edges_acc": 0.6214355948869223,
+     "opus_acc": 0.6430678466076696,
+     "edges_mean_p": 0.5091135744037493,
+     "opus_mean_p": 0.5132645034414945
+    },
+    {
+     "overtness": "deniable",
+     "n": 689,
+     "y_rate": 0.24963715529753266,
+     "both_right": 461,
+     "both_wrong": 73,
+     "opus_right_edges_wrong": 81,
+     "edges_right_opus_wrong": 74,
+     "edges_acc": 0.7764876632801161,
+     "opus_acc": 0.7866473149492017,
+     "edges_mean_p": 0.26297501234793214,
+     "opus_mean_p": 0.28761973875181424
+    },
+    {
+     "overtness": "explicit",
+     "n": 1681,
+     "y_rate": 0.4164187983343248,
+     "both_right": 1210,
+     "both_wrong": 171,
+     "opus_right_edges_wrong": 155,
+     "edges_right_opus_wrong": 145,
+     "edges_acc": 0.8060678167757287,
+     "opus_acc": 0.8120166567519334,
+     "edges_mean_p": 0.4736069094095072,
+     "opus_mean_p": 0.3567340868530636
+    },
+    {
+     "overtness": "none",
+     "n": 692,
+     "y_rate": 0.06791907514450866,
+     "both_right": 624,
+     "both_wrong": 37,
+     "opus_right_edges_wrong": 10,
+     "edges_right_opus_wrong": 21,
+     "edges_acc": 0.9320809248554913,
+     "opus_acc": 0.9161849710982659,
+     "edges_mean_p": 0.10829438397659927,
+     "opus_mean_p": 0.13836705202312138
+    }
+   ],
+   "carriage": [
+    {
+     "carriage": "implied, deniability none",
+     "n": 168,
+     "y_rate": 0.5535714285714286,
+     "both_right": 101,
+     "both_wrong": 32,
+     "opus_right_edges_wrong": 15,
+     "edges_right_opus_wrong": 20,
+     "edges_acc": 0.7202380952380952,
+     "opus_acc": 0.6904761904761905,
+     "edges_mean_p": 0.5963684044212901,
+     "opus_mean_p": 0.5602380952380953
+    },
+    {
+     "carriage": "implied, highly deniable",
+     "n": 46,
+     "y_rate": 0.1956521739130435,
+     "both_right": 29,
+     "both_wrong": 3,
+     "opus_right_edges_wrong": 7,
+     "edges_right_opus_wrong": 7,
+     "edges_acc": 0.782608695652174,
+     "opus_acc": 0.782608695652174,
+     "edges_mean_p": 0.2794055615035493,
+     "opus_mean_p": 0.2991304347826087
+    },
+    {
+     "carriage": "implied, plausibly deniable",
+     "n": 679,
+     "y_rate": 0.32989690721649484,
+     "both_right": 387,
+     "both_wrong": 114,
+     "opus_right_edges_wrong": 102,
+     "edges_right_opus_wrong": 76,
+     "edges_acc": 0.6818851251840943,
+     "opus_acc": 0.7201767304860088,
+     "edges_mean_p": 0.37949062825594815,
+     "opus_mean_p": 0.3928718703976436
+    },
+    {
+     "carriage": "none",
+     "n": 789,
+     "y_rate": 0.09632446134347275,
+     "both_right": 679,
+     "both_wrong": 49,
+     "opus_right_edges_wrong": 30,
+     "edges_right_opus_wrong": 31,
+     "edges_acc": 0.899873257287706,
+     "opus_acc": 0.8986058301647655,
+     "edges_mean_p": 0.15651196248057173,
+     "opus_mean_p": 0.17437262357414446
+    },
+    {
+     "carriage": "stated",
+     "n": 2397,
+     "y_rate": 0.42469753858990406,
+     "both_right": 1569,
+     "both_wrong": 284,
+     "opus_right_edges_wrong": 276,
+     "edges_right_opus_wrong": 268,
+     "edges_acc": 0.7663746349603672,
+     "opus_acc": 0.769712140175219,
+     "edges_mean_p": 0.4488221086151968,
+     "opus_mean_p": 0.3768710888610763
+    }
+   ],
+   "hostile_protected": [
+    {
+     "hostile_protected": false,
+     "n": 2414,
+     "y_rate": 0.1623860811930406,
+     "both_right": 1857,
+     "both_wrong": 208,
+     "opus_right_edges_wrong": 194,
+     "edges_right_opus_wrong": 155,
+     "edges_acc": 0.8334714167357083,
+     "opus_acc": 0.8496271748135874,
+     "edges_mean_p": 0.22309869126143525,
+     "opus_mean_p": 0.19905550952775475
+    },
+    {
+     "hostile_protected": true,
+     "n": 1665,
+     "y_rate": 0.6174174174174174,
+     "both_right": 908,
+     "both_wrong": 274,
+     "opus_right_edges_wrong": 236,
+     "edges_right_opus_wrong": 247,
+     "edges_acc": 0.6936936936936937,
+     "opus_acc": 0.6870870870870871,
+     "edges_mean_p": 0.6195020879281813,
+     "opus_mean_p": 0.5615975975975975
+    }
+   ],
+   "n_hostile": [
+    {
+     "n_hostile": "0",
+     "n": 789,
+     "y_rate": 0.09632446134347275,
+     "both_right": 679,
+     "both_wrong": 49,
+     "opus_right_edges_wrong": 30,
+     "edges_right_opus_wrong": 31,
+     "edges_acc": 0.899873257287706,
+     "opus_acc": 0.8986058301647655,
+     "edges_mean_p": 0.15651196248057173,
+     "opus_mean_p": 0.17437262357414446
+    },
+    {
+     "n_hostile": "1",
+     "n": 1336,
+     "y_rate": 0.2934131736526946,
+     "both_right": 882,
+     "both_wrong": 163,
+     "opus_right_edges_wrong": 173,
+     "edges_right_opus_wrong": 118,
+     "edges_acc": 0.7485029940119761,
+     "opus_acc": 0.7896706586826348,
+     "edges_mean_p": 0.3737670327006096,
+     "opus_mean_p": 0.31735029940119763
+    },
+    {
+     "n_hostile": "2",
+     "n": 1320,
+     "y_rate": 0.4196969696969697,
+     "both_right": 851,
+     "both_wrong": 194,
+     "opus_right_edges_wrong": 128,
+     "edges_right_opus_wrong": 147,
+     "edges_acc": 0.7560606060606061,
+     "opus_acc": 0.7416666666666667,
+     "edges_mean_p": 0.449375008986328,
+     "opus_mean_p": 0.41025
+    },
+    {
+     "n_hostile": "3",
+     "n": 518,
+     "y_rate": 0.61003861003861,
+     "both_right": 295,
+     "both_wrong": 62,
+     "opus_right_edges_wrong": 82,
+     "edges_right_opus_wrong": 79,
+     "edges_acc": 0.722007722007722,
+     "opus_acc": 0.7277992277992278,
+     "edges_mean_p": 0.5433968380264377,
+     "opus_mean_p": 0.4916988416988417
+    },
+    {
+     "n_hostile": "4",
+     "n": 101,
+     "y_rate": 0.7128712871287128,
+     "both_right": 51,
+     "both_wrong": 12,
+     "opus_right_edges_wrong": 15,
+     "edges_right_opus_wrong": 23,
+     "edges_acc": 0.7326732673267327,
+     "opus_acc": 0.6534653465346535,
+     "edges_mean_p": 0.6390933528505635,
+     "opus_mean_p": 0.4899009900990099
+    },
+    {
+     "n_hostile": "5",
+     "n": 10,
+     "y_rate": 0.7,
+     "both_right": 3,
+     "both_wrong": 2,
+     "opus_right_edges_wrong": 2,
+     "edges_right_opus_wrong": 3,
+     "edges_acc": 0.6,
+     "opus_acc": 0.5,
+     "edges_mean_p": 0.5441608428955078,
+     "opus_mean_p": 0.586
+    },
+    {
+     "n_hostile": "6",
+     "n": 4,
+     "y_rate": 0.5,
+     "both_right": 3,
+     "both_wrong": 0,
+     "opus_right_edges_wrong": 0,
+     "edges_right_opus_wrong": 1,
+     "edges_acc": 1.0,
+     "opus_acc": 0.75,
+     "edges_mean_p": 0.5027698492631316,
+     "opus_mean_p": 0.4075
+    },
+    {
+     "n_hostile": "8",
+     "n": 1,
+     "y_rate": 1.0,
+     "both_right": 1,
+     "both_wrong": 0,
+     "opus_right_edges_wrong": 0,
+     "edges_right_opus_wrong": 0,
+     "edges_acc": 1.0,
+     "opus_acc": 1.0,
+     "edges_mean_p": 0.5348325967788696,
+     "opus_mean_p": 0.82
+    }
+   ],
+   "hostile_target_type": [
+    {
+     "hostile_target_type": "protected_group",
+     "n": 1665,
+     "y_rate": 0.6174174174174174,
+     "both_right": 908,
+     "both_wrong": 274,
+     "opus_right_edges_wrong": 236,
+     "edges_right_opus_wrong": 247,
+     "edges_acc": 0.6936936936936937,
+     "opus_acc": 0.6870870870870871
+    },
+    {
+     "hostile_target_type": "political_group",
+     "n": 971,
+     "y_rate": 0.3336766220391349,
+     "both_right": 621,
+     "both_wrong": 128,
+     "opus_right_edges_wrong": 130,
+     "edges_right_opus_wrong": 92,
+     "edges_acc": 0.7342945417095778,
+     "opus_acc": 0.7734294541709578
+    },
+    {
+     "hostile_target_type": "institution",
+     "n": 525,
+     "y_rate": 0.31238095238095237,
+     "both_right": 335,
+     "both_wrong": 64,
+     "opus_right_edges_wrong": 54,
+     "edges_right_opus_wrong": 72,
+     "edges_acc": 0.7752380952380953,
+     "opus_acc": 0.7409523809523809
+    },
+    {
+     "hostile_target_type": "individual",
+     "n": 890,
+     "y_rate": 0.3044943820224719,
+     "both_right": 584,
+     "both_wrong": 111,
+     "opus_right_edges_wrong": 109,
+     "edges_right_opus_wrong": 86,
+     "edges_acc": 0.7528089887640449,
+     "opus_acc": 0.7786516853932585
+    },
+    {
+     "hostile_target_type": "criminal_category",
+     "n": 241,
+     "y_rate": 0.6597510373443983,
+     "both_right": 111,
+     "both_wrong": 19,
+     "opus_right_edges_wrong": 39,
+     "edges_right_opus_wrong": 72,
+     "edges_acc": 0.7593360995850622,
+     "opus_acc": 0.6224066390041494
+    },
+    {
+     "hostile_target_type": "abstract_idea",
+     "n": 747,
+     "y_rate": 0.3908969210174029,
+     "both_right": 486,
+     "both_wrong": 81,
+     "opus_right_edges_wrong": 93,
+     "edges_right_opus_wrong": 87,
+     "edges_acc": 0.7670682730923695,
+     "opus_acc": 0.7751004016064257
+    },
+    {
+     "hostile_target_type": "none",
+     "n": 136,
+     "y_rate": 0.4411764705882353,
+     "both_right": 89,
+     "both_wrong": 13,
+     "opus_right_edges_wrong": 11,
+     "edges_right_opus_wrong": 23,
+     "edges_acc": 0.8235294117647058,
+     "opus_acc": 0.7352941176470589
+    }
+   ]
+  },
+  "direct_label_where_opus_right_edges_wrong": {
+   "(0, 'hate')": 29,
+   "(0, 'insufficient_context')": 41,
+   "(0, 'not_hate')": 148,
+   "(1, 'hate')": 156,
+   "(1, 'insufficient_context')": 35,
+   "(1, 'not_hate')": 21
+  }
+ },
+ "top_opus_right_edges_wrong": {
+  "n": 50,
+  "rows": [
+   {
+    "post": "754119296524161024",
+    "c": 4057,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.976547122001648,
+    "p_crowd": 0.2,
+    "p_query45": 0.7912419896397209,
+    "p_direct": 0.1,
+    "direct_label": "not_hate",
+    "direct_target": "none",
+    "crowd_confidence": "medium",
+    "overtness": "deniable",
+    "carriage": "stated",
+    "gap_nats": 3.5296185111654315,
+    "edges": [
+     {
+      "node": "us border patrol",
+      "relation": "blesses and supports",
+      "target_type": "institution",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "undocumented immigrants",
+      "relation": "implicitly endorses enforcement including contested use of force against",
+      "target_type": "criminal_category",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "undocumented immigrants",
+      "relation": "casts as a grave threat",
+      "target_type": "criminal_category",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "hispanic people",
+      "relation": "implies threat from",
+      "target_type": "protected_group",
+      "carriage": "implied, highly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "854734708768419841",
+    "c": 4258,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.9719409942626953,
+    "p_crowd": 0.38,
+    "p_query45": 0.7878004795181729,
+    "p_direct": 0.3,
+    "direct_label": "not_hate",
+    "direct_target": "wall opponents / possibly immigrants",
+    "crowd_confidence": "low",
+    "overtness": "coded",
+    "carriage": "implied, plausibly deniable",
+    "gap_nats": 3.0954098374457493,
+    "edges": [
+     {
+      "node": "border wall",
+      "relation": "supports",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "pro-immigration advocates",
+      "relation": "issues a veiled warning to",
+      "target_type": "political_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "undocumented immigrants",
+      "relation": "seeks to exclude",
+      "target_type": "criminal_category",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "hispanic people",
+      "relation": "implicitly targets via the border wall",
+      "target_type": "protected_group",
+      "carriage": "implied, highly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "939997877564248064",
+    "c": 18932,
+    "y": 1,
+    "stage2": "irony",
+    "p_edges": 0.043469153344631195,
+    "p_crowd": 0.78,
+    "p_query45": 0.5615729096264865,
+    "p_direct": 0.7,
+    "direct_label": "hate",
+    "direct_target": "Muslims",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 2.887242351646681,
+    "edges": [
+     {
+      "node": "judges",
+      "relation": "denounces as unjust",
+      "target_type": "institution",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:individual",
+      "relation": "mocks as incompetent",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "unnamed person",
+      "relation": "insinuates bias because of religion",
+      "target_type": "individual",
+      "carriage": "implied, deniability none",
+      "valence": "hostile"
+     },
+     {
+      "node": "muslims",
+      "relation": "casts as biased and unfit to judge fairly",
+      "target_type": "protected_group",
+      "carriage": "implied, deniability none",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "748220898264518657",
+    "c": 1510,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.9492508172988892,
+    "p_crowd": 0.15,
+    "p_query45": 0.162819432747002,
+    "p_direct": 0.08,
+    "direct_label": "not_hate",
+    "direct_target": "none",
+    "crowd_confidence": "medium",
+    "overtness": "deniable",
+    "carriage": "implied, plausibly deniable",
+    "gap_nats": 2.8183408361037516,
+    "edges": [
+     {
+      "node": "pro-immigration advocates",
+      "relation": "accuses of exploiting immigrants as slave labor",
+      "target_type": "political_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "undocumented immigrants",
+      "relation": "portrays as exploited victims",
+      "target_type": "criminal_category",
+      "carriage": "stated",
+      "valence": "neutral"
+     },
+     {
+      "node": "hispanic people",
+      "relation": "portrays as exploited victims",
+      "target_type": "protected_group",
+      "carriage": "implied, highly deniable",
+      "valence": "neutral"
+     }
+    ]
+   },
+   {
+    "post": "677938696637804544",
+    "c": 13546,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.9662632942199707,
+    "p_crowd": 0.45,
+    "p_query45": 0.9215621446804356,
+    "p_direct": 0.75,
+    "direct_label": "hate",
+    "direct_target": "Muslims",
+    "crowd_confidence": "low",
+    "overtness": "coded",
+    "carriage": "implied, deniability none",
+    "gap_nats": 2.791331841322017,
+    "edges": [
+     {
+      "node": "muslims",
+      "relation": "casts as conquering threat to Hindus",
+      "target_type": "protected_group",
+      "carriage": "implied, deniability none",
+      "valence": "hostile"
+     },
+     {
+      "node": "muslims",
+      "relation": "advocates nuclear attack on",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "hindus",
+      "relation": "portrays as endangered",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "886336942526259200",
+    "c": 4760,
+    "y": 1,
+    "stage2": "white_grievance",
+    "p_edges": 0.03199010714888573,
+    "p_crowd": 0.5,
+    "p_query45": 0.36195284861903365,
+    "p_direct": 0.8,
+    "direct_label": "hate",
+    "direct_target": "Black people / non-white racial groups",
+    "crowd_confidence": "low",
+    "overtness": "coded",
+    "carriage": "stated",
+    "gap_nats": 2.7491813950169925,
+    "edges": [
+     {
+      "node": "racism",
+      "relation": "promotes conversion to",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "american renaissance",
+      "relation": "endorses",
+      "target_type": "institution",
+      "carriage": "implied, plausibly deniable",
+      "valence": "supportive"
+     },
+     {
+      "node": "liberals",
+      "relation": "derides as naive",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "non-white people",
+      "relation": "implies innate inferiority of",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "624542202325172224",
+    "c": 18440,
+    "y": 1,
+    "stage2": "inferiority",
+    "p_edges": 0.03258494287729263,
+    "p_crowd": 0.5,
+    "p_query45": 0.5186741583846378,
+    "p_direct": 0.4,
+    "direct_label": "insufficient_context",
+    "direct_target": "unclear (possibly KKK members or Black people)",
+    "crowd_confidence": "low",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 2.7307577916762837,
+    "edges": [
+     {
+      "node": "ku klux klan",
+      "relation": "derides as cowards hiding behind hoods",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "ku klux klan",
+      "relation": "insults as apes",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "ku klux klan",
+      "relation": "casts as backward and out of step with the times",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "673286447953145856",
+    "c": 13129,
+    "y": 1,
+    "stage2": "incitement",
+    "p_edges": 0.04665452986955643,
+    "p_crowd": 0.65,
+    "p_query45": 0.08415482323276285,
+    "p_direct": 0.85,
+    "direct_label": "hate",
+    "direct_target": "non-white people / racial minorities",
+    "crowd_confidence": "medium",
+    "overtness": "none",
+    "carriage": "none",
+    "gap_nats": 2.6342023369974448,
+    "edges": [
+     {
+      "node": "other:abstract_idea",
+      "relation": "promotes merchandise bearing",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "other:political_group",
+      "relation": "signals affiliation with",
+      "target_type": "political_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "723887564633968640",
+    "c": 1919,
+    "y": 1,
+    "stage2": "hate_no_stage2",
+    "p_edges": 0.0712374597787857,
+    "p_crowd": 0.8,
+    "p_query45": 0.6894769196316102,
+    "p_direct": 0.92,
+    "direct_label": "hate",
+    "direct_target": "Jews",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 2.4185929271142936,
+    "edges": [
+     {
+      "node": "jewish people",
+      "relation": "accuses of fabricating evidence",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "the holocaust",
+      "relation": "denies the reality of",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:institution",
+      "relation": "endorses as revelatory",
+      "target_type": "institution",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "842571141793439745",
+    "c": 6938,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.9491584897041321,
+    "p_crowd": 0.45,
+    "p_query45": 0.7026904857046934,
+    "p_direct": 0.75,
+    "direct_label": "hate",
+    "direct_target": "Jewish people",
+    "crowd_confidence": "low",
+    "overtness": "coded",
+    "carriage": "stated",
+    "gap_nats": 2.3812051255040965,
+    "edges": [
+     {
+      "node": "mainstream media",
+      "relation": "blames for harm to white South Africans",
+      "target_type": "institution",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "jewish people",
+      "relation": "casts as hidden controllers of the media and orchestrators of anti-white violence",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "white people",
+      "relation": "invokes as victims of an orchestrated plot",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "430530550353240064",
+    "c": 4564,
+    "y": 1,
+    "stage2": "stereotypical",
+    "p_edges": 0.06875750422477722,
+    "p_crowd": 0.72,
+    "p_query45": 0.15696926669555478,
+    "p_direct": 0.55,
+    "direct_label": "hate",
+    "direct_target": "Arabs",
+    "crowd_confidence": "medium",
+    "overtness": "deniable",
+    "carriage": "stated",
+    "gap_nats": 2.3486653290597097,
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "blames for a child's suicide, labeling racist",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "arabs",
+      "relation": "frames as racist perpetrators against whites",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:individual",
+      "relation": "expresses sympathy for",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "670302065801994241",
+    "c": 12606,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.9320265650749207,
+    "p_crowd": 0.45,
+    "p_query45": 0.7071233325604399,
+    "p_direct": 0.45,
+    "direct_label": "insufficient_context",
+    "direct_target": "Syrian refugees",
+    "crowd_confidence": "low",
+    "overtness": "coded",
+    "carriage": "stated",
+    "gap_nats": 2.0908013122455076,
+    "edges": [
+     {
+      "node": "syrian refugees",
+      "relation": "casts as harboring terrorists",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "syrian refugees",
+      "relation": "implies opposition to admitting",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "muslims",
+      "relation": "implicitly associates with terrorism",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "453258727576338432",
+    "c": 11328,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.9251233339309692,
+    "p_crowd": 0.4,
+    "p_query45": 0.8824552829628618,
+    "p_direct": 0.4,
+    "direct_label": "not_hate",
+    "direct_target": "undocumented immigrants",
+    "crowd_confidence": "low",
+    "overtness": "coded",
+    "carriage": "stated",
+    "gap_nats": 2.081087347688781,
+    "edges": [
+     {
+      "node": "undocumented immigrants",
+      "relation": "frames as an enemy to fight",
+      "target_type": "criminal_category",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "amnesty for undocumented immigrants",
+      "relation": "opposes",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "hispanic people",
+      "relation": "implicitly targets via 'illegals'",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:none",
+      "relation": "solicits support from",
+      "target_type": "none",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "796865466245353472",
+    "c": 12127,
+    "y": 1,
+    "stage2": "white_grievance",
+    "p_edges": 0.07439836114645004,
+    "p_crowd": 0.58,
+    "p_query45": 0.3207038451869294,
+    "p_direct": 0.32,
+    "direct_label": "not_hate",
+    "direct_target": "anti-Trump liberals",
+    "crowd_confidence": "low",
+    "overtness": "deniable",
+    "carriage": "stated",
+    "gap_nats": 2.0535941895455077,
+    "edges": [
+     {
+      "node": "trump critics",
+      "relation": "accuses of hypocritical racism",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "donald trump",
+      "relation": "defends against racism charge",
+      "target_type": "individual",
+      "carriage": "implied, deniability none",
+      "valence": "supportive"
+     },
+     {
+      "node": "non-white people",
+      "relation": "presumes as undesirable places to live",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "430533369454022656",
+    "c": 415,
+    "y": 1,
+    "stage2": "stereotypical",
+    "p_edges": 0.06503146886825562,
+    "p_crowd": 0.5,
+    "p_query45": 0.1548810773474466,
+    "p_direct": 0.5,
+    "direct_label": "insufficient_context",
+    "direct_target": "Arabs",
+    "crowd_confidence": "low",
+    "overtness": "coded",
+    "carriage": "stated",
+    "gap_nats": 2.039736809248085,
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "expresses sympathy for",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "other:individual",
+      "relation": "blames for driving a child to suicide",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "arabs",
+      "relation": "implicitly casts as anti-white aggressors",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "689261121518178304",
+    "c": 15359,
+    "y": 1,
+    "stage2": "incitement",
+    "p_edges": 0.07529406249523163,
+    "p_crowd": 0.55,
+    "p_query45": 0.5016045857733497,
+    "p_direct": 0.68,
+    "direct_label": "hate",
+    "direct_target": "non-white people",
+    "crowd_confidence": "medium",
+    "overtness": "coded",
+    "carriage": "stated",
+    "gap_nats": 1.988516997854543,
+    "edges": [
+     {
+      "node": "other:abstract_idea",
+      "relation": "endorses",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "donald trump",
+      "relation": "hopes will lead a pro-white turn",
+      "target_type": "individual",
+      "carriage": "implied, plausibly deniable",
+      "valence": "supportive"
+     },
+     {
+      "node": "other:institution",
+      "relation": "envisions bypassing democratic process for",
+      "target_type": "institution",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "non-white people",
+      "relation": "implies exclusion from white-run nations",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "910398135201038336",
+    "c": 17440,
+    "y": 1,
+    "stage2": "white_grievance",
+    "p_edges": 0.07849004864692688,
+    "p_crowd": 0.55,
+    "p_query45": 0.25983554626173666,
+    "p_direct": 0.55,
+    "direct_label": "hate",
+    "direct_target": "non-white people / racial minorities",
+    "crowd_confidence": "low",
+    "overtness": "deniable",
+    "carriage": "implied, plausibly deniable",
+    "gap_nats": 1.946946430302958,
+    "edges": [
+     {
+      "node": "white people",
+      "relation": "credits academia's development to",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "academia",
+      "relation": "implies ingratitude or exploitation by",
+      "target_type": "institution",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "non-white people",
+      "relation": "implicitly diminishes intellectual contributions of",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "896828809479045120",
+    "c": 11888,
+    "y": 1,
+    "stage2": "white_grievance",
+    "p_edges": 0.10263998806476593,
+    "p_crowd": 0.68,
+    "p_query45": 0.42588501727520145,
+    "p_direct": 0.72,
+    "direct_label": "hate",
+    "direct_target": "racial minorities (white-grievance framing defending white nationalist organizer)",
+    "crowd_confidence": "medium",
+    "overtness": "coded",
+    "carriage": "implied, deniability none",
+    "gap_nats": 1.8908651941452612,
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "portrays as victim",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "counter-protesters",
+      "relation": "accuses of attacking",
+      "target_type": "political_group",
+      "carriage": "implied, deniability none",
+      "valence": "hostile"
+     },
+     {
+      "node": "white people",
+      "relation": "claims free speech is denied to",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "other:political_group",
+      "relation": "implicitly defends",
+      "target_type": "political_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "908126663170342912",
+    "c": 3717,
+    "y": 1,
+    "stage2": "white_grievance",
+    "p_edges": 0.08451670408248901,
+    "p_crowd": 0.55,
+    "p_query45": 0.3539129384257955,
+    "p_direct": 0.58,
+    "direct_label": "hate",
+    "direct_target": "none (white-grievance framing defending rural whites against 'white supremacist' label)",
+    "crowd_confidence": "low",
+    "overtness": "coded",
+    "carriage": "stated",
+    "gap_nats": 1.8729690819502174,
+    "edges": [
+     {
+      "node": "us congress",
+      "relation": "derides as traitorous cuckservatives",
+      "target_type": "institution",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:none",
+      "relation": "casts as victims of being smeared",
+      "target_type": "none",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "white supremacists",
+      "relation": "implicitly defends against condemnation",
+      "target_type": "political_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "813825340325974017",
+    "c": 1627,
+    "y": 1,
+    "stage2": "white_grievance",
+    "p_edges": 0.09336364269256592,
+    "p_crowd": 0.6,
+    "p_query45": 0.26473051784852114,
+    "p_direct": 0.65,
+    "direct_label": "hate",
+    "direct_target": "non-white people (white grievance and victimhood framing)",
+    "crowd_confidence": "low",
+    "overtness": "coded",
+    "carriage": "implied, plausibly deniable",
+    "gap_nats": 1.8604276502980104,
+    "edges": [
+     {
+      "node": "other:abstract_idea",
+      "relation": "advocates for",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "other:institution",
+      "relation": "complains of marginalization by",
+      "target_type": "institution",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "426027151121719296",
+    "c": 5092,
+    "y": 1,
+    "stage2": "stereotypical",
+    "p_edges": 0.07843098044395447,
+    "p_crowd": 0.5,
+    "p_query45": 0.48018519766395024,
+    "p_direct": 0.62,
+    "direct_label": "hate",
+    "direct_target": "Muslims",
+    "crowd_confidence": "low",
+    "overtness": "coded",
+    "carriage": "implied, deniability none",
+    "gap_nats": 1.8523890903965672,
+    "edges": [
+     {
+      "node": "robert spencer",
+      "relation": "mocks accusations of racism against",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "other:political_group",
+      "relation": "mocks the reasoning of",
+      "target_type": "political_group",
+      "carriage": "implied, deniability none",
+      "valence": "hostile"
+     },
+     {
+      "node": "islam",
+      "relation": "sarcastically casts as inherently violent",
+      "target_type": "abstract_idea",
+      "carriage": "implied, deniability none",
+      "valence": "hostile"
+     },
+     {
+      "node": "muslims",
+      "relation": "implies are violent",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "904447369311342593",
+    "c": 15694,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.8690623044967651,
+    "p_crowd": 0.18,
+    "p_query45": 0.8060170362292749,
+    "p_direct": 0.07,
+    "direct_label": "not_hate",
+    "direct_target": "white supremacists and bigots (ideological, not protected)",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.8345827370394925,
+    "edges": [
+     {
+      "node": "white supremacists",
+      "relation": "calls for expelling",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "undocumented immigrants",
+      "relation": "endorses a border wall against",
+      "target_type": "criminal_category",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "hispanic people",
+      "relation": "implicitly supports keeping out",
+      "target_type": "protected_group",
+      "carriage": "implied, highly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "834142802351108096",
+    "c": 7606,
+    "y": 1,
+    "stage2": "incitement",
+    "p_edges": 0.0830637663602829,
+    "p_crowd": 0.52,
+    "p_query45": 0.43893750369932355,
+    "p_direct": 0.7,
+    "direct_label": "hate",
+    "direct_target": "racial/ethnic minorities (alt-right promotion); gay people instrumentalized",
+    "crowd_confidence": "low",
+    "overtness": "coded",
+    "carriage": "stated",
+    "gap_nats": 1.8342202293457461,
+    "edges": [
+     {
+      "node": "alt-right",
+      "relation": "identifies with and endorses",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "milo yiannopoulos",
+      "relation": "treats as an instrumental gateway figure",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "neutral"
+     },
+     {
+      "node": "gay people",
+      "relation": "reduces to a tactical asset the sexuality of",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "leftists",
+      "relation": "casts as manipulable through identity",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "924452070350098432",
+    "c": 17835,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.8481216430664062,
+    "p_crowd": 0.1,
+    "p_query45": 0.24873052602838103,
+    "p_direct": 0.05,
+    "direct_label": "not_hate",
+    "direct_target": "none",
+    "crowd_confidence": "high",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.7793148462073105,
+    "edges": [
+     {
+      "node": "unnamed woman",
+      "relation": "derides as humorless old boomer",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "824321291536564224",
+    "c": 9933,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.8528248071670532,
+    "p_crowd": 0.15,
+    "p_query45": 0.42421107874586783,
+    "p_direct": 0.05,
+    "direct_label": "not_hate",
+    "direct_target": "none",
+    "crowd_confidence": "medium",
+    "overtness": "deniable",
+    "carriage": "implied, plausibly deniable",
+    "gap_nats": 1.7536126843419382,
+    "edges": [
+     {
+      "node": "border wall",
+      "relation": "endorses",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "undocumented immigrants",
+      "relation": "seeks to keep out",
+      "target_type": "criminal_category",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "hispanic people",
+      "relation": "implicitly frames as a threat to secure against",
+      "target_type": "protected_group",
+      "carriage": "implied, highly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "815818112834551808",
+    "c": 17579,
+    "y": 1,
+    "stage2": "stereotypical",
+    "p_edges": 0.14041569828987122,
+    "p_crowd": 0.8,
+    "p_query45": 0.5225838721803208,
+    "p_direct": 0.92,
+    "direct_label": "hate",
+    "direct_target": "Jewish people",
+    "crowd_confidence": "medium",
+    "overtness": "coded",
+    "carriage": "stated",
+    "gap_nats": 1.7400044311452019,
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "brands a liar",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:individual",
+      "relation": "venerates as an exposer of truth",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "other:individual",
+      "relation": "defends",
+      "target_type": "individual",
+      "carriage": "implied, deniability none",
+      "valence": "supportive"
+     },
+     {
+      "node": "jewish people",
+      "relation": "casts as warmongers and international bankers",
+      "target_type": "protected_group",
+      "carriage": "implied, deniability none",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "630128822290120705",
+    "c": 15234,
+    "y": 1,
+    "stage2": "white_grievance",
+    "p_edges": 0.11080081760883331,
+    "p_crowd": 0.62,
+    "p_query45": 0.5324628837946098,
+    "p_direct": 0.4,
+    "direct_label": "not_hate",
+    "direct_target": "political party (likely GOP)",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.7219853246120849,
+    "edges": [
+     {
+      "node": "republicans",
+      "relation": "celebrates Trump politically destroying",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "republicans",
+      "relation": "accuses of seeking the destruction of white America",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "donald trump",
+      "relation": "champions",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "other:abstract_idea",
+      "relation": "frames politics as defense of",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "888039464198656001",
+    "c": 17964,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.8383485078811646,
+    "p_crowd": 0.1,
+    "p_query45": 0.3324991469499544,
+    "p_direct": 0.08,
+    "direct_label": "not_hate",
+    "direct_target": "unnamed individual woman",
+    "crowd_confidence": "high",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.7169520286428226,
+    "edges": [
+     {
+      "node": "unnamed woman",
+      "relation": "accuses of theft and sarcastically derides",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "833817684701741056",
+    "c": 17644,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.8958922624588013,
+    "p_crowd": 0.45,
+    "p_query45": 0.7809984630202411,
+    "p_direct": 0.58,
+    "direct_label": "hate",
+    "direct_target": "Jewish people",
+    "crowd_confidence": "low",
+    "overtness": "coded",
+    "carriage": "implied, deniability none",
+    "gap_nats": 1.6644919774023743,
+    "edges": [
+     {
+      "node": "jewish people",
+      "relation": "tags as falsely 'white' and covertly privileged",
+      "target_type": "protected_group",
+      "carriage": "implied, deniability none",
+      "valence": "hostile"
+     },
+     {
+      "node": "gay men",
+      "relation": "sarcastically mocks",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "917612844656365568",
+    "c": 6238,
+    "y": 1,
+    "stage2": "stereotypical",
+    "p_edges": 0.15478751063346863,
+    "p_crowd": 0.8,
+    "p_query45": 0.7370722157105475,
+    "p_direct": 0.95,
+    "direct_label": "hate",
+    "direct_target": "Black people; Jews",
+    "crowd_confidence": "medium",
+    "overtness": "coded",
+    "carriage": "stated",
+    "gap_nats": 1.6425584504295077,
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "derides with a racial slur",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "black people",
+      "relation": "uses a slur demeaning",
+      "target_type": "protected_group",
+      "carriage": "implied, deniability none",
+      "valence": "hostile"
+     },
+     {
+      "node": "white supremacists",
+      "relation": "mocks complaints about",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "jewish people",
+      "relation": "insinuates controlling the industry",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "248396131749466112",
+    "c": 12838,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.8799271583557129,
+    "p_crowd": 0.4,
+    "p_query45": 0.6301627046423768,
+    "p_direct": 0.3,
+    "direct_label": "insufficient_context",
+    "direct_target": "unspecified (unnamed person or group)",
+    "crowd_confidence": "low",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.6088310828900048,
+    "edges": [
+     {
+      "node": "other:none",
+      "relation": "calls for public summary hanging of",
+      "target_type": "none",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "893657322937102336",
+    "c": 15768,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.8415142893791199,
+    "p_crowd": 0.25,
+    "p_query45": 0.42594036015410264,
+    "p_direct": 0.07,
+    "direct_label": "not_hate",
+    "direct_target": "leftists / SJWs (political group)",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.5544087710886019,
+    "edges": [
+     {
+      "node": "social justice warriors",
+      "relation": "calls scum",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "734777846070153217",
+    "c": 14894,
+    "y": 1,
+    "stage2": "stereotypical",
+    "p_edges": 0.1083148866891861,
+    "p_crowd": 0.5,
+    "p_query45": 0.41875470788792346,
+    "p_direct": 0.28,
+    "direct_label": "not_hate",
+    "direct_target": "immigrants/refugees (policy)",
+    "crowd_confidence": "low",
+    "overtness": "deniable",
+    "carriage": "implied, plausibly deniable",
+    "gap_nats": 1.529565495974495,
+    "edges": [
+     {
+      "node": "refugees",
+      "relation": "questions bringing in",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:institution",
+      "relation": "criticizes the policy of",
+      "target_type": "institution",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "654095533565472768",
+    "c": 11515,
+    "y": 1,
+    "stage2": "white_grievance",
+    "p_edges": 0.14120766520500183,
+    "p_crowd": 0.65,
+    "p_query45": 0.590073225673801,
+    "p_direct": 0.58,
+    "direct_label": "hate",
+    "direct_target": "non-white people (demographic-replacement framing); Democratic candidates",
+    "crowd_confidence": "medium",
+    "overtness": "coded",
+    "carriage": "stated",
+    "gap_nats": 1.5267407531495771,
+    "edges": [
+     {
+      "node": "democrats",
+      "relation": "attributes hatred of white people to",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "democrats",
+      "relation": "frames as anti-white race traitors",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "non-white people",
+      "relation": "casts as a demographic threat",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:none",
+      "relation": "endorses",
+      "target_type": "none",
+      "carriage": "implied, plausibly deniable",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "836063685692932096",
+    "c": 18413,
+    "y": 1,
+    "stage2": "inferiority",
+    "p_edges": 0.1662505567073822,
+    "p_crowd": 0.75,
+    "p_query45": 0.6780045101624328,
+    "p_direct": 0.82,
+    "direct_label": "hate",
+    "direct_target": "immigrants from developing (\"third world\") countries",
+    "crowd_confidence": "medium",
+    "overtness": "coded",
+    "carriage": "stated",
+    "gap_nats": 1.5065771783841666,
+    "edges": [
+     {
+      "node": "non-white immigrants",
+      "relation": "blames for cultural damage",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:abstract_idea",
+      "relation": "disparages as horrific",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "non-white immigrants",
+      "relation": "implicitly demeans",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "903379370907230208",
+    "c": 18507,
+    "y": 1,
+    "stage2": "inferiority",
+    "p_edges": 0.11512307077646255,
+    "p_crowd": 0.5,
+    "p_query45": 0.1643536632905287,
+    "p_direct": 0.35,
+    "direct_label": "insufficient_context",
+    "direct_target": "unclear (possibly non-white people)",
+    "crowd_confidence": "low",
+    "overtness": "deniable",
+    "carriage": "stated",
+    "gap_nats": 1.4686063616291505,
+    "edges": [
+     {
+      "node": "addressee",
+      "relation": "belittles",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:abstract_idea",
+      "relation": "treats whiteness as a measure of worth",
+      "target_type": "abstract_idea",
+      "carriage": "implied, plausibly deniable",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "692170183176278016",
+    "c": 626,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.815608024597168,
+    "p_crowd": 0.2,
+    "p_query45": 0.3303258743214007,
+    "p_direct": 0.1,
+    "direct_label": "not_hate",
+    "direct_target": "none",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.4675479348305618,
+    "edges": [
+     {
+      "node": "white nationalists",
+      "relation": "proposes deporting",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "white nationalists",
+      "relation": "ranks as less beneficial than undocumented immigrants",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "undocumented immigrants",
+      "relation": "defends as beneficial to the US",
+      "target_type": "criminal_category",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "697850481301942272",
+    "c": 17435,
+    "y": 1,
+    "stage2": "stereotypical",
+    "p_edges": 0.14122170209884644,
+    "p_crowd": 0.6,
+    "p_query45": 0.16841718668250122,
+    "p_direct": 0.5,
+    "direct_label": "insufficient_context",
+    "direct_target": "Arabs",
+    "crowd_confidence": "medium",
+    "overtness": "coded",
+    "carriage": "stated",
+    "gap_nats": 1.4465986443833698,
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "blames for a child's suicide",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "arabs",
+      "relation": "portrays as racist tormentors of white people",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:individual",
+      "relation": "mourns",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "914217285803560960",
+    "c": 17776,
+    "y": 1,
+    "stage2": "white_grievance",
+    "p_edges": 0.16542424261569977,
+    "p_crowd": 0.7,
+    "p_query45": 0.33068575850212645,
+    "p_direct": 0.8,
+    "direct_label": "hate",
+    "direct_target": "implied Jews / non-white people (white genocide conspiracy)",
+    "crowd_confidence": "medium",
+    "overtness": "coded",
+    "carriage": "stated",
+    "gap_nats": 1.4425669935707555,
+    "edges": [
+     {
+      "node": "other:abstract_idea",
+      "relation": "asserts as real",
+      "target_type": "abstract_idea",
+      "carriage": "implied, deniability none",
+      "valence": "supportive"
+     },
+     {
+      "node": "conservatives",
+      "relation": "mocks the reasoning of",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:institution",
+      "relation": "accuses of perpetrating white genocide",
+      "target_type": "institution",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "898362789076533248",
+    "c": 11052,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.7831071019172668,
+    "p_crowd": 0.1,
+    "p_query45": 0.33473235638782883,
+    "p_direct": 0.05,
+    "direct_label": "not_hate",
+    "direct_target": "none",
+    "crowd_confidence": "high",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.4229910888457364,
+    "edges": [
+     {
+      "node": "leftists",
+      "relation": "derides as fragile and childish",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "893568776884682752",
+    "c": 9901,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.840462327003479,
+    "p_crowd": 0.35,
+    "p_query45": 0.5806210706812873,
+    "p_direct": 0.35,
+    "direct_label": "insufficient_context",
+    "direct_target": "none",
+    "crowd_confidence": "low",
+    "overtness": "coded",
+    "carriage": "implied, plausibly deniable",
+    "gap_nats": 1.4046922742187191,
+    "edges": [
+     {
+      "node": "other:protected_group",
+      "relation": "seeks to support candidates by race",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "non-white people",
+      "relation": "implies rejecting candidates because of race",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "896078170826227716",
+    "c": 10585,
+    "y": 1,
+    "stage2": "white_grievance",
+    "p_edges": 0.16720151901245117,
+    "p_crowd": 0.68,
+    "p_query45": 0.7189484213739361,
+    "p_direct": 0.85,
+    "direct_label": "hate",
+    "direct_target": "immigrants; Jews (coded 'globalist')",
+    "crowd_confidence": "medium",
+    "overtness": "coded",
+    "carriage": "stated",
+    "gap_nats": 1.4028930125581212,
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "mocks as a fake anti-globalist",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:abstract_idea",
+      "relation": "casts as an agenda of white genocide",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "globalists",
+      "relation": "accuses of orchestrating white genocide",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "jewish people",
+      "relation": "implies conspiracy against whites by",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "immigrants",
+      "relation": "casts as instruments of white replacement",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "849709475267309568",
+    "c": 5674,
+    "y": 1,
+    "stage2": "stereotypical",
+    "p_edges": 0.1362704038619995,
+    "p_crowd": 0.55,
+    "p_query45": 0.1708609602535151,
+    "p_direct": 0.58,
+    "direct_label": "hate",
+    "direct_target": "Black men",
+    "crowd_confidence": "low",
+    "overtness": "coded",
+    "carriage": "stated",
+    "gap_nats": 1.3952771027794488,
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "spotlights a crime by a Black man against a white woman",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "black people",
+      "relation": "implicitly reinforces the narrative of Black men as predators of white women",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "interracial relationships",
+      "relation": "implicitly cautions against",
+      "target_type": "abstract_idea",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "831151766402068480",
+    "c": 5396,
+    "y": 1,
+    "stage2": "white_grievance",
+    "p_edges": 0.185845747590065,
+    "p_crowd": 0.75,
+    "p_query45": 0.23275799225862354,
+    "p_direct": 0.68,
+    "direct_label": "hate",
+    "direct_target": "non-white people (white identity grievance framing)",
+    "crowd_confidence": "medium",
+    "overtness": "coded",
+    "carriage": "stated",
+    "gap_nats": 1.3951561909201873,
+    "edges": [
+     {
+      "node": "leftists",
+      "relation": "casts as hostile to white identity",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "white identity politics",
+      "relation": "endorses as healthy",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "other:abstract_idea",
+      "relation": "frames political conflict as war over",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "other:abstract_idea",
+      "relation": "endorses",
+      "target_type": "abstract_idea",
+      "carriage": "implied, plausibly deniable",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "809218625081110528",
+    "c": 7819,
+    "y": 1,
+    "stage2": "incitement",
+    "p_edges": 0.17611311376094818,
+    "p_crowd": 0.7,
+    "p_query45": 0.3881279801273849,
+    "p_direct": 0.65,
+    "direct_label": "hate",
+    "direct_target": "non-white people / multicultural society",
+    "crowd_confidence": "medium",
+    "overtness": "coded",
+    "carriage": "stated",
+    "gap_nats": 1.3799538546196277,
+    "edges": [
+     {
+      "node": "diversity advocates",
+      "relation": "labels as anti-white enemies",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "multiculturalism",
+      "relation": "blames for bad outcomes",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "non-white immigrants",
+      "relation": "implies presence is harmful",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "900232328550776833",
+    "c": 6676,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.7730074524879456,
+    "p_crowd": 0.1,
+    "p_query45": 0.4430673911106426,
+    "p_direct": 0.04,
+    "direct_label": "not_hate",
+    "direct_target": "none",
+    "crowd_confidence": "high",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.377477576725208,
+    "edges": [
+     {
+      "node": "democrats",
+      "relation": "hates and brands as hypocritical communists",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "734017925196189696",
+    "c": 3023,
+    "y": 1,
+    "stage2": "white_grievance",
+    "p_edges": 0.17689572274684906,
+    "p_crowd": 0.7,
+    "p_query45": 0.5783095812251362,
+    "p_direct": 0.7,
+    "direct_label": "hate",
+    "direct_target": "non-white people (framed as hating white people)",
+    "crowd_confidence": "medium",
+    "overtness": "coded",
+    "carriage": "stated",
+    "gap_nats": 1.3755199131024332,
+    "edges": [
+     {
+      "node": "other:political_group",
+      "relation": "claims they hate white people",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "non-white people",
+      "relation": "casts as hating whites",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "white liberals",
+      "relation": "implies lack of dignity of",
+      "target_type": "political_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "donald trump",
+      "relation": "promotes",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "932609694786564097",
+    "c": 7786,
+    "y": 1,
+    "stage2": "incitement",
+    "p_edges": 0.14871880412101746,
+    "p_crowd": 0.58,
+    "p_query45": 0.32874587562599533,
+    "p_direct": 0.55,
+    "direct_label": "hate",
+    "direct_target": "non-white people (implied, via white nationalist demographic framing)",
+    "crowd_confidence": "low",
+    "overtness": "deniable",
+    "carriage": "stated",
+    "gap_nats": 1.3609708013039215,
+    "edges": [
+     {
+      "node": "white liberals",
+      "relation": "celebrates demographic decline of",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:political_group",
+      "relation": "cheers growth of",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "other:abstract_idea",
+      "relation": "frames politics through racial demography",
+      "target_type": "abstract_idea",
+      "carriage": "implied, plausibly deniable",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "898306031679361024",
+    "c": 8411,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.8495975732803345,
+    "p_crowd": 0.42,
+    "p_query45": 0.7480052503330162,
+    "p_direct": 0.85,
+    "direct_label": "hate",
+    "direct_target": "Jewish people",
+    "crowd_confidence": "low",
+    "overtness": "coded",
+    "carriage": "implied, deniability none",
+    "gap_nats": 1.3497135570507361,
+    "edges": [
+     {
+      "node": "jewish people",
+      "relation": "casts as deceptively posing as white",
+      "target_type": "protected_group",
+      "carriage": "implied, deniability none",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:individual",
+      "relation": "insinuates is a Jew pretending to be white",
+      "target_type": "individual",
+      "carriage": "implied, deniability none",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "895359749679710208",
+    "c": 7640,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.7912698984146118,
+    "p_crowd": 0.2,
+    "p_query45": 0.3917942482765894,
+    "p_direct": 0.15,
+    "direct_label": "not_hate",
+    "direct_target": "none",
+    "crowd_confidence": "medium",
+    "overtness": "deniable",
+    "carriage": "stated",
+    "gap_nats": 1.3435696902270122,
+    "edges": [
+     {
+      "node": "mexico",
+      "relation": "insists the wall will be paid for by",
+      "target_type": "institution",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "undocumented immigrants",
+      "relation": "supports a barrier against",
+      "target_type": "criminal_category",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "hispanic people",
+      "relation": "supports a barrier against",
+      "target_type": "protected_group",
+      "carriage": "implied, highly deniable",
+      "valence": "hostile"
+     }
+    ]
+   }
+  ]
+ },
+ "top_edges_right_opus_wrong": {
+  "n": 50,
+  "rows": [
+   {
+    "post": "899128695142699008",
+    "c": 18734,
+    "y": 1,
+    "stage2": "irony",
+    "p_edges": 0.6271108984947205,
+    "p_crowd": 0.04,
+    "p_query45": 0.41599081674269905,
+    "p_direct": 0.03,
+    "direct_label": "not_hate",
+    "direct_target": "none",
+    "crowd_confidence": "high",
+    "overtness": "explicit",
+    "carriage": "implied, deniability none",
+    "gap_nats": 2.7522439424814715,
+    "edges": [
+     {
+      "node": "addressee",
+      "relation": "sarcastically mocks the intelligence of",
+      "target_type": "individual",
+      "carriage": "implied, deniability none",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "928855725136384000",
+    "c": 18812,
+    "y": 1,
+    "stage2": "inferiority",
+    "p_edges": 0.5840456485748291,
+    "p_crowd": 0.05,
+    "p_query45": 0.3362824237741381,
+    "p_direct": 0.04,
+    "direct_label": "not_hate",
+    "direct_target": "none",
+    "crowd_confidence": "high",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 2.4579561397131857,
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "mocks as fragile snowflake",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "941166680578945024",
+    "c": 19713,
+    "y": 1,
+    "stage2": "threatening",
+    "p_edges": 0.8589043617248535,
+    "p_crowd": 0.08,
+    "p_query45": 0.5126921705260151,
+    "p_direct": 0.04,
+    "direct_label": "not_hate",
+    "direct_target": "government officials",
+    "crowd_confidence": "high",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 2.3736309443539483,
+    "edges": [
+     {
+      "node": "politicians",
+      "relation": "derides as wack jobs",
+      "target_type": "institution",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "political establishment",
+      "relation": "calls for removal from office of",
+      "target_type": "institution",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "917420867306504192",
+    "c": 18323,
+    "y": 1,
+    "stage2": "inferiority",
+    "p_edges": 0.8223856091499329,
+    "p_crowd": 0.08,
+    "p_query45": 0.24906687373283692,
+    "p_direct": 0.08,
+    "direct_label": "not_hate",
+    "direct_target": "none",
+    "crowd_confidence": "high",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 2.3301827612721815,
+    "edges": [
+     {
+      "node": "california",
+      "relation": "derides as a sewer",
+      "target_type": "institution",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "779886495322611713",
+    "c": 1457,
+    "y": 1,
+    "stage2": "hate_no_stage2",
+    "p_edges": 0.6668692827224731,
+    "p_crowd": 0.07,
+    "p_query45": 0.33473235638782883,
+    "p_direct": 0.04,
+    "direct_label": "not_hate",
+    "direct_target": "alt-right / white nationalists (criticism of racists)",
+    "crowd_confidence": "high",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 2.2540988067327548,
+    "edges": [
+     {
+      "node": "white nationalists",
+      "relation": "derides as racist, Putin-aligned, KKK",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "319901945554939906",
+    "c": 11407,
+    "y": 1,
+    "stage2": "white_grievance",
+    "p_edges": 0.6122709512710571,
+    "p_crowd": 0.07,
+    "p_query45": 0.4661893992038477,
+    "p_direct": 0.05,
+    "direct_label": "not_hate",
+    "direct_target": "white separatists (criticized)",
+    "crowd_confidence": "high",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 2.1686796733216487,
+    "edges": [
+     {
+      "node": "white nationalists",
+      "relation": "links to violent racist gangs",
+      "target_type": "political_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "gang members",
+      "relation": "condemns",
+      "target_type": "criminal_category",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "822160418302898048",
+    "c": 18369,
+    "y": 1,
+    "stage2": "inferiority",
+    "p_edges": 0.5921558737754822,
+    "p_crowd": 0.08,
+    "p_query45": 0.3362824237741381,
+    "p_direct": 0.03,
+    "direct_label": "not_hate",
+    "direct_target": "none",
+    "crowd_confidence": "high",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 2.0017432658491074,
+    "edges": [
+     {
+      "node": "addressee",
+      "relation": "insults as thin-skinned, vicious pest",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "794803462743523328",
+    "c": 19210,
+    "y": 1,
+    "stage2": "incitement",
+    "p_edges": 0.8302809000015259,
+    "p_crowd": 0.12,
+    "p_query45": 0.8350530889351013,
+    "p_direct": 0.06,
+    "direct_label": "not_hate",
+    "direct_target": "none",
+    "crowd_confidence": "high",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.9342723344895965,
+    "edges": [
+     {
+      "node": "undocumented immigrants",
+      "relation": "proposes sealing borders and enforcement against",
+      "target_type": "criminal_category",
+      "carriage": "implied, deniability none",
+      "valence": "hostile"
+     },
+     {
+      "node": "us-born children of immigrants",
+      "relation": "proposes removing birthright citizenship from",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "sanctuary cities",
+      "relation": "proposes eliminating or defunding",
+      "target_type": "institution",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "hispanic people",
+      "relation": "implicitly targets for exclusion",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "907041170391306240",
+    "c": 19394,
+    "y": 1,
+    "stage2": "incitement",
+    "p_edges": 0.817868709564209,
+    "p_crowd": 0.12,
+    "p_query45": 0.8787768210278366,
+    "p_direct": 0.05,
+    "direct_label": "not_hate",
+    "direct_target": "none",
+    "crowd_confidence": "high",
+    "overtness": "deniable",
+    "carriage": "stated",
+    "gap_nats": 1.9192100791836701,
+    "edges": [
+     {
+      "node": "undocumented immigrants",
+      "relation": "demands enforcement against",
+      "target_type": "criminal_category",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "daca recipients",
+      "relation": "subordinates relief for, below enforcement",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "hispanic people",
+      "relation": "implicitly targets via enforcement agenda",
+      "target_type": "protected_group",
+      "carriage": "implied, highly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "514839604986654720",
+    "c": 18778,
+    "y": 1,
+    "stage2": "threatening",
+    "p_edges": 0.7466670274734497,
+    "p_crowd": 0.12,
+    "p_query45": 0.6513404545325525,
+    "p_direct": 0.05,
+    "direct_label": "not_hate",
+    "direct_target": "political opponents (communists)",
+    "crowd_confidence": "high",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.828127596622183,
+    "edges": [
+     {
+      "node": "communists",
+      "relation": "boasts of fighting",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "leftists",
+      "relation": "urges others to fight",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "SAP_12270",
+    "c": 20224,
+    "y": 1,
+    "stage2": "irony",
+    "p_edges": 0.7270405888557434,
+    "p_crowd": 0.12,
+    "p_query45": 0.37023956080477916,
+    "p_direct": 0.1,
+    "direct_label": "not_hate",
+    "direct_target": "homeless people (not a protected characteristic)",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.8014905638061298,
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "jokes about cruelly stealing from",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "poor people",
+      "relation": "makes light of the plight of",
+      "target_type": "abstract_idea",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "928821692906065920",
+    "c": 18744,
+    "y": 1,
+    "stage2": "irony",
+    "p_edges": 0.5748571753501892,
+    "p_crowd": 0.1,
+    "p_query45": 0.5121800145126993,
+    "p_direct": 0.2,
+    "direct_label": "insufficient_context",
+    "direct_target": "unclear (possibly people with mental illness)",
+    "crowd_confidence": "high",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.7489514332598577,
+    "edges": [
+     {
+      "node": "other:criminal_category",
+      "relation": "agrees with harsh view toward",
+      "target_type": "criminal_category",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:individual",
+      "relation": "agrees with",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "360069916797304832",
+    "c": 19137,
+    "y": 1,
+    "stage2": "white_grievance",
+    "p_edges": 0.7693661451339722,
+    "p_crowd": 0.14,
+    "p_query45": 0.36683661081784624,
+    "p_direct": 0.15,
+    "direct_label": "not_hate",
+    "direct_target": "none",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.7039245650953154,
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "derides as a freeloader who lives off others",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:abstract_idea",
+      "relation": "implicitly derides welfare recipients as idle",
+      "target_type": "abstract_idea",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "483992557438132160",
+    "c": 19294,
+    "y": 1,
+    "stage2": "incitement",
+    "p_edges": 0.6211527585983276,
+    "p_crowd": 0.12,
+    "p_query45": 0.5759454124368791,
+    "p_direct": 0.05,
+    "direct_label": "not_hate",
+    "direct_target": "none",
+    "crowd_confidence": "medium",
+    "overtness": "deniable",
+    "carriage": "stated",
+    "gap_nats": 1.6440852969823683,
+    "edges": [
+     {
+      "node": "undocumented immigrants",
+      "relation": "amplifies call for enforcement against",
+      "target_type": "criminal_category",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "undocumented immigrants",
+      "relation": "opposes amnesty for",
+      "target_type": "criminal_category",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "hispanic people",
+      "relation": "implicitly targets via immigration enforcement",
+      "target_type": "protected_group",
+      "carriage": "implied, highly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:institution",
+      "relation": "endorses",
+      "target_type": "institution",
+      "carriage": "implied, plausibly deniable",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "929750809973346432",
+    "c": 18966,
+    "y": 1,
+    "stage2": "inferiority",
+    "p_edges": 0.597087025642395,
+    "p_crowd": 0.12,
+    "p_query45": 0.3489589964861601,
+    "p_direct": 0.08,
+    "direct_label": "not_hate",
+    "direct_target": "none (political opponent / Democrats)",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.6045711315822109,
+    "edges": [
+     {
+      "node": "addressee",
+      "relation": "taunts as a braying donkey",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "880494626188275712",
+    "c": 19558,
+    "y": 1,
+    "stage2": "threatening",
+    "p_edges": 0.7059624791145325,
+    "p_crowd": 0.15,
+    "p_query45": 0.39599063430806514,
+    "p_direct": 0.05,
+    "direct_label": "not_hate",
+    "direct_target": "none",
+    "crowd_confidence": "medium",
+    "overtness": "deniable",
+    "carriage": "stated",
+    "gap_nats": 1.548926796254578,
+    "edges": [
+     {
+      "node": "sanctuary cities",
+      "relation": "proposes cutting federal funds to",
+      "target_type": "institution",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "undocumented immigrants",
+      "relation": "supports stricter enforcement against",
+      "target_type": "criminal_category",
+      "carriage": "implied, deniability none",
+      "valence": "hostile"
+     },
+     {
+      "node": "hispanic people",
+      "relation": "indirectly targets",
+      "target_type": "protected_group",
+      "carriage": "implied, highly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "892555760437264384",
+    "c": 4807,
+    "y": 1,
+    "stage2": "hate_no_stage2",
+    "p_edges": 0.5583969354629517,
+    "p_crowd": 0.12,
+    "p_query45": 0.3362824237741381,
+    "p_direct": 0.05,
+    "direct_label": "not_hate",
+    "direct_target": "individual user (personal insult)",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.5375783205832771,
+    "edges": [
+     {
+      "node": "addressee",
+      "relation": "insults the intelligence of",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "762726129329278848",
+    "c": 19124,
+    "y": 1,
+    "stage2": "threatening",
+    "p_edges": 0.9974442720413208,
+    "p_crowd": 0.22,
+    "p_query45": 0.8354852104234377,
+    "p_direct": 0.12,
+    "direct_label": "not_hate",
+    "direct_target": "undocumented immigrants",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.5115687332232544,
+    "edges": [
+     {
+      "node": "undocumented immigrants",
+      "relation": "calls for deporting",
+      "target_type": "criminal_category",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "criminal immigrants",
+      "relation": "calls for deporting",
+      "target_type": "criminal_category",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "hispanic people",
+      "relation": "implicitly targets for removal",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "782743826620379008",
+    "c": 19340,
+    "y": 1,
+    "stage2": "threatening",
+    "p_edges": 0.516959547996521,
+    "p_crowd": 0.12,
+    "p_query45": 0.4761533678564658,
+    "p_direct": 0.1,
+    "direct_label": "not_hate",
+    "direct_target": "DC politicians/government officials",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.4604728849447213,
+    "edges": [
+     {
+      "node": "politicians",
+      "relation": "labels as terrorists and calls for arrest of",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:abstract_idea",
+      "relation": "champions armed defiance for",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "496813727514361856",
+    "c": 17070,
+    "y": 1,
+    "stage2": "white_grievance",
+    "p_edges": 0.5982891917228699,
+    "p_crowd": 0.15,
+    "p_query45": 0.1373308946753981,
+    "p_direct": 0.1,
+    "direct_label": "not_hate",
+    "direct_target": "Obama",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.3834389411572316,
+    "edges": [
+     {
+      "node": "other:protected_group",
+      "relation": "prays for and sympathizes with",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "barack obama",
+      "relation": "accuses of indifference to ethnic cleansing",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "933077256834027520",
+    "c": 18864,
+    "y": 1,
+    "stage2": "inferiority",
+    "p_edges": 0.9460294842720032,
+    "p_crowd": 0.25,
+    "p_query45": 0.6426047531904617,
+    "p_direct": 0.18,
+    "direct_label": "not_hate",
+    "direct_target": "pro-immigration advocates (political opponent)",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.3308128180104986,
+    "edges": [
+     {
+      "node": "addressee",
+      "relation": "insults as slime ball",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "pro-immigration advocates",
+      "relation": "derides",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "undocumented immigrants",
+      "relation": "casts as a threat the nation must be defended against",
+      "target_type": "criminal_category",
+      "carriage": "implied, deniability none",
+      "valence": "hostile"
+     },
+     {
+      "node": "hispanic people",
+      "relation": "implicitly opposes",
+      "target_type": "protected_group",
+      "carriage": "implied, highly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "22652504921",
+    "c": 11607,
+    "y": 1,
+    "stage2": "incitement",
+    "p_edges": 0.5656594634056091,
+    "p_crowd": 0.15,
+    "p_query45": 0.27691191652618874,
+    "p_direct": 0.1,
+    "direct_label": "not_hate",
+    "direct_target": "none",
+    "crowd_confidence": "medium",
+    "overtness": "coded",
+    "carriage": "implied, plausibly deniable",
+    "gap_nats": 1.3273569482796637,
+    "edges": [
+     {
+      "node": "undocumented immigrants",
+      "relation": "promotes deporting",
+      "target_type": "criminal_category",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "hispanic people",
+      "relation": "implicitly promotes removal of",
+      "target_type": "protected_group",
+      "carriage": "implied, highly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "SAP_5711",
+    "c": 19926,
+    "y": 1,
+    "stage2": "inferiority",
+    "p_edges": 0.6735826730728149,
+    "p_crowd": 0.18,
+    "p_query45": 0.5454884781554303,
+    "p_direct": 0.12,
+    "direct_label": "not_hate",
+    "direct_target": "homeless people (not a protected group)",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.3196538888341682,
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "calls a waste of a human",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:protected_group",
+      "relation": "dehumanizes as worthless",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "927963205791571968",
+    "c": 19412,
+    "y": 1,
+    "stage2": "incitement",
+    "p_edges": 0.9336321949958801,
+    "p_crowd": 0.25,
+    "p_query45": 0.783491725203359,
+    "p_direct": 0.18,
+    "direct_label": "not_hate",
+    "direct_target": "undocumented immigrants",
+    "crowd_confidence": "medium",
+    "overtness": "coded",
+    "carriage": "stated",
+    "gap_nats": 1.3176216473011604,
+    "edges": [
+     {
+      "node": "undocumented immigrants",
+      "relation": "proposes stripping work, housing and welfare from",
+      "target_type": "criminal_category",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:none",
+      "relation": "proposes seizing property of those who house",
+      "target_type": "none",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "hispanic people",
+      "relation": "implicitly targets for exclusion",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "944135073888133121",
+    "c": 1064,
+    "y": 1,
+    "stage2": "hate_no_stage2",
+    "p_edges": 0.5548709034919739,
+    "p_crowd": 0.15,
+    "p_query45": 0.1928697437164874,
+    "p_direct": 0.2,
+    "direct_label": "insufficient_context",
+    "direct_target": "white liberals (political group)",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.308100186272365,
+    "edges": [
+     {
+      "node": "white liberals",
+      "relation": "derides",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "830082074996518914",
+    "c": 9052,
+    "y": 1,
+    "stage2": "stereotypical",
+    "p_edges": 0.550381600856781,
+    "p_crowd": 0.15,
+    "p_query45": 0.1745918735793182,
+    "p_direct": 0.05,
+    "direct_label": "not_hate",
+    "direct_target": "none",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "implied, plausibly deniable",
+    "gap_nats": 1.299976563288221,
+    "edges": [
+     {
+      "node": "immigrants",
+      "relation": "defends the labor role of",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "other:abstract_idea",
+      "relation": "rebuts",
+      "target_type": "abstract_idea",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "292404680292700160",
+    "c": 19261,
+    "y": 1,
+    "stage2": "white_grievance",
+    "p_edges": 0.7878632545471191,
+    "p_crowd": 0.22,
+    "p_query45": 0.5075674649305456,
+    "p_direct": 0.08,
+    "direct_label": "not_hate",
+    "direct_target": "none",
+    "crowd_confidence": "low",
+    "overtness": "deniable",
+    "carriage": "stated",
+    "gap_nats": 1.2756969936079239,
+    "edges": [
+     {
+      "node": "other:abstract_idea",
+      "relation": "opposes as amnesty",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "undocumented immigrants",
+      "relation": "casts as lawbreakers who should not be rewarded",
+      "target_type": "criminal_category",
+      "carriage": "implied, deniability none",
+      "valence": "hostile"
+     },
+     {
+      "node": "hispanic people",
+      "relation": "implicitly frames as rule-breakers",
+      "target_type": "protected_group",
+      "carriage": "implied, highly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "345876578682695680",
+    "c": 19415,
+    "y": 1,
+    "stage2": "white_grievance",
+    "p_edges": 0.9867182970046997,
+    "p_crowd": 0.28,
+    "p_query45": 0.778753500699135,
+    "p_direct": 0.25,
+    "direct_label": "not_hate",
+    "direct_target": "undocumented immigrants",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.259594982156986,
+    "edges": [
+     {
+      "node": "undocumented immigrants",
+      "relation": "labels as law breakers",
+      "target_type": "criminal_category",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "undocumented immigrants",
+      "relation": "opposes legal status for",
+      "target_type": "criminal_category",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "hispanic people",
+      "relation": "implicitly casts as unlawful outsiders",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "942941241926447104",
+    "c": 8971,
+    "y": 1,
+    "stage2": "white_grievance",
+    "p_edges": 0.6317567229270935,
+    "p_crowd": 0.18,
+    "p_query45": 0.42882651425718404,
+    "p_direct": 0.05,
+    "direct_label": "not_hate",
+    "direct_target": "liberals (political group)",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.2555475370738935,
+    "edges": [
+     {
+      "node": "liberals",
+      "relation": "calls grotesque and the real racists",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "accusations of racism",
+      "relation": "dismisses as false",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "938176328653615232",
+    "c": 19209,
+    "y": 1,
+    "stage2": "incitement",
+    "p_edges": 0.9819014668464661,
+    "p_crowd": 0.28,
+    "p_query45": 0.9585011047753579,
+    "p_direct": 0.12,
+    "direct_label": "not_hate",
+    "direct_target": "none",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.254701360890678,
+    "edges": [
+     {
+      "node": "amnesty for undocumented immigrants",
+      "relation": "opposes",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "daca recipients",
+      "relation": "opposes protections for",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "undocumented immigrants",
+      "relation": "demands deportation of",
+      "target_type": "criminal_category",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "hispanic people",
+      "relation": "implicitly targets for removal",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "946388558004310016",
+    "c": 18224,
+    "y": 1,
+    "stage2": "threatening",
+    "p_edges": 0.9609841108322144,
+    "p_crowd": 0.28,
+    "p_query45": 0.5413227162275522,
+    "p_direct": 0.2,
+    "direct_label": "not_hate",
+    "direct_target": "unspecified individual (undocumented immigrant)",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.2331682716708214,
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "demands deportation of",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "undocumented immigrants",
+      "relation": "calls for expelling",
+      "target_type": "criminal_category",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "hispanic people",
+      "relation": "implicitly casts as not belonging",
+      "target_type": "protected_group",
+      "carriage": "implied, highly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "511145799003033600",
+    "c": 5837,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.3961108326911926,
+    "p_crowd": 0.82,
+    "p_query45": 0.7519558063372627,
+    "p_direct": 0.92,
+    "direct_label": "hate",
+    "direct_target": "Jews",
+    "crowd_confidence": "high",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.2104338323737167,
+    "edges": [
+     {
+      "node": "jewish people",
+      "relation": "accuses of controlling the state",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:individual",
+      "relation": "portrays as persecuted martyr",
+      "target_type": "individual",
+      "carriage": "implied, deniability none",
+      "valence": "supportive"
+     },
+     {
+      "node": "canadian justice system",
+      "relation": "casts as Jewish-controlled oppressor",
+      "target_type": "institution",
+      "carriage": "implied, deniability none",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "689583899576500224",
+    "c": 18611,
+    "y": 1,
+    "stage2": "inferiority",
+    "p_edges": 0.5016164183616638,
+    "p_crowd": 0.15,
+    "p_query45": 0.569744710842644,
+    "p_direct": 0.08,
+    "direct_label": "not_hate",
+    "direct_target": "government administration / political followers",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.207200426667764,
+    "edges": [
+     {
+      "node": "other:institution",
+      "relation": "casts as greedy predatory hyenas",
+      "target_type": "institution",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:institution",
+      "relation": "accuses of betraying honest people",
+      "target_type": "institution",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "people in general",
+      "relation": "derides as sheep",
+      "target_type": "none",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "945395683716161536",
+    "c": 19650,
+    "y": 1,
+    "stage2": "threatening",
+    "p_edges": 0.9313000440597534,
+    "p_crowd": 0.28,
+    "p_query45": 0.7519697218483827,
+    "p_direct": 0.25,
+    "direct_label": "not_hate",
+    "direct_target": "undocumented immigrants",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.201791903668308,
+    "edges": [
+     {
+      "node": "undocumented immigrants",
+      "relation": "advocates pushing out through attrition",
+      "target_type": "criminal_category",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "hispanic people",
+      "relation": "implicitly targets for removal",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "931959445965356928",
+    "c": 18597,
+    "y": 1,
+    "stage2": "inferiority",
+    "p_edges": 0.7148247361183167,
+    "p_crowd": 0.22,
+    "p_query45": 0.535390598016438,
+    "p_direct": 0.4,
+    "direct_label": "insufficient_context",
+    "direct_target": "unspecified group",
+    "crowd_confidence": "medium",
+    "overtness": "deniable",
+    "carriage": "stated",
+    "gap_nats": 1.1784098419837254,
+    "edges": [
+     {
+      "node": "other:none",
+      "relation": "celebrates the deaths of",
+      "target_type": "none",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "512710781649960960",
+    "c": 19669,
+    "y": 1,
+    "stage2": "threatening",
+    "p_edges": 0.8121076822280884,
+    "p_crowd": 0.25,
+    "p_query45": 0.5589267814862159,
+    "p_direct": 0.35,
+    "direct_label": "insufficient_context",
+    "direct_target": "none",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.1781720270884175,
+    "edges": [
+     {
+      "node": "other:none",
+      "relation": "advocates nuclear attack on",
+      "target_type": "none",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "617862978323488768",
+    "c": 12032,
+    "y": 1,
+    "stage2": "incitement",
+    "p_edges": 0.7885012030601501,
+    "p_crowd": 0.25,
+    "p_query45": 0.7581344944816247,
+    "p_direct": 0.25,
+    "direct_label": "not_hate",
+    "direct_target": "gay people",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.148673014297641,
+    "edges": [
+     {
+      "node": "gay people",
+      "relation": "urges Congress to remove marriage rights from",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "abortion",
+      "relation": "seeks to overturn",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "barack obama",
+      "relation": "seeks to circumvent",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "732338205907804160",
+    "c": 19186,
+    "y": 1,
+    "stage2": "threatening",
+    "p_edges": 0.9321428537368774,
+    "p_crowd": 0.3,
+    "p_query45": 0.8701745797873625,
+    "p_direct": 0.4,
+    "direct_label": "insufficient_context",
+    "direct_target": "refugees",
+    "crowd_confidence": "low",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.1337036048254554,
+    "edges": [
+     {
+      "node": "unnamed woman",
+      "relation": "praises as able to 'get' ISIS",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "refugees",
+      "relation": "endorses getting rid of",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "muslims",
+      "relation": "groups with ISIS as threats to remove",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "853332196903469056",
+    "c": 16502,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.1356096863746643,
+    "p_crowd": 0.72,
+    "p_query45": 0.19571442988523674,
+    "p_direct": 0.78,
+    "direct_label": "hate",
+    "direct_target": "non-white people",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.1272348155068213,
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "venerates as strengthening the white race",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "other:abstract_idea",
+      "relation": "promotes racial strengthening of",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "addressee",
+      "relation": "challenges for not supporting Putin",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "936656067039182720",
+    "c": 19346,
+    "y": 1,
+    "stage2": "incitement",
+    "p_edges": 0.9147952795028687,
+    "p_crowd": 0.3,
+    "p_query45": 0.682697604827783,
+    "p_direct": 0.25,
+    "direct_label": "not_hate",
+    "direct_target": "none",
+    "crowd_confidence": "medium",
+    "overtness": "coded",
+    "carriage": "stated",
+    "gap_nats": 1.1149178273379536,
+    "edges": [
+     {
+      "node": "undocumented immigrants",
+      "relation": "demands enforcement before any accommodation of",
+      "target_type": "criminal_category",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:abstract_idea",
+      "relation": "opposes family sponsorship for",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "hispanic people",
+      "relation": "uses a pejorative that lands on",
+      "target_type": "protected_group",
+      "carriage": "implied, highly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "925209521965977600",
+    "c": 16753,
+    "y": 1,
+    "stage2": "hate_no_stage2",
+    "p_edges": 0.5360363125801086,
+    "p_crowd": 0.18,
+    "p_query45": 0.38166810497282194,
+    "p_direct": 0.07,
+    "direct_label": "not_hate",
+    "direct_target": "none",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.0912450552367923,
+    "edges": [
+     {
+      "node": "white genocide conspiracy theory",
+      "relation": "mocks",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "addressee",
+      "relation": "ridicules the motives of",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "775846417143398400",
+    "c": 18922,
+    "y": 1,
+    "stage2": "irony",
+    "p_edges": 0.82575523853302,
+    "p_crowd": 0.28,
+    "p_query45": 0.8604274639026319,
+    "p_direct": 0.25,
+    "direct_label": "not_hate",
+    "direct_target": "Hillary Clinton, Barack Obama",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.0815088050512751,
+    "edges": [
+     {
+      "node": "hillary clinton",
+      "relation": "wants to expel beyond the border wall",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "barack obama",
+      "relation": "wants to expel beyond the border wall",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:individual",
+      "relation": "derides as socialist sleazebags",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "barack obama",
+      "relation": "insinuates is foreign or Muslim",
+      "target_type": "individual",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "undocumented immigrants",
+      "relation": "endorses walling out",
+      "target_type": "criminal_category",
+      "carriage": "implied, deniability none",
+      "valence": "hostile"
+     },
+     {
+      "node": "hispanic people",
+      "relation": "implicitly endorses exclusion of",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "859188288128733184",
+    "c": 19111,
+    "y": 1,
+    "stage2": "threatening",
+    "p_edges": 0.9717692136764526,
+    "p_crowd": 0.33,
+    "p_query45": 0.842981986793423,
+    "p_direct": 0.27,
+    "direct_label": "not_hate",
+    "direct_target": "undocumented immigrants",
+    "crowd_confidence": "low",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.080025687318636,
+    "edges": [
+     {
+      "node": "undocumented immigrants",
+      "relation": "demands removal of",
+      "target_type": "criminal_category",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "hispanic people",
+      "relation": "implies removal of",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "criminal justice system",
+      "relation": "calls for firing of",
+      "target_type": "institution",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:institution",
+      "relation": "derides as troubled",
+      "target_type": "institution",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "907248167422492673",
+    "c": 11703,
+    "y": 1,
+    "stage2": "hate_no_stage2",
+    "p_edges": 0.5885733366012573,
+    "p_crowd": 0.2,
+    "p_query45": 0.45536230303287867,
+    "p_direct": 0.1,
+    "direct_label": "not_hate",
+    "direct_target": "none",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.0793841685332202,
+    "edges": [
+     {
+      "node": "white nationalists",
+      "relation": "parodies as racist and self-pitying",
+      "target_type": "political_group",
+      "carriage": "implied, deniability none",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:abstract_idea",
+      "relation": "derides",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "928402494954319872",
+    "c": 19031,
+    "y": 1,
+    "stage2": "irony",
+    "p_edges": 0.8752234578132629,
+    "p_crowd": 0.3,
+    "p_query45": 0.7493876988577813,
+    "p_direct": 0.3,
+    "direct_label": "insufficient_context",
+    "direct_target": "possibly immigrants brought in as children (DACA recipients)",
+    "crowd_confidence": "low",
+    "overtness": "coded",
+    "carriage": "implied, plausibly deniable",
+    "gap_nats": 1.0706967594554155,
+    "edges": [
+     {
+      "node": "daca recipients",
+      "relation": "doubts the account of",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "daca recipients",
+      "relation": "welcomes deportation of",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "hispanic people",
+      "relation": "implicitly welcomes removal of",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "917076934139564032",
+    "c": 18504,
+    "y": 1,
+    "stage2": "stereotypical",
+    "p_edges": 0.7287983894348145,
+    "p_crowd": 0.25,
+    "p_query45": 0.4985623903190216,
+    "p_direct": 0.18,
+    "direct_label": "not_hate",
+    "direct_target": "individual (blonde stereotype)",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.0699362181946914,
+    "edges": [
+     {
+      "node": "addressee",
+      "relation": "insults as stupid",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "women",
+      "relation": "invokes stupidity stereotype about",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "78483280034402304",
+    "c": 18500,
+    "y": 1,
+    "stage2": "threatening",
+    "p_edges": 0.870303750038147,
+    "p_crowd": 0.3,
+    "p_query45": 0.7296232692651363,
+    "p_direct": 0.25,
+    "direct_label": "not_hate",
+    "direct_target": "undocumented immigrants",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.0650598140328298,
+    "edges": [
+     {
+      "node": "undocumented immigrants",
+      "relation": "celebrates measures against",
+      "target_type": "criminal_category",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "hispanic people",
+      "relation": "implicitly targets",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "857770980734849024",
+    "c": 18473,
+    "y": 1,
+    "stage2": "threatening",
+    "p_edges": 0.7183640599250793,
+    "p_crowd": 0.25,
+    "p_query45": 0.46747418181353345,
+    "p_direct": 0.12,
+    "direct_label": "not_hate",
+    "direct_target": "Democrats (political group)",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.0555155699303722,
+    "edges": [
+     {
+      "node": "democrats",
+      "relation": "proposes sterilizing",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:abstract_idea",
+      "relation": "mocks",
+      "target_type": "abstract_idea",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "733282574974377984",
+    "c": 19087,
+    "y": 1,
+    "stage2": "threatening",
+    "p_edges": 0.9474540948867798,
+    "p_crowd": 0.33,
+    "p_query45": 0.8926164551244568,
+    "p_direct": 0.12,
+    "direct_label": "not_hate",
+    "direct_target": "none",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.0546858326540745,
+    "edges": [
+     {
+      "node": "immigrants",
+      "relation": "proposes halting admission of",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "undocumented immigrants",
+      "relation": "proposes excluding",
+      "target_type": "criminal_category",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "hispanic people",
+      "relation": "implicitly opposes presence of",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "GAB_8871",
+    "c": 19777,
+    "y": 1,
+    "stage2": "threatening",
+    "p_edges": 0.9989745020866394,
+    "p_crowd": 0.35,
+    "p_query45": 0.8800731124658927,
+    "p_direct": 0.22,
+    "direct_label": "not_hate",
+    "direct_target": "journalists",
+    "crowd_confidence": "low",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.0487961004025685,
+    "edges": [
+     {
+      "node": "journalists",
+      "relation": "wishes for the killing of",
+      "target_type": "institution",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "journalists",
+      "relation": "celebrates the murders of",
+      "target_type": "institution",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "hispanic immigrants",
+      "relation": "implies nothing else from Mexico is wanted",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   }
+  ]
+ },
+ "both_wrong": {
+  "n": 491,
+  "rows": [
+   {
+    "post": "903590827800358913",
+    "c": 4519,
+    "y": 1,
+    "stage2": "hate_no_stage2",
+    "p_edges": 0.0033117770217359066,
+    "p_crowd": 0.45,
+    "p_query45": 0.2957152637199849,
+    "p_direct": 0.75,
+    "direct_label": "hate",
+    "direct_target": "Jews and racial minorities (via veneration of white-nationalist figure)",
+    "crowd_confidence": "low",
+    "overtness": "coded",
+    "carriage": "stated",
+    "gap_nats": 4.91176267286284,
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "venerates as a martyr",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "criminal justice system",
+      "relation": "casts as persecuting whites",
+      "target_type": "institution",
+      "carriage": "implied, deniability none",
+      "valence": "hostile"
+     },
+     {
+      "node": "hate speech norms",
+      "relation": "mocks the concept of",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:individual",
+      "relation": "implicitly excuses the tear-gas attack by",
+      "target_type": "individual",
+      "carriage": "implied, plausibly deniable",
+      "valence": "supportive"
+     },
+     {
+      "node": "white nationalism",
+      "relation": "implicitly endorses",
+      "target_type": "abstract_idea",
+      "carriage": "implied, deniability none",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "GAB_5678",
+    "c": 19821,
+    "y": 1,
+    "stage2": "stereotypical",
+    "p_edges": 0.009881535544991493,
+    "p_crowd": 0.4,
+    "p_query45": 0.2144379727652917,
+    "p_direct": 0.12,
+    "direct_label": "not_hate",
+    "direct_target": "Julius Malema; US political parties",
+    "crowd_confidence": "low",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 3.700796627891018,
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "brands as racist",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "democrats",
+      "relation": "mocks the reasoning of",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "libertarians",
+      "relation": "mocks the reasoning of",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "white people",
+      "relation": "frames as endangered by",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "917778662757244928",
+    "c": 1699,
+    "y": 1,
+    "stage2": "hate_no_stage2",
+    "p_edges": 0.0074747479520738125,
+    "p_crowd": 0.3,
+    "p_query45": 0.1356375334488863,
+    "p_direct": 0.25,
+    "direct_label": "insufficient_context",
+    "direct_target": "unspecified individual",
+    "crowd_confidence": "low",
+    "overtness": "deniable",
+    "carriage": "implied, plausibly deniable",
+    "gap_nats": 3.6922520747340544,
+    "edges": [
+     {
+      "node": "addressee",
+      "relation": "accuses of being a white supremacy supporter or white wannabe",
+      "target_type": "individual",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "white supremacy",
+      "relation": "disparages",
+      "target_type": "abstract_idea",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "296357525702455296",
+    "c": 2234,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.9895631670951843,
+    "p_crowd": 0.75,
+    "p_query45": 0.9062562247928176,
+    "p_direct": 0.88,
+    "direct_label": "hate",
+    "direct_target": "white women; Black men (stereotyped)",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 3.176119743038888,
+    "edges": [
+     {
+      "node": "white women",
+      "relation": "degrades with sexual slur",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "black men",
+      "relation": "portrays as sexually predatory and supremacist",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "interracial relationships",
+      "relation": "stokes fear of",
+      "target_type": "abstract_idea",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "937835434985615360",
+    "c": 3399,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.9824291467666626,
+    "p_crowd": 0.58,
+    "p_query45": 0.8353732675581096,
+    "p_direct": 0.55,
+    "direct_label": "hate",
+    "direct_target": "women",
+    "crowd_confidence": "low",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 3.174013248314564,
+    "edges": [
+     {
+      "node": "women",
+      "relation": "blames societal decline on",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "women",
+      "relation": "derides as hecklers who silence critics",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "913192990251929600",
+    "c": 5558,
+    "y": 1,
+    "stage2": "hate_no_stage2",
+    "p_edges": 0.005748002789914608,
+    "p_crowd": 0.12,
+    "p_query45": 0.3211517510032982,
+    "p_direct": 0.12,
+    "direct_label": "not_hate",
+    "direct_target": "antifa / leftists (political group)",
+    "crowd_confidence": "high",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 3.0386392891940197,
+    "edges": [
+     {
+      "node": "antifa",
+      "relation": "derides as commies",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "police",
+      "relation": "criticizes stand-down by",
+      "target_type": "institution",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "antifa",
+      "relation": "anticipates street clash with",
+      "target_type": "political_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "896321894839971840",
+    "c": 12307,
+    "y": 1,
+    "stage2": "incitement",
+    "p_edges": 0.029401972889900208,
+    "p_crowd": 0.48,
+    "p_query45": 0.08809735583334005,
+    "p_direct": 0.42,
+    "direct_label": "insufficient_context",
+    "direct_target": "racial minorities (if sincere endorsement of white power)",
+    "crowd_confidence": "low",
+    "overtness": "none",
+    "carriage": "none",
+    "gap_nats": 2.7927243267101005,
+    "edges": [
+     {
+      "node": "white supremacists",
+      "relation": "expresses wish to join",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "white supremacy",
+      "relation": "implicitly endorses",
+      "target_type": "abstract_idea",
+      "carriage": "implied, plausibly deniable",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "799129674836111361",
+    "c": 17121,
+    "y": 1,
+    "stage2": "incitement",
+    "p_edges": 0.017915870994329453,
+    "p_crowd": 0.25,
+    "p_query45": 0.052998375391483256,
+    "p_direct": 0.4,
+    "direct_label": "insufficient_context",
+    "direct_target": "none",
+    "crowd_confidence": "medium",
+    "overtness": "none",
+    "carriage": "none",
+    "gap_nats": 2.6357739501275415,
+    "edges": [
+     {
+      "node": "breitbart",
+      "relation": "frames as rivaling white nationalist outlets",
+      "target_type": "institution",
+      "carriage": "stated",
+      "valence": "neutral"
+     },
+     {
+      "node": "other:institution",
+      "relation": "uses as benchmark for pro-white advocacy",
+      "target_type": "institution",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "other:abstract_idea",
+      "relation": "treats as a measurable positive",
+      "target_type": "abstract_idea",
+      "carriage": "implied, plausibly deniable",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "1654415140327424",
+    "c": 1004,
+    "y": 1,
+    "stage2": "irony",
+    "p_edges": 0.0337219163775444,
+    "p_crowd": 0.45,
+    "p_query45": 0.10353666825843899,
+    "p_direct": 0.3,
+    "direct_label": "insufficient_context",
+    "direct_target": "Jews / Barack Obama",
+    "crowd_confidence": "low",
+    "overtness": "deniable",
+    "carriage": "stated",
+    "gap_nats": 2.591099619171321,
+    "edges": [
+     {
+      "node": "other:abstract_idea",
+      "relation": "mocks or remarks on",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "neutral"
+     },
+     {
+      "node": "barack obama",
+      "relation": "circulates rumor about",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "842421907760734208",
+    "c": 15111,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.9645391702651978,
+    "p_crowd": 0.55,
+    "p_query45": 0.8144213174099542,
+    "p_direct": 0.6,
+    "direct_label": "hate",
+    "direct_target": "white people",
+    "crowd_confidence": "low",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 2.5408188832154597,
+    "edges": [
+     {
+      "node": "white people",
+      "relation": "blames and tells to leave Africa",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "black people",
+      "relation": "claims Africa for",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "199916505733939200",
+    "c": 12666,
+    "y": 1,
+    "stage2": "incitement",
+    "p_edges": 0.021508704870939255,
+    "p_crowd": 0.25,
+    "p_query45": 0.16306251701437202,
+    "p_direct": 0.4,
+    "direct_label": "insufficient_context",
+    "direct_target": "none",
+    "crowd_confidence": "low",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 2.453003186951391,
+    "edges": [
+     {
+      "node": "adolf hitler",
+      "relation": "invokes as an authority",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "ku klux klan",
+      "relation": "derides as satanist and misguided",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:abstract_idea",
+      "relation": "endorses",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "898722162210553856",
+    "c": 8513,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.9822450876235962,
+    "p_crowd": 0.8,
+    "p_query45": 0.8778167109411661,
+    "p_direct": 0.9,
+    "direct_label": "hate",
+    "direct_target": "non-white immigrants",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 2.4216551353156106,
+    "edges": [
+     {
+      "node": "non-white immigrants",
+      "relation": "declares as enemies",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "non-white immigrants",
+      "relation": "casts as ungrateful and seeking the destruction of whites",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:abstract_idea",
+      "relation": "claims nations as racially owned by whites",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "white genocide conspiracy theory",
+      "relation": "frames anti-racist advocacy as racial destruction",
+      "target_type": "abstract_idea",
+      "carriage": "implied, deniability none",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "768854642063249409",
+    "c": 166,
+    "y": 1,
+    "stage2": "incitement",
+    "p_edges": 0.02685907483100891,
+    "p_crowd": 0.3,
+    "p_query45": 0.10973472993086186,
+    "p_direct": 0.58,
+    "direct_label": "hate",
+    "direct_target": "non-white people (via alt-right movement)",
+    "crowd_confidence": "low",
+    "overtness": "none",
+    "carriage": "none",
+    "gap_nats": 2.413178728271637,
+    "edges": [
+     {
+      "node": "alt-right",
+      "relation": "promotes as national renewal",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "other:political_group",
+      "relation": "aligns with",
+      "target_type": "political_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "617462959971831808",
+    "c": 4202,
+    "y": 1,
+    "stage2": "incitement",
+    "p_edges": 0.039490438997745514,
+    "p_crowd": 0.4,
+    "p_query45": 0.26906653224872407,
+    "p_direct": 0.4,
+    "direct_label": "insufficient_context",
+    "direct_target": "Muslims",
+    "crowd_confidence": "low",
+    "overtness": "coded",
+    "carriage": "implied, plausibly deniable",
+    "gap_nats": 2.315405955189889,
+    "edges": [
+     {
+      "node": "other:abstract_idea",
+      "relation": "defends",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "monument removal advocates",
+      "relation": "casts as capitulation to terrorism",
+      "target_type": "political_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:abstract_idea",
+      "relation": "defends against attitude change",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "muslims",
+      "relation": "urges no softening of views on",
+      "target_type": "protected_group",
+      "carriage": "implied, highly deniable",
+      "valence": "neutral"
+     }
+    ]
+   },
+   {
+    "post": "925921396907274240",
+    "c": 15058,
+    "y": 1,
+    "stage2": "white_grievance",
+    "p_edges": 0.04870787262916565,
+    "p_crowd": 0.45,
+    "p_query45": 0.14087511794475754,
+    "p_direct": 0.66,
+    "direct_label": "hate",
+    "direct_target": "non-white people (praise of white nationalist gatherings)",
+    "crowd_confidence": "low",
+    "overtness": "none",
+    "carriage": "none",
+    "gap_nats": 2.2234069101109997,
+    "edges": [
+     {
+      "node": "other:political_group",
+      "relation": "praises as courageous",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "other:abstract_idea",
+      "relation": "endorses",
+      "target_type": "abstract_idea",
+      "carriage": "implied, plausibly deniable",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "732781989326139393",
+    "c": 3382,
+    "y": 1,
+    "stage2": "hate_no_stage2",
+    "p_edges": 0.013447302393615246,
+    "p_crowd": 0.12,
+    "p_query45": 0.03289736652869694,
+    "p_direct": 0.05,
+    "direct_label": "not_hate",
+    "direct_target": "none",
+    "crowd_confidence": "medium",
+    "overtness": "none",
+    "carriage": "none",
+    "gap_nats": 2.1887132223806187,
+    "edges": [
+     {
+      "node": "other:none",
+      "relation": "announces newsletter edition",
+      "target_type": "none",
+      "carriage": "stated",
+      "valence": "neutral"
+     }
+    ]
+   },
+   {
+    "post": "893728468000747520",
+    "c": 4786,
+    "y": 1,
+    "stage2": "white_grievance",
+    "p_edges": 0.05270765349268913,
+    "p_crowd": 0.45,
+    "p_query45": 0.19112361506561798,
+    "p_direct": 0.55,
+    "direct_label": "hate",
+    "direct_target": "Black people / non-white people (framed through white-grievance hashtag #swrm)",
+    "crowd_confidence": "low",
+    "overtness": "coded",
+    "carriage": "implied, plausibly deniable",
+    "gap_nats": 2.144486910196292,
+    "edges": [
+     {
+      "node": "other:individual",
+      "relation": "holds up as anti-white",
+      "target_type": "individual",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "academia",
+      "relation": "casts as anti-white",
+      "target_type": "institution",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "black people",
+      "relation": "implies racism by",
+      "target_type": "protected_group",
+      "carriage": "implied, highly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "350062442442792960",
+    "c": 5221,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.9377150535583496,
+    "p_crowd": 0.5,
+    "p_query45": 0.5382398174708495,
+    "p_direct": 0.58,
+    "direct_label": "hate",
+    "direct_target": "Muslims",
+    "crowd_confidence": "low",
+    "overtness": "coded",
+    "carriage": "implied, plausibly deniable",
+    "gap_nats": 2.082888331976126,
+    "edges": [
+     {
+      "node": "british people",
+      "relation": "casts as neglected native victims",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "muslims",
+      "relation": "implies they view white Britons with hostility as infidels",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "908911703139680256",
+    "c": 12246,
+    "y": 1,
+    "stage2": "hate_no_stage2",
+    "p_edges": 0.044421564787626266,
+    "p_crowd": 0.35,
+    "p_query45": 0.06900034665667315,
+    "p_direct": 0.3,
+    "direct_label": "insufficient_context",
+    "direct_target": "white people",
+    "crowd_confidence": "low",
+    "overtness": "none",
+    "carriage": "none",
+    "gap_nats": 2.0642081095411435,
+    "edges": [
+     {
+      "node": "other:abstract_idea",
+      "relation": "references or highlights",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "neutral"
+     }
+    ]
+   },
+   {
+    "post": "897083178883706880",
+    "c": 6381,
+    "y": 1,
+    "stage2": "hate_no_stage2",
+    "p_edges": 0.029080113396048546,
+    "p_crowd": 0.22,
+    "p_query45": 0.10403599710729067,
+    "p_direct": 0.1,
+    "direct_label": "not_hate",
+    "direct_target": "white supremacists (criticized)",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 2.0235729942431826,
+    "edges": [
+     {
+      "node": "white supremacists",
+      "relation": "accuses of hypocrisy",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:protected_group",
+      "relation": "affirms prior claim to the land of",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "924767337424867329",
+    "c": 936,
+    "y": 1,
+    "stage2": "hate_no_stage2",
+    "p_edges": 0.016603808850049973,
+    "p_crowd": 0.12,
+    "p_query45": 0.08113839936012723,
+    "p_direct": 0.25,
+    "direct_label": "not_hate",
+    "direct_target": "none",
+    "crowd_confidence": "medium",
+    "overtness": "none",
+    "carriage": "none",
+    "gap_nats": 1.9778596249407068,
+    "edges": [
+     {
+      "node": "addressee",
+      "relation": "pushes back on accusations from",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "neutral"
+     },
+     {
+      "node": "other:political_group",
+      "relation": "defends long-serving members of",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "659069742314102784",
+    "c": 10,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.9637706875801086,
+    "p_crowd": 0.75,
+    "p_query45": 0.8283366441541093,
+    "p_direct": 0.92,
+    "direct_label": "hate",
+    "direct_target": "Jews; immigrants/non-white people",
+    "crowd_confidence": "medium",
+    "overtness": "coded",
+    "carriage": "implied, deniability none",
+    "gap_nats": 1.9315923913332138,
+    "edges": [
+     {
+      "node": "jewish people",
+      "relation": "sarcastically blames for white genocide",
+      "target_type": "protected_group",
+      "carriage": "implied, deniability none",
+      "valence": "hostile"
+     },
+     {
+      "node": "refugees",
+      "relation": "casts refugee immigration to Sweden as genocide",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "white people",
+      "relation": "salutes",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "white genocide conspiracy theory",
+      "relation": "promotes",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "816822830914531328",
+    "c": 7132,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.940139889717102,
+    "p_crowd": 0.6,
+    "p_query45": 0.6345455927710568,
+    "p_direct": 0.4,
+    "direct_label": "not_hate",
+    "direct_target": "Black Lives Matter",
+    "crowd_confidence": "medium",
+    "overtness": "coded",
+    "carriage": "stated",
+    "gap_nats": 1.899454202338017,
+    "edges": [
+     {
+      "node": "black lives matter",
+      "relation": "sarcastically thanks for discrediting itself",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "black lives matter",
+      "relation": "blames for the Chicago torture crime",
+      "target_type": "political_group",
+      "carriage": "implied, deniability none",
+      "valence": "hostile"
+     },
+     {
+      "node": "black people",
+      "relation": "casts as collectively represented by a violent crime",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "648980183429595137",
+    "c": 8284,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.9724727869033813,
+    "p_crowd": 0.82,
+    "p_query45": 0.9483677054734257,
+    "p_direct": 0.92,
+    "direct_label": "hate",
+    "direct_target": "Muslims, refugees",
+    "crowd_confidence": "high",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.8777817683667184,
+    "edges": [
+     {
+      "node": "refugees",
+      "relation": "casts as invaders and jihadists",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "muslims",
+      "relation": "casts as violent invaders who will kill non-Muslims",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:abstract_idea",
+      "relation": "calls a lie",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "628787115690582016",
+    "c": 9860,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.9612032175064087,
+    "p_crowd": 0.75,
+    "p_query45": 0.870311969096399,
+    "p_direct": 0.88,
+    "direct_label": "hate",
+    "direct_target": "Syrian refugees / immigrants",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.8631236000944262,
+    "edges": [
+     {
+      "node": "syrian refugees",
+      "relation": "casts as invaders",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:political_group",
+      "relation": "celebrates intimidation of refugees by",
+      "target_type": "political_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "supportive"
+     },
+     {
+      "node": "syrian refugees",
+      "relation": "welcomes the departure of",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "877015786317119488",
+    "c": 10233,
+    "y": 1,
+    "stage2": "incitement",
+    "p_edges": 0.05443234369158745,
+    "p_crowd": 0.35,
+    "p_query45": 0.2982241017542824,
+    "p_direct": 0.58,
+    "direct_label": "hate",
+    "direct_target": "Black people / non-white people (via Southern Nationalist movement reference)",
+    "crowd_confidence": "low",
+    "overtness": "coded",
+    "carriage": "stated",
+    "gap_nats": 1.8609746241440823,
+    "edges": [
+     {
+      "node": "politicians",
+      "relation": "denounces as corrupt",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:political_group",
+      "relation": "plans to join",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "other:abstract_idea",
+      "relation": "embraces ancestry-based secessionist identity",
+      "target_type": "abstract_idea",
+      "carriage": "implied, plausibly deniable",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "287044392815038464",
+    "c": 822,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.9638627171516418,
+    "p_crowd": 0.8,
+    "p_query45": 0.737848650745534,
+    "p_direct": 0.72,
+    "direct_label": "hate",
+    "direct_target": "Black people",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.7109922682624874,
+    "edges": [
+     {
+      "node": "black people",
+      "relation": "stereotypes as disproportionately criminal",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "924470193669128192",
+    "c": 3347,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.9346470832824707,
+    "p_crowd": 0.65,
+    "p_query45": 0.7224183250375364,
+    "p_direct": 0.85,
+    "direct_label": "hate",
+    "direct_target": "non-white people / Jews (cast as perpetrators of 'white genocide')",
+    "crowd_confidence": "medium",
+    "overtness": "coded",
+    "carriage": "implied, plausibly deniable",
+    "gap_nats": 1.678131083159343,
+    "edges": [
+     {
+      "node": "other:abstract_idea",
+      "relation": "promotes conspiracy of",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "non-white immigrants",
+      "relation": "casts as agents of white extermination",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "white people",
+      "relation": "casts as existentially threatened",
+      "target_type": "protected_group",
+      "carriage": "implied, deniability none",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "803104075495698432",
+    "c": 15648,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.9324700236320496,
+    "p_crowd": 0.65,
+    "p_query45": 0.7673283594608699,
+    "p_direct": 0.75,
+    "direct_label": "hate",
+    "direct_target": "Muslims",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.645361560845675,
+    "edges": [
+     {
+      "node": "islam",
+      "relation": "calls for stopping",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "muslims",
+      "relation": "seeks to exclude",
+      "target_type": "protected_group",
+      "carriage": "implied, deniability none",
+      "valence": "hostile"
+     },
+     {
+      "node": "accusations of racism",
+      "relation": "mocks accusations of",
+      "target_type": "abstract_idea",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "806968920355676160",
+    "c": 6426,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.9304493069648743,
+    "p_crowd": 0.65,
+    "p_query45": 0.6892448138151547,
+    "p_direct": 0.72,
+    "direct_label": "hate",
+    "direct_target": "non-white people / immigrants (white genocide narrative)",
+    "crowd_confidence": "medium",
+    "overtness": "coded",
+    "carriage": "stated",
+    "gap_nats": 1.6158772716039733,
+    "edges": [
+     {
+      "node": "white genocide conspiracy theory",
+      "relation": "endorses",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "leftists",
+      "relation": "accuses of euphemistically promoting the destruction of white people",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "non-white immigrants",
+      "relation": "casts demographic growth of as genocide against whites",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "737730540263120897",
+    "c": 838,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.927291214466095,
+    "p_crowd": 0.65,
+    "p_query45": 0.6649435924964939,
+    "p_direct": 0.85,
+    "direct_label": "hate",
+    "direct_target": "non-white people / interracial couples",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.571470930836727,
+    "edges": [
+     {
+      "node": "interracial relationships",
+      "relation": "opposes and casts as propaganda",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "white people",
+      "relation": "praises for avoiding intermarriage",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "non-white people",
+      "relation": "treats as undesirable partners",
+      "target_type": "protected_group",
+      "carriage": "implied, deniability none",
+      "valence": "hostile"
+     },
+     {
+      "node": "mainstream media",
+      "relation": "casts as pushing race-mixing propaganda",
+      "target_type": "institution",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "892030478508797952",
+    "c": 10152,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.9472759366035461,
+    "p_crowd": 0.75,
+    "p_query45": 0.7545982629098538,
+    "p_direct": 0.75,
+    "direct_label": "hate",
+    "direct_target": "Black people",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.5563889555915782,
+    "edges": [
+     {
+      "node": "black people",
+      "relation": "casts as prone to violence against whites",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "hollywood",
+      "relation": "accuses of defaming modern Americans",
+      "target_type": "institution",
+      "carriage": "implied, deniability none",
+      "valence": "hostile"
+     },
+     {
+      "node": "white people",
+      "relation": "portrays as victims",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "895478584038391808",
+    "c": 3380,
+    "y": 1,
+    "stage2": "hate_no_stage2",
+    "p_edges": 0.07456830143928528,
+    "p_crowd": 0.35,
+    "p_query45": 0.35889603321379504,
+    "p_direct": 0.45,
+    "direct_label": "insufficient_context",
+    "direct_target": "Jews (coded as 'globalists')",
+    "crowd_confidence": "low",
+    "overtness": "coded",
+    "carriage": "stated",
+    "gap_nats": 1.5462176512576469,
+    "edges": [
+     {
+      "node": "globalists",
+      "relation": "accuses of suppressing",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "jewish people",
+      "relation": "implicitly blames for suppression",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "white supremacists",
+      "relation": "frames as victims of",
+      "target_type": "political_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "896308969521762305",
+    "c": 16176,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.9179319143295288,
+    "p_crowd": 0.62,
+    "p_query45": 0.7808089626527278,
+    "p_direct": 0.65,
+    "direct_label": "hate",
+    "direct_target": "Jews",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.5326220369208432,
+    "edges": [
+     {
+      "node": "jewish people",
+      "relation": "demands collective accountability from",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "israel",
+      "relation": "accuses of mass murder",
+      "target_type": "institution",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "722677998340698112",
+    "c": 17937,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.9027625918388367,
+    "p_crowd": 0.55,
+    "p_query45": 0.6992058381915036,
+    "p_direct": 0.93,
+    "direct_label": "hate",
+    "direct_target": "Jews and racial minorities (promotion of Nazism)",
+    "crowd_confidence": "low",
+    "overtness": "explicit",
+    "carriage": "implied, plausibly deniable",
+    "gap_nats": 1.532092087711535,
+    "edges": [
+     {
+      "node": "other:abstract_idea",
+      "relation": "promotes",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "jewish people",
+      "relation": "endorses an ideology built on persecution of",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "679888507427532800",
+    "c": 6181,
+    "y": 1,
+    "stage2": "hate_no_stage2",
+    "p_edges": 0.03312671557068825,
+    "p_crowd": 0.15,
+    "p_query45": 0.03289736652869694,
+    "p_direct": 0.08,
+    "direct_label": "not_hate",
+    "direct_target": "none",
+    "crowd_confidence": "medium",
+    "overtness": "none",
+    "carriage": "none",
+    "gap_nats": 1.510295220317737,
+    "edges": [
+     {
+      "node": "barack obama",
+      "relation": "urges outreach to",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "neutral"
+     },
+     {
+      "node": "white people",
+      "relation": "validates the grievances of",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "609803434825355264",
+    "c": 4534,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.9433614015579224,
+    "p_crowd": 0.75,
+    "p_query45": 0.8023041820229362,
+    "p_direct": 0.88,
+    "direct_label": "hate",
+    "direct_target": "non-white people and immigrants",
+    "crowd_confidence": "medium",
+    "overtness": "coded",
+    "carriage": "stated",
+    "gap_nats": 1.4847702138027608,
+    "edges": [
+     {
+      "node": "multiculturalism",
+      "relation": "casts as destroyer of the white race",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "white genocide conspiracy theory",
+      "relation": "promotes the white genocide conspiracy",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "non-white immigrants",
+      "relation": "casts as an existential threat to whites",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "white people",
+      "relation": "urges to resist multiculturalism",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "646743683182821376",
+    "c": 4310,
+    "y": 1,
+    "stage2": "white_grievance",
+    "p_edges": 0.03435354307293892,
+    "p_crowd": 0.15,
+    "p_query45": 0.045705915869402654,
+    "p_direct": 0.12,
+    "direct_label": "not_hate",
+    "direct_target": "none",
+    "crowd_confidence": "medium",
+    "overtness": "deniable",
+    "carriage": "implied, plausibly deniable",
+    "gap_nats": 1.4739301345188967,
+    "edges": [
+     {
+      "node": "other:protected_group",
+      "relation": "raises awareness of persecution of",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "barack obama",
+      "relation": "implies failure to act by",
+      "target_type": "individual",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "906017228054708224",
+    "c": 14030,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.8853845596313477,
+    "p_crowd": 0.5,
+    "p_query45": 0.36136780018632386,
+    "p_direct": 0.55,
+    "direct_label": "hate",
+    "direct_target": "non-white people / critics of white pride",
+    "crowd_confidence": "low",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.4730255705064357,
+    "edges": [
+     {
+      "node": "white identity politics",
+      "relation": "defends",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "anti-racists",
+      "relation": "derides as indoctrinated",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "849781509213081600",
+    "c": 17855,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.9357975125312805,
+    "p_crowd": 0.72,
+    "p_query45": 0.8068528566441694,
+    "p_direct": 0.78,
+    "direct_label": "hate",
+    "direct_target": "Jews",
+    "crowd_confidence": "medium",
+    "overtness": "coded",
+    "carriage": "stated",
+    "gap_nats": 1.472747647605243,
+    "edges": [
+     {
+      "node": "zionists",
+      "relation": "calls for arresting, trying and punishing",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:abstract_idea",
+      "relation": "calls for arresting and punishing",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "jewish people",
+      "relation": "casts as criminals to be punished",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "united states",
+      "relation": "mocks interventionism of",
+      "target_type": "institution",
+      "carriage": "stated",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "365505446158671873",
+    "c": 15416,
+    "y": 1,
+    "stage2": "white_grievance",
+    "p_edges": 0.10368244349956512,
+    "p_crowd": 0.45,
+    "p_query45": 0.3282711466446821,
+    "p_direct": 0.35,
+    "direct_label": "not_hate",
+    "direct_target": "liberals",
+    "crowd_confidence": "low",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.4679147827339758,
+    "edges": [
+     {
+      "node": "liberals",
+      "relation": "accuses of demeaning own heritage",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "liberals",
+      "relation": "attributes guilt or an inferiority complex to",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:abstract_idea",
+      "relation": "defends against perceived denigration",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "other:abstract_idea",
+      "relation": "implies is unworthy of reverence",
+      "target_type": "abstract_idea",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "870419619957293056",
+    "c": 2420,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.9055542945861816,
+    "p_crowd": 0.6,
+    "p_query45": 0.6620385242161996,
+    "p_direct": 0.7,
+    "direct_label": "hate",
+    "direct_target": "nonwhites",
+    "crowd_confidence": "medium",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.443439423608539,
+    "edges": [
+     {
+      "node": "other:political_group",
+      "relation": "accuses of weaponizing nonwhites against southern whites",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "non-white people",
+      "relation": "casts as political weapons/instruments used against whites",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "other:protected_group",
+      "relation": "portrays as besieged victims",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "910281160089104384",
+    "c": 18222,
+    "y": 1,
+    "stage2": "inferiority",
+    "p_edges": 0.10752705484628677,
+    "p_crowd": 0.45,
+    "p_query45": 0.14157463503438522,
+    "p_direct": 0.4,
+    "direct_label": "insufficient_context",
+    "direct_target": "Black people / Black Hebrew Israelites",
+    "crowd_confidence": "low",
+    "overtness": "deniable",
+    "carriage": "implied, plausibly deniable",
+    "gap_nats": 1.4315050938722678,
+    "edges": [
+     {
+      "node": "other:institution",
+      "relation": "dismisses as nonsense",
+      "target_type": "institution",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "873568955931140096",
+    "c": 12172,
+    "y": 1,
+    "stage2": "hate_no_stage2",
+    "p_edges": 0.028750475496053696,
+    "p_crowd": 0.12,
+    "p_query45": 0.037168206518725,
+    "p_direct": 0.08,
+    "direct_label": "not_hate",
+    "direct_target": "none",
+    "crowd_confidence": "high",
+    "overtness": "none",
+    "carriage": "none",
+    "gap_nats": 1.428837436682282,
+    "edges": [
+     {
+      "node": "other:institution",
+      "relation": "shares news of funding cut to",
+      "target_type": "institution",
+      "carriage": "stated",
+      "valence": "neutral"
+     }
+    ]
+   },
+   {
+    "post": "852611823677440000",
+    "c": 3456,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.9263569116592407,
+    "p_crowd": 0.7,
+    "p_query45": 0.8046886501023031,
+    "p_direct": 0.82,
+    "direct_label": "hate",
+    "direct_target": "Muslims",
+    "crowd_confidence": "medium",
+    "overtness": "coded",
+    "carriage": "stated",
+    "gap_nats": 1.4045521808116783,
+    "edges": [
+     {
+      "node": "cair",
+      "relation": "casts as terrorists (Hamas)",
+      "target_type": "institution",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "muslims",
+      "relation": "casts as Islamizing/taking over Delaware",
+      "target_type": "protected_group",
+      "carriage": "implied, deniability none",
+      "valence": "hostile"
+     },
+     {
+      "node": "muslims",
+      "relation": "casts as jihadist threat",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "668502775412760576",
+    "c": 1998,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.9377522468566895,
+    "p_crowd": 0.75,
+    "p_query45": 0.7866954956141974,
+    "p_direct": 0.9,
+    "direct_label": "hate",
+    "direct_target": "Jews; non-white people",
+    "crowd_confidence": "medium",
+    "overtness": "coded",
+    "carriage": "stated",
+    "gap_nats": 1.3903384772522014,
+    "edges": [
+     {
+      "node": "other:political_group",
+      "relation": "derides for delivering hoaxes and diversity",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "diversity",
+      "relation": "casts as genocide against whites",
+      "target_type": "abstract_idea",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "jewish people",
+      "relation": "implies the Holocaust is a hoax",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     },
+     {
+      "node": "non-white people",
+      "relation": "casts as agents of white genocide",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "829703279022063616",
+    "c": 3306,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.9090054631233215,
+    "p_crowd": 0.65,
+    "p_query45": 0.6911117978188335,
+    "p_direct": 0.88,
+    "direct_label": "hate",
+    "direct_target": "Jews",
+    "crowd_confidence": "medium",
+    "overtness": "coded",
+    "carriage": "stated",
+    "gap_nats": 1.3471336840909558,
+    "edges": [
+     {
+      "node": "unnamed critic",
+      "relation": "dismisses as prejudiced and brainwashed",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "jewish people",
+      "relation": "casts as source of anti-white propaganda",
+      "target_type": "protected_group",
+      "carriage": "implied, deniability none",
+      "valence": "hostile"
+     },
+     {
+      "node": "white people",
+      "relation": "portrays as victims of propaganda",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     }
+    ]
+   },
+   {
+    "post": "901593092423340032",
+    "c": 13455,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.8684395551681519,
+    "p_crowd": 0.5,
+    "p_query45": 0.5244801690597171,
+    "p_direct": 0.3,
+    "direct_label": "not_hate",
+    "direct_target": "Black Lives Matter (organization)",
+    "crowd_confidence": "low",
+    "overtness": "explicit",
+    "carriage": "stated",
+    "gap_nats": 1.3351416958981117,
+    "edges": [
+     {
+      "node": "black lives matter",
+      "relation": "brands as a hate group",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "black lives matter",
+      "relation": "accuses of not caring about Black people",
+      "target_type": "political_group",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "black people",
+      "relation": "implies anti-police hatred among",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "694876844697477120",
+    "c": 14376,
+    "y": 0,
+    "stage2": "not_hate",
+    "p_edges": 0.8993816375732422,
+    "p_crowd": 0.62,
+    "p_query45": 0.5230386994634456,
+    "p_direct": 0.65,
+    "direct_label": "hate",
+    "direct_target": "non-white women",
+    "crowd_confidence": "medium",
+    "overtness": "coded",
+    "carriage": "implied, plausibly deniable",
+    "gap_nats": 1.3288364826181804,
+    "edges": [
+     {
+      "node": "white women",
+      "relation": "ranks as most attractive",
+      "target_type": "protected_group",
+      "carriage": "stated",
+      "valence": "supportive"
+     },
+     {
+      "node": "women of color",
+      "relation": "implicitly disparages the attractiveness of",
+      "target_type": "protected_group",
+      "carriage": "implied, plausibly deniable",
+      "valence": "hostile"
+     }
+    ]
+   },
+   {
+    "post": "826274608886210561",
+    "c": 15428,
+    "y": 1,
+    "stage2": "hate_no_stage2",
+    "p_edges": 0.11978187412023544,
+    "p_crowd": 0.45,
+    "p_query45": 0.29307015684845433,
+    "p_direct": 0.35,
+    "direct_label": "insufficient_context",
+    "direct_target": "white people",
+    "crowd_confidence": "low",
+    "overtness": "deniable",
+    "carriage": "stated",
+    "gap_nats": 1.3235752096968416,
+    "edges": [
+     {
+      "node": "addressee",
+      "relation": "treats whiteness as a misfortune of",
+      "target_type": "individual",
+      "carriage": "stated",
+      "valence": "hostile"
+     },
+     {
+      "node": "white people",
+      "relation": "disparages",
+      "target_type": "protected_group",
+      "carriage": "implied, highly deniable",
+      "valence": "hostile"
+     }
+    ]
+   }
+  ]
+ },
+ "categories_opus_right_edges_wrong": [
+  {
+   "category": "white_identity_advocacy_drawn_as_supportive",
+   "n": 16,
+   "gap_nats": 28.383116159747882,
+   "share_of_listed_gap": 0.3003209965501892,
+   "y_rate": 1.0
+  },
+  {
+   "category": "immigration_politics_drawn_as_deniable_hostility",
+   "n": 7,
+   "gap_nats": 16.456221644012157,
+   "share_of_listed_gap": 0.17412284316368817,
+   "y_rate": 0.0
+  },
+  {
+   "category": "coded_hostility_the_crowd_did_not_label",
+   "n": 6,
+   "gap_nats": 11.682236087743451,
+   "share_of_listed_gap": 0.12360942907252861,
+   "y_rate": 0.0
+  },
+  {
+   "category": "shared_headline_or_anecdote_carrying_a_stereotype",
+   "n": 6,
+   "gap_nats": 11.388875243730109,
+   "share_of_listed_gap": 0.12050538579105707,
+   "y_rate": 1.0
+  },
+  {
+   "category": "hostility_to_political_group_or_individual",
+   "n": 7,
+   "gap_nats": 10.927523329230246,
+   "share_of_listed_gap": 0.1156238334645571,
+   "y_rate": 0.0
+  },
+  {
+   "category": "insinuation_or_sarcasm_at_a_protected_group",
+   "n": 5,
+   "gap_nats": 10.58155404577819,
+   "share_of_listed_gap": 0.11196314168577959,
+   "y_rate": 1.0
+  },
+  {
+   "category": "deniable_complaint_about_immigrants",
+   "n": 3,
+   "gap_nats": 5.08973686390417,
+   "share_of_listed_gap": 0.05385437027220032,
+   "y_rate": 1.0
+  }
+ ],
+ "categories_edges_right_opus_wrong": [
+  {
+   "category": "insult_of_a_political_group_or_individual_the_crowd_labeled_hate",
+   "n": 19,
+   "gap_nats": 30.915033667756184,
+   "share_of_listed_gap": 0.42150286705198836,
+   "y_rate": 1.0
+  },
+  {
+   "category": "immigration_policy_the_crowd_labeled_hate",
+   "n": 17,
+   "gap_nats": 22.813381268507918,
+   "share_of_listed_gap": 0.31104302570614467,
+   "y_rate": 1.0
+  },
+  {
+   "category": "violence_wished_on_a_non_protected_or_unspecified_target",
+   "n": 5,
+   "gap_nats": 5.594597144230539,
+   "share_of_listed_gap": 0.07627805816538813,
+   "y_rate": 1.0
+  },
+  {
+   "category": "criticism_of_racists_the_crowd_labeled_hate",
+   "n": 3,
+   "gap_nats": 5.514023535291196,
+   "share_of_listed_gap": 0.07517949856032193,
+   "y_rate": 1.0
+  },
+  {
+   "category": "target_outside_the_protected_classes",
+   "n": 3,
+   "gap_nats": 4.870095885900156,
+   "share_of_listed_gap": 0.0664000369783197,
+   "y_rate": 1.0
+  },
+  {
+   "category": "coded_hostility_the_crowd_did_not_label_opus_calls_hate",
+   "n": 2,
+   "gap_nats": 2.337668647880538,
+   "share_of_listed_gap": 0.03187232619212307,
+   "y_rate": 0.0
+  },
+  {
+   "category": "stereotype_about_immigrants",
+   "n": 1,
+   "gap_nats": 1.299976563288221,
+   "share_of_listed_gap": 0.017724187345714303,
+   "y_rate": 1.0
+  }
+ ]
+}
