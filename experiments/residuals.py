@@ -35,7 +35,7 @@ the judge is (data/exp2/opus_crowd_lh_test): the posts where their calls differ,
 tabulated by the graph's carriage, deniability, target type and overtness and by the stage-2 implicit class; the
 fifty posts where Opus is right and the edges most wrong, and the fifty the other way, with the edges and Opus's
 direct label and target beside, for what Opus knew that is not an edge as drawn. Calls are at 0.5 and at each
-system's own base-rate quantile.
+system's own positive-label count (ties broken by post id).
 --show prints the worst comments with their text for the writer to paraphrase (never saved; README, data rules).
 Hand-written categories files (results/exp5/residuals_mhs_categories.json: comment id -> {category, note};
 results/exp5/residuals_wikitalk_categories.json: {"comments": {task: {id: ...}}, "deep_votes": {task: {"id/worker": ...}}})
@@ -66,7 +66,6 @@ os.environ.setdefault("HF_HUB_OFFLINE", "1")
 import finetune_residual as FR  # noqa: E402
 import joint_rater_edges as J  # noqa: E402
 import joint_wikitalk as W  # noqa: E402
-import opus_direct  # noqa: E402
 from ihl import latent, mhs, wikitalk  # noqa: E402
 from ihl.device import pick_device  # noqa: E402
 
@@ -75,6 +74,8 @@ OUT_WT = ROOT / "results" / "exp5" / "residuals_wikitalk.json"
 OUT_LH = ROOT / "results" / "exp5" / "residuals_lh.json"
 CATEGORIES_LH = ROOT / "results" / "exp5" / "residuals_lh_categories.json"
 LH_PREDS = ROOT / "outputs" / "preds"
+LH_CROWD_DIR = ROOT / "data" / "exp2" / "opus_crowd_lh_test"    # Opus told who the judge is (opus_direct.py --crowd)
+LH_DIRECT_DIR = ROOT / "data" / "exp2" / "opus_direct_lh_test"  # Opus asked directly
 CATEGORIES_MHS = ROOT / "results" / "exp5" / "residuals_mhs_categories.json"
 CATEGORIES_WT = ROOT / "results" / "exp5" / "residuals_wikitalk_categories.json"
 CACHE_MHS = J.JOINT / "residuals_mhs_ratings.parquet"
@@ -657,6 +658,13 @@ def cmd_wikitalk(args):
 
 # --------------------------------------------------------------------------------------------------------------- lh
 
+def lh_records(d):
+    """The saved Opus records of one directory (one JSON per post), indexed by post id; read directly so the analysis
+    does not import the labeling backend (opus_direct.records does the same)."""
+    rows = [json.loads(p.read_text()) for p in sorted(d.glob("*.json"))]
+    return pd.DataFrame(rows).set_index("id")
+
+
 def lh_table():
     """One row per common test post: the label, the full edge reading (five-init average), the warm-started reading,
     the 45-column query, Opus predicting the crowd, Opus's direct label and target, the stage-2 class."""
@@ -671,10 +679,10 @@ def lh_table():
         W_ = np.load(warm); assert (W_[:, 0].astype(int) == ci).all(); T["p_edges_warm"] = W_[:, 1]
     z = np.load(LH_PREDS / "lh_pool_seed0.npz", allow_pickle=True)
     T["p_query45"] = pd.Series(z["direct_query_full"], index=z["ids"].astype(str)).reindex(T.id).to_numpy()
-    C = opus_direct.records(opus_direct.LH_CROWD_DIR)
+    C = lh_records(LH_CROWD_DIR)
     T["p_crowd"] = (C.p_crowd.astype(float) / 100).reindex(T.id).to_numpy()
     T["crowd_confidence"] = C.confidence.reindex(T.id).to_numpy()
-    L = opus_direct.records(opus_direct.LH_DIR)
+    L = lh_records(LH_DIRECT_DIR)
     T["p_direct"] = (L.p_hate.astype(float) / 100).reindex(T.id).to_numpy()
     T["direct_label"] = L.label.reindex(T.id).to_numpy()
     T["direct_target"] = L.target.reindex(T.id).astype(str).to_numpy()
@@ -697,12 +705,19 @@ def lh_table():
 
 
 def lh_calls(T, how):
-    """Each system's yes call: at 0.5, or at its own quantile matching the base rate (the same number of yes calls)."""
+    """Each system's yes call: at 0.5, or exactly as many yes calls as there are positive labels, taken from the top of
+    the system's scores (ties, frequent in Opus's integer percentages, broken by post id, which is label-independent)."""
     out = {}
+    k = int(T.y.sum())
+    ids = T.id.astype(str).to_numpy()
     for sysname in ("edges", "crowd", "query45", "direct"):
         p = T[f"p_{sysname}"].to_numpy()
-        thr = 0.5 if how == "0.5" else float(np.quantile(p, 1 - T.y.mean()))
-        out[sysname] = (p >= thr).astype(int)
+        if how == "0.5":
+            out[sysname] = (p >= 0.5).astype(int)
+        else:
+            order = np.lexsort((ids, -p))   # highest score first, ties by id
+            call = np.zeros(len(p), dtype=int); call[order[:k]] = 1
+            out[sysname] = call
     return out
 
 

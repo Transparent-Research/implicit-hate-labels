@@ -14,6 +14,13 @@ paraphrase and never written to the results file (README, data rules).
 
     uv run python experiments/one_graph_figure.py --list                # candidate comments, ranked
     uv run python experiments/one_graph_figure.py --comment <id>        # the figure for one comment -> results/exp5/one_graph_figure.json
+    uv run python experiments/one_graph_figure.py --corpus wikitalk --task attack --min-train 100 --list
+    uv run python experiments/one_graph_figure.py --corpus wikitalk --task attack --min-train 100 --comment att_<rev> --out results/exp5/one_graph_figure_wt_attack.json
+    uv run python experiments/one_graph_figure.py --comment <id> --seed <k> --out results/exp5/one_graph_figure_miss.json   # a residual-list miss (unanimous)
+
+--corpus wikitalk reads outputs/joint_wikitalk (joint_wikitalk.py) with the worker's survey in place of ideology. A
+unanimous comment (a residual-list miss) has no yes/no pair; the two raters shown are then the ones the model places
+highest and lowest. report/figures/ holds the drawing (experiments/draw_figure.py).
 """
 
 import argparse
@@ -30,7 +37,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "experiments"))
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 
-from joint_rater_edges import EDGES, JOINT, TARGET_TYPES, ideology_of, item_weights, load_checkpoint, load_data, rating_splits  # noqa: E402
+import joint_wikitalk as W  # noqa: E402
+from joint_rater_edges import EDGES, JOINT, TARGET_TYPES, ideology_of, item_weights, load_checkpoint, load_data, rating_splits, vote_y  # noqa: E402
+from residuals import survey_desc  # noqa: E402
 
 OUT = ROOT / "results" / "exp5" / "one_graph_figure.json"
 CARRIAGE_NAMES = ["stated", "implied, deniability none", "implied, plausibly deniable", "implied, highly deniable"]
@@ -68,15 +77,26 @@ def main():
     ap.add_argument("--comment", default=None, help="MHS comment id")
     ap.add_argument("--min-train", type=int, default=10, help="training ratings a shown rater must have")
     ap.add_argument("--top", type=int, default=12)
+    ap.add_argument("--corpus", default="mhs", choices=["mhs", "wikitalk"])
+    ap.add_argument("--task", default="attack", help="wikitalk question")
+    ap.add_argument("--out", default=None)
     args = ap.parse_args()
     device = torch.device("cpu")
-    d = load_data(device)
-    model, cfg, _ = load_checkpoint(JOINT / f"{args.config}_seed{args.seed}.pt", d, device)
+    out_path = Path(args.out) if args.out else OUT
+    if args.corpus == "mhs":
+        d = load_data(device)
+        model, cfg, _ = load_checkpoint(JOINT / f"{args.config}_seed{args.seed}.pt", d, device)
+        ideo = ideology_of(d)
+        yes_from = 2
+    else:
+        d = W.load_data(args.task, device)
+        model, cfg, d = load_checkpoint(W.WORK / f"{args.task}_{args.config}_seed{args.seed}.pt", d, device, prepare=lambda cfg: W.data_for(cfg, d, device))
+        ideo = survey_desc(d)
+        yes_from = d["yes_from"]
     sp = rating_splits(d, args.seed)
     rc, rr, items = d["rating_c"].numpy(), d["rating_r"].numpy(), d["items"].numpy()
     n_train = np.bincount(rr[sp["tr"]], minlength=len(d["rater_ids"]))
-    yes_train = np.bincount(rr[sp["tr"]], weights=(items[sp["tr"], 0] == 2), minlength=len(d["rater_ids"]))
-    ideo = ideology_of(d)
+    yes_train = np.bincount(rr[sp["tr"]], weights=(items[sp["tr"], 0] >= yes_from), minlength=len(d["rater_ids"]))
     ids = np.array(d["ids"])
     te = sp["te"]
     te_c = np.unique(rc[te])
@@ -88,7 +108,7 @@ def main():
         for c in te_c:
             rows_c = te[rc[te] == c]
             m = len(rows_c)
-            k = int((items[rows_c, 0] == 2).sum())
+            k = int((items[rows_c, 0] >= yes_from).sum())
             n_e = int((en[c] > 0).sum())
             if m < 5 or k == 0 or k == m or n_e < 3:
                 continue
@@ -100,7 +120,7 @@ def main():
             t = rater_terms(model, d, ci, ri)
             z = t["z"][:, 0].numpy()
             ok = n_train[rr[rows_c]] >= args.min_train
-            y = items[rows_c, 0] == 2
+            y = items[rows_c, 0] >= yes_from
             best = None
             for a in np.flatnonzero(ok & y):
                 for b in np.flatnonzero(ok & ~y):
@@ -125,15 +145,29 @@ def main():
     ri = torch.as_tensor(rr[rows_c])
     ci = torch.full_like(ri, c)
     t = rater_terms(model, d, ci, ri)
-    y = items[rows_c, 0] == 2
+    y = items[rows_c, 0] >= yes_from
     z = t["z"][:, 0].numpy()
     ok = n_train[rr[rows_c]] >= args.min_train
-    # the pair: a yes-voter and a no-voter, far apart on the axis, the model ordering them the right way if it can
-    pairs = [(abs(z[a] - z[b]) * (2 if t["p"][a] > t["p"][b] else 1), a, b) for a in np.flatnonzero(ok & y) for b in np.flatnonzero(ok & ~y)]
-    _, A, B = max(pairs)
+    if not ok.any():
+        ok = np.ones_like(ok)
+    p_np = t["p"].numpy()
+    if y.all() or not y.any():
+        # a unanimous comment (a residual-list miss): the raters the model places highest and lowest
+        A, B = int(np.flatnonzero(ok)[p_np[ok].argmax()]), int(np.flatnonzero(ok)[p_np[ok].argmin()])
+    else:
+        # the pair: a yes-voter and a no-voter, far apart on the axis, the model ordering them the right way if it can
+        pairs = [(abs(z[a] - z[b]) * (2 if p_np[a] > p_np[b] else 1), a, b) for a in np.flatnonzero(ok & y) for b in np.flatnonzero(ok & ~y)]
+        if not pairs:
+            pairs = [(abs(z[a] - z[b]) * (2 if p_np[a] > p_np[b] else 1), a, b) for a in np.flatnonzero(y) for b in np.flatnonzero(~y)]
+        _, A, B = max(pairs)
 
-    E = pd.read_parquet(EDGES)
-    E = E[(E.domain == "mhs") & E.own & (E.id.astype(str) == str(args.comment))].reset_index(drop=True)
+    if args.corpus == "mhs":
+        E = pd.read_parquet(EDGES)
+        E = E[(E.domain == "mhs") & E.own & (E.id.astype(str) == str(args.comment))].reset_index(drop=True)
+    else:
+        _, E = W.graphs()
+        E = E[E.own & (E.id.astype(str) == str(args.comment))].reset_index(drop=True)
+        E["source"] = "author"
     n_e = int((en[c] > 0).sum())
     edges = []
     for e in range(n_e):
@@ -153,7 +187,7 @@ def main():
     with torch.no_grad():
         z_all = model.rater_z(torch.arange(len(d["rater_ids"])), d["demog"])[:, 0].numpy()
         b_all = model.rater_b(torch.arange(len(d["rater_ids"])), d["demog"]).numpy()
-    out = {"config": args.config, "seed": args.seed, "comment": str(args.comment), "m": int(len(rows_c)), "k": int(y.sum()),
+    out = {"config": args.config, "seed": args.seed, "corpus": args.corpus if args.corpus == "mhs" else f"wikitalk_{args.task}", "comment": str(args.comment), "m": int(len(rows_c)), "k": int(y.sum()),
            "x": {k_: float(v) for k_, v in zip(d["x_cols"], d["x"][c].numpy())}, "a_x": float(t["a_x"][0]), "s": float(t["s"][0]),
            "population_p_yes": population_p(model, d, c), "observed_yes_share": float(y.mean()),
            "rater_A": rater(A), "rater_B": rater(B), "edges": edges,
@@ -171,11 +205,15 @@ def main():
         bins[col] = [{"bin": int(i), "n": int(len(s)), f"{col}_mean": float(s[col].mean()), "p_pred": float(s.p_yes.mean()), "yes_obs": float(s.vote.mean())}
                      for i, s in g]
     out["bins"] = bins
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(out, indent=1))
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(out, indent=1))
 
-    from ihl import mhs
-    text = mhs.comments(mhs.load_ratings()).text.get(int(args.comment), "")
+    if args.corpus == "mhs":
+        from ihl import mhs
+        text = mhs.comments(mhs.load_ratings()).text.get(int(args.comment), "")
+    else:
+        from ihl import wikitalk
+        text = wikitalk.comments(W.TASK_CORPUS[args.task]).text.get(d["rev_ids"][c], "")
     print(f"\ncomment {args.comment} (text for paraphrase only, not saved):\n  {text}\n")
     print(f"votes {out['k']} yes of {out['m']}; population P(yes) {out['population_p_yes']:.3f}; draw sd {out['s']:.2f}; a.x {out['a_x']:+.3f}")
     print(pd.DataFrame(edges)[["relation", "target", "node", "carriage", "valence", "target_type", "w", "factor_A", "factor_B", "term_A", "term_B"]].round(3).to_string(index=False))
@@ -187,7 +225,7 @@ def main():
           f"(A pct {out['b_percentile_A']:.2f}, B {out['b_percentile_B']:.2f})")
     for col in ("b", "z"):
         print(f"raters binned by {col}:\n" + pd.DataFrame(bins[col]).round(3).to_string(index=False))
-    print(f"wrote {OUT}")
+    print(f"wrote {out_path}")
 
 
 if __name__ == "__main__":

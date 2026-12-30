@@ -292,15 +292,16 @@ on Latent Hatred's 4,079 test posts the full edge reading (one shared reader fit
 asked what their majority said reaches 0.856, with no labels. Here the two are read post by post: where their calls
 differ, which one the crowd sides with, and what the posts are.
 
-| System | AUC | Accuracy at 0.5 | Accuracy at its own base-rate quantile |
+| System | AUC | Accuracy at 0.5 | Accuracy with as many yes calls as positive labels |
 |---|---|---|---|
 | full edge reading (five-init average) | 0.825 | 0.777 | 0.776 |
-| Opus told the judge | 0.856 | 0.788 | 0.781 |
+| Opus told the judge | 0.856 | 0.788 | 0.783 |
 | the 45-column query | 0.835 | 0.780 | 0.780 |
-| Opus asked directly | 0.809 | 0.749 | 0.742 |
+| Opus asked directly | 0.809 | 0.749 | 0.748 |
 
 **The disagreements are even.** At 0.5 the two systems call 792 posts differently (19%); Opus is right on 417
-and the edges on 375 (53% to 47%); at matched positive rates 424 to 405. The 0.03 of AUC is in the ranking of
+and the edges on 375 (53% to 47%); with each system making exactly as many yes calls as there are positive labels
+(1,420; ties in Opus's integer percentages broken by post id), 430 to 402. The 0.03 of AUC is in the ranking of
 the middle, not in the calls: by decile the edge reading over-predicts its upper deciles (0.35 against 0.26
 observed, 0.63 against 0.54, 0.80 against 0.71) where Opus is calibrated to the top (0.70 against 0.76, 0.83
 against 0.92). Both are wrong together on 491 posts (12%), 278 of them labeled hate.
