@@ -155,6 +155,16 @@ Coded substitution applies to the 101 harmful posts that name a group in the lex
   canonical relations add nothing beside the phrase, a relation x target term costs 0.004, and edge-set models
   learned from Latent Hatred's labels do not beat XGBoost. Every re-embedding ends within 0.005 nats of the joint
   model: the graph and the text meet too late ([report/relation-embeddings.md](report/relation-embeddings.md)).
+- **One graph, many readers.** The claim the joint model makes, stated so it can fail
+  ([report/one-graph-many-readers.md](report/one-graph-many-readers.md)): the graph is the text's, drawn once and the
+  same for every judge; a label is a judge's answer, made of a weight on each edge (the pool's), a position on the
+  axes that scale them, a threshold and the question. It predicts that weights do not travel while the graph does
+  (MHS weights read Latent Hatred at 0.708 AUC against 0.775 for coarse dimensions; the same graphs refitted to
+  D3CODE's raters led there), that a judge is one axis and a threshold within a pool, and that another question
+  reads other parts of the same graph. On one held-out comment with 786 raters, two raters' gap splits exactly into
+  edges (0.11), axis (-0.17) and threshold (0.93), and the raters in fifths by either parameter are ordered as
+  predicted. Against it: Opus told who Latent Hatred's annotators were predicts them at 0.857 with no labels, above
+  its graph read by a crowd-fitted query (0.836), a gap the full edge reading has yet to be tested on.
 - **Edge weights learned from the judges work where asking for them did not.** A joint model of 135,556 Measuring
   Hate Speech ratings gives every edge a continuous weight from its target, relation and carriage, and every
   rater a threshold and a position on one axis that scales the edges ([report/joint-rater-edges.md](report/joint-rater-edges.md)).

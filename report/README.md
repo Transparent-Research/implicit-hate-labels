@@ -13,6 +13,7 @@ publication: the sections marked *core* are the paper, the rest are its appendic
 | [small-graph-model.md](small-graph-model.md) | Can the LLM's graph be distilled onto a small model that runs on a CPU: node inventory, context-note lexicon, node heads, soft targets, router, dqp audit? (At the LLM's floor on the edges, not on the dimensions; the lexicon carries the coded-name reading.) | complete 2026-12-25 |
 | [joint-rater-edges.md](joint-rater-edges.md) | Can edge weights be learned from the judges, jointly with a rater embedding that masks or amplifies edges, and integrated over the population of judges? (Yes: best vote model; one rater axis; weights are judge-specific.) | complete 2026-12-25 |
 | [joint-d3code.md](joint-d3code.md) | Does the joint rater-edge model hold on a second corpus, another question and another population of judges (D3CODE, offensiveness, 21 countries)? (The model holds; the edges add nothing for offensiveness; region places raters and reweights verdicts.) | complete 2026-12-25 |
+| [one-graph-many-readers.md](one-graph-many-readers.md) | The claim the joint model makes, stated so it can fail: the graph is the text's and the same for every judge; the edge weights, an axis position, a threshold and the question are the judge's. Its predictions, five refutations, a worked figure (one comment, 786 raters), and every number for and against. | *core*, 2026-12-29 (the claim; its tests are NEXT.md items 4 and 1) |
 | [word-graph.md](word-graph.md) | Can a model build the graph from the words, read by each rater through a query, and does training it against Opus's graph help when it sees only words at test time? (Yes: 0.361 nats per MHS vote word-only, 0.013 below the text residual; under a dependency tree 0.359, level with reading Opus's graph, though the trees are not syntax; the MHS network labels done for the next round.) | 2026-12-28 (in progress) |
 | [amplehate.md](amplehate.md) | Does AmpleHate's released code give its published 81.9, and does its target attention carry it? (It gives 82.2 weighted F1 and 78.5 macro-F1; BERT's [CLS] alone scores 78.7.) | 2026-12-28 (large tagger; base running) |
 | [relation-embeddings.md](relation-embeddings.md) | How much of the graph do the models read, and does a learned, modeled embedding of the relations use more of it? (The 45 columns drop 0.016 of graph-only AUC, a third of a point beside the text model; the relation phrase carries the MHS edge weight; canonical relations and a relation x target term add nothing to a learned encoder.) | 2026-12-27 (experiment 4 not run) |
@@ -34,6 +35,24 @@ Directions not yet taken are in [../NEXT.md](../NEXT.md).
 
 Each paragraph is the summary written when the result came in, newest subjects first, with its report linked.
 They are kept whole here because the front page compresses them.
+
+**One graph, many readers: the claim behind the joint model, stated so it can fail**
+([report/one-graph-many-readers.md](one-graph-many-readers.md)). The graph (topics, relations, carriage,
+deniability, valence, dimensions) is the text's, drawn once and the same for every judge; a label is a judge's
+answer, and everything the judge contributes is a weight on each edge (the pool's), a position on the axes that
+scale them, a threshold and the question's cutpoints. The joint model is that claim as a likelihood. It predicts
+that weights do not travel while the graph does (MHS weights read Latent Hatred at 0.708 AUC against 0.775 for
+coarse dimensions, and the same graphs refitted to D3CODE's raters led there), that a judge is low-dimensional
+within a pool (one axis, no more, at 12 and 24 ratings per rater), that two judges' votes on one text differ by
+their positions alone, and that another question reads other parts of the same graph (edges for hate, tone for
+offensiveness). The worked figure: a linking comment with 786 held-out raters and four edges; two raters' gap of
+0.87 in utility splits exactly into 0.11 from the edges, -0.17 from the axis and 0.93 from the threshold, and the
+raters in fifths by threshold or by axis are ordered by both (observed yes rate 0.51 to 0.93 by threshold,
+predicted 0.53 to 0.77). Against the claim: Opus told who Latent Hatred's annotators were predicts them at 0.857
+with no labels, above its graph read by a crowd-fitted query (0.836), untested against the full edge reading;
+what raters of one comment share beyond the graph is large (latent correlation 0.6); and the fine-tuned backbone
+alone is 0.004 nats from the joint model with the edges. Five refutations are listed with the experiment that
+would deliver each.
 
 **No weight on the graph helps the text-plus-graph system** ([report/edge-weights.md](edge-weights.md)). Four ways to
 put a strength on the edges, run 2026-12-24 on Latent Hatred's 80/10/10 protocol with the corpus fully graphed: a

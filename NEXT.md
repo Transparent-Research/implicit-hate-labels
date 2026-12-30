@@ -615,7 +615,9 @@ Where they stand:
 Order: the claim first (5), then its test (4), so that the experiments after them (1, 2, 3) are read against a
 stated claim rather than chosen by what moved.
 
-5. The claim, stated so it can fail. What is invariant across readers: the graph (topics, relations, carriage,
+5. Done 2026-12-29: report/one-graph-many-readers.md (the claim, four predictions, five refutations, the worked
+   figure on a linking comment with 786 held-out raters, every number for and against; experiments/one_graph_figure.py).
+   The claim, stated so it can fail. What is invariant across readers: the graph (topics, relations, carriage,
    deniability, the words that carry them), read once per text. What belongs to a reader: the weight of each edge,
    the reader's position on the axes that scale those weights, a threshold, and the question asked (hate, toxicity,
    offensiveness). Evidence on each side, gathered in one place (report/one-graph-many-readers.md): the weights do
@@ -641,7 +643,11 @@ stated claim rather than chosen by what moved.
    from the joint model with Opus's edges and the frozen text residual (0.358). Put the fine-tuned backbone (the five
    saved control models, outputs/graph_heads/control_seed<k>.pt; inference only) in as the joint model's text
    residual beside Opus's edges. If the edges still add, the claim is "beats the fine-tune and explains it"; if not,
-   "matches it, with every rating explained by named edges". CPU fits after one inference pass.
+   "matches it, with every rating explained by named edges". CPU fits after one inference pass. Added 2026-12-29,
+   from the report's first refutation: the joint model's full edge reading (node, relation phrase, carriage) fitted
+   to Latent Hatred's crowd on the final-assessment split, against Opus told who the annotators were (0.857 AUC)
+   and the 45-column query (0.836). If the full reading closes the gap, the judge-aware reading was weights on the
+   one graph; if not, something Opus does when it knows the judge is not.
 2. Wikipedia Talk: is a reader's transformation more than one axis? MHS raters average about 17 ratings, too few
    for a second dimension to show. Wikipedia Talk Toxicity (Wulczyn et al. 2017; 159,686 comments, 1,598,289
    ratings, 4,301 workers, median 428 ratings per worker, gender / English first language / age group / education
