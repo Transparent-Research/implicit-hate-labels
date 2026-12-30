@@ -177,7 +177,11 @@ Coded substitution applies to the 101 harmful posts that name a group in the lex
   difference in 50%; a single edge's weight has an interval as wide as itself, carriage's ordering holds in all 20
   refits. A rater term per target group on D3CODE ([report/group-axis.md](report/group-axis.md)) is shrunk to
   nothing per rater and, read from demographics, recovers a third to two fifths of the regional miss on comments about
-  Muslims.
+  Muslims. At depth ([report/wikitalk.md](report/wikitalk.md); Wikipedia Talk, 500 to 600 workers with 100 or more
+  ratings on 20,000 graphed comments) a judge is still a threshold and one axis: K = 2, 4 and 8 rater dimensions are
+  within 0.001 nats of K = 1 on toxicity, attack and aggression, the deepest workers gain the least from any rater
+  term, the group term is shrunk to nothing again, and a worker's threshold and axis fitted to the attack question
+  read their aggression ratings better than parameters fitted to aggression itself (parameters correlate above 0.9).
 - **Edge weights learned from the judges work where asking for them did not.** A joint model of 135,556 Measuring
   Hate Speech ratings gives every edge a continuous weight from its target, relation and carriage, and every
   rater a threshold and a position on one axis that scales the edges ([report/joint-rater-edges.md](report/joint-rater-edges.md)).

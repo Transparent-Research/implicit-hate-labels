@@ -1,8 +1,8 @@
 # A rater term per target group
 
-*experiments/joint_groups.py; numbers in results/exp5/joint_groups.json. Written 2026-12-30. D3CODE; Wikipedia Talk
-to follow once its sample is graphed (its hostile targets are mostly individual editors, so group coverage is the first
-thing to check there).*
+*experiments/joint_groups.py; numbers in results/exp5/joint_groups.json. Written 2026-12-30. D3CODE; the same term
+on Wikipedia Talk's sample is in [wikitalk.md](wikitalk.md) section 5 (7.7% of its hostile edges run to a protected
+group; the term is shrunk to nothing there too).*
 
 ## The question
 
@@ -86,6 +86,10 @@ worse (four seeds of five).
 
 ## What is open
 
-- The same three arms on the Wikipedia Talk sample, if its hostile targets cover groups and not only editors.
+- Run 2026-12-30 on the Wikipedia Talk sample ([wikitalk.md](wikitalk.md) section 5): the offsets and additive
+  arms over the 12 protected-group nodes, five seeds, within 0.001 nats of one axis on toxicity, attack and
+  aggression. The coverage, not the depth, is the limit there: 3% of a worker's ratings.
+- A corpus whose hostile edges run to groups at Wikipedia Talk's depth per rater, which does not exist among the
+  per-rater releases surveyed in per-rater-datasets.md.
 - A low-rank version (rater embedding x group embedding) in place of the free (rater, group) matrix, which the
   depth here could not have supported either.
