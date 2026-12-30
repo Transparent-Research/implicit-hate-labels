@@ -239,22 +239,24 @@ def cmd_intervals(args):
 # ------------------------------------------------------------------------------------------------------- pairs
 
 def signatures(d):
-    """Per comment: the sorted tuple of edge keys (node, carriage, valence, target type) of its own edges."""
-    en, ec = d["edge_node"].numpy(), d["edge_cat"].numpy()
+    """Per comment: the edge keys (node, carriage, valence, target type, relation phrase) of its own edges, everything
+    the model reads of an edge, so that two comments matched on all but one edge differ in nothing else it sees."""
+    en, ec, er = d["edge_node"].numpy(), d["edge_cat"].numpy(), d["edge_rel"].numpy()
     keys = []
     for c in range(len(en)):
         ks = []
         for e in range(en.shape[1]):
             if en[c, e] > 0:
-                ks.append((int(en[c, e]), int(ec[c, e, :4].argmax()), int(ec[c, e, 4:7].argmax()), int(ec[c, e, 7:].argmax())))
+                ks.append((int(en[c, e]), int(ec[c, e, :4].argmax()), int(ec[c, e, 4:7].argmax()), int(ec[c, e, 7:].argmax()), int(er[c, e])))
         keys.append(ks)
     return keys
 
 
 def find_pairs(keys, eligible, rng, cap=30):
     """Pairs (A, B, e_A, e_B, kind): A's edge e_A against B's edge e_B (swap: same node, different carriage or valence,
-    every other edge equal) or e_B = -1 (addition: A = B plus the edge e_A). Only comments in `eligible`; at most cap pairs
-    per bucket of equal remaining edges."""
+    the relation phrase free to differ with them, every other edge equal in node, categories and phrase) or e_B = -1
+    (addition: A = B plus the edge e_A). Only comments in `eligible`; at most cap pairs per bucket of equal remaining
+    edges."""
     swap, add = defaultdict(list), defaultdict(list)
     sig = {c: tuple(sorted(keys[c])) for c in eligible}
     for c in eligible:
@@ -265,7 +267,7 @@ def find_pairs(keys, eligible, rng, cap=30):
             add[rest].append((c, e, k))
     pairs = []
     for (rest, node), members in swap.items():
-        cand = [(a, b) for i, a in enumerate(members) for b in members[i + 1:] if a[2] != b[2] and a[0] != b[0]]
+        cand = [(a, b) for i, a in enumerate(members) for b in members[i + 1:] if a[2][1:3] != b[2][1:3] and a[0] != b[0]]
         if len(cand) > cap:
             cand = [cand[i] for i in rng.choice(len(cand), cap, replace=False)]
         for a, b in cand:

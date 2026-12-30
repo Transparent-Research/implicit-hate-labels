@@ -170,9 +170,9 @@ Coded substitution applies to the 101 harmful posts that name a group in the lex
   Opus's edges, gives 0.351 nats per vote against 0.362 for the backbone alone, 0.011 on every seed, with the
   residual alone equal to the backbone ([report/finetune-residual.md](report/finetune-residual.md)): the edges add
   beside a text model trained on the same votes. The per-edge explanation of a vote difference
-  ([report/explanations.md](report/explanations.md)) holds between comments and not between raters: on 28,380 pairs
-  of held-out comments whose graphs differ by one edge, the model's attribution to that edge is calibrated (0.93 of
-  the observed effect) and a step of deniability moves the yes share 6 to 11 points as predicted, while between two
+  ([report/explanations.md](report/explanations.md)) holds between comments and not between raters: on 4,234 pairs
+  of held-out comments whose graphs differ in one edge, the model's attribution to that edge is calibrated (1.07 of
+  the observed effect) and a step of deniability moves the yes share 17 to 21 points against 11 to 14 predicted, while between two
   raters of one comment the top edge's term survives its bootstrap interval in 12% of pairs and the threshold
   difference in 50%; a single edge's weight has an interval as wide as itself, carriage's ordering holds in all 20
   refits. A rater term per target group on D3CODE ([report/group-axis.md](report/group-axis.md)) is shrunk to

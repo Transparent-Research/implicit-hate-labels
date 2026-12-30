@@ -14,7 +14,7 @@ publication: the sections marked *core* are the paper, the rest are its appendic
 | [joint-rater-edges.md](joint-rater-edges.md) | Can edge weights be learned from the judges, jointly with a rater embedding that masks or amplifies edges, and integrated over the population of judges? (Yes: best vote model; one rater axis; weights are judge-specific.) | complete 2026-12-25 |
 | [joint-d3code.md](joint-d3code.md) | Does the joint rater-edge model hold on a second corpus, another question and another population of judges (D3CODE, offensiveness, 21 countries)? (The model holds; the edges add nothing for offensiveness; region places raters and reweights verdicts.) | complete 2026-12-25 |
 | [one-graph-many-readers.md](one-graph-many-readers.md) | The claim the joint model makes, stated so it can fail: the graph is the text's and the same for every judge; the edge weights, an axis position, a threshold and the question are the judge's. Its predictions, five refutations, a worked figure (one comment, 786 raters), and every number for and against. | *core*, 2026-12-29; refutations 1, 3, 4, 5 and 2-in-small tested 2026-12-30 (the three reports below) |
-| [explanations.md](explanations.md) | Is the per-edge explanation of a vote difference true of the raters, or an identity of the model? Bootstrap intervals on every term; 28,380 pairs of held-out comments differing by one edge; an interventional design costed. (Holds between comments: calibrated attribution, deniability steps as predicted; not between raters at 17 ratings each: the judge is a threshold.) | complete 2026-12-30 |
+| [explanations.md](explanations.md) | Is the per-edge explanation of a vote difference true of the raters, or an identity of the model? Bootstrap intervals on every term; 4,234 pairs of held-out comments differing by one edge; an interventional design costed. (Holds between comments: calibrated attribution, deniability steps as predicted; not between raters at 17 ratings each: the judge is a threshold.) | complete 2026-12-30 |
 | [finetune-residual.md](finetune-residual.md) | Do Opus's edges add anything beside a backbone fine-tuned on the same votes, put in as the joint model's residual? (Yes: 0.351 against 0.362, 0.011 on every seed; the best vote model.) | complete 2026-12-30 |
 | [group-axis.md](group-axis.md) | Does a rater term per target group close D3CODE's regional miss on comments about Muslims? (A per-rater term is not identifiable at 24 ratings; read from demographics it recovers a third to two fifths of the miss, additive not multiplicative, at no likelihood gain.) | D3CODE complete 2026-12-30; Wikipedia Talk pending |
 | [word-graph.md](word-graph.md) | Can a model build the graph from the words, read by each rater through a query, and does training it against Opus's graph help when it sees only words at test time? (Yes: 0.361 nats per MHS vote word-only, 0.013 below the text residual; under a dependency tree 0.359, level with reading Opus's graph, though the trees are not syntax; the MHS network labels done for the next round.) | 2026-12-28 (in progress) |
@@ -47,10 +47,11 @@ text residual beside Opus's edges gives 0.351 nats per vote, 0.011 below the bac
 residual alone equal to the backbone: the edges add beside a text model trained on the same votes, and 0.351 is the
 best vote model. The per-edge explanation, tested: twenty bootstrap refits put an interval as wide as itself on a
 single edge's weight while carriage's ordering holds in all 20; between two raters of one comment the top edge's
-term excludes zero in 12% of pairs and the threshold difference in 50%; over 28,380 pairs of held-out comments
-whose graphs differ by one edge, the model's attribution to that edge is calibrated (0.93 of the observed effect),
-a step of deniability on one edge moves the yes share 6 to 11 points as predicted, and edges + text predict the pair
-differences above text alone (0.682 against 0.641), though text alone beats the graph alone (0.572). The
+term excludes zero in 12% of pairs and the threshold difference in 50%; over 4,234 pairs of held-out comments
+whose graphs differ in one edge, the model's attribution to that edge is calibrated (1.07 of the observed effect),
+a step of deniability on one edge moves the yes share 17 to 21 points against 11 to 14 predicted, and edges + text
+predict the pair differences above text alone (0.726 against 0.695), though text alone beats the graph alone
+(0.571). The
 explanation holds between comments and not between raters at MHS's depth. The full edge reading of Latent Hatred's
 crowd, one shared reader fitted to the labels, reaches 0.825 AUC (coarse edges 0.841, the 45 columns 0.835) against
 Opus told who the judge is at 0.856; the gap does not close, though the graph adds 0.016 to Opus in a stack. On

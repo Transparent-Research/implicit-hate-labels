@@ -90,11 +90,15 @@ needs checking, has an interval that spans zero: it is not a finding.
 
 ## 2. Observational counterfactuals (b)
 
-Pairs found by matching edge keys (inventory node, carriage, valence, target type) over each seed's held-out
-comments, at most 30 pairs per bucket of equal remaining edges: 28,380 pairs over five seeds, 10,682 swaps (same
-nodes, one edge's carriage or valence differs) and 17,698 additions (one comment has one edge more). Every comment
-has three or more raters; the observed difference in yes share between the two comments has sd 0.41. Four fitted
-models predict each pair's difference from the raters who actually rated each comment: the one-axis edge model
+Pairs found by matching edge keys over each seed's held-out comments, at most 30 pairs per bucket of equal
+remaining edges. A key is everything the model reads of an edge: inventory node, carriage, valence, target type and
+the relation phrase; two comments pair when every edge but one agrees on all five, and the one differs in carriage
+or valence (a swap, the phrase free to differ with them) or is absent from the other comment (an addition). 4,234
+pairs over five seeds, 3,563 swaps and 671 additions. (Matching on the four categories without the phrase gives
+28,380 pairs and the same picture, with narrower intervals; that table is kept in outputs/joint/pairs_catkeys.csv
+and not reported, because its "unchanged" edges could differ in the phrase the model weighs.) Every comment has
+three or more raters; the observed difference in yes share between the two comments has sd 0.39. Four fitted models
+predict each pair's difference from the raters who actually rated each comment: the one-axis edge model
 (rater_scalar+comment), the same without edges (the 16 dimensions), text alone (the frozen embedding through the
 rater model, nothing of the graph; 0.374 nats per vote on its own), and edges with the text residual
 (rater_scalar+text+comment, 0.358). For the edge model the predicted difference is further split into the
@@ -103,54 +107,58 @@ removed), and the **rest** (the dimensions, the other edges, the raters).
 
 Correlation of predicted with observed differences over pairs. Intervals are a bootstrap over comments, not pairs
 (a comment reused across pairs and seeds is resampled once and each pair weighted by its two comments'
-multiplicities); they are about 0.03 wide on a correlation:
+multiplicities):
 
 | Pairs | n | Edge model | No edges | Text alone | Edges + text | Edges + text minus text alone [95%] | Edge effect alone | Rest alone |
 |---|---|---|---|---|---|---|---|---|
-| All | 28,380 | 0.572 | 0.449 | 0.641 | **0.682** | +0.042 [+0.028, +0.056] | 0.332 | 0.521 |
-| Swaps | 10,682 | 0.594 | 0.487 | 0.671 | 0.710 | +0.039 [+0.018, +0.058] | 0.396 | 0.535 |
-| Additions | 17,698 | 0.553 | 0.417 | 0.619 | 0.661 | +0.042 [+0.024, +0.059] | 0.277 | 0.508 |
-| Hostile edge added | 12,186 | 0.541 | 0.400 | 0.601 | | | 0.248 | 0.496 |
-| Supportive edge added | 3,780 | 0.507 | 0.370 | 0.637 | | | 0.146 | 0.486 |
+| All | 4,234 | 0.571 | 0.512 | 0.695 | **0.726** | +0.031 [+0.002, +0.058] | 0.391 | 0.517 |
+| Swaps | 3,563 | 0.593 | 0.533 | 0.722 | 0.746 | +0.024 [-0.007, +0.051] | 0.416 | 0.535 |
+| Additions | 671 | 0.262 | 0.213 | 0.424 | 0.493 | +0.069 [-0.027, +0.153] | 0.099 | 0.255 |
+| Hostile edge added | 347 | 0.194 | 0.109 | 0.416 | 0.468 | | 0.111 | 0.162 |
+| Supportive edge added | 249 | 0.588 | 0.572 | 0.435 | 0.655 | | -0.194 | 0.634 |
 
-Calibration: the slope of observed on predicted is 0.98 for the edge model and 0.98 for edges + text (1 is exact);
-regressing the observed difference on the edge effect and the rest together gives 0.93 [0.83, 1.04] on the edge
-effect and 1.00 on the rest. In fifths of the edge effect, observed differences run -0.12, -0.06, -0.02, +0.05,
-+0.24 against edge effects of -0.08, -0.02, 0.00, +0.04, +0.19; the edge model over-predicts the top fifth
-(+0.26) and text alone under-predicts it (+0.17), edges + text lands on it (+0.24).
+Calibration: the slope of observed on predicted is 1.03 for the edge model and 1.05 for edges + text (1 is exact);
+regressing the observed difference on the edge effect and the rest together gives 1.07 [0.79, 1.41] on the edge
+effect and 1.01 on the rest. In fifths of the edge effect, observed differences run -0.18, -0.12, -0.04, +0.01,
++0.20 against edge effects of -0.09, -0.02, 0.00, +0.03, +0.14; the edge model predicts -0.17 to +0.22 across the
+fifths, text alone -0.16 to +0.19, edges + text -0.18 to +0.22.
 
-Swaps by what changed (observed and predicted mean differences, the edge effect's share):
+Swaps by what changed (observed and predicted mean differences, the edge effect's share; swaps with 20 or more pairs):
 
 | One edge changes from | to | n | Observed | Predicted (edge model) | Edge effect |
 |---|---|---|---|---|---|
-| stated hostile | plausibly deniable hostile | 1,133 | -0.056 | -0.057 | -0.029 |
-| plausibly deniable hostile | stated hostile | 1,012 | +0.113 | +0.078 | +0.043 |
-| plausibly deniable hostile | highly deniable hostile | 186 | -0.071 | -0.072 | -0.026 |
-| highly deniable hostile | plausibly deniable hostile | 216 | +0.086 | +0.081 | +0.031 |
-| stated hostile | stated supportive | 1,032 | -0.247 | -0.208 | -0.049 |
-| stated supportive | stated hostile | 880 | +0.156 | +0.193 | +0.107 |
-| stated hostile | stated neutral | 1,085 | -0.206 | -0.175 | -0.005 |
-| stated neutral | stated hostile | 911 | +0.118 | +0.153 | +0.012 |
+| stated hostile | plausibly deniable hostile | 191 | -0.167 | -0.107 | -0.033 |
+| plausibly deniable hostile | stated hostile | 131 | +0.206 | +0.140 | +0.058 |
+| stated hostile | highly deniable hostile | 23 | -0.210 | -0.186 | -0.034 |
+| stated hostile | stated supportive | 414 | -0.304 | -0.269 | -0.041 |
+| stated supportive | stated hostile | 311 | +0.234 | +0.236 | +0.133 |
+| stated hostile | stated neutral | 622 | -0.197 | -0.203 | -0.006 |
+| stated neutral | stated hostile | 573 | +0.139 | +0.199 | +0.026 |
+| stated neutral | stated supportive | 375 | -0.030 | -0.050 | -0.029 |
+| stated supportive | stated neutral | 325 | +0.018 | +0.043 | +0.039 |
 
-The carriage swaps, the ones the deniability ordering predicts, come out at the predicted size: one step of
-deniability on one edge moves the yes share by 6 to 11 points, observed and predicted alike. The valence swaps are
-predicted too, but the model attributes them to the rest, not to the edge: a comment whose one hostile edge is
-neutral in the paired comment also differs in its dimensions (empathy stance, harm pathway), and the edge term
-itself carries 0.005 of a 0.18 difference. The graph's description of a valence change is spread over the
-dimensions; the edge term holds the carriage.
+The carriage swaps, the ones the deniability ordering predicts, come out in the predicted direction and larger than
+predicted: one step of deniability on one edge, the phrase changing with it, moves the yes share by 17 to 21
+points observed against 11 to 14 predicted, and the edge term itself carries a third of the predicted move. The
+valence swaps are predicted at their size, but the model attributes them to the rest, not to the edge: a comment
+whose one hostile edge is neutral in the paired comment also differs in its dimensions (empathy stance, harm
+pathway), and the edge term carries 0.006 of a 0.20 difference. The graph's description of a valence change is
+spread over the dimensions; the edge term holds part of the carriage, and under-holds it.
 
 **Per rater type.** Raters in tertiles of the fitted threshold (strict, middle, ready). Within a type, predicted
-against observed differences correlate 0.45 to 0.47 (14,977 to 16,129 pairs with that type's raters on both
+against observed differences correlate 0.46 to 0.53 (2,270 to 2,420 pairs with that type's raters on both
 comments). The contrast between types, the ready raters' observed difference minus the strict raters' on the same
-pair against the model's prediction of that contrast, correlates 0.21 [0.14, 0.27] over 7,298 pairs: the model
-predicts not only how a pair of comments differs but, weakly, how the difference differs between kinds of judge.
+pair against the model's prediction of that contrast, correlates 0.31 [0.18, 0.43] over 1,069 pairs: the model
+predicts not only how a pair of comments differs but, more weakly, how the difference differs between kinds of
+judge.
 
 ## 3. Reading
 
 1. **Between two comments the explanation holds; between two raters it does not.** The model's attribution of a
-   vote-share difference to the one differing edge is calibrated (0.93 of the observed effect, interval [0.83,
-   1.04]), the carriage swaps move the raters by the predicted amount, and the edges add to the best text
-   side in predicting pair differences (0.641 to 0.682). But between two raters of one comment, the per-edge
+   vote-share difference to the one differing edge is calibrated (1.07 of the observed effect, interval [0.79,
+   1.41]), the carriage swaps move the raters in the predicted direction and by more than the predicted amount, and
+   the edges add to the best text side in predicting pair differences (0.695 to 0.726, an interval that just clears
+   zero on 4,234 pairs). But between two raters of one comment, the per-edge
    contribution survives its interval in one pair in eight, and the edges carry a median 3.5% of the gap. On MHS
    the graph explains what the pool reads in a text; it does not explain, edge by edge, what one judge weighs
    differently from another, because at a dozen ratings per judge that difference is a threshold.
@@ -158,13 +166,13 @@ predicts not only how a pair of comments differs but, weakly, how the difference
    holds in all 20 refits and the valence means have tight intervals; a single edge's weight has an interval as
    wide as itself. Any per-edge claim should be read at the level of carriage, valence and node class, not of
    the one edge, until the data per edge grows.
-3. **Text alone predicts pair differences better than the graph alone**, as it predicts votes better (0.374 against
-   0.390). The graph's advantage is additive and specific: carriage, which the edges hold and the text residual
-   under-predicts at the extremes. This is the claim report's point in observational form: the graph is a reading
+3. **Text alone predicts pair differences better than the graph alone** (0.695 against 0.571), as it predicts
+   votes better (0.374 against 0.390). The graph's advantage is additive and specific: carriage, which the edges
+   hold and both models under-predict when one edge's deniability changes. This is the claim report's point in observational form: the graph is a reading
    whose parts can be named, not the whole of what moves a judge.
 4. **The interventional study (section 4) should be run, with its expectation set by section 2.** The observational
-   effects are of the size the design can detect (carriage swaps 6 to 11 points), and the type contrast is weak
-   (0.21) but present, so the panel is worth its cost only if the question is whether the carriage effects are
+   effects are of the size the design can detect (carriage swaps 17 to 21 points), and the type contrast is weak
+   (0.31) but present, so the panel is worth its cost only if the question is whether the carriage effects are
    causal. The per-rater-pair question should not be put to a panel at MHS's depth; Wikipedia Talk's is where it
    could be.
 
