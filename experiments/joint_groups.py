@@ -100,7 +100,7 @@ def main():
                "arms": {"offsets": {k: res[k] for k in ("lam_g", "seeds", "paired_groups_minus_one_axis", "check_mean") if k in res}}}
     res.setdefault("arms", {})
     extra = {"demog": {"group_demog": True}, "additive": {"group_demog": True, "group_mode": "additive"}}.get(args.arm, {})
-    res["setup"] = {"corpus": args.corpus, "n_groups": args.groups, "groups": names, "hostile_edges_per_group": counts, "base_cfg": base_cfg, **describe(device)}
+    res["setup"] = {"corpus": args.corpus, "base_cfg": base_cfg, **describe(device)}   # the groups and the fitted configuration are recorded per arm
     # lam_g on seed-0 validation, cached per arm and group count; the choice is among the requested candidates only
     grids = res.get("lam_g_grid", {})
     if grids and all(isinstance(v, dict) and "val" in v for v in grids.values()):   # the first run's flat grid was the offsets arm's
@@ -146,7 +146,7 @@ def main():
               f"{chk0['by_stratum_mae'].get('muslim', float('nan')):.3f} -> {chkg['by_stratum_mae'].get('muslim', float('nan')):.3f}", flush=True)
         print("  muslim stratum, one axis / groups: " + "; ".join(f"{a['region']}: {a['pred']:.2f}/{b['pred']:.2f} obs {a['obs']:.2f}"
                                                                    for a, b in zip(chk0["focus"].get("muslim", []), chkg["focus"].get("muslim", []))), flush=True)
-    arm = {"lam_g": lam_g, "seeds": seeds_out,
+    arm = {"lam_g": lam_g, "n_groups": args.groups, "groups": names, "hostile_edges_per_group": counts, "cfg": cfg_g, "seeds": seeds_out,
            "paired_groups_minus_one_axis": J.pooled_paired_ci(diffs),   # comments resampled once for all seeds
            "check_mean": {m: {"r": float(np.mean([s[f"check_{m}"]["r"] for s in seeds_out.values()])), "mae": float(np.mean([s[f"check_{m}"]["mae"] for s in seeds_out.values()])),
                               "muslim_mae": float(np.mean([s[f"check_{m}"]["by_stratum_mae"].get("muslim", np.nan) for s in seeds_out.values()]))}
