@@ -43,7 +43,7 @@ explicit = true
 
 [tool.uv.sources]
 torch = [{ index = "pytorch-cu130", marker = "sys_platform == 'linux'" }]
-llm-labeling = { path = "../data-tools/llm-labeling" }
+llm-labeling = { path = "../../data-tools/llm-labeling" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
