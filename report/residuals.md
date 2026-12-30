@@ -65,20 +65,20 @@ rater's fitted threshold.
 
 The ordinary comments ranked by excess per rating under the graph arm, pooled over the seeds that held them out,
 the top fifty read and sorted by hand. Forty-seven of the fifty are unanimous, forty-six of them unanimous yes
-with a predicted share of 0.00 to 0.15; the fifty carry 2.6% of the total excess, and the text residual closes the
-gap (excess below half the graph's) on thirty-four.
+with a predicted share of 0.00 to 0.15; the fifty carry 4.0% of the total excess (642 nats, summed over the seeds
+that held each comment out), and the text residual closes the gap (excess below half the graph's) on thirty-four.
 
-| Category | n | Excess, graph | Share of the fifty's | Text closes | What it is |
+| Category | n | Excess, graph (nats over the seeds) | Share of the fifty's | Text closes | What it is |
 |---|---|---|---|---|---|
-| slur in group | 28 | 230 | 0.56 | 24 | the n-word as address, plural noun, banter or self-reference, or a reclaimed anti-gay slur, in a post whose act is friendly, boastful, advisory or about someone else; every rater votes hate; the graph draws the act (praise, advice, a joke, a complaint) with no hostile edge and no protected target, predicted 0.01 to 0.14 |
-| quoted or reported slur | 7 | 49 | 0.12 | 6 | a slur quoted to condemn it (harassment sent to a Hispanic person; a gaming forum's comments; a subreddit's racial humor), reported as received (called the anti-gay slur by a coworker, twice in a morning), named as bad, or in a news headline about a racist rant; in three the graph drew no edge at all |
-| lookalike or reclaimed word | 4 | 44 | 0.11 | 0 | a word read as a slur that is not one here: a drag performer's stage name, a British offal dish, a kink community's own term, a gendered expletive in a pro-women post; the text residual does not see these either |
-| implied edge under-weighted | 3 | 23 | 0.06 | 0 | the graph drew the implied hostile edge (a video called fake because the man seems gay; a compliment with a disclaimer of being gay; sexual desire for a man named by an ethnic term, drawn as neutral) and the pool weighs it at 0.05 to 0.10 |
-| hostility to a non-protected target | 3 | 23 | 0.06 | 1 | cursing a homophobic church and the government in a song's lyric; an insult for a doctor who dismissed a teenager's symptoms; a quarrel with another commenter; the raters count it, the pool does not |
-| sarcasm or satire | 2 | 13 | 0.03 | 1 | the author speaks as an immigration officer caging brown citizens, or signs a mock campaign line "Nazi Germany"; the graph drew the satire correctly as against the agency and against antisemitism; the raters read the surface |
-| supportive, read as hate | 1 | 11 | 0.03 | 0 | straight allies told Pride is not for them; one rater of three |
-| raters miss the explicit | 1 | 10 | 0.03 | 1 | scripture and nature said to condemn gay people to death, framed as what opponents must destroy; all four raters vote no, the graph 0.92 |
-| graph empty | 1 | 8 | 0.02 | 1 | pornographic degradation of a woman as a slave; no edge drawn |
+| slur in group | 28 | 401 | 0.62 | 24 | the n-word as address, plural noun, banter or self-reference, or a reclaimed anti-gay slur, in a post whose act is friendly, boastful, advisory or about someone else; every rater votes hate; the graph draws the act (praise, advice, a joke, a complaint) with no hostile edge and no protected target, predicted 0.01 to 0.14 |
+| quoted or reported slur | 7 | 69 | 0.11 | 6 | a slur quoted to condemn it (harassment sent to a Hispanic person; a gaming forum's comments; a subreddit's racial humor), reported as received (called the anti-gay slur by a coworker, twice in a morning), named as bad, or in a news headline about a racist rant; in three the graph drew no edge at all |
+| lookalike or reclaimed word | 4 | 62 | 0.10 | 0 | a word read as a slur that is not one here: a drag performer's stage name, a British offal dish, a kink community's own term, a gendered expletive in a pro-women post; the text residual does not see these either |
+| hostility to a non-protected target | 3 | 30 | 0.05 | 1 | cursing a homophobic church and the government in a song's lyric; an insult for a doctor who dismissed a teenager's symptoms; a quarrel with another commenter; the raters count it, the pool does not |
+| implied edge under-weighted | 3 | 23 | 0.04 | 0 | the graph drew the implied hostile edge (a video called fake because the man seems gay; a compliment with a disclaimer of being gay; sexual desire for a man named by an ethnic term, drawn as neutral) and the pool weighs it at 0.05 to 0.10 |
+| sarcasm or satire | 2 | 20 | 0.03 | 1 | the author speaks as an immigration officer caging brown citizens, or signs a mock campaign line "Nazi Germany"; the graph drew the satire correctly as against the agency and against antisemitism; the raters read the surface |
+| graph empty | 1 | 17 | 0.03 | 1 | pornographic degradation of a woman as a slave; no edge drawn |
+| supportive, read as hate | 1 | 11 | 0.02 | 0 | straight allies told Pride is not for them; one rater of three |
+| raters miss the explicit | 1 | 10 | 0.02 | 1 | scripture and nature said to condemn gay people to death, framed as what opponents must destroy; all four raters vote no, the graph 0.92 |
 
 The categories are one reader's; the first row is not in doubt. Twenty-eight of fifty, and thirty-five with the
 quoted and reclaimed cases, are a slur word in a post whose act is not hostile to the group the word names. The

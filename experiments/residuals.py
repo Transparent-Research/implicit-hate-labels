@@ -300,6 +300,7 @@ def top_comments(C, T, d, E, ids, top, kind):
         row = {"comment": str(ids[c]), "c": int(c), "seeds": int(x.seeds), "m": int(x.m), "k": int(x.k), "n_unclear": int(x.n_unclear), "share": float(x.share),
                "pred_graph": float(x.pred_graph), "pred_population_graph": float(x.pred_pop_graph), "pred_graph+ft_text": float(x["pred_graph+ft_text"]),
                "pred_ft_text_only": float(x.pred_ft_text_only), "excess_graph": float(x.excess_graph), "excess_per_rating_graph": float(x.excess_per_rating),
+               "excess_graph_pooled": float(x.excess_graph * x.seeds),   # summed over the seeds that held the comment out, as the total is
                "excess_graph+ft_text": float(x["excess_graph+ft_text"]), "excess_ft_text_only": float(x.excess_ft_text_only),
                "excess_graph_survey_only": float(x.excess_graph_survey),
                "text_closes": bool(x["excess_graph+ft_text"] < 0.5 * x.excess_graph), "edges": edges_of(d, E, c, ids[c])}
@@ -343,10 +344,10 @@ def summarize_categories(rows, path):
     cats = json.loads(path.read_text())
     R = pd.DataFrame(rows)
     R["category"] = R.comment.map(lambda c: cats.get(c, {}).get("category", "unread"))
-    total = float(R.excess_graph.sum())
+    total = float(R.excess_graph_pooled.sum())
     out = []
     for cat, s in R.groupby("category"):
-        out.append({"category": cat, "n": int(len(s)), "excess_graph": float(s.excess_graph.sum()), "share_of_listed_excess": float(s.excess_graph.sum() / total),
+        out.append({"category": cat, "n": int(len(s)), "excess_graph": float(s.excess_graph_pooled.sum()), "share_of_listed_excess": float(s.excess_graph_pooled.sum() / total),
                     "text_closes": int(s.text_closes.sum()), "mean_share": float(s.share.mean()), "mean_pred_graph": float(s.pred_graph.mean()),
                     "unanimous": int(((s.share == 0) | (s.share == 1)).sum())})
     return sorted(out, key=lambda x: -x["excess_graph"])
@@ -356,13 +357,20 @@ def cmd_mhs(args):
     device = pick_device()
     d = J.load_data(device)
     seeds = list(range(args.seeds))
-    if CACHE_MHS.exists() and not args.force:
-        T = pd.read_parquet(CACHE_MHS)
-        Rt = pd.read_parquet(CACHE_MHS.with_name("residuals_mhs_raters.parquet"))
-        print(f"cached rating table: {len(T)} rows")
-    else:
-        T, Rt = mhs_ratings(seeds, d, device)
-        T.to_parquet(CACHE_MHS); Rt.to_parquet(CACHE_MHS.with_name("residuals_mhs_raters.parquet"))
+    # the cached per-rating table holds whatever seeds were computed so far; the seeds asked for are computed if missing
+    # and the analysis runs on exactly those seeds
+    raters_cache = CACHE_MHS.with_name("residuals_mhs_raters.parquet")
+    T = pd.read_parquet(CACHE_MHS) if CACHE_MHS.exists() and not args.force else None
+    Rt = pd.read_parquet(raters_cache) if T is not None else None
+    missing = [s for s in seeds if T is None or s not in set(T.seed)]
+    if missing:
+        T2, R2 = mhs_ratings(missing, d, device)
+        T = T2 if T is None else pd.concat([T, T2], ignore_index=True)
+        Rt = R2 if Rt is None else pd.concat([Rt, R2], ignore_index=True)
+        T.to_parquet(CACHE_MHS); Rt.to_parquet(raters_cache)
+    T = T[T.seed.isin(seeds)].reset_index(drop=True)
+    Rt = Rt[Rt.seed.isin(seeds)].reset_index(drop=True)
+    print(f"rating table: {len(T)} rows over seeds {sorted(T.seed.unique().tolist())}")
     arms = list(ARMS_MHS)
     C = per_comment(T, arms)
     ids = np.array(d["ids"])
@@ -394,7 +402,8 @@ def cmd_mhs(args):
         return [{k: v for k, v in r.items() if k != "edges"} | {"edges": [{k: v for k, v in e.items() if not k.startswith("_")} for e in r["edges"]]} for r in rows]
     rows = top_comments(C, T, d, E, ids, args.top, "ordinary")
     links = top_comments(C, T, d, E, ids, args.top, "linking")
-    out["top"] = {"n": len(rows), "excess_graph": float(sum(r["excess_graph"] for r in rows)), "share_of_total_excess": float(sum(r["excess_graph"] for r in rows) / total["graph"]),
+    pooled = float(sum(r["excess_graph_pooled"] for r in rows))
+    out["top"] = {"n": len(rows), "excess_graph_pooled": pooled, "share_of_total_excess": pooled / total["graph"],
                   "text_closes": int(sum(r["text_closes"] for r in rows)), "unanimous": int(sum((r["share"] in (0.0, 1.0)) for r in rows)),
                   "rows": pack(rows)}
     out["linking"] = {"n": len(links), "text_closes": int(sum(r["text_closes"] for r in links)), "rows": pack(links)}
