@@ -586,3 +586,105 @@ seven-column table has our numbers beside it; per corpus, the drop when training
 (train on MHS or Latent Hatred, test on each), which is the measure of how much of a within-corpus number is the
 corpus's prior. The speaker-fixed corpora (White, Latent Hatred, ToxiGen) are reported as a group, since on them
 the graph's speaker node is a constant and only the target and relation are being read.
+
+## One graph, many readers: the joint model as the program (2026-12-29)
+
+Why. Three aims ran through the work: (1) a likelihood that handles disagreement and the unclear answer better,
+(2) a graph of entity relations as the objective reading of a text, with each reader's transformation of it
+explaining their label, and (3) the graph as guidance for a model's weights, for interpretability and accuracy.
+Where they stand:
+
+- (3) is spent for accuracy where labels are plentiful. Graph heads inside the encoder buy nothing on MHS (level at
+  lambda 0.1, worse above), +1.3 macro-F1 on Latent Hatred that one control seed carries, and a soft graph that
+  helps White against a frozen embedding, partly through in-domain fine-tuning (report/graph-heads.md). The
+  low-label regime (label curves at 500 and 2,000) was never run, and the relation head does recover the canonical
+  families untold, so the interpretability half is not closed.
+- (1) is established and modest. The two-parameter heads beat point-mass heads by 0.02 to 0.04 nats on every
+  feature set, XGBoost included (0.446 to 0.421 on the graph), and tie beta-binomial; the probit's advantage is
+  structure: ordered levels (the latent orders comments with the IRT score at 0.80 from no / unclear / yes alone),
+  rater severity inside the latent (0.383, the best non-joint vote model), the comment effect in the joint model
+  (-0.018 nats). "Unclear as its own level against unclear counted as no" was never tested head to head. Its
+  general program moves to ../ml/gaussian-classification (PLAN.md, "Gradient boosting with the grouped
+  likelihood"); here it is the likelihood of (2).
+- (2) has the strongest evidence: the joint model is the best vote model here (0.358 with text, 0.390 from the
+  graph alone, against 0.383 and 0.412 for the boosted probit, every seed); the weight per edge is its largest
+  effect (0.027 to 0.048 nats over a weight per edge type); deniability lowers it monotonically; one rater axis
+  carries ideology; on D3CODE the population reweighted to each region reproduces its verdicts (r = 0.99). Its
+  weak points are below, and they set the order.
+
+Order: the claim first (5), then its test (4), so that the experiments after them (1, 2, 3) are read against a
+stated claim rather than chosen by what moved.
+
+5. The claim, stated so it can fail. What is invariant across readers: the graph (topics, relations, carriage,
+   deniability, the words that carry them), read once per text. What belongs to a reader: the weight of each edge,
+   the reader's position on the axes that scale those weights, a threshold, and the question asked (hate, toxicity,
+   offensiveness). Evidence on each side, gathered in one place (report/one-graph-many-readers.md): the weights do
+   not carry across questions or corpora (Latent Hatred's crowd 0.71 AUC from MHS's rich weights against 0.78 from
+   coarse dimensions; D3CODE's offensiveness ignores the edges the MHS hate item uses), which is what the claim
+   predicts and must be said as such; within a corpus one axis suffices on MHS (17 ratings per rater). Deliverable:
+   the claim and what would refute it, a worked figure (one comment, its graph, two raters' weights on its edges,
+   their predicted and observed votes), and the list of numbers that support or cut against it.
+4. Explanations that can be wrong. u_ij is a sum over a comment's edges, so the difference between two raters'
+   predicted votes decomposes exactly into per-edge contributions; that is the explanation. Three tests of it:
+   a. Intervals. Extend the sampler (ihl.joint, now over raters) to the edge weights, or a Laplace approximation
+      at the MAP, so every per-edge contribution carries an interval; report how many explanations survive it.
+   b. Observational counterfactuals, no new labels. Pairs of MHS comments whose graphs differ by one edge (same
+      topics, one relation or carriage changed; found by graph matching over all 39,565): the model predicts how
+      each rater type's vote share differs between the two; the raters who rated them say how it did. Scored as
+      the correlation and calibration of predicted against observed per-type differences, against a text-only
+      model's predictions for the same pairs.
+   c. Interventional counterfactuals. Opus rewrites a comment to change one edge only, re-graphed to verify that
+      only that edge moved; the model's per-rater predictions for the edit are its claim. Validation needs new
+      human ratings of the edits from raters with known positions (a small paid panel, scoped and costed before
+      any run), so (c) is designed after (b) shows the decomposition holds observationally.
+1. The black-box gap. The backbone fine-tuned on the votes alone reaches 0.362 nats (report/graph-heads.md), 0.004
+   from the joint model with Opus's edges and the frozen text residual (0.358). Put the fine-tuned backbone (the five
+   saved control models, outputs/graph_heads/control_seed<k>.pt; inference only) in as the joint model's text
+   residual beside Opus's edges. If the edges still add, the claim is "beats the fine-tune and explains it"; if not,
+   "matches it, with every rating explained by named edges". CPU fits after one inference pass.
+2. Wikipedia Talk: is a reader's transformation more than one axis? MHS raters average about 17 ratings, too few
+   for a second dimension to show. Wikipedia Talk Toxicity (Wulczyn et al. 2017; 159,686 comments, 1,598,289
+   ratings, 4,301 workers, median 428 ratings per worker, gender / English first language / age group / education
+   for 83% of workers, CC0 on figshare) and Personal Attacks / Aggression (115,864 comments, 4,053 workers,
+   median 242, attack and aggression 1,365,217 annotations each; whether the same
+   worker answered both on a comment is the first thing to check) give the depth. Steps: fetch; choose the comments that concentrate ratings on the heaviest
+   workers (20,000 comments carry about 200,000 ratings, 46 per worker if spread evenly; count per worker before
+   graphing); graph them
+   with the v8 prompt on the subscription lane (about $0.02 a comment, $400 notional for 20,000; the full 160,000
+   about $3,200, only if the sample shows a second axis); fit the joint model with K = 1 to 4 rater dimensions and
+   score held-out ratings of seen raters (the test MHS could not pass); then, if the same workers answered attack and
+   aggression on the same comments, the cross-question test the corpus alone allows: whether a worker's axis
+   carries from one question to the other is measured within one rater pool, where MHS and D3CODE could only
+   compare pools. Incivility is not hate, which the report says up front; the claim in 5 is about readers, not
+   about hate.
+3. A rater embedding per target group. D3CODE's regions show a sensitivity to comments about Muslims that one axis
+   misses. A rater's scale on edges toward group g as a shared axis plus a low-rank group term, shrunk toward zero;
+   fitted on D3CODE, then on Wikipedia Talk's sample if it has the group coverage, against one axis.
+
+## Long run: the stuff of thought in attention
+
+Not this repo's program; recorded so it is not lost. Pinker (The Stuff of Thought, 2007), after Talmy's force
+dynamics and Levin's verb classes, argues that grammar encodes a small physics of the world: space, time,
+causation, force, substance against object, containment, path and goal, and that verb alternations expose it
+("load hay into the wagon" against "load the wagon with hay", where only the second says the wagon ends up full;
+dative, causative and locative alternations; count against mass; telic against atelic). The question: do larger
+language models carry that conceptual structure where it can be read off, and does it have a grammar a CYK-style
+parse over attention recovers?
+
+1. Data: the book's examples and Levin's (1993) English Verb Classes and Alternations as the systematic source
+   (alternations by verb class, with the grammatical and ungrammatical forms), categorized by the conceptual
+   distinction each one turns on, then extended by templates and by generation, each generated item checked by a
+   second model and a sample by hand. Short examples quoted for research; no bulk text of the book committed.
+2. Probes in open models with attention access (the 8B to 70B class): whether the distinction is linearly readable
+   from the states at some layer (the holistic reading of "the wagon with hay"; the endpoint of a telic verb),
+   whether acceptability tracks it, and whether the structured parsers here (ihl.wordstruct: matrix-tree
+   dependencies, the CYK chart) recover a constituent structure from attention whose labels are the conceptual
+   categories rather than syntactic ones. The encoder-probes result is the warning: the structure may live in the
+   states and not in the attention, and a supervised routing ceiling is the test of whether the model uses it.
+3. Efficiency: which tokens and relations are represented the same whatever the context, and which change. Measure
+   per layer the variance of a token's state across contexts and of each head's pattern across inputs, and relate
+   both to the conceptual categories. The hypothesis for a mixture-of-experts or mixture-of-depths variant: the
+   context-invariant part (a verb's frame, a noun's substance or object status) can be computed once or routed past
+   layers, and the context-dependent part (which argument fills which role) is where experts and depth are spent.
+   Mixture-of-depths (Raposo et al. 2024), early exit and layer skipping are the prior art to place it against; the
+   new thing would be a linguistic account of which tokens they route around.
