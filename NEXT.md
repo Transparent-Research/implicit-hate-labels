@@ -734,7 +734,17 @@ printed to the terminal for the writer and never saved), and the counts by categ
    the rater-side decomposition (whose threshold or axis the model misplaces); (c) raters ranked by per-vote NLL
    relative to the population's on the same comments, with their depth. Category counts for the fifty, and the
    share of the total excess NLL each category carries, so the next fix is chosen by what it would buy.
-2. Wikipedia Talk the same way (the same script on outputs/joint_wikitalk), on attack, where the threshold and
+2. Done 2026-12-30: report/residuals.md section 6 (experiments/residuals.py wikitalk --task attack|toxicity). The
+   omitted word is profanity: profanity with no hostile edge toward an individual is the costliest cell on attack
+   (raters 0.61, pool 0.27, 0.51 nats per vote, ten times the rate, 18% of the excess from 1.9% of the ratings) and
+   on toxicity (0.55 against 0.23, 0.59 per vote); 40 of the 80 worst comments are profanity in praise, laughter, a
+   quoted title or a complaint about a thing; the pool over-predicts hostility at absent parties and civil insults
+   and under-predicts shouted or sworn anger at an editor. The split is on the threshold on attack (within-comment
+   AUC 0.77 against 0.55 from the survey) and barely placed on toxicity (0.59 against 0.53). One vote in ten is
+   cast against the comment's majority and carries half the NLL; the rater term earns almost all its gain on those
+   votes; the deep workers' worst votes are lapses (36 and 37 of 40 against the majority) and the term hurts 56% of
+   the deepest workers on toxicity. Original plan:
+   Wikipedia Talk the same way (the same script on outputs/joint_wikitalk), on attack, where the threshold and
    axis are worth 0.040 nats, and toxicity, where they are worth nothing: the deep workers' worst-predicted votes
    are the test of what one axis and a threshold leave out at depth, read against the surveys.
 3. The Latent Hatred miss list. On the 3,985 test posts, the full edge reading (outputs/preds/lh_edges_query_full_edges.npy)

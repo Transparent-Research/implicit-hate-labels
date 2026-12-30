@@ -282,6 +282,8 @@ it; "against" means the claim, as stated, would not have predicted it or is thre
 | Neutral | The rater side is worth 0.040 nats on attack and 0.002 on toxicity, with the workers' leniency equally reliable on both (split-half 0.84); the priors that fit the deep workers' thresholds differ by task (lam_b 100 against 3) | how much the judge matters is the question's, not the model's | wikitalk.md s2, s4 |
 | Against | The costliest reading on MHS is a slur in a post whose act is not hostile to the group it names: the raters vote 0.69 yes, the graph arm predicts 0.27, 0.81 nats of excess per vote (five times the rate), 7.8% of all the misfit from 1.5% of the ratings; the fine-tuned text residual recovers most of it (0.53) | the graph as drawn is the speech act and omits the word; the claim puts the words inside the invariant graph, so the graph is incomplete at the word, not the reader | residuals.md s3 |
 | For | Within divided comments the fitted offsets order the raters at AUC 0.69 against 0.58 from the survey; on linking comments the threshold fifths are monotone in observed yes share and the axis fifths flat; bare declarations of hatred get 30 to 60% yes from hundreds of raters and the pool predicts 36 to 64% | the split is placed on the threshold, as the claim says; what the pool weighs is words and figures, learned | residuals.md s2, s4 |
+| Against | On Wikipedia Talk the omitted word is profanity: with no hostile edge toward an individual it is the costliest cell on attack (raters 0.61, pool 0.27, 0.51 nats per vote, ten times the rate) and toxicity (0.55 against 0.23); the pool over-predicts hostility at absent parties and civil insults (0.16 and 0.13 observed against 0.72 and 0.73) and under-predicts sworn anger at the addressee | the graph is the act and the raters vote on the register; the word belongs in the graph on every corpus read so far | residuals.md s6 |
+| Neutral | At depth one vote in ten is cast against the comment's majority and carries half the NLL; the rater term earns 0.22 to 0.29 nats per vote on those and under 0.01 on the rest; the deep workers' worst votes are lapses (36 and 37 of 40 against the majority) and the term hurts 56% of the deepest workers on toxicity | the threshold and axis predict the direction of a worker's dissent, and fit the worker's noise beyond it | residuals.md s6 |
 
 ## Reading
 
@@ -330,4 +332,6 @@ The next program reads the residuals (NEXT.md "Reading the residuals"; [residual
 finding bears on the claim directly: the costliest reading on MHS is a slur in a post whose act is friendly, which
 the raters vote hate and the graph, drawing the act, leaves out. The graph is incomplete at the word, which the
 claim counts as invariant; the fix is an edge for the word's use, weighed by the pool and the readers like
-carriage, and the fine-tuned residual's advantage is largely that it already supplies it.
+carriage, and the fine-tuned residual's advantage is largely that it already supplies it. Wikipedia Talk repeats it
+with profanity in place of the slur, and shows the rater term at depth earning its keep on the one vote in ten cast
+against the comment's majority and fitting lapses beyond that.

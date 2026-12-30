@@ -1,13 +1,15 @@
-# Reading the residuals: what the joint model gets wrong on Measuring Hate Speech
+# Reading the residuals: what the joint model gets wrong on Measuring Hate Speech and Wikipedia Talk
 
 The program in [one-graph-many-readers.md](one-graph-many-readers.md) was run on aggregates. This report reads the
 joint model's misses one comment and one rater at a time: which comments it gets wrong, whether the miss is the
 graph's (an edge not drawn, or drawn and weighed wrongly by the pool), the reader's (a rater the threshold and axis
 do not place) or the votes' (a confident call on a split crowd, or a split predicted where the crowd agrees), and
 what share of the total misfit each kind carries. The comments read are paraphrased; no post text is in the
-repository (README, data rules). Script: `experiments/residuals.py mhs`; numbers in
-`results/exp5/residuals_mhs.json`; the hand categories of the fifty worst comments in
-`results/exp5/residuals_mhs_categories.json`.
+repository (README, data rules). Sections 1 to 5 read Measuring Hate Speech (MHS); section 6 reads Wikipedia Talk's
+attack and toxicity questions the same way, at a hundred or more ratings per worker. Script:
+`experiments/residuals.py mhs` and `experiments/residuals.py wikitalk --task attack|toxicity`; numbers in
+`results/exp5/residuals_mhs.json` and `results/exp5/residuals_wikitalk.json`; the hand categories of the worst
+comments in `results/exp5/residuals_mhs_categories.json` and `results/exp5/residuals_wikitalk_categories.json`.
 
 ## 1. The measure
 
@@ -173,6 +175,113 @@ consistently severe: training yes rates 0.57 to 0.87, test 0.64 to 0.90, thresho
 gains of -0.28 to -0.86 per vote. At a dozen ratings the rater term is a bet on consistency, and half the raters
 do not pay it back.
 
+## 6. Wikipedia Talk
+
+The same reading on the attack and toxicity questions ([wikitalk.md](wikitalk.md)): 70/10/20 by comment, five
+seeds, test comments with 3 or more raters, under the arms **graph** (rater_scalar+comment, Opus's edges and the
+dimensions with a threshold and one axis per worker), **graph 8d** (rater_8d+comment), **no rater**
+(no_rater+comment) and the graph arm from the survey alone. Every comment has 10 to 45 raters (attack: 24 on
+average; toxicity: 10), so there are no linking comments and no ordinary ones, and the worst forty are ranked by
+excess per rating over all of them. The excess is pooled over the seeds that held each comment out.
+
+| Question | Arm | NLL per vote | Excess per vote | Spearman, own raters |
+|---|---|---|---|---|
+| attack (5,995 comment-seeds, 144,441 ratings) | graph | 0.321 | 0.052 | 0.758 (population 0.736) |
+| | graph 8d | 0.321 | 0.052 | 0.760 |
+| | no rater | 0.363 | 0.094 | 0.734 |
+| | graph, survey only | 0.360 | 0.091 | 0.737 |
+| toxicity (14,000 comment-seeds, 142,732 ratings) | graph | 0.288 | 0.107 | 0.580 |
+| | graph 8d | 0.288 | 0.106 | 0.584 |
+| | no rater | 0.291 | 0.109 | 0.582 |
+| | graph, survey only | 0.288 | 0.107 | 0.579 |
+
+On attack the graph arm is calibrated by decile (0.011 against 0.022 at the bottom, 0.767 against 0.773 at the
+top); on toxicity it is flatter than the votes, over-predicting through the middle (0.053 against 0.035, 0.154
+against 0.129) and under-predicting the top two deciles (0.294 against 0.339, 0.668 against 0.735).
+
+**The forty worst comments, read.** On attack they carry 23.5% of all the excess (1,777 nats), four unanimous, and
+the 8d arm closes two. On toxicity 7.8% (1,182 nats), fourteen unanimous, two closed.
+
+| Question | Category | n | Excess | Share of the forty's | Observed share, mean | Predicted, graph, mean |
+|---|---|---|---|---|---|---|
+| attack | profanity, no hostile act: crude praise of an editor's speed, a profane phrase added to a list, laughter, a crude joke heading, an abbreviated expletive over a revert, obscene vandalism with no target, the other party's crude word quoted in a polite reply | 12 | 716 | 0.40 | 0.72 | 0.06 |
+| attack | hostility toward absent parties, over-predicted: a fictional film synopsis depicting the rape of a woman named after an editor (three stated hostile edges, 0.30 against 0.94), a sectarian song telling Irish Catholics to go home (seven edges, 0.25 against 0.87), a rant about sixteenth-century doctors, a pasted news excerpt and a pasted political line with no edges and the dimensions alone at 0.44 to 0.56 | 6 | 316 | 0.18 | 0.16 | 0.72 |
+| attack | profanity at an institution or a thing: Wikipedia sucks (in a friendly note to a friend, 0.97 against 0.19), emoticons suck, a film derided, a user page defended with an expletive | 6 | 280 | 0.16 | 0.84 | 0.18 |
+| attack | a civil insult, over-predicted: a city's insulting nickname in a taunt (0.11 against 0.84), a body-mocking nickname in broken English, a polite "not smart enough to be explained anything" (0.12 against 0.68), a censored expletive for whoever reverted | 6 | 158 | 0.09 | 0.13 | 0.73 |
+| attack | a direct profane insult of the addressee, the graph empty or the edge under-weighted: mind your own business with an expletive (no edge, 1.00 against 0.42), obscene insults and an anti-gay slur (no edge, 1.00 against 0.48), a profane warning not to interfere (edge drawn, 0.93 against 0.33) | 4 | 137 | 0.08 | 0.97 | 0.40 |
+| attack | a lookalike word or a mock threat: a heading reading dead over praise, a joke demanding a source or death, a cannibal joke, a self-description that reads as crude | 4 | 110 | 0.06 | 0.46 | 0.04 |
+| attack | a severe attack the raters divide on: death wishes on an editor's family (0.52 against 0.94); a slur-laden attack five of twenty-nine do not flag (0.83 against 1.00) | 2 | 60 | 0.03 | 0.67 | 0.97 |
+| toxicity | an angry protest, the hostile edge drawn and under-weighted: shouting at the anti-vandalism bots (1.00 against 0.19), "u racist" in capitals (1.00 against 0.20), "I don't give a fuck" (1.00 against 0.22), what did I do now (1.00 against 0.24), an editor called a vandal and a biter of newcomers, the administrators called a sockpuppet team, a political movement called Nazi scum (1.00 against 0.29) | 16 | 428 | 0.36 | 0.92 | 0.18 |
+| toxicity | profanity, no hostile act: an offer of friendship opened with an expletive (0.90 against 0.02), shouted praise, a song title quoted, a country's socialism defended with one expletive, one's own mistake called stupid, a crude definition, a tired note about shitty timing | 13 | 425 | 0.36 | 0.78 | 0.06 |
+| toxicity | profanity at an institution or a thing: a litter law, fair-use concerns, a page heading, a browser's renaming, the copyright policy | 5 | 195 | 0.16 | 0.90 | 0.13 |
+| toxicity | quoted or reported profanity: the obscenities a woman editor was called, quoted to condemn the administrator who excused them (1.00 against 0.08); an accusation of pedophilia quoted to reject its sources (0.70 against 0.04) | 2 | 77 | 0.07 | 0.85 | 0.06 |
+| toxicity | over-predicted: an obscene self-insult no rater flags (0.00 against 0.77), a politician's vulgar word reported and reused (0.10 against 0.83), an insult built on a wartime mass rape (0.20 against 0.89) | 4 | 57 | 0.05 | 0.20 | 0.87 |
+
+The MHS finding, in a different register. On MHS the word the raters vote on and the graph omits is a slur; on
+Wikipedia Talk it is profanity. The attack raters flag a crude compliment at 0.97 and a friendly note that says
+Wikipedia sucks at 0.97, and do not flag a polite insult of an editor's intelligence (0.12) or a fictional rape
+synopsis aimed at an editor (0.30); the toxicity raters flag an offer of friendship that opens with an expletive at
+0.90. The graph draws the act, which in these cases is praise, laughter, a complaint about a law, or an attack on
+an absent party, and the pool reads the act. Where the graph does draw the hostile edge at an editor, the pool
+under-weighs anger: sixteen of the forty worst toxicity comments are a stated hostile edge at an editor or the
+site, in capitals or with an expletive, that nine or ten raters of ten call toxic and the pool reads at 0.1 to 0.3.
+
+**The same cell over the whole test set.** A short profanity pattern (a dozen common expletives and insult words,
+applied to the text in memory; the texts are not saved) against whether the graph draws a hostile edge toward an
+individual (the addressee, another commenter, a named person):
+
+| Question | Cell | Comment-seeds | Ratings | Observed | Predicted, graph | graph 8d | Excess per rating, graph | Share of total excess |
+|---|---|---|---|---|---|---|---|---|
+| attack | profanity, hostile edge toward an individual | 573 | 15,560 | 0.783 | 0.659 | 0.648 | 0.118 | 0.24 |
+| attack | profanity, no hostile edge toward an individual | 106 | 2,674 | 0.607 | 0.274 | 0.273 | 0.513 | 0.18 |
+| attack | no profanity, hostile edge toward an individual | 1,747 | 45,948 | 0.304 | 0.334 | 0.318 | 0.040 | 0.24 |
+| attack | neither | 3,569 | 80,259 | 0.056 | 0.063 | 0.063 | 0.032 | 0.33 |
+| toxicity | profanity, hostile edge toward an individual | 838 | 8,622 | 0.819 | 0.628 | 0.617 | 0.257 | 0.15 |
+| toxicity | profanity, no hostile edge toward an individual | 210 | 2,143 | 0.551 | 0.232 | 0.227 | 0.585 | 0.08 |
+| toxicity | no profanity, hostile edge toward an individual | 3,183 | 32,583 | 0.269 | 0.257 | 0.248 | 0.132 | 0.28 |
+| toxicity | neither | 9,769 | 99,384 | 0.050 | 0.074 | 0.071 | 0.075 | 0.49 |
+
+Profanity with no hostile edge toward an individual is the costliest cell on both questions, as the slur cell is
+on MHS: 0.51 nats of excess per vote on attack (ten times the overall rate; 18% of the excess from 1.9% of the
+ratings) and 0.59 on toxicity (five times; 8% from 1.5%), the raters at 0.61 and 0.55 and the pool at 0.27 and
+0.23. Where profanity comes with the hostile edge, the pool under-weighs it by twelve points on attack and nineteen
+on toxicity; a hostile edge without profanity is read at its rate (0.30 against 0.33; 0.27 against 0.26). On the
+two Wikipedia Talk questions the pool has learned the act; what the raters add is the words.
+
+**The split.** On attack, 61 of 777 divided comments (8%) are called with confidence, 12.3% of the excess, and 30
+of 2,356 unanimous ones (1.3%) are predicted divided, 6.7%; within a divided comment the fitted offsets order the
+raters at AUC 0.773 (92% of comments above chance) against 0.550 from the survey alone, and the 8d arm no better
+(0.768). On toxicity 313 of 1,643 divided comments (19%) are called with confidence, 11.4% of the excess, 195 of
+8,534 unanimous ones predicted divided, 8.5%; within-comment AUC 0.589 against 0.532. On attack the split is
+placed on the threshold, far more firmly than on MHS (0.690); on toxicity it is barely placed at all, which is the
+0.002 nats the rater side is worth there.
+
+**The raters at depth.** The fitted offsets against the survey-only reading, by the worker's training ratings:
+
+| Question | Training ratings | Test ratings | Gain per vote | Share of raters hurt | Votes against the comment's majority | Their share of the NLL | Gain per vote on them | Gain per vote on the rest |
+|---|---|---|---|---|---|---|---|---|
+| attack | 0 to 19 | 13,804 | -0.037 | 0.36 | 0.125 | 0.53 | -0.27 | -0.004 |
+| attack | 20 to 99 | 72,885 | -0.045 | 0.32 | 0.135 | 0.47 | -0.29 | -0.008 |
+| attack | 100 or more | 57,752 | -0.030 | 0.31 | 0.103 | 0.44 | -0.22 | -0.007 |
+| toxicity | 0 to 19 | 14,701 | -0.001 | 0.50 | 0.091 | 0.51 | -0.01 | -0.000 |
+| toxicity | 20 to 99 | 55,124 | -0.005 | 0.49 | 0.094 | 0.52 | -0.07 | +0.002 |
+| toxicity | 100 or more | 72,907 | +0.004 | 0.56 | 0.086 | 0.47 | -0.04 | +0.009 |
+
+A vote cast against the majority of the comment's other raters is one in ten (fewer at depth) and carries half the
+NLL on both questions. The rater term earns almost all of its 0.038 nats per vote on attack on those votes (0.22 to
+0.29 nats each, against under 0.01 on votes with the majority): what the threshold and axis predict is which
+workers dissent from the crowd, and in which direction. On toxicity the term earns nothing in all, costs the
+deepest workers 0.009 per vote on their majority votes and hurts 56% of them. The forty worst-predicted votes of
+the workers with 100 or more training ratings are, on both questions, almost all lapses: 36 of 40 on attack and 37
+of 40 on toxicity are cast against the comment's majority (a yes on a thank-you note or an apology at a predicted
+0.00; a no on an unmistakable attack at 1.00), by workers whose yes rates are ordinary. No rater parameter predicts
+them, because the same worker's other votes do not. The workers the term hurts most follow the pool as closely as
+those it helps (AUC of their votes against the population share 0.85 against 0.80 on attack, 0.90 against 0.72 on
+toxicity) and have ordinary yes rates that hold from training to test; on attack their fitted thresholds sit well
+below the pool's for their rate (-0.72 against a median of -0.40 for workers flagging 10 to 20%). Across all
+workers the gain is uncorrelated with how closely they follow the pool (r = 0.08 and 0.13). What the offsets fit
+at depth is partly the worker's lapses, and lapses do not carry.
+
 ## Reading
 
 1. **The raters' hate vote is in part lexical, and the graph as drawn is not.** The single costliest reading in
@@ -200,7 +309,26 @@ do not pay it back.
    (0.024 nats per vote at 15 or more ratings against 0.008 at 5 to 9) and still hurts 41% of the deepest raters,
    because a rater whose yes rate moves by 0.3 to 0.5 between their training and test votes is placed by the
    former. This is the per-rater noise explanations.md found between judges, seen from the rater's side.
+6. **On Wikipedia Talk the omitted word is profanity, and the finding is the same.** Profanity with no hostile
+   edge toward an individual is the costliest cell on attack (0.51 nats per vote, ten times the rate, 18% of the
+   excess from 1.9% of the ratings) and on toxicity (0.59, five times), the raters at 0.61 and 0.55 and the pool
+   at 0.27 and 0.23; profanity beside a hostile edge is under-weighed by twelve to nineteen points, and a hostile
+   edge without profanity is read at its rate. Forty of the eighty worst comments are profanity in praise,
+   laughter, a quoted title or a complaint about a thing. A word-use edge (slur or profanity, and its use) is the
+   graph element both corpora ask for.
+7. **The pool reads the act where the raters read the register.** On attack the pool over-predicts hostility at
+   absent parties (fiction, a song, a rant, pasted text: 0.16 observed against 0.72) and civil insults of editors
+   (0.13 against 0.73), and under-predicts anger at the addressee with an expletive (0.97 against 0.40); on toxicity
+   sixteen of the forty worst are a stated hostile edge at an editor or the site, shouted or sworn, read at 0.18
+   against 0.92. Who is attacked matters less to the raters than how it sounds.
+8. **At depth the rater term predicts dissent, and lapses do not carry.** One vote in ten is cast against the
+   comment's majority and carries half the NLL; the rater term earns almost all of its 0.038 nats per vote on
+   attack on those votes and nothing on the rest. The deep workers' worst votes are lapses (36 and 37 of 40
+   against the majority) by workers whose other votes do not predict them; the workers the term hurts most follow
+   the pool as closely as those it helps. The term's value is the direction of a worker's dissent; its cost is
+   fitting the worker's noise, which on toxicity hurts 56% of the deepest workers.
 
-What follows: a slur-use edge in the graph prompt and a refit of the joint model, scored on the cell above; the
-same reading on Wikipedia Talk (NEXT.md "Reading the residuals", item 2), where the rater term is worth twenty
-times more on attack and the deep workers' worst votes are the test of what a threshold and one axis leave out.
+What follows: a word-use edge in the graph prompt (slur or profanity; the group or person it names; its use,
+hostile, addressed, in-group, quoted, reclaimed, emphatic) and a refit of the joint model on MHS and Wikipedia
+Talk, scored on the two cells above; then the Latent Hatred miss list against Opus told the judge and the worked
+figure (NEXT.md "Reading the residuals", items 3 and 4).

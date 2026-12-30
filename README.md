@@ -183,7 +183,7 @@ Coded substitution applies to the 101 harmful posts that name a group in the lex
   term, the group term is shrunk to nothing again, and a worker's threshold and axis fitted to the attack question
   alone read their aggression ratings better than parameters fitted to aggression itself (1.75 of the gain), while
   the reverse carries a fifth and the independently fitted thresholds correlate 0.4 and axes 0.6.
-- **Reading the residuals: the raters' hate vote is in part lexical, and the graph as drawn is not.** Read comment
+- **Reading the residuals: the raters' vote is in part lexical, and the graph as drawn is not.** Read comment
   by comment on MHS ([report/residuals.md](report/residuals.md); every rating its own probit observation, the
   residual the observed yes share against the share predicted for the comment's own raters), the costliest reading
   is a slur in a post whose act is not hostile to the group it names: the raters vote 0.69 yes, the graph arm 0.27,
@@ -193,7 +193,13 @@ Coded substitution applies to the 101 harmful posts that name a group in the lex
   Hispanic targets is read at 0.54 to 0.78 against 0.92 to 0.95 observed; bare declarations of hatred get 30 to 60%
   yes from hundreds of raters and the pool predicts it. Within divided comments the fitted offsets order the raters
   at AUC 0.69 against 0.58 from the survey, and the rater term, worth 0.015 nats per vote and more with depth, hurts
-  49% of raters, the inconsistent ones.
+  49% of raters, the inconsistent ones. On Wikipedia Talk the omitted word is profanity and the finding is the same:
+  profanity with no hostile edge toward an individual is the costliest cell on attack (raters 0.61, pool 0.27, ten
+  times the excess rate, 18% of the misfit from 1.9% of the ratings) and on toxicity, the pool reads the act where the
+  raters read the register (hostility at absent parties and civil insults over-predicted, shouted or sworn anger at an
+  editor under-predicted), and at depth one vote in ten is cast against the comment's majority and carries half the
+  misfit: the rater term earns almost all its gain on those votes, and the deep workers' worst votes are lapses their
+  other votes do not predict.
 - **Edge weights learned from the judges work where asking for them did not.** A joint model of 135,556 Measuring
   Hate Speech ratings gives every edge a continuous weight from its target, relation and carriage, and every
   rater a threshold and a position on one axis that scales the edges ([report/joint-rater-edges.md](report/joint-rater-edges.md)).
