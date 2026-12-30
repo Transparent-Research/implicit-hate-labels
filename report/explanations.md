@@ -101,18 +101,20 @@ rater model, nothing of the graph; 0.374 nats per vote on its own), and edges wi
 **edge effect**, the change in its prediction when the differing edge is replaced by the other comment's version (or
 removed), and the **rest** (the dimensions, the other edges, the raters).
 
-Correlation of predicted with observed differences over pairs (bootstrap intervals over pairs are within 0.01):
+Correlation of predicted with observed differences over pairs. Intervals are a bootstrap over comments, not pairs
+(a comment reused across pairs and seeds is resampled once and each pair weighted by its two comments'
+multiplicities); they are about 0.03 wide on a correlation:
 
 | Pairs | n | Edge model | No edges | Text alone | Edges + text | Edges + text minus text alone [95%] | Edge effect alone | Rest alone |
 |---|---|---|---|---|---|---|---|---|
-| All | 28,380 | 0.572 | 0.449 | 0.641 | **0.682** | +0.042 [+0.037, +0.046] | 0.332 | 0.521 |
-| Swaps | 10,682 | 0.594 | 0.487 | 0.671 | 0.710 | +0.039 [+0.031, +0.046] | 0.396 | 0.535 |
-| Additions | 17,698 | 0.553 | 0.417 | 0.619 | 0.661 | +0.042 [+0.036, +0.048] | 0.277 | 0.508 |
+| All | 28,380 | 0.572 | 0.449 | 0.641 | **0.682** | +0.042 [+0.028, +0.056] | 0.332 | 0.521 |
+| Swaps | 10,682 | 0.594 | 0.487 | 0.671 | 0.710 | +0.039 [+0.018, +0.058] | 0.396 | 0.535 |
+| Additions | 17,698 | 0.553 | 0.417 | 0.619 | 0.661 | +0.042 [+0.024, +0.059] | 0.277 | 0.508 |
 | Hostile edge added | 12,186 | 0.541 | 0.400 | 0.601 | | | 0.248 | 0.496 |
 | Supportive edge added | 3,780 | 0.507 | 0.370 | 0.637 | | | 0.146 | 0.486 |
 
 Calibration: the slope of observed on predicted is 0.98 for the edge model and 0.98 for edges + text (1 is exact);
-regressing the observed difference on the edge effect and the rest together gives 0.93 [0.89, 0.98] on the edge
+regressing the observed difference on the edge effect and the rest together gives 0.93 [0.83, 1.04] on the edge
 effect and 1.00 on the rest. In fifths of the edge effect, observed differences run -0.12, -0.06, -0.02, +0.05,
 +0.24 against edge effects of -0.08, -0.02, 0.00, +0.04, +0.19; the edge model over-predicts the top fifth
 (+0.26) and text alone under-predicts it (+0.17), edges + text lands on it (+0.24).
@@ -140,14 +142,14 @@ dimensions; the edge term holds the carriage.
 **Per rater type.** Raters in tertiles of the fitted threshold (strict, middle, ready). Within a type, predicted
 against observed differences correlate 0.45 to 0.47 (14,977 to 16,129 pairs with that type's raters on both
 comments). The contrast between types, the ready raters' observed difference minus the strict raters' on the same
-pair against the model's prediction of that contrast, correlates 0.21 [0.18, 0.23] over 7,298 pairs: the model
+pair against the model's prediction of that contrast, correlates 0.21 [0.14, 0.27] over 7,298 pairs: the model
 predicts not only how a pair of comments differs but, weakly, how the difference differs between kinds of judge.
 
 ## 3. Reading
 
 1. **Between two comments the explanation holds; between two raters it does not.** The model's attribution of a
-   vote-share difference to the one differing edge is calibrated (0.93 of the observed effect, interval excluding
-   one only just), the carriage swaps move the raters by the predicted amount, and the edges add to the best text
+   vote-share difference to the one differing edge is calibrated (0.93 of the observed effect, interval [0.83,
+   1.04]), the carriage swaps move the raters by the predicted amount, and the edges add to the best text
    side in predicting pair differences (0.641 to 0.682). But between two raters of one comment, the per-edge
    contribution survives its interval in one pair in eight, and the edges carry a median 3.5% of the gap. On MHS
    the graph explains what the pool reads in a text; it does not explain, edge by edge, what one judge weighs

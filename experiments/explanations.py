@@ -305,6 +305,32 @@ def boot_ci(fn, n, rng, reps=1000):
     return [float(np.percentile(vals, 2.5)), float(np.percentile(vals, 97.5))]
 
 
+def wpearson(x, y, w):
+    mx, my = np.average(x, weights=w), np.average(y, weights=w)
+    return float(np.sum(w * (x - mx) * (y - my)) / np.sqrt(np.sum(w * (x - mx) ** 2) * np.sum(w * (y - my) ** 2)))
+
+
+def wlstsq(X, y, w):
+    sw = np.sqrt(w)[:, None]
+    return np.linalg.lstsq(X * sw, y * sw[:, 0], rcond=None)[0]
+
+
+def pair_boot_ci(fn, S, rng, reps=500):
+    """Interval for a statistic of the pair frame S that respects the comments' reuse across pairs and seeds: the
+    pigeonhole bootstrap (Owen 2007), comments resampled with replacement and each pair weighted by the product of
+    its two comments' multiplicities; fn(w) computes the statistic with weights w over S's rows."""
+    ids = np.unique(np.concatenate([S.a.to_numpy(), S.b.to_numpy()]))
+    pos = {c: i for i, c in enumerate(ids)}
+    ia, ib = np.array([pos[c] for c in S.a]), np.array([pos[c] for c in S.b])
+    vals = []
+    for _ in range(reps):
+        m = np.bincount(rng.integers(0, len(ids), len(ids)), minlength=len(ids)).astype(float)
+        w = m[ia] * m[ib]
+        if (w > 0).sum() >= 10:
+            vals.append(fn(w))
+    return [float(np.percentile(vals, 2.5)), float(np.percentile(vals, 97.5))]
+
+
 def cmd_pairs(args):
     device = pick_device()
     d = J.load_data(device)
@@ -313,7 +339,9 @@ def cmd_pairs(args):
     ec = d["edge_cat"].cpu().numpy()
     models = {"edges": CONFIG, "no_edges": "no_edges+comment", "text_only": "text_only+comment", "edges_text": "rater_scalar+text+comment"}
     P = []
-    for seed in range(args.seeds):
+    if args.from_csv:
+        P = pd.read_csv(ROOT / "outputs" / "joint" / "pairs.csv")
+    for seed in ([] if args.from_csv else range(args.seeds)):
         sp = J.rating_splits(d, seed)
         te = sp["te"]
         te_c = set(int(c) for c in np.unique(rc[te]))
@@ -360,7 +388,7 @@ def cmd_pairs(args):
                     rec[f"obs_t{t}"] = float(ya[ma].mean() - yb[mb].mean())
                     rec[f"pred_t{t}"] = float(pred["edges"][a][ma].mean() - pred["edges"][b][mb].mean())
             P.append(rec)
-    P = pd.DataFrame(P)
+    P = pd.DataFrame(P) if not args.from_csv else P
     rng = np.random.default_rng(0)
     out = {"n_pairs": int(len(P)), "n_swaps": int((P.kind == "swap").sum()), "n_additions": int((P.kind == "add").sum()),
            "seeds": args.seeds, "cap_per_bucket": args.cap, "models": models, **describe(device)}
@@ -375,16 +403,17 @@ def cmd_pairs(args):
             col = f"pred_{name}" if name in models else name
             p = S[col].to_numpy()
             row[f"r_{name}"] = float(pearsonr(o, p)[0])
-            row[f"r_{name}_ci"] = boot_ci(lambda i: pearsonr(o[i], p[i])[0], n, rng, 500)
+            row[f"r_{name}_ci"] = pair_boot_ci(lambda w: wpearson(o, p, w), S, rng)
             row[f"rho_{name}"] = float(spearmanr(o, p).correlation)
             row[f"slope_{name}"] = float(np.polyfit(p, o, 1)[0]) if p.std() > 0 else None
         X = np.column_stack([S.edge_effect, S.rest, np.ones(n)])
         beta = np.linalg.lstsq(X, o, rcond=None)[0]
         row["joint_fit_obs_on_edge_effect_and_rest"] = {"edge_effect": float(beta[0]), "rest": float(beta[1]),
-                                                       "edge_effect_ci": boot_ci(lambda i: np.linalg.lstsq(X[i], o[i], rcond=None)[0][0], n, rng, 500)}
-        row["r_edges_minus_r_text_only_ci"] = boot_ci(lambda i: pearsonr(o[i], S.pred_edges.to_numpy()[i])[0] - pearsonr(o[i], S.pred_text_only.to_numpy()[i])[0], n, rng, 500)
-        row["r_edges_minus_r_no_edges_ci"] = boot_ci(lambda i: pearsonr(o[i], S.pred_edges.to_numpy()[i])[0] - pearsonr(o[i], S.pred_no_edges.to_numpy()[i])[0], n, rng, 500)
-        row["r_edges_text_minus_r_text_only_ci"] = boot_ci(lambda i: pearsonr(o[i], S.pred_edges_text.to_numpy()[i])[0] - pearsonr(o[i], S.pred_text_only.to_numpy()[i])[0], n, rng, 500)
+                                                       "edge_effect_ci": pair_boot_ci(lambda w: float(wlstsq(X, o, w)[0]), S, rng)}
+        pe, pt, pn, pet = (S[c].to_numpy() for c in ("pred_edges", "pred_text_only", "pred_no_edges", "pred_edges_text"))
+        row["r_edges_minus_r_text_only_ci"] = pair_boot_ci(lambda w: wpearson(o, pe, w) - wpearson(o, pt, w), S, rng)
+        row["r_edges_minus_r_no_edges_ci"] = pair_boot_ci(lambda w: wpearson(o, pe, w) - wpearson(o, pn, w), S, rng)
+        row["r_edges_text_minus_r_text_only_ci"] = pair_boot_ci(lambda w: wpearson(o, pet, w) - wpearson(o, pt, w), S, rng)
         row["mean_edge_effect"], row["mean_obs"] = float(S.edge_effect.mean()), float(o.mean())
         return row
 
@@ -411,13 +440,14 @@ def cmd_pairs(args):
     S = P.dropna(subset=["obs_t0", "obs_t2", "pred_t0", "pred_t2"])
     if len(S) >= 10:
         o = (S.obs_t2 - S.obs_t0).to_numpy(); p = (S.pred_t2 - S.pred_t0).to_numpy()
-        types["ready_minus_strict"] = {"n": int(len(S)), "r": float(pearsonr(o, p)[0]), "r_ci": boot_ci(lambda i: pearsonr(o[i], p[i])[0], len(S), rng, 500),
+        types["ready_minus_strict"] = {"n": int(len(S)), "r": float(pearsonr(o, p)[0]), "r_ci": pair_boot_ci(lambda w: wpearson(o, p, w), S, rng),
                                        "mean_obs": float(o.mean()), "mean_pred": float(p.mean())}
     out["by_rater_type"] = types
     res = load()
     res["pairs"] = out
     save(res)
-    P.to_csv(ROOT / "outputs" / "joint" / "pairs.csv", index=False)
+    if not args.from_csv:
+        P.to_csv(ROOT / "outputs" / "joint" / "pairs.csv", index=False)
     print(json.dumps({k: v for k, v in out.items() if k in ("n_pairs", "n_swaps", "n_additions", "all", "swaps", "additions", "by_rater_type")}, indent=1, default=float))
 
 
@@ -427,7 +457,9 @@ def main():
     p = sub.add_parser("bootstrap"); p.add_argument("--reps", type=int, default=20); p.add_argument("--seed", type=int, default=0); p.set_defaults(fn=cmd_bootstrap)
     p = sub.add_parser("intervals"); p.add_argument("--seed", type=int, default=0); p.add_argument("--min-train", type=int, default=10)
     p.add_argument("--pairs-per-comment", type=int, default=10); p.set_defaults(fn=cmd_intervals)
-    p = sub.add_parser("pairs"); p.add_argument("--seeds", type=int, default=5); p.add_argument("--cap", type=int, default=30); p.set_defaults(fn=cmd_pairs)
+    p = sub.add_parser("pairs"); p.add_argument("--seeds", type=int, default=5); p.add_argument("--cap", type=int, default=30)
+    p.add_argument("--from-csv", action="store_true", help="recompute the summaries from outputs/joint/pairs.csv without refitting the predictions")
+    p.set_defaults(fn=cmd_pairs)
     args = ap.parse_args()
     args.fn(args)
 

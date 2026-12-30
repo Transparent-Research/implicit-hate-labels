@@ -139,9 +139,9 @@ every term of the figure: the threshold difference 0.93 [0.68, 1.22] is the only
 the two raters weigh differently does not keep its sign across refits; the Palestinians edge's negative pool weight
 spans zero and is not a finding. Over 2,076 rater pairs on test comments, the top edge's contribution excludes zero
 in 12.0%, the threshold difference in 50.4%. Over 28,380 pairs of held-out comments whose graphs differ by one edge, the
-model's attribution to that edge is calibrated (0.93 [0.89, 0.98] of the observed effect; a step of deniability on
+model's attribution to that edge is calibrated (0.93 [0.83, 1.04] of the observed effect; a step of deniability on
 one edge moves the yes share 6 to 11 points, observed and predicted alike), and the edges add to the text residual
-in predicting the pair differences (r 0.641 to 0.682 [+0.037, +0.046]); text alone beats the graph alone (0.641
+in predicting the pair differences (r 0.641 to 0.682 [+0.028, +0.056]); text alone beats the graph alone (0.641
 against 0.572). The per-edge explanation holds between comments and not between raters: refutation 3 fails for the
 pool's reading and stands for the judge's at this depth.
 

@@ -630,7 +630,7 @@ stated claim rather than chosen by what moved.
    (twenty refits; Laplace is wrong at an early-stopped MAP): a single edge's weight has an interval as wide as
    itself, carriage's ordering holds in all 20; between two raters of one comment the top edge's term excludes
    zero in 12.0% of pairs, the threshold difference in 50.4%. (b) on 28,380 pairs of held-out comments differing by
-   one edge: the attribution to that edge is calibrated (0.93 of the observed effect), deniability steps move the
+   one edge: the attribution to that edge is calibrated (0.93 [0.83, 1.04] of the observed effect), deniability steps move the
    yes share 6 to 11 points as predicted, edges + text 0.682 against text 0.641 and graph 0.572; the rater-type
    contrast predicted at r 0.21. (c) scoped and costed in the report (200 comments, 400 edits, 60 raters, about
    USD 940); to run only for the causal question on carriage. The explanation holds between comments, not between

@@ -420,8 +420,8 @@ def fit(cfg, d, seed, device, *, epochs=40, batch=2048, lr=3e-3, patience=6, min
                 loss = loss + encoder_loss(model, cfg, d)
                 opt.zero_grad(); loss.backward(); opt.step()
         else:
-            perm = tr[torch.randperm(n_tr, device=device)]
-            for s in range(0, n_tr, batch):
+            perm = tr[torch.randperm(len(tr), device=device)]   # the unique ratings; n_tr counts multiplicities
+            for s in range(0, len(tr), batch):
                 b = perm[s: s + batch]
                 u = model.utility(d["rating_c"][b], d["rating_r"][b], d)
                 total, _ = model.nll(u, d["items"][b], weights)

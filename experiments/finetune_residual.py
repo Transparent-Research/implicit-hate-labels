@@ -110,11 +110,14 @@ def per_comment_of(name, seed, d, device):
     if name == "control":
         z = np.load(GH / f"control_seed{seed}.npz")
         return pd.Series(z["vote"], index=z["comments"])
-    model, cfg, _ = J.load_checkpoint(J.JOINT / f"{name}_seed{seed}.pt", d, device)
-    sp = J.rating_splits(d, seed)
-    weights = J.item_weights(cfg, device, d["items"].shape[1])
+    dd = data_with(d, seed, device) if name.startswith("ft_") else d   # the features the arm was fitted on
+    model, cfg, _ = J.load_checkpoint(J.JOINT / f"{name}_seed{seed}.pt", dd, device)
+    if cfg.get("zero_x"):
+        dd = J.zero_x(dd)
+    sp = J.rating_splits(dd, seed)
+    weights = J.item_weights(cfg, device, dd["items"].shape[1])
     with torch.no_grad():
-        g = J.grouped_eval(model, d, sp["te"], weights)
+        g = J.grouped_eval(model, dd, sp["te"], weights)
     return pd.Series(g["vote"] / g["counts"], index=g["comments"])
 
 
