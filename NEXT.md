@@ -760,14 +760,19 @@ printed to the terminal for the writer and never saved), and the counts by categ
    the crowd sides with, tabulated by the graph's carriage, deniability and target type and by the implicit-hate
    class; the fifty where Opus is right and the edges are not, read for what Opus knew that is not an edge as
    drawn. This is the one refutation that stands, and the only corpus here with a single consensus label.
-4. The worked figure, drawn. experiments/one_graph_figure.py already writes the decomposition for one comment and
+4. Done 2026-12-30: experiments/draw_figure.py draws report/figures/one_graph_figure_{mhs,wt_attack,miss}.svg from
+   the results JSON (one_graph_figure.py generalized to Wikipedia Talk and to unanimous comments): the graph once
+   with the pool's weights, the two readers' utilities as waterfalls against the cutpoint, the raters in fifths.
+   The MHS comment's split is on the threshold; the Wikipedia Talk attack comment's (three hostile edges at another
+   commenter, two deep workers) is on the axis that scales the edges; the miss (one supportive edge, three hate
+   votes) has no reader parameter that reaches the cutpoint. report/residuals.md section 8. Original plan:
+   The worked figure, drawn. experiments/one_graph_figure.py already writes the decomposition for one comment and
    two raters as a table; draw it (SVG under report/figures/, from results JSON, no text): each edge's pool weight,
    the same edges after each rater's scaling, the non-edge term, each rater's threshold, the resulting utility
    against the cutpoints, the predicted and observed level, two or three raters side by side so the disagreement
    is placed on the threshold or on the axis. One MHS comment from the figure in report/one-graph-many-readers.md,
    one attack comment from Wikipedia Talk with a deep worker, one residual-list miss from item 1.
-
-Order: 1, 2 (one script), 3, 4. Each item its own PR in the standing loop.
+Order: 1, 2 (one script), 3, 4. Each item its own PR in the standing loop. All four done 2026-12-30 (PRs 21 to 24).
 
 ## Long run: the stuff of thought in attention
 
