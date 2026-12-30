@@ -460,7 +460,9 @@ def cmd_cross(args):
             return m
 
         cfg_frozen = {**cfg_free, "freeze_offsets": True}
-        fit_and_record(f"{single}@frozen_from_{args.frm}", cfg_frozen, d_to, seed, device, runs_path, args.tag, builder=frozen_builder, verbose=args.verbose)
+        # the frozen run depends on the source fit: its identity is in the key, so a re-chosen source prior refits it
+        source = {"source_task": args.frm, "source_cfg": {k: cfg_src[k] for k in ("lam_z", "lam_b", "lr", "d_z", "aux_weight")}}
+        fit_and_record(f"{single}@frozen_from_{args.frm}", cfg_frozen, d_to, seed, device, runs_path, args.tag, builder=frozen_builder, verbose=args.verbose, extra=source)
         dst = WORK / f"{args.to}_{single}_seed{seed}.pt"
         m_free = fit_and_record(single, cfg_free, d_to, seed, device, runs_path, args.tag, save_as=dst, verbose=args.verbose)
         cfg_none = {**priors_for(args.to, "no_rater+comment", {**J.DEFAULTS, **CONFIGS["no_rater+comment"]}), "aux_weight": 0.0}
@@ -611,10 +613,9 @@ def cmd_collect(args):
     for task in TASK_CORPUS:
         refs = {}
         for suffix in ("", "_single"):
-            for s in range(5):
-                p = WORK / f"{task}_rater_scalar+comment{suffix}_seed{s}_percomment.npz"
-                if p.exists():
-                    z = np.load(p); refs.setdefault(suffix, {})[s] = pd.Series(z["vote"], index=z["comments"])
+            for p in sorted(WORK.glob(f"{task}_rater_scalar+comment{suffix}_seed*_percomment.npz")):   # every saved seed
+                s = int(p.stem.rsplit("_seed", 1)[1].split("_")[0])
+                z = np.load(p); refs.setdefault(suffix, {})[s] = pd.Series(z["vote"], index=z["comments"])
         if "" not in refs:
             continue
         for p in sorted(WORK.glob(f"{task}_*_percomment.npz")):

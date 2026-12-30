@@ -165,7 +165,7 @@ workers gain the least from any rater term. A per-rater group term is shrunk to 
 worker's ratings on comments with a protected-group edge. The judge is a threshold and one axis at depth; the
 refutation did not happen. Within one pool the parameters carry in part: a worker's threshold and axis fitted to
 "is this a personal attack" alone read the same worker's "how aggressive is this" better than parameters fitted to
-that question (1.73 of the gain), the reverse carries a fifth, and the independently fitted thresholds correlate 0.4
+that question (1.75 of the gain), the reverse carries a fifth, and the independently fitted thresholds correlate 0.4
 and the axes 0.6. The corpus's own premise failed: its worker ids do not name the same people across the toxicity
 and attack files, so the toxicity-to-attack test is not available.
 
@@ -278,7 +278,7 @@ it; "against" means the claim, as stated, would not have predicted it or is thre
 | Against | A single edge's pool weight has a bootstrap interval as wide as itself (median half-width 0.15 against a typical hostile weight 0.11); carriage's ordering holds in all 20 refits | refutation 5, measured: the reader side of a single weight is under the noise, the structure is not | explanations.md s1 |
 | Neutral | Threshold types against edge-weight types: 0.001 to 0.003 nats apart; a threshold is worth 0.021 nats on MHS and 0.098 on D3CODE, the axis 0.002 to 0.006 | judges differ mostly in degree; the claim allows that but did not predict the proportion | rater-types.md; joint-rater-edges.md s2; joint-d3code.md s2 |
 | For | Wikipedia Talk, 500 to 600 workers at 100 or more ratings: K = 2, 4 and 8 rater dimensions within 0.002 nats of K = 1 on toxicity, attack and aggression, priors chosen per K, with and without the auxiliary item; the deepest workers gain the least from any rater term; a per-rater group term shrunk to nothing | refutation 2 tested at depth: the judge is a threshold and one axis | wikitalk.md s2, s4, s5 |
-| Neutral | Within one pool a worker's threshold and axis fitted to the attack question alone read their aggression ratings better than parameters fitted to aggression (1.73 of the gain carried); the reverse carries 0.22; the independently fitted thresholds correlate 0.4 and the axes 0.6, no higher with depth | the reader parameters are partly the judge's and partly the question's; the claim did not say which | wikitalk.md s3 |
+| Neutral | Within one pool a worker's threshold and axis fitted to the attack question alone read their aggression ratings better than parameters fitted to aggression (1.75 of the gain carried); the reverse carries 0.22; the independently fitted thresholds correlate 0.4 and the axes 0.6, no higher with depth | the reader parameters are partly the judge's and partly the question's; the claim did not say which | wikitalk.md s3 |
 | Neutral | The rater side is worth 0.040 nats on attack and 0.002 on toxicity, with the workers' leniency equally reliable on both (split-half 0.84); the priors that fit the deep workers' thresholds differ by task (lam_b 100 against 3) | how much the judge matters is the question's, not the model's | wikitalk.md s2, s4 |
 
 ## Reading
@@ -303,7 +303,7 @@ it; "against" means the claim, as stated, would not have predicted it or is thre
    twenty-four ratings per rater it could be said that a threshold and one axis were all the data could show.
    Wikipedia Talk, with 500 to 600 workers at 100 or more ratings, shows the same: K = 2, 4 and 8 within 0.002 nats
    of K = 1 on three questions, the deepest workers gaining the least from any rater term, and the parameters
-   carrying in part from one question to another inside the pool (attack to aggression 1.73 of the gain, the
+   carrying in part from one question to another inside the pool (attack to aggression 1.75 of the gain, the
    reverse 0.22; thresholds correlate 0.4, axes 0.6). How much the judge matters is the question's (0.040 nats on
    attack, 0.002 on toxicity), and so in part is the judge's position; what the judge is, a threshold and one axis,
    does not change.

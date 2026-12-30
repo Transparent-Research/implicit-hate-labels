@@ -671,7 +671,7 @@ stated claim rather than chosen by what moved.
    item (the threshold and one axis worth 0.040 on attack, 0.027 on aggression, 0.002 on toxicity); the deepest
    workers gain the least from any rater term; the group term over the 12 protected-group nodes shrunk to nothing.
    Attack-fitted rater parameters (single-question fits) frozen into the aggression model beat the aggression-fitted
-   ones (1.73 of the gain; the reverse 0.22); the independently fitted thresholds correlate 0.4 and the axes 0.6
+   ones (1.75 of the gain; the reverse 0.22); the independently fitted thresholds correlate 0.4 and the axes 0.6
    across questions. The corpus's worker ids do not link the toxicity and attack files (surveys of
    shared ids agree at chance; leniency correlates -0.01 across, 0.84 within), so the toxicity-to-attack test is not
    available on any sample; the first-pass numbers for it (r 0.05) were between strangers. Original plan:

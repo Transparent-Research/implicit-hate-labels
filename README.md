@@ -181,7 +181,7 @@ Coded substitution applies to the 101 harmful posts that name a group in the lex
   ratings on 20,000 graphed comments) a judge is still a threshold and one axis: K = 2, 4 and 8 rater dimensions are
   within 0.002 nats of K = 1 on toxicity, attack and aggression, the deepest workers gain the least from any rater
   term, the group term is shrunk to nothing again, and a worker's threshold and axis fitted to the attack question
-  alone read their aggression ratings better than parameters fitted to aggression itself (1.73 of the gain), while
+  alone read their aggression ratings better than parameters fitted to aggression itself (1.75 of the gain), while
   the reverse carries a fifth and the independently fitted thresholds correlate 0.4 and axes 0.6.
 - **Edge weights learned from the judges work where asking for them did not.** A joint model of 135,556 Measuring
   Hate Speech ratings gives every edge a continuous weight from its target, relation and carriage, and every

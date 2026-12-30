@@ -133,7 +133,7 @@ not reported.)
 
 | Model for | Frozen raters from the other question | Free raters | No raters | Share of the gain carried |
 |---|---|---|---|---|
-| aggression | 0.2834 (from attack) | 0.2975 | 0.3167 | 1.73 |
+| aggression | 0.2831 (from attack) | 0.2975 | 0.3167 | 1.75 |
 | attack | 0.2839 (from aggression) | 0.2473 | 0.2945 | 0.22 |
 
 The transfer is asymmetric. The attack question's rater parameters read the aggression ratings better than the
@@ -209,7 +209,7 @@ has not been labeled.
    question moves to a corpus where the targets are groups.
 2. **The transformation is partly the worker's and partly the question's.** Fitted to "is this a personal attack"
    alone, a worker's threshold and axis read the same worker's "how aggressive is this" better than parameters fitted
-   to that question (1.73 of the gain carried); fitted to aggression, they carry a fifth of the gain to attack; the
+   to that question (1.75 of the gain carried); fitted to aggression, they carry a fifth of the gain to attack; the
    independently fitted thresholds correlate 0.4 and the axes 0.6, no higher for the deepest workers. Between pools
    (MHS to D3CODE, joint-d3code.md) the parameters did not carry and the graph did; within a pool, across two
    questions this close, they carry in part, the axis better than the threshold, and the cleaner question's estimate

@@ -1727,23 +1727,6 @@
    }
   },
   "cross_aggression_to_attack": {
-   "rater_scalar+comment_single@frozen_from_aggression": {
-    "seeds": 5,
-    "vote_nll": 0.2839326555909938,
-    "vote_nll_sd": 0.002724463343604254,
-    "each_vote_alone": 0.3272162680251956,
-    "rating_auc": 0.8755942088756277,
-    "severity_rho": 0.7284779849575991,
-    "best_epoch": [
-     6,
-     13,
-     4,
-     11,
-     11
-    ],
-    "lam_z": 100.0,
-    "lam_b": 3.0
-   },
    "rater_scalar+comment_single": {
     "seeds": 5,
     "vote_nll": 0.24728856309642225,
@@ -1777,26 +1760,26 @@
     ],
     "lam_z": 100.0,
     "lam_b": 3.0
+   },
+   "rater_scalar+comment_single@frozen_from_aggression": {
+    "seeds": 5,
+    "vote_nll": 0.28392791247776883,
+    "vote_nll_sd": 0.0027198018298158068,
+    "each_vote_alone": 0.3271868769279057,
+    "rating_auc": 0.8755897945931096,
+    "severity_rho": 0.7286462597216488,
+    "best_epoch": [
+     6,
+     13,
+     4,
+     11,
+     11
+    ],
+    "lam_z": 100.0,
+    "lam_b": 3.0
    }
   },
   "cross_attack_to_aggression": {
-   "rater_scalar+comment_single@frozen_from_attack": {
-    "seeds": 5,
-    "vote_nll": 0.28337940975585146,
-    "vote_nll_sd": 0.0042376249110306205,
-    "each_vote_alone": 0.3330335872363251,
-    "rating_auc": 0.8809102982953384,
-    "severity_rho": 0.7418258549528133,
-    "best_epoch": [
-     11,
-     14,
-     11,
-     16,
-     15
-    ],
-    "lam_z": 30.0,
-    "lam_b": 3.0
-   },
    "rater_scalar+comment_single": {
     "seeds": 5,
     "vote_nll": 0.29751258199908015,
@@ -1827,6 +1810,23 @@
      10,
      8,
      13
+    ],
+    "lam_z": 30.0,
+    "lam_b": 3.0
+   },
+   "rater_scalar+comment_single@frozen_from_attack": {
+    "seeds": 5,
+    "vote_nll": 0.2831472051045998,
+    "vote_nll_sd": 0.003937533768532533,
+    "each_vote_alone": 0.3324631026688353,
+    "rating_auc": 0.8816710706274138,
+    "severity_rho": 0.7456976391148077,
+    "best_epoch": [
+     11,
+     11,
+     11,
+     16,
+     15
     ],
     "lam_z": 30.0,
     "lam_b": 3.0

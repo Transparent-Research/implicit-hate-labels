@@ -62,7 +62,7 @@ form, since D3CODE's pool weighs edges at nothing. On Wikipedia Talk ([wikitalk.
 workers at 100 or more ratings, K = 2, 4 and 8 rater dimensions are within 0.002 nats of a threshold and one axis on
 toxicity, attack and aggression, the deepest workers gain the least from any rater term, and the group term is
 shrunk to nothing again; a worker's threshold and axis fitted to the attack question alone read their aggression
-ratings better than parameters fitted to aggression (1.73 of the gain carried), the reverse carries a fifth, and the
+ratings better than parameters fitted to aggression (1.75 of the gain carried), the reverse carries a fifth, and the
 independently fitted thresholds correlate 0.4 and axes 0.6. The judge is a threshold and one axis at depth too, and
 the parameters are partly the judge's and partly the question's. The corpus's worker ids do not name the same
 people across its toxicity and attack files, so the toxicity-to-attack test is not available.
