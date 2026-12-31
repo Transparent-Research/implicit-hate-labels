@@ -832,3 +832,42 @@ parse over attention recovers?
    layers, and the context-dependent part (which argument fills which role) is where experts and depth are spent.
    Mixture-of-depths (Raposo et al. 2024), early exit and layer skipping are the prior art to place it against; the
    new thing would be a linguistic account of which tokens they route around.
+
+## The paper and its positioning (proposed 2026-12-30)
+
+Why. report/prior-art.md (134 fetched references in report/references.bib) places the joint model. The item-level
+reader, a . x_i + z_j . N x_i + b_j under an ordinal link, is Matchbox (Stern et al. 2009), the random-weights LLTM
+(Rijmen and De Boeck 2002) and Gerrish and Blei (2011) over again, and b_j is MHS's own many-facet Rasch severity
+(Kennedy et al. 2020). What no work found has: the item entering only through a typed relational graph drawn once
+without labels, pooled per-edge weights, and the graph reused across pools and questions. The nearest works are
+Oesterling et al. (FAccT 2026: flat LLM concepts, an independent logistic reader per DICES annotator) and Maurer et
+al. (2026: surface features x annotator covariates on MHS and D3CODE). The per-edge rater gating exp(z_j . M h_e),
+the one term without a precedent, is the smallest measured effect (+0.002 to +0.006 nats on MHS), so the paper leads
+with the graph and its reuse, not with the gating. The items below are the rows a reviewer will ask for, each a
+named prior form fitted on our data. CPU fits on saved graphs unless marked; ask before any labeling.
+
+1. The precedent forms as arms, on MHS, D3CODE and Wikipedia Talk attack, one table:
+   a. Matchbox form: the rater axis enters through N x_i only (M = 0), against the full model. Isolates the gating.
+   b. Wikipedia Talk attack's 0.040 nats split between the threshold and the axis.
+   c. Oesterling form: an independent L2 logistic or ordinal reader per worker over the 45 columns, against the
+      shared axis, on Wikipedia Talk's deepest workers, by ratings per worker (at what depth, if any, independent
+      readers overtake one axis).
+   d. Maurer form: surface linguistic features (elfen) x demographics in a multilevel ordinal model on MHS and
+      D3CODE, against the graph in the same model.
+   e. Latent items (Welinder 2010, OrdRec): an ordinal matrix factorization with no item features, scored on seen
+      comments, beside the fine-tuned text residual. The rating-only reader the recommendation side calls CF.
+   f. Jradi form (labeling; ask first): Opus rates the 10 MHS survey attributes for the test comments, and the joint
+      model reads those 10 scores in place of the graph. The test of a relational graph against ten flat scores.
+2. Searches left (report/prior-art.md section 6): forward citations of the nearest works from 2025 on (needs an
+   OpenAlex key; through paper-atlas once its seed-set scope exists), and explanatory many-facet Rasch with item
+   covariates in the psychometrics journals.
+3. Optional host shared with the nearest work: DICES-350 (350 conversations, 123 raters, fully crossed). The v8
+   prompt would need a conversation variant; scope and cost before any run.
+4. Draft. Outline from the core rows of report/README.md, the claim order of report/prior-art.md section 3, related
+   work from its tables. Rules: a reference enters the draft only from report/references.bib (fetched records); a
+   sentence about a cited model is checked against that paper's text before it is kept; numbers come from results/
+   JSON. Venue: an ARR long paper (ACL or EMNLP) or TACL; the NLPerspectives workshop as the short version.
+
+Coordination. paper-atlas becomes the citation source and one-graph-many-readers carries the model to
+recommendation; the requests to paper-atlas (a seed-set scope, a bib export, ACL Anthology as a source) are in
+../one-graph-many-readers/DESIGN.md, "Coordination with paper-atlas".
