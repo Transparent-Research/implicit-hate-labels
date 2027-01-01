@@ -412,6 +412,71 @@ raters shown are the ones the model places highest and lowest, and their utiliti
 supportive edge: the word the raters voted on is not drawn, and no threshold or axis can supply it. The figure is
 the case for the word-use edge in one picture.
 
+## 9. After the word-use edge (2026-12-31)
+
+The edge derived with no new labels (experiments/word_use_edge.py): a context note whose term reads as a slur,
+profanity or a coded term becomes an own edge toward the group the note's meaning names (the saved node map, or the
+longest protected-group node in the meaning), with the use taken from the network labels' stance toward that group
+(hostile, friendly, neutral, quoted) or, failing that, the post's own stance. 4,734 edges on 4,519 MHS comments, up
+to three a comment, appended to the joint data as three more edge slots with their own categories (word-use flag,
+three classes, five uses) and a zero relation vector. Fits: five seeds, the split and priors of the reference.
+
+| Base | Base vote NLL | With the edge (class and use) | Paired, all | Slur noted, hostile edge drawn | Slur noted, no hostile edge |
+|---|---|---|---|---|---|
+| graph only, rater_scalar+comment | 0.3899 | 0.3788 | -0.0111 [-0.0139, -0.0085] | -0.032 [-0.046, -0.018] | -0.341 [-0.401, -0.283] |
+| graph and frozen text, rater_scalar+text+comment | 0.358 | 0.3561 | -0.0020 [-0.0033, -0.0006] | -0.010 [-0.018, -0.003] | -0.058 [-0.079, -0.037] |
+| graph and fine-tuned encoder, ft_text+comment | 0.351 | 0.3493 | -0.0014 [-0.0025, -0.0002] | -0.012 [-0.018, -0.006] | -0.030 [-0.045, -0.016] |
+
+The class alone, without the use, gives -0.0085 [-0.0111, -0.0061] on the graph-only base. In the cell the
+residuals named (a slur noted and no hostile edge toward a protected group drawn: 85 test comments, 318 votes,
+observed 0.684 yes), the graph-only model's prediction moves from 0.268 to 0.548 and its NLL from 1.014 to 0.672;
+the friendly uses inside it (14 comments) from 0.158 to 0.484 against 0.706 observed. The comments with no slur
+noted do not move (0.111 to 0.107 predicted on the 1,690 with no hostile edge).
+
+Beside text the edge keeps a smaller, clear gain. The frozen-text model already puts the cell at 0.491 and the
+fine-tuned encoder at 0.529; the edge lifts them to 0.567 and 0.569. On the frozen-text base four seeds of five
+gain 0.0014 to 0.0028; on the fine-tuned base the interval clears zero on the strength of one seed (-0.0070; the
+others +0.0018 to -0.0010). The encoder reads the slur's presence from the words; what the edge adds beside it is
+mostly the cell where the act is not hostile, which is what the residuals asked for.
+
+## 10. Supportive edges in posts rated hate (2026-12-31)
+
+The worked figure's post (section 8; report/one-graph-many-readers.md) carries a supportive edge toward a politician,
+praised as a true friend of one group, which the pool weighs against hate (-0.19), in a post that wishes another
+group killed. Is the graph's literal reading of such an edge wrong? An audit (experiments/supportive_audit.py, Opus
+through the subscription lane, $4.68 notional for 756 posts) re-read every supportive own edge in MHS comments with
+three or more raters and a yes share of 0.6 or more (596 edges on 556 comments), and 200 supportive edges in comments
+with a yes share of 0.2 or less as a control, each against the post and its other edges. Readings: literal support;
+ironic or sarcastic; a hostile trope presented as praise; sincere support in service of a hostile act toward another
+group; other.
+
+| Reading | Rated hate (596) | Control (200) |
+|---|---|---|
+| literal support | 0.581 | 0.895 |
+| in service of a hostile act toward another group | 0.403 | 0.090 |
+| ironic or sarcastic | 0.007 | 0 |
+| hostile trope presented as praise | 0.003 | 0 |
+| other | 0.007 | 0.015 |
+| valence toward the named target not supportive (a flip) | 0.013 | 0.010 |
+
+- **The graph's valence is almost never wrong.** 1.3% of the supportive edges in posts rated hate flip (0.2% at high
+  confidence), the same as the control. Irony and hostile tropes are under 1%. A valence-corrected graph would
+  change eight edges; it is not worth a refit.
+- **What the graph misses is what the support is for.** Four in ten supportive edges in posts rated hate are
+  sincere support in service of hostility toward another group (0.46 at high confidence), against one in eleven in
+  the control. The share is highest for institutions (0.70) and abstract ideas (0.59), then individuals (0.32) and
+  protected groups (0.29). The group the hostility is aimed at is most often Black people, Muslims, gay men, white
+  people and Jewish people.
+- **The pool counts that support against hate.** The fitted weights (rater_scalar+comment, five seeds) of the 240
+  edges read as serving a hostile act average -0.20 (81% below zero), no different from literal support in the same
+  posts (-0.14) or in the control (-0.35). The worked figure's edge is one of them: the audit reads the praise as
+  sincere, given because the author hopes the politician will help kill Palestinians and Muslims (high confidence),
+  not as irony or an antisemitic trope.
+
+The edge is right about its target and wrong about its role. The joint model sums edges independently, so a
+supportive edge cannot borrow the hostility of the act it serves; the fix is structural (a link from the supportive
+edge to the hostile edge or group it serves, read by the weight) rather than a relabel of valence.
+
 ## Reading
 
 1. **The raters' hate vote is in part lexical, and the graph as drawn is not.** The single costliest reading in

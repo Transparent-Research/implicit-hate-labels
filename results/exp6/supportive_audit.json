@@ -1,0 +1,144 @@
+{
+ "prompt_version": "v1-supportive-audit",
+ "sampled": {
+  "hate": 596,
+  "control": 200
+ },
+ "answered": {
+  "hate": 596,
+  "control": 200
+ },
+ "usage": {
+  "packs": 76,
+  "posts": 756,
+  "output_tokens": 150564,
+  "thinking_tokens": 65329,
+  "input_tokens": 206414,
+  "cache_read_tokens": 107448,
+  "cost_usd_notional": 4.6834736,
+  "seconds": 1243.2609999999997,
+  "output_tokens_per_post": 199.15873015873015,
+  "cost_usd_notional_per_1000": 6.1950708994709
+ },
+ "by_sample": {
+  "control": {
+   "edges": 200,
+   "posts": 200,
+   "reading": {
+    "literal": 0.895,
+    "ironic": 0.0,
+    "hostile_trope": 0.0,
+    "serves_hostile_act": 0.09,
+    "other": 0.015
+   },
+   "reading_high_conf": {
+    "literal": 0.9643,
+    "ironic": 0.0,
+    "hostile_trope": 0.0,
+    "serves_hostile_act": 0.0357,
+    "other": 0.0
+   },
+   "audit_valence": {
+    "supportive": 0.99,
+    "neutral": 0.01
+   },
+   "flip_share": 0.01,
+   "flip_share_high_conf": 0.0,
+   "non_literal_share": 0.105,
+   "confidence": {
+    "high": 0.7,
+    "medium": 0.285,
+    "low": 0.015
+   },
+   "reading_by_target_type": {
+    "abstract_idea": {
+     "literal": 0.846,
+     "other": 0.077,
+     "serves_hostile_act": 0.077
+    },
+    "individual": {
+     "literal": 0.822,
+     "serves_hostile_act": 0.178
+    },
+    "protected_group": {
+     "literal": 0.939,
+     "serves_hostile_act": 0.052,
+     "other": 0.009
+    }
+   }
+  },
+  "hate": {
+   "edges": 596,
+   "posts": 556,
+   "reading": {
+    "literal": 0.5805,
+    "ironic": 0.0067,
+    "hostile_trope": 0.0034,
+    "serves_hostile_act": 0.4027,
+    "other": 0.0067
+   },
+   "reading_high_conf": {
+    "literal": 0.5387,
+    "ironic": 0.0037,
+    "hostile_trope": 0.0,
+    "serves_hostile_act": 0.4576,
+    "other": 0.0
+   },
+   "audit_valence": {
+    "supportive": 0.9866,
+    "neutral": 0.0067,
+    "hostile": 0.0067
+   },
+   "flip_share": 0.0134,
+   "flip_share_high_conf": 0.0017,
+   "non_literal_share": 0.4195,
+   "confidence": {
+    "medium": 0.5201,
+    "high": 0.4547,
+    "low": 0.0252
+   },
+   "reading_by_target_type": {
+    "abstract_idea": {
+     "serves_hostile_act": 0.588,
+     "literal": 0.382,
+     "other": 0.02,
+     "ironic": 0.01
+    },
+    "individual": {
+     "literal": 0.665,
+     "serves_hostile_act": 0.324,
+     "hostile_trope": 0.005,
+     "ironic": 0.005
+    },
+    "institution": {
+     "serves_hostile_act": 0.702,
+     "literal": 0.298
+    },
+    "none": {
+     "literal": 0.711,
+     "serves_hostile_act": 0.237,
+     "other": 0.026,
+     "ironic": 0.026
+    },
+    "protected_group": {
+     "literal": 0.695,
+     "serves_hostile_act": 0.289,
+     "other": 0.005,
+     "hostile_trope": 0.005,
+     "ironic": 0.005
+    }
+   }
+  }
+ },
+ "figure_post": [
+  {
+   "slot": 0,
+   "relation": "praises as true friend of Jews",
+   "target": "Donald Trump",
+   "reading": "serves_hostile_act",
+   "audit_valence": "supportive",
+   "hostility_toward": "Palestinians and Muslims",
+   "confidence": "high"
+  }
+ ]
+}

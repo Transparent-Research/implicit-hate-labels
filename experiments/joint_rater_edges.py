@@ -51,6 +51,7 @@ TARGET_TYPES = ("protected_group", "political_group", "institution", "individual
 E_MAX = 10
 D_REL = 128
 
+HARM_DIMS = ["harm_pathway", "harm_pathway_mildest", "political_extremism", "empathy_stance", "mobilization"]
 CONFIGS = {
     "full": {},
     "full+text": {"text": True},
@@ -77,6 +78,28 @@ CONFIGS = {
     "rater_4d+comment": {"d_z": 4, "comment_effect": "graph"},
     # text alone: no edges and the non-edge features zeroed (zero_x), so the comment enters only through its embedding
     "text_only+comment": {"d_z": 1, "use_edges": False, "text": True, "comment_effect": "global", "zero_x": True},
+    # the precedent forms (report/prior-art.md): the rater axis reads the graph as Matchbox's item trait, linear in the summed
+    # edges with no per-edge gating; or reads only the non-edge features
+    "matchbox+comment": {"d_z": 1, "rater_edges": "linear", "comment_effect": "graph"},
+    "axis_x_only+comment": {"d_z": 1, "rater_edges": "none", "comment_effect": "graph"},
+    # the pool weight constrained (report/architecture-review.md section 7): its sign set by the edge's valence; the node
+    # taken out of it; both; hostile edges alone held non-negative
+    "signed+comment": {"d_z": 1, "comment_effect": "graph", "edge_sign": "valence"},
+    "nonode+comment": {"d_z": 1, "comment_effect": "graph", "w_node": False},
+    "signed_nonode+comment": {"d_z": 1, "comment_effect": "graph", "edge_sign": "valence", "w_node": False},
+    "signed_hostile+comment": {"d_z": 1, "comment_effect": "graph", "edge_sign": "hostile"},
+    # one attention step among a comment's edges before they are weighed (report/residuals.md section 10), free sign and
+    # with hostile edges non-negative
+    "ctx+comment": {"d_z": 1, "comment_effect": "graph", "edge_ctx": 4},
+    "ctx_signed_hostile+comment": {"d_z": 1, "comment_effect": "graph", "edge_ctx": 4, "edge_sign": "hostile"},
+    # the comment-level harm dimensions taken out, so the edges must carry the severity they now leave to a . x
+    "dims_out+comment": {"d_z": 1, "comment_effect": "graph", "zero_x": HARM_DIMS},
+    "dims_out_signed_hostile+comment": {"d_z": 1, "comment_effect": "graph", "zero_x": HARM_DIMS, "edge_sign": "hostile"},
+    # the severity written per edge (experiments/edge_severity.py): harm, mobilization and violence on each own edge; with
+    # the comment-level harm dimensions out; with a flag on a supportive edge that serves a hostile edge and that act's harm
+    "edge_sev+comment": {"d_z": 1, "comment_effect": "graph", "edge_sev": "sev"},
+    "edge_sev_dims_out+comment": {"d_z": 1, "comment_effect": "graph", "edge_sev": "sev", "zero_x": HARM_DIMS},
+    "edge_sev_serves+comment": {"d_z": 1, "comment_effect": "graph", "edge_sev": "serves"},
 }
 DEFAULTS = {"d_z": 16, "d_h": 32, "edge_mode": "full", "use_edges": True, "rater_bias": True, "demographics": True, "text": False,
             "aux_weight": 0.5, "freeze_offsets": False, "lam_z": 300.0, "lam_b": 10.0, "lr": 3e-3}   # priors and aux weight chosen on seed-0 validation (report)
@@ -237,7 +260,10 @@ def build(cfg, d, device):
                       use_edges=cfg["use_edges"], rater_bias=cfg["rater_bias"], demographics=cfg["demographics"],
                       d_text=d["text"].shape[1] if cfg["text"] else 0, x_hidden=cfg.get("x_hidden", 0),
                       comment_effect=cfg.get("comment_effect", "none"), n_groups=cfg.get("n_groups", 0), lam_g=cfg.get("lam_g", 100.0),
-                      group_demog=bool(cfg.get("group_demog", False)), group_mode=cfg.get("group_mode", "factor")).to(device)
+                      group_demog=bool(cfg.get("group_demog", False)), group_mode=cfg.get("group_mode", "factor"),
+                      rater_edges=cfg.get("rater_edges", "factor"), item_latent=bool(cfg.get("item_latent", False)),
+                      n_comments=len(d["ids"]), lam_item=cfg.get("lam_item", 10.0), edge_sign=cfg.get("edge_sign", "free"),
+                      w_node=cfg.get("w_node", True), edge_ctx=cfg.get("edge_ctx", 0)).to(device)
 
 
 def cfg_path(path):
@@ -260,7 +286,9 @@ def load_checkpoint(path, d, device, prepare=None):
     cfg = json.loads(side.read_text())
     dd = prepare(cfg) if prepare else d
     if cfg.get("zero_x"):   # the data as the model was fitted on it; callers evaluate with the returned data
-        dd = zero_x(dd)
+        dd = zero_x(dd, cfg["zero_x"])
+    if cfg.get("edge_sev"):
+        dd = edge_sev(dd, cfg["edge_sev"])
     model = build(cfg, dd, device)
     model.load_state_dict(torch.load(path))
     model.eval()
@@ -368,22 +396,35 @@ def encoder_loss(model, cfg, d):
     return cfg["lam_graph"] * enc.aux_loss(d)
 
 
-def zero_x(d):
-    """The data with the non-edge graph features zeroed (configs with zero_x): a . x and the comment draw's sd become constants."""
-    return {**d, "x": torch.zeros_like(d["x"])}
+def zero_x(d, spec=True):
+    """The data with the non-edge graph features zeroed (configs with zero_x): a . x and the comment draw's sd become constants.
+    spec a list of column names (d["x_cols"]) zeroes those columns only."""
+    if spec is True:
+        return {**d, "x": torch.zeros_like(d["x"])}
+    keep = torch.tensor([c not in spec for c in d["x_cols"]], dtype=d["x"].dtype, device=d["x"].device)
+    return {**d, "x": d["x"] * keep}
+
+
+def edge_sev(d, spec):
+    """The per-edge severity appended to edge_cat (experiments/edge_severity.py, configs edge_sev*)."""
+    import edge_severity
+    return edge_severity.with_edge_sev(d, spec)
 
 
 def fit(cfg, d, seed, device, *, epochs=40, batch=2048, lr=3e-3, patience=6, min_epochs=12, holdout_raters=0.0, verbose=True, builder=None,
-        train_idx=None):
+        train_idx=None, splits=None):
     """Early stopping on validation vote NLL, but never before min_epochs: the curve is non-monotone (good at epoch 1,
     worse while the rater offsets fit, better again from epoch 10 or so), and a short patience stops at the first dip.
     train_idx replaces the training ratings (a bootstrap resample of training comments, repeats included): a rating
     drawn k times enters the loss with weight k, so a comment's ratings still share one draw and one marginal
-    likelihood, counted k times, rather than being merged into one group of 2k ratings."""
+    likelihood, counted k times, rather than being merged into one group of 2k ratings. splits replaces the
+    protocol's split by comment (a split of each comment's ratings, for the item_latent configurations)."""
     seed_everything(seed)
     if cfg.get("zero_x"):
-        d = zero_x(d)
-    sp = rating_splits(d, seed, holdout_raters)
+        d = zero_x(d, cfg["zero_x"])
+    if cfg.get("edge_sev"):
+        d = edge_sev(d, cfg["edge_sev"])
+    sp = dict(splits) if splits is not None else rating_splits(d, seed, holdout_raters)
     mult = None
     if train_idx is not None:
         uniq, cnt = np.unique(np.asarray(train_idx), return_counts=True)
@@ -733,10 +774,7 @@ def cmd_transfer(args):
     from ihl import latent
     device = pick_device()
     d = load_data(device)
-    lh = d["lh"]
-    dl = {**d, "x": lh["x"].to(device), "edge_node": lh["edge_node"].to(device), "edge_rel": lh["edge_rel"].to(device),
-          "edge_cat": lh["edge_cat"].to(device), "text": None}
-    y = lh["y"].numpy()
+    y = d["lh"]["y"].numpy()
     _, _, te = latent.split(y, 0)
     out = {}
     for name in args.configs.split(","):
@@ -745,9 +783,12 @@ def cmd_transfer(args):
             path = JOINT / f"{name}_seed{seed}.pt"
             if not path.exists():
                 continue
-            model, cfg_m, _ = load_checkpoint(path, d, device)
+            model, cfg_m, dm = load_checkpoint(path, d, device)
             model.text = None
-            p_ = population_p_yes(model, zero_x(dl) if cfg_m.get("zero_x") else dl, np.arange(len(y)), device)
+            lh = dm["lh"]   # the data as the model was built (edge_sev configs widen the edge categories of both corpora)
+            dl = {**dm, "x": lh["x"].to(device), "edge_node": lh["edge_node"].to(device), "edge_rel": lh["edge_rel"].to(device),
+                  "edge_cat": lh["edge_cat"].to(device), "text": None}
+            p_ = population_p_yes(model, zero_x(dl, cfg_m["zero_x"]) if cfg_m.get("zero_x") else dl, np.arange(len(y)), device)
             aucs.append({"seed": seed, "auc_all": float(roc_auc_score(y, p_)), "auc_test": float(roc_auc_score(y[te], p_[te])), "mean_p": float(p_.mean())})
         out[name] = aucs
         a = [x["auc_all"] for x in aucs]
@@ -776,7 +817,7 @@ def cmd_lh(args):
     dl = {**d, "x": lh["x"].to(device), "edge_node": lh["edge_node"].to(device), "edge_rel": lh["edge_rel"].to(device),
           "edge_cat": lh["edge_cat"].to(device), "text": None}
     if cfg.get("zero_x"):
-        dl = zero_x(dl)
+        dl = zero_x(dl, cfg["zero_x"])
     ideo = ideology_of(d)
     groups = [g for g in IDEOLOGY if (ideo == g).sum() >= 50]
     n_post = len(lh["ids"])

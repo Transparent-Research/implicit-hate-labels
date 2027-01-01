@@ -1,0 +1,1004 @@
+{
+ "d3code": {
+  "meta": {
+   "n_surface": 318,
+   "device": "cuda",
+   "torch": "2.14.1+cu130",
+   "gpu": "NVIDIA GB10",
+   "cuda": "13.0"
+  },
+  "runs": {
+   "surface|0": {
+    "arm": "surface",
+    "seed": 0,
+    "test": {
+     "vote_nll": 0.5096,
+     "rating_auc": 0.7568
+    },
+    "best_epoch": 12,
+    "minutes": 0.3,
+    "from_log": true
+   },
+   "surface|1": {
+    "arm": "surface",
+    "seed": 1,
+    "test": {
+     "vote_nll": 0.4918,
+     "rating_auc": 0.7684
+    },
+    "best_epoch": 11,
+    "minutes": 0.3,
+    "from_log": true
+   },
+   "surface|2": {
+    "arm": "surface",
+    "seed": 2,
+    "test": {
+     "vote_nll": 0.501,
+     "rating_auc": 0.7619
+    },
+    "best_epoch": 7,
+    "minutes": 0.3,
+    "from_log": true
+   },
+   "surface|3": {
+    "arm": "surface",
+    "seed": 3,
+    "test": {
+     "vote_nll": 0.5144,
+     "rating_auc": 0.7552
+    },
+    "best_epoch": 9,
+    "minutes": 0.3,
+    "from_log": true
+   },
+   "surface|4": {
+    "arm": "surface",
+    "seed": 4,
+    "test": {
+     "vote_nll": 0.5046,
+     "rating_auc": 0.7521
+    },
+    "best_epoch": 12,
+    "minutes": 0.4,
+    "from_log": true
+   },
+   "graph|0": {
+    "arm": "graph",
+    "seed": 0,
+    "test": {
+     "vote_nll": 0.5005,
+     "rating_auc": 0.7805
+    },
+    "best_epoch": 9,
+    "minutes": 0.4,
+    "from_log": true
+   },
+   "graph|1": {
+    "arm": "graph",
+    "seed": 1,
+    "test": {
+     "vote_nll": 0.4812,
+     "rating_auc": 0.7942
+    },
+    "best_epoch": 9,
+    "minutes": 0.3,
+    "from_log": true
+   },
+   "graph|2": {
+    "arm": "graph",
+    "seed": 2,
+    "test": {
+     "vote_nll": 0.4892,
+     "rating_auc": 0.7928
+    },
+    "best_epoch": 7,
+    "minutes": 0.3,
+    "from_log": true
+   },
+   "graph|3": {
+    "arm": "graph",
+    "seed": 3,
+    "test": {
+     "vote_nll": 0.5028,
+     "rating_auc": 0.7864
+    },
+    "best_epoch": 9,
+    "minutes": 0.4,
+    "from_log": true
+   },
+   "graph|4": {
+    "arm": "graph",
+    "seed": 4,
+    "test": {
+     "vote_nll": 0.4932,
+     "rating_auc": 0.7864
+    },
+    "best_epoch": 9,
+    "minutes": 0.3,
+    "from_log": true
+   },
+   "surface+graph|0": {
+    "arm": "surface+graph",
+    "seed": 0,
+    "test": {
+     "vote_nll": 0.5102,
+     "rating_auc": 0.7746
+    },
+    "best_epoch": 9,
+    "minutes": 0.4,
+    "from_log": true
+   },
+   "surface+graph|1": {
+    "arm": "surface+graph",
+    "seed": 1,
+    "test": {
+     "vote_nll": 0.486,
+     "rating_auc": 0.7904
+    },
+    "best_epoch": 9,
+    "minutes": 0.3,
+    "from_log": true
+   },
+   "surface+graph|2": {
+    "arm": "surface+graph",
+    "seed": 2,
+    "test": {
+     "vote_nll": 0.494,
+     "rating_auc": 0.7883
+    },
+    "best_epoch": 9,
+    "minutes": 0.3,
+    "from_log": true
+   },
+   "surface+graph|3": {
+    "arm": "surface+graph",
+    "seed": 3,
+    "test": {
+     "vote_nll": 0.5113,
+     "rating_auc": 0.7804
+    },
+    "best_epoch": 12,
+    "minutes": 0.4,
+    "from_log": true
+   },
+   "surface+graph|4": {
+    "arm": "surface+graph",
+    "seed": 4,
+    "test": {
+     "vote_nll": 0.5016,
+     "rating_auc": 0.7809
+    },
+    "best_epoch": 11,
+    "minutes": 0.3,
+    "from_log": true
+   }
+  },
+  "report": {
+   "table": {
+    "surface": {
+     "vote_nll": 0.5042722755924182,
+     "seeds": 5,
+     "rating_auc": 0.7588799999999999
+    },
+    "graph": {
+     "vote_nll": 0.493374091124634,
+     "seeds": 5,
+     "rating_auc": 0.78806
+    },
+    "surface+graph": {
+     "vote_nll": 0.5006356138932535,
+     "seeds": 5,
+     "rating_auc": 0.7829200000000001
+    },
+    "rater_scalar+comment": {
+     "vote_nll": 0.4917615096014192,
+     "seeds": 5
+    }
+   },
+   "paired": {
+    "graph minus surface": {
+     "mean": -0.010898184467784086,
+     "lo": -0.013159259788106385,
+     "hi": -0.008895688707284114,
+     "per_seed": [
+      -0.009118450642473921,
+      -0.01059128870237619,
+      -0.011815834022758894,
+      -0.011555618079093973,
+      -0.01140973089221745
+     ]
+    },
+    "surface+graph minus surface": {
+     "mean": -0.0036366616991646006,
+     "lo": -0.005813130296576285,
+     "hi": -0.001624954767684494,
+     "per_seed": [
+      0.0005446187211830885,
+      -0.005737889566737976,
+      -0.006938907614289431,
+      -0.003086587328173362,
+      -0.002964542707805322
+     ]
+    },
+    "surface+graph minus graph": {
+     "mean": 0.007261522768619485,
+     "lo": 0.005569654487875524,
+     "hi": 0.008976930488810828,
+     "per_seed": [
+      0.009663069363657009,
+      0.004853399135638212,
+      0.004876926408469462,
+      0.008469030750920611,
+      0.008445188184412127
+     ]
+    },
+    "rater_scalar+comment minus graph": {
+     "mean": -0.001612581523214807,
+     "lo": -0.002561288086010752,
+     "hi": -0.0006083737324354729,
+     "per_seed": [
+      -0.0017763583517908254,
+      -0.0029782607311731714,
+      0.000637859714600127,
+      -0.0004600020580757829,
+      -0.0034861461896343827
+     ]
+    },
+    "rater_scalar+comment minus surface": {
+     "mean": -0.012510765990998894,
+     "lo": -0.014613908118299653,
+     "hi": -0.010572535038334203,
+     "per_seed": [
+      -0.010894808994264748,
+      -0.013569549433549362,
+      -0.01117797430815877,
+      -0.012015620137169756,
+      -0.014895877081851834
+     ]
+    }
+   }
+  }
+ },
+ "mhs": {
+  "meta": {
+   "n_surface": 327,
+   "device": "cuda",
+   "torch": "2.14.1+cu130",
+   "gpu": "NVIDIA GB10",
+   "cuda": "13.0"
+  },
+  "runs": {
+   "surface|0": {
+    "arm": "surface",
+    "seed": 0,
+    "cfg": {
+     "d_z": 8,
+     "d_h": 32,
+     "edge_mode": "full",
+     "use_edges": false,
+     "rater_bias": true,
+     "demographics": true,
+     "text": false,
+     "aux_weight": 0.5,
+     "freeze_offsets": false,
+     "lam_z": 1000000.0,
+     "lam_b": 10.0,
+     "lr": 0.003,
+     "comment_effect": "graph",
+     "rater_edges": "linear"
+    },
+    "val": {
+     "n_ratings": 12014,
+     "n_comments": 3956,
+     "vote_nll": 0.45685127263047787,
+     "vote_nll_marginal": 0.4815714914811024,
+     "vote_nll_per_rating": 0.40877090334713667,
+     "item_nll_per_rating": 1.233528819242134,
+     "rating_auc": 0.8079065984477101,
+     "severity_rho": 0.5090439025024287
+    },
+    "test": {
+     "n_ratings": 20058,
+     "n_comments": 3471,
+     "vote_nll": 0.44077762342928684,
+     "vote_nll_marginal": 0.4771464564887205,
+     "vote_nll_per_rating": 0.3974573346669658,
+     "item_nll_per_rating": 1.1746524921477715,
+     "rating_auc": 0.8100601038564552,
+     "severity_rho": 0.5627084457555495
+    },
+    "best_epoch": 11,
+    "minutes": 3.2,
+    "n_train_ratings": 96601
+   },
+   "surface|1": {
+    "arm": "surface",
+    "seed": 1,
+    "cfg": {
+     "d_z": 8,
+     "d_h": 32,
+     "edge_mode": "full",
+     "use_edges": false,
+     "rater_bias": true,
+     "demographics": true,
+     "text": false,
+     "aux_weight": 0.5,
+     "freeze_offsets": false,
+     "lam_z": 1000000.0,
+     "lam_b": 10.0,
+     "lr": 0.003,
+     "comment_effect": "graph",
+     "rater_edges": "linear"
+    },
+    "val": {
+     "n_ratings": 14432,
+     "n_comments": 3956,
+     "vote_nll": 0.4541683722374793,
+     "vote_nll_marginal": 0.4733278189469425,
+     "vote_nll_per_rating": 0.3692421585387507,
+     "item_nll_per_rating": 1.154457921199418,
+     "rating_auc": 0.7240575320979927,
+     "severity_rho": 0.5067522111515672
+    },
+    "test": {
+     "n_ratings": 20405,
+     "n_comments": 3448,
+     "vote_nll": 0.4443223442933773,
+     "vote_nll_marginal": 0.481373790433217,
+     "vote_nll_per_rating": 0.4010227464163195,
+     "item_nll_per_rating": 1.1706542131217839,
+     "rating_auc": 0.8035239507045473,
+     "severity_rho": 0.5735259040239502
+    },
+    "best_epoch": 18,
+    "minutes": 3.9,
+    "n_train_ratings": 93790
+   },
+   "surface|2": {
+    "arm": "surface",
+    "seed": 2,
+    "cfg": {
+     "d_z": 8,
+     "d_h": 32,
+     "edge_mode": "full",
+     "use_edges": false,
+     "rater_bias": true,
+     "demographics": true,
+     "text": false,
+     "aux_weight": 0.5,
+     "freeze_offsets": false,
+     "lam_z": 1000000.0,
+     "lam_b": 10.0,
+     "lr": 0.003,
+     "comment_effect": "graph",
+     "rater_edges": "linear"
+    },
+    "val": {
+     "n_ratings": 13445,
+     "n_comments": 3956,
+     "vote_nll": 0.4700680686174626,
+     "vote_nll_marginal": 0.48971397264271316,
+     "vote_nll_per_rating": 0.4473005618956861,
+     "item_nll_per_rating": 1.2934347689661585,
+     "rating_auc": 0.8024654927956281,
+     "severity_rho": 0.5119749001759537
+    },
+    "test": {
+     "n_ratings": 25311,
+     "n_comments": 3445,
+     "vote_nll": 0.4580333640896529,
+     "vote_nll_marginal": 0.4986521573143886,
+     "vote_nll_per_rating": 0.3986665645001185,
+     "item_nll_per_rating": 1.1696918459365493,
+     "rating_auc": 0.762160782378444,
+     "severity_rho": 0.5768873456879053
+    },
+    "best_epoch": 8,
+    "minutes": 2.0,
+    "n_train_ratings": 89887
+   },
+   "surface|3": {
+    "arm": "surface",
+    "seed": 3,
+    "cfg": {
+     "d_z": 8,
+     "d_h": 32,
+     "edge_mode": "full",
+     "use_edges": false,
+     "rater_bias": true,
+     "demographics": true,
+     "text": false,
+     "aux_weight": 0.5,
+     "freeze_offsets": false,
+     "lam_z": 1000000.0,
+     "lam_b": 10.0,
+     "lr": 0.003,
+     "comment_effect": "graph",
+     "rater_edges": "linear"
+    },
+    "val": {
+     "n_ratings": 11879,
+     "n_comments": 3956,
+     "vote_nll": 0.46603258066181696,
+     "vote_nll_marginal": 0.4920878299970431,
+     "vote_nll_per_rating": 0.4551574568303308,
+     "item_nll_per_rating": 1.2675162215095968,
+     "rating_auc": 0.7417431565859838,
+     "severity_rho": 0.5155268832082454
+    },
+    "test": {
+     "n_ratings": 19516,
+     "n_comments": 3419,
+     "vote_nll": 0.4388453207907951,
+     "vote_nll_marginal": 0.4775853572819279,
+     "vote_nll_per_rating": 0.44345975337543553,
+     "item_nll_per_rating": 1.2164814286995287,
+     "rating_auc": 0.7656753331334827,
+     "severity_rho": 0.5816275685795288
+    },
+    "best_epoch": 24,
+    "minutes": 4.2,
+    "n_train_ratings": 97170
+   },
+   "surface|4": {
+    "arm": "surface",
+    "seed": 4,
+    "cfg": {
+     "d_z": 8,
+     "d_h": 32,
+     "edge_mode": "full",
+     "use_edges": false,
+     "rater_bias": true,
+     "demographics": true,
+     "text": false,
+     "aux_weight": 0.5,
+     "freeze_offsets": false,
+     "lam_z": 1000000.0,
+     "lam_b": 10.0,
+     "lr": 0.003,
+     "comment_effect": "graph",
+     "rater_edges": "linear"
+    },
+    "val": {
+     "n_ratings": 13770,
+     "n_comments": 3956,
+     "vote_nll": 0.45990868962895926,
+     "vote_nll_marginal": 0.48186876571647425,
+     "vote_nll_per_rating": 0.39190360895515614,
+     "item_nll_per_rating": 1.1847088893427742,
+     "rating_auc": 0.7575310466993355,
+     "severity_rho": 0.49301138948422574
+    },
+    "test": {
+     "n_ratings": 17024,
+     "n_comments": 3462,
+     "vote_nll": 0.44263305680936416,
+     "vote_nll_marginal": 0.48169079336574466,
+     "vote_nll_per_rating": 0.367623580129523,
+     "item_nll_per_rating": 1.1402367613369362,
+     "rating_auc": 0.7662023325133148,
+     "severity_rho": 0.5736635461865294
+    },
+    "best_epoch": 18,
+    "minutes": 2.6,
+    "n_train_ratings": 97933
+   },
+   "graph|0": {
+    "arm": "graph",
+    "seed": 0,
+    "cfg": {
+     "d_z": 8,
+     "d_h": 32,
+     "edge_mode": "full",
+     "use_edges": true,
+     "rater_bias": true,
+     "demographics": true,
+     "text": false,
+     "aux_weight": 0.5,
+     "freeze_offsets": false,
+     "lam_z": 1000000.0,
+     "lam_b": 10.0,
+     "lr": 0.003,
+     "comment_effect": "graph",
+     "rater_edges": "linear"
+    },
+    "val": {
+     "n_ratings": 12014,
+     "n_comments": 3956,
+     "vote_nll": 0.41191295201344486,
+     "vote_nll_marginal": 0.420894229991609,
+     "vote_nll_per_rating": 0.37169022208465125,
+     "item_nll_per_rating": 1.1812435459411936,
+     "rating_auc": 0.8576389488790617,
+     "severity_rho": 0.7381079663755268
+    },
+    "test": {
+     "n_ratings": 20058,
+     "n_comments": 3471,
+     "vote_nll": 0.3867849345587387,
+     "vote_nll_marginal": 0.3997437343122499,
+     "vote_nll_per_rating": 0.34623775621011565,
+     "item_nll_per_rating": 1.110671727770715,
+     "rating_auc": 0.8844039231646785,
+     "severity_rho": 0.8109771671723329
+    },
+    "best_epoch": 9,
+    "minutes": 1.7,
+    "n_train_ratings": 96601
+   },
+   "graph|1": {
+    "arm": "graph",
+    "seed": 1,
+    "cfg": {
+     "d_z": 8,
+     "d_h": 32,
+     "edge_mode": "full",
+     "use_edges": true,
+     "rater_bias": true,
+     "demographics": true,
+     "text": false,
+     "aux_weight": 0.5,
+     "freeze_offsets": false,
+     "lam_z": 1000000.0,
+     "lam_b": 10.0,
+     "lr": 0.003,
+     "comment_effect": "graph",
+     "rater_edges": "linear"
+    },
+    "val": {
+     "n_ratings": 14432,
+     "n_comments": 3956,
+     "vote_nll": 0.4110178930675503,
+     "vote_nll_marginal": 0.41930026396261977,
+     "vote_nll_per_rating": 0.34203651580472216,
+     "item_nll_per_rating": 1.1123101008176275,
+     "rating_auc": 0.8748072019995445,
+     "severity_rho": 0.7504239020838359
+    },
+    "test": {
+     "n_ratings": 20405,
+     "n_comments": 3448,
+     "vote_nll": 0.39246885232628037,
+     "vote_nll_marginal": 0.4053794457257309,
+     "vote_nll_per_rating": 0.36621974355243814,
+     "item_nll_per_rating": 1.1186997480703258,
+     "rating_auc": 0.8929689901302429,
+     "severity_rho": 0.8135879546519753
+    },
+    "best_epoch": 13,
+    "minutes": 1.9,
+    "n_train_ratings": 93790
+   },
+   "graph|2": {
+    "arm": "graph",
+    "seed": 2,
+    "cfg": {
+     "d_z": 8,
+     "d_h": 32,
+     "edge_mode": "full",
+     "use_edges": true,
+     "rater_bias": true,
+     "demographics": true,
+     "text": false,
+     "aux_weight": 0.5,
+     "freeze_offsets": false,
+     "lam_z": 1000000.0,
+     "lam_b": 10.0,
+     "lr": 0.003,
+     "comment_effect": "graph",
+     "rater_edges": "linear"
+    },
+    "val": {
+     "n_ratings": 13445,
+     "n_comments": 3956,
+     "vote_nll": 0.4267927022921589,
+     "vote_nll_marginal": 0.4348178888469461,
+     "vote_nll_per_rating": 0.41523125174321307,
+     "item_nll_per_rating": 1.2137995653588696,
+     "rating_auc": 0.8466436536588631,
+     "severity_rho": 0.7424237998804535
+    },
+    "test": {
+     "n_ratings": 25311,
+     "n_comments": 3445,
+     "vote_nll": 0.40416983136715456,
+     "vote_nll_marginal": 0.41898366758457906,
+     "vote_nll_per_rating": 0.33943909639089725,
+     "item_nll_per_rating": 1.0689986875765478,
+     "rating_auc": 0.90676350342008,
+     "severity_rho": 0.8062983535093154
+    },
+    "best_epoch": 11,
+    "minutes": 1.6,
+    "n_train_ratings": 89887
+   },
+   "graph|3": {
+    "arm": "graph",
+    "seed": 3,
+    "cfg": {
+     "d_z": 8,
+     "d_h": 32,
+     "edge_mode": "full",
+     "use_edges": true,
+     "rater_bias": true,
+     "demographics": true,
+     "text": false,
+     "aux_weight": 0.5,
+     "freeze_offsets": false,
+     "lam_z": 1000000.0,
+     "lam_b": 10.0,
+     "lr": 0.003,
+     "comment_effect": "graph",
+     "rater_edges": "linear"
+    },
+    "val": {
+     "n_ratings": 11879,
+     "n_comments": 3956,
+     "vote_nll": 0.41411659348073177,
+     "vote_nll_marginal": 0.42195520025198596,
+     "vote_nll_per_rating": 0.41081408762311644,
+     "item_nll_per_rating": 1.2113159909293711,
+     "rating_auc": 0.8623822873859326,
+     "severity_rho": 0.7390161391468348
+    },
+    "test": {
+     "n_ratings": 19516,
+     "n_comments": 3419,
+     "vote_nll": 0.3920485447963185,
+     "vote_nll_marginal": 0.4059630387088481,
+     "vote_nll_per_rating": 0.345450978123719,
+     "item_nll_per_rating": 1.0791407931312769,
+     "rating_auc": 0.8906897930751945,
+     "severity_rho": 0.8036396986316122
+    },
+    "best_epoch": 14,
+    "minutes": 2.1,
+    "n_train_ratings": 97170
+   },
+   "graph|4": {
+    "arm": "graph",
+    "seed": 4,
+    "cfg": {
+     "d_z": 8,
+     "d_h": 32,
+     "edge_mode": "full",
+     "use_edges": true,
+     "rater_bias": true,
+     "demographics": true,
+     "text": false,
+     "aux_weight": 0.5,
+     "freeze_offsets": false,
+     "lam_z": 1000000.0,
+     "lam_b": 10.0,
+     "lr": 0.003,
+     "comment_effect": "graph",
+     "rater_edges": "linear"
+    },
+    "val": {
+     "n_ratings": 13770,
+     "n_comments": 3956,
+     "vote_nll": 0.40638990230877886,
+     "vote_nll_marginal": 0.4129971881327453,
+     "vote_nll_per_rating": 0.35808539851125637,
+     "item_nll_per_rating": 1.1493751985748002,
+     "rating_auc": 0.8477850571224553,
+     "severity_rho": 0.7451937746801449
+    },
+    "test": {
+     "n_ratings": 17024,
+     "n_comments": 3462,
+     "vote_nll": 0.3944474921198969,
+     "vote_nll_marginal": 0.40657912982616784,
+     "vote_nll_per_rating": 0.3303702791830651,
+     "item_nll_per_rating": 1.1044419367510574,
+     "rating_auc": 0.9056151204500484,
+     "severity_rho": 0.8025335531135264
+    },
+    "best_epoch": 10,
+    "minutes": 1.6,
+    "n_train_ratings": 97933
+   },
+   "surface+graph|0": {
+    "arm": "surface+graph",
+    "seed": 0,
+    "cfg": {
+     "d_z": 8,
+     "d_h": 32,
+     "edge_mode": "full",
+     "use_edges": true,
+     "rater_bias": true,
+     "demographics": true,
+     "text": false,
+     "aux_weight": 0.5,
+     "freeze_offsets": false,
+     "lam_z": 1000000.0,
+     "lam_b": 10.0,
+     "lr": 0.003,
+     "comment_effect": "graph",
+     "rater_edges": "linear"
+    },
+    "val": {
+     "n_ratings": 12014,
+     "n_comments": 3956,
+     "vote_nll": 0.4035493771615062,
+     "vote_nll_marginal": 0.4116273992906857,
+     "vote_nll_per_rating": 0.3677751932641085,
+     "item_nll_per_rating": 1.1753144280891044,
+     "rating_auc": 0.8758498444968508,
+     "severity_rho": 0.7415591343050718
+    },
+    "test": {
+     "n_ratings": 20058,
+     "n_comments": 3471,
+     "vote_nll": 0.38138288571743617,
+     "vote_nll_marginal": 0.3925466980762839,
+     "vote_nll_per_rating": 0.3457136413775052,
+     "item_nll_per_rating": 1.1079032913924618,
+     "rating_auc": 0.8973428296502324,
+     "severity_rho": 0.8135903183280502
+    },
+    "best_epoch": 9,
+    "minutes": 1.5,
+    "n_train_ratings": 96601
+   },
+   "surface+graph|1": {
+    "arm": "surface+graph",
+    "seed": 1,
+    "cfg": {
+     "d_z": 8,
+     "d_h": 32,
+     "edge_mode": "full",
+     "use_edges": true,
+     "rater_bias": true,
+     "demographics": true,
+     "text": false,
+     "aux_weight": 0.5,
+     "freeze_offsets": false,
+     "lam_z": 1000000.0,
+     "lam_b": 10.0,
+     "lr": 0.003,
+     "comment_effect": "graph",
+     "rater_edges": "linear"
+    },
+    "val": {
+     "n_ratings": 14432,
+     "n_comments": 3956,
+     "vote_nll": 0.4043137176722125,
+     "vote_nll_marginal": 0.4108982045102571,
+     "vote_nll_per_rating": 0.3388841041175859,
+     "item_nll_per_rating": 1.128845417843161,
+     "rating_auc": 0.8715138950939963,
+     "severity_rho": 0.7480771379122237
+    },
+    "test": {
+     "n_ratings": 20405,
+     "n_comments": 3448,
+     "vote_nll": 0.39855323487568595,
+     "vote_nll_marginal": 0.40886236558198874,
+     "vote_nll_per_rating": 0.381504131187209,
+     "item_nll_per_rating": 1.1588943043984317,
+     "rating_auc": 0.8871643351486996,
+     "severity_rho": 0.8113909976041406
+    },
+    "best_epoch": 9,
+    "minutes": 1.5,
+    "n_train_ratings": 93790
+   },
+   "surface+graph|2": {
+    "arm": "surface+graph",
+    "seed": 2,
+    "cfg": {
+     "d_z": 8,
+     "d_h": 32,
+     "edge_mode": "full",
+     "use_edges": true,
+     "rater_bias": true,
+     "demographics": true,
+     "text": false,
+     "aux_weight": 0.5,
+     "freeze_offsets": false,
+     "lam_z": 1000000.0,
+     "lam_b": 10.0,
+     "lr": 0.003,
+     "comment_effect": "graph",
+     "rater_edges": "linear"
+    },
+    "val": {
+     "n_ratings": 13445,
+     "n_comments": 3956,
+     "vote_nll": 0.41583636154627907,
+     "vote_nll_marginal": 0.4227953543010847,
+     "vote_nll_per_rating": 0.4092588584278542,
+     "item_nll_per_rating": 1.214793923159167,
+     "rating_auc": 0.8631344205022534,
+     "severity_rho": 0.7387743768804105
+    },
+    "test": {
+     "n_ratings": 25311,
+     "n_comments": 3445,
+     "vote_nll": 0.3973079764909349,
+     "vote_nll_marginal": 0.4101393565156578,
+     "vote_nll_per_rating": 0.33785015192258305,
+     "item_nll_per_rating": 1.0729783987199242,
+     "rating_auc": 0.9052928213571247,
+     "severity_rho": 0.8101744590148807
+    },
+    "best_epoch": 10,
+    "minutes": 1.5,
+    "n_train_ratings": 89887
+   },
+   "surface+graph|3": {
+    "arm": "surface+graph",
+    "seed": 3,
+    "cfg": {
+     "d_z": 8,
+     "d_h": 32,
+     "edge_mode": "full",
+     "use_edges": true,
+     "rater_bias": true,
+     "demographics": true,
+     "text": false,
+     "aux_weight": 0.5,
+     "freeze_offsets": false,
+     "lam_z": 1000000.0,
+     "lam_b": 10.0,
+     "lr": 0.003,
+     "comment_effect": "graph",
+     "rater_edges": "linear"
+    },
+    "val": {
+     "n_ratings": 11879,
+     "n_comments": 3956,
+     "vote_nll": 0.4049493124859454,
+     "vote_nll_marginal": 0.41267108966133165,
+     "vote_nll_per_rating": 0.407157177976892,
+     "item_nll_per_rating": 1.2167699103986025,
+     "rating_auc": 0.8671843990489926,
+     "severity_rho": 0.7594975647627678
+    },
+    "test": {
+     "n_ratings": 19516,
+     "n_comments": 3419,
+     "vote_nll": 0.3823718568516477,
+     "vote_nll_marginal": 0.3932074108290669,
+     "vote_nll_per_rating": 0.33883533763162277,
+     "item_nll_per_rating": 1.0828754091194404,
+     "rating_auc": 0.9104503986582956,
+     "severity_rho": 0.8176021361876576
+    },
+    "best_epoch": 11,
+    "minutes": 1.7,
+    "n_train_ratings": 97170
+   },
+   "surface+graph|4": {
+    "arm": "surface+graph",
+    "seed": 4,
+    "cfg": {
+     "d_z": 8,
+     "d_h": 32,
+     "edge_mode": "full",
+     "use_edges": true,
+     "rater_bias": true,
+     "demographics": true,
+     "text": false,
+     "aux_weight": 0.5,
+     "freeze_offsets": false,
+     "lam_z": 1000000.0,
+     "lam_b": 10.0,
+     "lr": 0.003,
+     "comment_effect": "graph",
+     "rater_edges": "linear"
+    },
+    "val": {
+     "n_ratings": 13770,
+     "n_comments": 3956,
+     "vote_nll": 0.4032387101437903,
+     "vote_nll_marginal": 0.40935004151247045,
+     "vote_nll_per_rating": 0.3541220937159586,
+     "item_nll_per_rating": 1.1432395209241104,
+     "rating_auc": 0.8715642455787732,
+     "severity_rho": 0.7516004515203478
+    },
+    "test": {
+     "n_ratings": 17024,
+     "n_comments": 3462,
+     "vote_nll": 0.38581239937352946,
+     "vote_nll_marginal": 0.39607919505793054,
+     "vote_nll_per_rating": 0.32428437426574247,
+     "item_nll_per_rating": 1.0959742266432684,
+     "rating_auc": 0.916352222790692,
+     "severity_rho": 0.8151632603103929
+    },
+    "best_epoch": 10,
+    "minutes": 1.7,
+    "n_train_ratings": 97933
+   }
+  },
+  "report": {
+   "table": {
+    "surface": {
+     "vote_nll": 0.4449223419552446,
+     "seeds": 5,
+     "rating_auc": 0.7815245005172489
+    },
+    "graph": {
+     "vote_nll": 0.39398393100691864,
+     "seeds": 5,
+     "rating_auc": 0.8960882660480489
+    },
+    "surface+graph": {
+     "vote_nll": 0.3890856706284126,
+     "seeds": 5,
+     "rating_auc": 0.9033205215210088
+    },
+    "rater_scalar+comment": {
+     "vote_nll": 0.38990517647707607,
+     "seeds": 5
+    }
+   },
+   "paired": {
+    "graph minus surface": {
+     "mean": -0.05094670556058053,
+     "lo": -0.05665280676194712,
+     "hi": -0.04541581661630367,
+     "per_seed": [
+      -0.053992688550584846,
+      -0.051853492769183177,
+      -0.05386353245295081,
+      -0.04679677604179932,
+      -0.048185564927111554
+     ]
+    },
+    "surface+graph minus surface": {
+     "mean": -0.055840294300278336,
+     "lo": -0.06038422512931092,
+     "hi": -0.05143895273305912,
+     "per_seed": [
+      -0.059394737378264784,
+      -0.04576910968565467,
+      -0.06072538764728474,
+      -0.056473464417785696,
+      -0.056820657505170506
+     ]
+    },
+    "surface+graph minus graph": {
+     "mean": -0.004893588739697805,
+     "lo": -0.007631831062852866,
+     "hi": -0.002258774085355004,
+     "per_seed": [
+      -0.005402048827679931,
+      0.006084383083528519,
+      -0.006861855194333929,
+      -0.009676688375986377,
+      -0.008635092578058962
+     ]
+    },
+    "rater_scalar+comment minus graph": {
+     "mean": -0.004086752597579848,
+     "lo": -0.0055970908222205094,
+     "hi": -0.002573580337165948,
+     "per_seed": [
+      -0.0034095556924430277,
+      -0.0022864722831059388,
+      -0.004287353610820853,
+      -0.0012321568417658297,
+      -0.009178234221077485
+     ]
+    },
+    "rater_scalar+comment minus surface": {
+     "mean": -0.05503345815816038,
+     "lo": -0.06057369668537903,
+     "hi": -0.04937788275853059,
+     "per_seed": [
+      -0.057402244243027874,
+      -0.05413996505228912,
+      -0.058150886063771674,
+      -0.048028932883565155,
+      -0.05736379914818903
+     ]
+    }
+   }
+  }
+ }
+}
