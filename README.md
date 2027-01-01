@@ -206,6 +206,44 @@ Coded substitution applies to the 101 harmful posts that name a group in the lex
   predicts the crowd would not. The worked figure is drawn ([report/figures/](report/figures/)): the graph once, two
   readers' utilities as waterfalls against the cutpoint, the raters in fifths, for the MHS linking comment, a
   Wikipedia Talk attack comment read by two deep workers, and a residual-list miss that no reader parameter reaches.
+- **The word the graph did not draw, drawn from what was already labeled.** A word-use edge derived from the
+  context notes and the network labels, with no new labels (slur, profanity or coded term; the group it names; its
+  use), takes the graph-only MHS model from 0.3899 to 0.3788 nats per vote (-0.011 [-0.014, -0.009], every seed)
+  and the slur-in-a-non-hostile-post cell from 0.27 predicted to 0.55 against 0.68 observed
+  ([report/residuals.md](report/residuals.md), section 9). Beside text it still pays, less: -0.0020 on the frozen
+  text model (0.356) and -0.0014 on the fine-tuned encoder (0.349, carried by one seed of five).
+- **A single edge's weight is not its contribution, and the fix is severity on the edge.** On MHS 41% of hostile
+  edges at protected groups carry a negative pool weight, calls for killing weigh no more than other hostility, and
+  the node sets the sign; the labels are right (a supportive-edge audit flips 8 of 596), and 40% of supportive edges
+  in posts rated hate are sincere support that serves a hostile act, which a per-edge weight cannot see. Sign
+  constraints cost 0.003 to 0.005 nats and move the problem to the supportive edges; attention among the edges and
+  removing the node are free and fix nothing; removing the comment-level harm dimensions is the one change that
+  ranks violent edges above the rest, at 0.005 nats. Writing the severity on each edge instead (a second Opus pass
+  over all 38,740 MHS posts, $210 notional; the edges' maximum matches the comment's harm pathway exactly 88% of the
+  time) and taking the comment-level dimensions out makes the weights read right at 0.0018 nats (0.3917 against
+  0.3899): violent edges weigh about twice the rest, grave-harm hostile edges with a negative weight fall from 43%
+  to 3%, and the figure comment's wish that a group be killed goes from +0.02 to +0.45. Kept beside the dimensions
+  the severity helps the votes slightly (-0.0014) but the weights do not change; the serves link buys nothing
+  ([report/architecture-review.md](report/architecture-review.md), section 7; [report/residuals.md](report/residuals.md), section 10).
+- **A graph as the output: pair embeddings trained on the graph alone carry severity they were never taught.** A
+  decoder after the frozen encoder gives one embedding per entity span and one per relation between a predicate
+  span and an entity span (128 dimensions, anchored to static tables of the canonical relations and nodes), trained
+  only to output the graph ([report/graph-decoder.md](report/graph-decoder.md)). Trained without the per-edge
+  severity labels, a linear read of its pair embeddings finds per-edge harm and violence better than the same read
+  of the encoder's 2,048 dimensions for the same words (macro F1 0.488 against 0.429; 0.384 against 0.341),
+  mobilization not. Read by the raters through attention (each rater's embedding the query), frozen it gives
+  0.3690 nats per vote, level with a parser trained on the votes alone; unfrozen with the graph loss kept, 0.3662
+  (-0.0028 [-0.0048, -0.0011]) with every graph head at or above its graph-only score, still 0.005 behind the
+  parsers trained on votes and graph from the first step (0.361).
+- **Against the published forms, the graph holds where items are new or thinly rated; the rest of the model is
+  the literature's.** Each prior form fitted on our data ([report/prior-art.md](report/prior-art.md), section 7):
+  the per-edge rater gating is within 0.001 to 0.002 nats of Matchbox's linear item trait on all three corpora;
+  Wikipedia Talk attack's 0.040 for the rater side is 0.033 threshold and 0.0065 axis; an independent reader per
+  worker (Oesterling et al.) is the weakest reader at every depth up to 500 ratings, 0.041 nats behind the joint
+  model; surface linguistics with demographics (Maurer et al.) lose to the graph by 0.051 on MHS and 0.011 on
+  D3CODE; rating-only collaborative filtering loses to the graph by 0.056 with three ratings a comment and beats it
+  by 0.012 with 24, and graph plus CF beats both. Against the model: scored one vote at a time on attack, a logistic
+  reader over the 45 flat columns with a per-worker threshold ties the joint model.
 - **Edge weights learned from the judges work where asking for them did not.** A joint model of 135,556 Measuring
   Hate Speech ratings gives every edge a continuous weight from its target, relation and carriage, and every
   rater a threshold and a position on one axis that scales the edges ([report/joint-rater-edges.md](report/joint-rater-edges.md)).

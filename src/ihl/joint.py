@@ -66,8 +66,37 @@ class JointModel(torch.nn.Module):
                  hate_item: int, d_h: int = 32, d_z: int = 16, edge_mode: str = "full", use_edges: bool = True,
                  rater_bias: bool = True, demographics: bool = True, d_text: int = 0, x_hidden: int = 0, yes_from: int | None = None,
                  comment_effect: str = "none", gh_nodes: int = 20, encoder: torch.nn.Module | None = None, n_groups: int = 0, lam_g: float = 100.0,
-                 group_demog: bool = False, group_mode: str = "factor"):
+                 group_demog: bool = False, group_mode: str = "factor", rater_edges: str = "factor", item_latent: bool = False,
+                 n_comments: int = 0, lam_item: float = 10.0, edge_sign: str = "free", w_node: bool = True, edge_ctx: int = 0,
+                 attn_heads: int = 4, attn_dk: int = 32):
         super().__init__()
+        # the pool weight's sign (report/architecture-review.md section 7): "free", w(h_e) any sign; "valence", hostile edges
+        # count for the yes reading and supportive edges against it at magnitude softplus(w(h_e)), neutral edges free;
+        # "hostile", hostile edges non-negative and the rest free.
+        # w_node False: the weight reads the edge's relation and categories only, the node entering through the rater's factor
+        if edge_sign not in ("free", "valence", "hostile"):
+            raise ValueError(edge_sign)
+        self.edge_sign, self.w_node = edge_sign, w_node
+        # edge_ctx heads > 0: one step of attention among a comment's edges before the weight and the rater read them, so
+        # an edge's weight can depend on the others (a supportive edge that serves a hostile act; report/residuals.md s10)
+        self.ctx = torch.nn.MultiheadAttention(d_h, edge_ctx, batch_first=True) if edge_ctx else None
+        # a free intercept and vector per comment, read by the rater's axis (item_latent): the rating-only reader of
+        # collaborative filtering (Welinder et al. 2010; OrdRec), or, beside the graph, its latent residual (RLFM, CTR);
+        # only comments with training ratings get one, so it is scored on a split that holds out ratings, not comments
+        self.item_latent, self.lam_item = item_latent, lam_item
+        if item_latent:
+            self.c_item = torch.nn.Parameter(torch.zeros(n_comments))
+            if d_z:
+                self.V_item = torch.nn.Parameter(0.01 * torch.randn(n_comments, d_z))
+        # how the rater's axis reads the edges (report/prior-art.md, the precedent forms): "factor", exp(z . M h_e) on each
+        # edge's weight; "linear", Matchbox's item trait, z . P sum_e h_e added to the utility with each edge at weight one;
+        # "none", the axis reads the non-edge features only (z . N x_i); "attn", the rater's embedding as the query of
+        # attn_heads attention heads over the comment's edges (a parser's pair embeddings, gated; a null slot lets a head
+        # attend to nothing): per head the attended value plus the attended bilinear score q . W h_e, the heads' features
+        # mapped linearly to the utility (report/architecture-review.md section 9, the traversal)
+        if rater_edges not in ("factor", "linear", "none", "attn"):
+            raise ValueError(rater_edges)
+        self.rater_edges = rater_edges
         # a rater term per target group (NEXT.md "One graph, many readers", item 3): edges at nodes of group g (data["node_group"],
         # 0 = no group) carry exp(z . M h + g_j[g]), g_j = eps_g[j] (+ A_g d_j with group_demog: the group term read from the
         # rater's demographics, shared by everyone with the same survey); eps_g is shrunk toward zero with precision lam_g
@@ -92,18 +121,26 @@ class JointModel(torch.nn.Module):
         self.yes_from = item_levels[hate_item] - 1 if yes_from is None else yes_from
         self.use_edges, self.edge_mode, self.d_z, self.rater_bias, self.demographics = use_edges, edge_mode, d_z, rater_bias, demographics
         self.hate_item = hate_item
-        if use_edges and encoder is not None:
-            self.w = torch.nn.Linear(d_h, 1)
-            if d_z:
-                self.M = torch.nn.Linear(d_h, d_z, bias=False)
-        elif use_edges:
+        if use_edges and encoder is None:
             if edge_mode == "full":
                 self.node = torch.nn.Embedding(n_nodes + 1, d_h, padding_idx=0)
                 self.rel = torch.nn.Linear(d_rel, d_h, bias=False)
             self.cat = torch.nn.Linear(n_cat, d_h)
+        if use_edges:
             self.w = torch.nn.Linear(d_h, 1)
-            if d_z:
+            if d_z and rater_edges == "factor":
                 self.M = torch.nn.Linear(d_h, d_z, bias=False)
+            elif d_z and rater_edges == "linear":
+                self.P = torch.nn.Linear(d_h, d_z, bias=False)
+            if rater_edges == "attn":
+                H, dk = attn_heads, attn_dk
+                self.attn_heads, self.attn_dk = H, dk
+                self.q0 = torch.nn.Parameter(0.1 * torch.randn(H, dk))
+                self.Qz = torch.nn.Parameter(torch.zeros(H, dk, max(d_z, 1)))
+                self.k_null = torch.nn.Parameter(torch.zeros(H, dk))
+                self.Kr, self.Wr = torch.nn.Linear(d_h, H * dk), torch.nn.Linear(d_h, H * dk, bias=False)
+                self.Vr = torch.nn.Linear(d_h, H)
+                self.read_out = torch.nn.Linear(H, 1)
         self.a = (torch.nn.Sequential(torch.nn.Linear(d_x, x_hidden), torch.nn.Tanh(), torch.nn.Linear(x_hidden, 1)) if x_hidden
                   else torch.nn.Linear(d_x, 1))
         if d_z:
@@ -126,6 +163,27 @@ class JointModel(torch.nn.Module):
             h = h + self.node(en) + self.rel(er)
         return torch.tanh(h)
 
+    def edge_context(self, h: Tensor, mask: Tensor) -> Tensor:
+        """h plus one attention step over the comment's other edges (comments with no edge are left as they are)."""
+        if self.ctx is None:
+            return h
+        pad = mask <= 0
+        pad[:, 0] = pad[:, 0] & pad.any(1) & ~pad.all(1)   # a comment with no edge attends to its first (empty) slot
+        a, _ = self.ctx(h, h, h, key_padding_mask=pad, need_weights=False)
+        return h + a * mask[..., None]
+
+    def edge_w(self, h: Tensor, ci: Tensor, data: dict) -> Tensor:
+        """(B, E) each edge's pool weight w(h_e), under the sign and node options."""
+        if not self.w_node:
+            h = torch.tanh(self.cat(data["edge_cat"][ci]) + self.rel(data["rel"][data["edge_rel"][ci]]))
+        w = self.w(h).squeeze(-1)
+        if self.edge_sign == "valence":
+            v = data["edge_cat"][ci][..., 4:7]
+            w = torch.where(v[..., 2] > 0, w, (v[..., 0] - v[..., 1]) * torch.nn.functional.softplus(w))
+        elif self.edge_sign == "hostile":
+            w = torch.where(data["edge_cat"][ci][..., 4] > 0, torch.nn.functional.softplus(w), w)
+        return w
+
     def edges(self, ci: Tensor, data: dict) -> tuple[Tensor, Tensor]:
         """(B, E, d_h) edge embeddings and (B, E) mask of the comments ci (a soft gate for a parser of the words)."""
         if getattr(self.encoder, "reads_tokens", False):
@@ -143,6 +201,28 @@ class JointModel(torch.nn.Module):
             return h[inv], mask[inv]
         en, er, ec = data["edge_node"][ci], data["rel"][data["edge_rel"][ci]], data["edge_cat"][ci]
         return self.edge_h(en, er, ec), (en > 0).float()
+
+    def attn_read(self, h: Tensor, gate: Tensor, inv: Tensor, z: Tensor | None) -> Tensor:
+        """(R,) the attention reader's term: h (C, E, d_h) and gate (C, E) per distinct comment, inv (R,) each rating's
+        comment, z (R, d_z). The query is q0 + Qz z, linear in z, so each comment's keys are projected once and only the
+        (R, H, E) scores are formed per rating."""
+        C, E, _ = h.shape
+        H, dk = self.attn_heads, self.attn_dk
+        k = self.Kr(h).view(C, E, H, dk)
+        w = self.Wr(h).view(C, E, H, dk)
+        v = self.Vr(h).transpose(1, 2)                                             # (C, H, E)
+        sc = dk ** -0.5
+        s0, s1 = torch.einsum("hd,cehd->che", self.q0, k) * sc, torch.einsum("hdz,cehd->chez", self.Qz, k) * sc
+        b0, b1 = torch.einsum("hd,cehd->che", self.q0, w) * sc, torch.einsum("hdz,cehd->chez", self.Qz, w) * sc
+        n0, n1 = (self.q0 * self.k_null).sum(-1) * sc, torch.einsum("hdz,hd->hz", self.Qz, self.k_null) * sc
+        logg = torch.log(gate.clamp_min(1e-6)).masked_fill(gate <= 0, -1e4)[:, None, :]   # (C, 1, E)
+        logit, bil, null = s0[inv], b0[inv], n0.expand(len(inv), H)
+        if z is not None:
+            logit = logit + torch.einsum("rz,rhez->rhe", z, s1[inv])
+            bil = bil + torch.einsum("rz,rhez->rhe", z, b1[inv])
+            null = null + z @ n1.T
+        a = torch.softmax(torch.cat([null[..., None], logit + logg[inv]], -1), -1)[..., 1:]
+        return self.read_out((a * (v[inv] + bil)).sum(-1)).squeeze(-1)
 
     def rater_z(self, ri: Tensor, demog: Tensor, eps_z: Tensor | None = None) -> Tensor | None:
         if not self.d_z:
@@ -179,20 +259,32 @@ class JointModel(torch.nn.Module):
         u = self.a(x).squeeze(-1)
         z = z_override if z_override is not None else self.rater_z(ri, data["demog"], eps_z)
         parts = {}
-        if self.use_edges:
+        if self.use_edges and self.rater_edges == "attn":
+            cu, inv = torch.unique(ci, return_inverse=True)
+            h, gate = self.encoder.encode(cu, data)
+            u = u + self.attn_read(h, gate, inv, z)
+        elif self.use_edges:
             h, mask = self.edges(ci, data)
-            w = self.w(h).squeeze(-1)
-            m = (self.M(h) * z[:, None, :]).sum(-1) if z is not None else torch.zeros_like(w)
+            h = self.edge_context(h, mask)
+            w = self.edge_w(h, ci, data)
+            gated = z is not None and self.rater_edges == "factor"
+            m = (self.M(h) * z[:, None, :]).sum(-1) if gated else torch.zeros_like(w)
             scaled = self.n_groups and self.group_mode == "factor"
             if scaled:
                 m = m + self.group_term(ri, ci, data, eps_g)
-            factor = torch.exp(m.clamp(-3.0, 3.0)) if (z is not None or scaled) else torch.ones_like(w)
+            factor = torch.exp(m.clamp(-3.0, 3.0)) if (gated or scaled) else torch.ones_like(w)
             u = u + (mask * w * factor).sum(1)
+            if z is not None and self.rater_edges == "linear":
+                u = u + (self.P((mask[:, :, None] * h).sum(1)) * z).sum(1)
             if self.n_groups and self.group_mode == "additive":
                 u = u + (mask * self.group_term(ri, ci, data, eps_g)).sum(1)
             parts["w"], parts["factor"], parts["mask"] = w, factor, mask
         if z is not None:
             u = u + (self.N(x) * z).sum(1)
+        if self.item_latent:
+            u = u + self.c_item[ci]
+            if z is not None:
+                u = u + (self.V_item[ci] * z).sum(1)
         u = u + self.rater_b(ri, data["demog"], eps_b)
         if self.text is not None:
             u = u + self.text(data["text"][ci]).squeeze(-1)
@@ -202,12 +294,17 @@ class JointModel(torch.nn.Module):
         """(C, R) utilities of C comments for R raters given their embeddings z (R, d_z) and thresholds b (R,):
         each comment's edges are encoded once and broadcast over the raters. ri names the raters (for their group
         terms) when z and b are a subset's; all raters in order otherwise."""
+        if self.rater_edges == "attn":
+            raise NotImplementedError("utility_grid with the attention reader")
         x = data["x"][cc]
         u = self.a(x).squeeze(-1)[:, None] + b[None, :]
         if self.use_edges:
             h, mask = self.edges(cc, data)
-            w = self.w(h).squeeze(-1) * mask                                  # (C, E)
-            m = (self.M(h) @ z.T) if z is not None else None                   # (C, E, R)
+            h = self.edge_context(h, mask)
+            w = self.edge_w(h, cc, data) * mask                               # (C, E)
+            m = (self.M(h) @ z.T) if z is not None and self.rater_edges == "factor" else None   # (C, E, R)
+            if z is not None and self.rater_edges == "linear":
+                u = u + self.P((mask[:, :, None] * h).sum(1)) @ z.T
             if self.n_groups:
                 g = data["node_group"][data["edge_node"][cc]]                 # (C, E)
                 rr = torch.arange(self.eps_g.shape[0], device=cc.device) if ri is None else ri
@@ -223,6 +320,10 @@ class JointModel(torch.nn.Module):
                 u = u + w.sum(1)[:, None]
         if z is not None:
             u = u + self.N(x) @ z.T
+        if self.item_latent:
+            u = u + self.c_item[cc][:, None]
+            if z is not None:
+                u = u + self.V_item[cc] @ z.T
         if self.text is not None and data.get("text") is not None:
             u = u + self.text(data["text"][cc]).squeeze(-1)[:, None]
         return u
@@ -315,6 +416,10 @@ class JointModel(torch.nn.Module):
             pen = pen + 0.5 * lam_b * (self.eps_b ** 2).sum()
         if self.n_groups:
             pen = pen + 0.5 * self.lam_g * (self.eps_g ** 2).sum()
+        if self.item_latent:
+            pen = pen + 0.5 * self.lam_item * (self.c_item ** 2).sum()
+            if self.d_z:
+                pen = pen + 0.5 * self.lam_item * (self.V_item ** 2).sum()
         return pen
 
 

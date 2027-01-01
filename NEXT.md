@@ -774,7 +774,13 @@ printed to the terminal for the writer and never saved), and the counts by categ
    one attack comment from Wikipedia Talk with a deep worker, one residual-list miss from item 1.
 Order: 1, 2 (one script), 3, 4. Each item its own PR in the standing loop. All four done 2026-12-30 (PRs 21 to 24).
 
-## The word-use edge (proposed 2026-12-30, not started)
+## The word-use edge (proposed 2026-12-30; derived and fitted on MHS 2026-12-31)
+
+Status 2026-12-31: step 0 of the labeling plan is done (experiments/word_use_edge.py; report/residuals.md section 9).
+Derived from the context notes and network labels, no new labels: graph-only -0.011 nats [-0.014, -0.009], the
+slur-in-a-non-hostile-post cell 0.27 -> 0.55 against 0.68; beside frozen text -0.0020, beside the fine-tuned encoder
+-0.0014 (one seed of five carries it). Items 1 (a labeled pass) and 3 (Latent Hatred) below are still open;
+Wikipedia Talk has no network labels, so its profanity edge needs the labeled pass.
 
 Why. The residual lists (report/residuals.md) put the largest single cost in every corpus on a word the graph does
 not draw: a slur in a post whose act is friendly on MHS (raters 0.69 yes, the graph 0.27; 7.8% of the misfit from
@@ -804,6 +810,30 @@ before the fits.
 4. Record. report/residuals.md gains a section "After the word-use edge" with the same cells before and after;
    README Results; the worked figure redrawn for the miss comment once the edge exists (the same three panels, now
    with an edge the reader can reach).
+
+## Severity on the edge (2026-12-31)
+
+Why: report/architecture-review.md section 7. The pool weight is a residual of the comment-level dimensions, so a
+call for killing can weigh less than an insult and support that serves a hostile act counts against hate; sign
+constraints move the problem, removing the dimensions fixes the ranking at 0.005 nats. Proposed 2026-12-31; steps 1 and 2
+run 2027-01-01:
+
+Status 2027-01-01: step 1 done (experiments/edge_severity.py; all 38,740 MHS posts with an own edge, $210 notional;
+edge max against the comment's harm pathway Spearman 0.889, exact 0.878). Step 2 fitted (report/architecture-review.md
+section 7, "Severity on the edge, fitted"): edge_sev_dims_out+comment reads right (violent edges about twice the
+rest, grave-harm negatives 43% -> 3%) at +0.0018 nats against the reference; edge_sev+comment (dimensions kept)
+-0.0014 with unchanged weights; the serves flag buys nothing. Open: the serves link as an arc rather than a flag,
+the waterfall figure redrawn on edge_sev_dims_out, and step 3 (decoder heads).
+
+1. A second pass over the saved MHS graphs (the supportive audit's form: the post, its drawn edges, one short
+   structured answer): per own edge, harm pathway and mobilization on the edge (the comment's ordinals, scoped to the
+   act), and for each supportive edge the hostile edge it serves, if any. About $250 notional for all of MHS; pilot
+   200 posts first for agreement with the comment-level dimensions (their maximum over edges should track them).
+2. Refit with the per-edge severity in edge_cat and the "serves" link as an edge-to-edge arc (the ctx arm given the
+   arc instead of learning it), the comment-level dimensions out; success is dims_out's ranking at the reference's
+   NLL or better.
+3. The graph decoder (report/graph-decoder.md) gains the per-edge severity and the serves arc as heads, so the
+   local model carries them (the labeling direction's exit).
 
 ## Long run: the stuff of thought in attention
 
@@ -847,7 +877,9 @@ with the graph and its reuse, not with the gating. The items below are the rows 
 named prior form fitted on our data. CPU fits on saved graphs unless marked; ask before any labeling.
 
 1. The precedent forms as arms, on MHS, D3CODE and Wikipedia Talk attack, one table:
-   a. Matchbox form: the rater axis enters through N x_i only (M = 0), against the full model. Isolates the gating.
+   a. Matchbox form: the rater axis reads the summed edges linearly, z_j . P sum_e h_e, with no per-edge gating
+      (Matchbox's item trait is linear in the item's features); and the axis on the non-edge features only
+      (M = 0). Against the full model; isolates the gating.
    b. Wikipedia Talk attack's 0.040 nats split between the threshold and the axis.
    c. Oesterling form: an independent L2 logistic or ordinal reader per worker over the 45 columns, against the
       shared axis, on Wikipedia Talk's deepest workers, by ratings per worker (at what depth, if any, independent
@@ -858,6 +890,10 @@ named prior form fitted on our data. CPU fits on saved graphs unless marked; ask
       comments, beside the fine-tuned text residual. The rating-only reader the recommendation side calls CF.
    f. Jradi form (labeling; ask first): Opus rates the 10 MHS survey attributes for the test comments, and the joint
       model reads those 10 scores in place of the graph. The test of a relational graph against ten flat scores.
+   Status 2026-12-30: a to e done (report/prior-art.md, section 7): the gating is within 0.002 of the Matchbox form
+   everywhere; attack's rater side is 0.033 threshold and 0.0065 axis; independent readers are the weakest at every
+   depth; surface features lose to the graph; CF beats the graph only at 24+ ratings a comment and graph + CF beats
+   both. f waits on approval (NEXT.md, "Labeling plan, best guess", step 2).
 2. Searches left (report/prior-art.md section 6): forward citations of the nearest works from 2025 on (needs an
    OpenAlex key; through paper-atlas once its seed-set scope exists), and explanatory many-facet Rasch with item
    covariates in the psychometrics journals.
@@ -871,3 +907,105 @@ named prior form fitted on our data. CPU fits on saved graphs unless marked; ask
 Coordination. paper-atlas becomes the citation source and one-graph-many-readers carries the model to
 recommendation; the requests to paper-atlas (a seed-set scope, a bib export, ACL Anthology as a source) are in
 ../one-graph-many-readers/DESIGN.md, "Coordination with paper-atlas".
+
+## Labeling plan, best guess (2026-12-30; to revise after report/architecture-review.md)
+
+Where labeling stands. v8 graphs for all of Latent Hatred (21,480), MHS (39,565), D3CODE (4,554) and the Wikipedia
+Talk sample (19,991); network labels for all of MHS (39,565 + 2,000 blind) and the Latent Hatred binary posts
+(20,382 + 2,000 blind); the node inventory (950 names) and the canonical relations (439). Notional rates on the
+subscription lane: a v8 graph about $0.012 a post (report/wikitalk.md), a network label about $0.019 (MHS, $747).
+
+What the evidence says about where labels pay. Every gain so far came from the item side drawn by the reviewer (the
+edges: +0.035 to +0.066 nats on MHS; the graph beside a fine-tuned encoder: -0.011), and every residual list puts the
+largest miss on a word the graph does not draw (report/residuals.md). The encoder-side heads trained on the network
+labels bought nothing on MHS (report/graph-heads.md), and no model reads the network labels at test time. So the
+next labels should go where the graph misses, and no more network labels should be bought until something reads
+them.
+
+In order, each with its gate:
+
+0. No labels: derive before drawing. The word-use edge (section above) in a first version from what is already
+   drawn: the context_notes term and meaning (the slur cells of report/residuals.md are defined by them) and the
+   network labels' verbatim words with their device (coded_term) on MHS. Add it as an edge kind in the joint data,
+   refit rater_scalar+comment, read the slur and profanity cells before and after. CPU and a few GPU fits; no
+   spend. Gate for step 1: the derived edge moves the cells but leaves misses the notes do not cover (profanity on
+   Wikipedia Talk has no network labels, and the notes are not written for profanity).
+   Done 2026-12-31: the cells move (graph-only -0.011, the friendly-slur cell 0.27 -> 0.55); beside text the gain
+   is 0.001 to 0.002. The gate for step 1 holds for Wikipedia Talk.
+1. The word-use pass, small. A short Opus second pass over saved graphs that adds the word-use edge (class, group
+   named, use), Wikipedia Talk attack (5,993 comments) and the MHS comments with a slur or profanity note first;
+   about $0.005 to $0.01 a comment notional (short output, the graph given), under $100. Pilot 200 first for the
+   rate. Ask before the campaign. Gate: the review's decision 2 (an edge kind in v8, or a predicate in the network
+   schema).
+2. Arm 1f, the Jradi form. Opus rates the ten MHS attributes directly (flat scores, no graph) for all 39,565
+   comments, the comparison a reviewer of the paper will ask for (NEXT.md, "The paper and its positioning"). Short
+   output; estimate from a 200-comment pilot, likely $150 to $300 notional. Independent of the review; ask first.
+3. The source-told pilot on White. A few hundred Stormfront sentences graphed blind and graphed told the source
+   (NEXT.md, "Datasets to capture"): measures how far the speaker prior moves the graph. About 600 graphs, under $10.
+   Settles a schema question before any new corpus is labeled.
+4. SBIC, captured then graphed. Fetch, split and text baselines first (no labels). Then v8 graphs for all 44,671
+   posts (about $550 notional) if decision 1 keeps v8, or the network schema (about $850) if the review moves the
+   graph to it. Its human implied statements check the predicates, and its per-worker rows make a third host for the
+   joint model. Gate: decisions 1 and 2, and step 3's answer on the source.
+5. Held:
+   - network labels for D3CODE and Wikipedia Talk (about $90 and $380): only once a model reads network labels and
+     wins with them on MHS;
+   - the interventional pair study (about $940, report/explanations.md): only for the causal question on carriage;
+   - more of Wikipedia Talk (the full 160k toxicity set, about $3,200): no question needs it;
+   - DICES conversation graphs: only if the paper's venue wants a head-to-head with Oesterling et al. on their data;
+   - DynaHate, Ethos: after SBIC, as in "Datasets to capture".
+
+What the review can change. Decision 1 (which graph is the graph) sets the schema for steps 1 and 4; decision 3 (the
+chart supervised by the network labels) would make the MHS network labels the most used labels in the repo and could
+justify labeling D3CODE for a second host; decision 2 may make step 1 unnecessary.
+
+Direction (2026-12-31). Labeling spend that makes the graphs cleaner or the predictions more accurate is approved;
+the aim is to need less of it. Every labeling step above is to be read as training data for a local model, with its
+exit stated:
+
+- The word-use edge: once derived (step 0) or labeled (step 1), a head on the local graph predictor
+  (graph_predict_model.py, the ModernBERT-large multi-head model at 3.82 of 45 wrong) predicts it, and the joint
+  model is refit on the predicted edge; the labeling stops when the predicted edge recovers the cells the labeled
+  one does.
+- New corpora (SBIC first): a seeded sample graphed, the local predictor fine-tuned on it, the rest drawn by its
+  predicted error through dqp (the routed loop of report/routed-rounds.md, dormant since Latent Hatred and MHS were
+  graphed in full), stopping when a round's draw no longer moves the predictor.
+- The accuracy path with no labels at test time: the joint model on MHS with a local graph in place of Opus's (done
+  for the Latent Hatred crowd query, where the predictor's 45 features kept +0.001 of the graph's +0.025; not done
+  for the joint model), beside the fine-tuned encoder (ft_text+comment, 0.351). The predictor gives the 45 flat
+  features, not named edges (its node head reached recall 0.16, report/small-graph-model.md), so the joint model's
+  edges would come from the soft-graph export (graph_export.py, per-token edges; no MHS export exists yet) or the
+  word-to-graph parser, whose v1 already reads the votes at 0.361 from the words alone. If the local graph keeps most of the edges' 0.035
+  nats, the system is local end to end and interpretable through its edges.
+- The long-run question of attention as parsing (NEXT.md, "Long run: the stuff of thought in attention", and the
+  CYK chart arm in report/architecture-review.md section 3.3) is where the local graph would come from the encoder
+  itself rather than a separate predictor; the review decides whether the chart is trained as a supervised parser on
+  the network labels first.
+
+## The graph decoder, staged (2026-12-31; report/graph-decoder.md, architecture-review.md section 8)
+
+A 2-layer Transformer after the frozen final token states, trained on the graph alone (stage A: network-label tags,
+nodes from token-embedding-initialized memory, biaffine arcs, relation vectors and the linked v8 edge attributes),
+then read by the raters frozen (B), then unfrozen (C), then with the backbone's top layers (D). Done: A over five
+seeds (above the frozen probes on tags and arcs; carriage not learned; relation retrieval weak), B over five seeds
+(0.3701: level with the votes-only parser wg_l0 0.3708, 0.004 ahead of text, 0.009 behind wg_l01). Next, in order: C needs
+GraphDecoder.aux_loss (the stage-A loss inside J.fit), about 3 hours for five seeds; D needs the backbone inside the
+encoder path, 4 to 7 hours for five seeds, to be asked before launching. Keep the ledger in architecture-review.md
+section 8 current as each stage changes what is read.
+
+Proposed before C (2027-01-01; architecture-review.md section 9): stage A2, the decoder with an embedding per
+relation between words (pair embeddings r_ij, d 128, anchored to a static relation table) beside the entity
+embeddings, and heads on r_ij for arc, valence, carriage, type, the per-edge harm, mobilization and violence, the
+relation family and the serves link. Graph loss only, frozen states, five seeds (about 20 to 30 minutes each), plus
+one variant without the severity heads to probe whether r_ij carries severity it was never trained on. Then B and C
+on A2, the reader a rater-query attention over r_ij.
+
+Done (2027-01-01; report/graph-decoder.md sections A2, B2, C2; architecture-review.md section 9), five seeds each:
+A2 names the canonical relation (top-5 0.46 of 422) and family (top-5 0.77 of 58) from the pair embedding; B2
+(frozen, attention reader) 0.3690, level with B and wg_l0; C2 (unfrozen, A2 loss at 0.1) 0.3662, -0.0028 on B2
+with the graph heads kept, still 0.005 behind wg_l01. The held-out severity probe passes for harm and violence (pair
+embeddings trained without severity beat the backbone's states for the same spans, 0.488 against 0.429 and 0.384
+against 0.341 macro F1), not mobilization. The serves link was not built. Next, to be asked: stage D on C2 (the
+backbone's top layers unfrozen) or, cheaper, a word-level channel beside the pairs in the reader, to find whether
+the 0.005 gap is the frozen backbone or the span bottleneck; test (3), the MHS decoder frozen and read on Latent
+Hatred, D3CODE and Wikipedia Talk with a new reader only.

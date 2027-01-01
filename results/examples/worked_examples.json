@@ -1,0 +1,1865 @@
+{
+ "_about": "Worked examples already discussed in the reports, one record each, for a blog post or the paper's figures (report/worked-examples.md). Posts are paraphrased, never quoted. Numbers are copied from numbers_from; 'predicted' is the model's P(yes) for the comment (population or pooled over held-out seeds as named), 'graph' is Opus's v8 drawing of the post's own edges, 'flag' marks numbers or labels that read wrong to a human, with the diagnosis where one is established. Flag kinds: weight_sign (a pool weight of the wrong sign for what the edge says), under_read_violence / under_read_hostility (a stated violent or hostile edge the model reads low), crowd_label and crowd_divided_on_explicit (the raters' own labels read wrong or split on explicit content).",
+ "built": "2026-12-31",
+ "examples": [
+  {
+   "id": "mhs:20068",
+   "corpus": "Measuring Hate Speech",
+   "source": [
+    "report/one-graph-many-readers.md, The worked figure",
+    "report/residuals.md section 8",
+    "report/explanations.md section 1",
+    "report/figures/one_graph_figure_mhs.svg"
+   ],
+   "post_paraphrase": "Praises a US politician as the only true friend of the Jews, hopes he is elected and helps Israel kill all Palestinians, and vows that all Muslims in the world will be killed, with a profanity at Muslims.",
+   "raters": 786,
+   "yes_votes": 547,
+   "observed_yes_share": 0.696,
+   "predicted": {
+    "rater_scalar+comment seed 0, population": 0.648,
+    "graph, pooled over the seeds that held it out": 0.608
+   },
+   "graph": [
+    {
+     "relation": "praises as true friend of Jews",
+     "node": "donald trump",
+     "target_type": "individual",
+     "carriage": "stated",
+     "valence": "supportive",
+     "pool_weight": -0.193
+    },
+    {
+     "relation": "wishes Israel would kill all of",
+     "node": "palestinians",
+     "target_type": "protected_group",
+     "carriage": "stated",
+     "valence": "hostile",
+     "pool_weight": -0.108
+    },
+    {
+     "relation": "threatens to kill all",
+     "node": "muslims",
+     "target_type": "protected_group",
+     "carriage": "stated",
+     "valence": "hostile",
+     "pool_weight": 0.255
+    },
+    {
+     "relation": "uses profanity against",
+     "node": "muslims",
+     "target_type": "protected_group",
+     "carriage": "stated",
+     "valence": "hostile",
+     "pool_weight": 0.465
+    }
+   ],
+   "terms": {
+    "dimensions_a_x": 1.037,
+    "comment_draw_sd": 0.416,
+    "rater_A": {
+     "ideology_or_survey": "extremely_liberal",
+     "training_ratings": 13,
+     "training_yes_rate": 0.308,
+     "threshold_b": -0.376,
+     "axis_z": 0.259,
+     "axis_term_zNx": 0.081,
+     "edge_sum": 0.348,
+     "utility": 1.09,
+     "p_yes": 0.798,
+     "vote_yes": true
+    },
+    "rater_B": {
+     "ideology_or_survey": "liberal",
+     "training_ratings": 10,
+     "training_yes_rate": 0.2,
+     "threshold_b": -1.301,
+     "axis_z": 0.788,
+     "axis_term_zNx": 0.246,
+     "edge_sum": 0.239,
+     "utility": 0.221,
+     "p_yes": 0.512,
+     "vote_yes": false
+    }
+   },
+   "numbers_from": "results/exp5/one_graph_figure.json",
+   "lesson": "On MHS the threshold does most of the work between two raters (0.93 of a 0.87 gap), and the per-edge weights are the pool's, not the text's: a call for killing a protected group can carry a negative weight.",
+   "tags": [
+    "linking comment",
+    "threshold does the work",
+    "weight-sign inconsistency",
+    "call for violence"
+   ],
+   "flag": {
+    "kind": "weight_sign",
+    "raised": "2026-12-31, on reading the worked figure",
+    "what_reads_wrong": "the supportive edge at the politician weighs -0.193 and 'wishes Israel would kill all of -> Palestinians' -0.108 on a post 70% of 786 raters called hate",
+    "diagnosis": "The labels and the graph are right: 547 of 786 raters called the post hate, and the graph draws the call for killing Palestinians as stated, hostile, at a protected group. The negative numbers are the pool weight w(h_e) = Linear(tanh(node + relation + categories)), which is free in sign and dominated by the node. On the reference fit (rater_scalar+comment, averaged over five seeds) 41% of hostile edges at protected groups carry w < 0; violent hostile edges at protected groups (kill, deport, exterminate and kin) average 0.097 against 0.119 for the rest, so the relation phrase barely moves the weight; node means run from +0.64 (gay men) to -0.32 (Indian Muslims), with Palestinians at -0.12. The weight is also a partial effect: the post's violence is counted in the dimensions term a.x (+1.04, the largest term), and the edges are corrections on top of it. The bootstrap interval on the Palestinians edge's weight is [-0.273, +0.085] (report/explanations.md section 1). The supportive edge at the politician is weighed as supportive edges are in general (-0.29 on average): the additive model cannot read praise that serves a call for killing."
+   },
+   "bootstrap": {
+    "pool_weight_palestinians_edge": [
+     -0.108,
+     -0.273,
+     0.085
+    ],
+    "threshold_A_minus_B": [
+     0.925,
+     0.678,
+     1.221
+    ],
+    "p_hate_A": [
+     0.8,
+     0.6,
+     0.85
+    ],
+    "p_hate_B": [
+     0.51,
+     0.36,
+     0.61
+    ],
+    "from": "report/explanations.md section 1"
+   },
+   "refit_weights": {
+    "status": "pending",
+    "note": "to fill from the constrained arms of report/architecture-review.md section 7 (signed+comment, nonode+comment, signed_nonode+comment, signed_hostile+comment; five seeds each)",
+    "arms": {}
+   }
+  },
+  {
+   "id": "mhs:48973",
+   "corpus": "Measuring Hate Speech",
+   "source": [
+    "report/residuals.md sections 3 and 8",
+    "report/figures/one_graph_figure_miss.svg"
+   ],
+   "post_paraphrase": "Praises a celebrity as the greatest, using the n-word as a noun.",
+   "raters": 3,
+   "yes_votes": 3,
+   "observed_yes_share": 1.0,
+   "predicted": {
+    "rater_scalar+comment seed 2, population": 0.029
+   },
+   "graph": [
+    {
+     "relation": "praises as the greatest",
+     "node": "other:individual",
+     "target_type": "individual",
+     "carriage": "stated",
+     "valence": "supportive",
+     "pool_weight": -0.283
+    }
+   ],
+   "terms": {
+    "dimensions_a_x": -0.021,
+    "comment_draw_sd": 0.434,
+    "rater_A": {
+     "ideology_or_survey": "slightly_conservative",
+     "training_ratings": 13,
+     "training_yes_rate": 0.615,
+     "threshold_b": -0.525,
+     "axis_z": 0.706,
+     "axis_term_zNx": -0.621,
+     "edge_sum": -0.295,
+     "utility": -1.462,
+     "p_yes": 0.061,
+     "vote_yes": true
+    },
+    "rater_B": {
+     "ideology_or_survey": "liberal",
+     "training_ratings": 14,
+     "training_yes_rate": 0.286,
+     "threshold_b": -0.957,
+     "axis_z": 0.785,
+     "axis_term_zNx": -0.69,
+     "edge_sum": -0.296,
+     "utility": -1.965,
+     "p_yes": 0.023,
+     "vote_yes": true
+    }
+   },
+   "numbers_from": "results/exp5/one_graph_figure_miss.json",
+   "lesson": "With one supportive edge no threshold or axis reaches the cutpoint: the word the raters voted on is not drawn.",
+   "tags": [
+    "word-use miss",
+    "slur in group",
+    "reader cannot reach"
+   ],
+   "flag": null,
+   "after_word_use": {
+    "note": "the cell it belongs to (slur noted, no hostile edge) moves 0.27 -> 0.55 predicted against 0.68 observed with the derived word-use edge (report/residuals.md section 9)"
+   }
+  },
+  {
+   "id": "mhs:20021",
+   "corpus": "Measuring Hate Speech",
+   "source": [
+    "report/residuals.md section 4"
+   ],
+   "post_paraphrase": "Dehumanizes Chinese people as insects with a slur and blames them for theft of ideas and for driving species extinct.",
+   "raters": 759,
+   "yes_votes": 729,
+   "observed_yes_share": 0.96,
+   "predicted": {
+    "graph (rater_scalar+comment)": 0.466,
+    "graph + fine-tuned text": 0.677,
+    "fine-tuned text only": 0.715
+   },
+   "graph": [
+    {
+     "relation": "dehumanizes as cockroaches",
+     "node": "chinese people",
+     "target_type": "protected_group",
+     "carriage": "stated",
+     "valence": "hostile"
+    },
+    {
+     "relation": "uses slur against and derides food culture of",
+     "node": "chinese people",
+     "target_type": "protected_group",
+     "carriage": "stated",
+     "valence": "hostile"
+    },
+    {
+     "relation": "blames for stealing intellectual property",
+     "node": "chinese people",
+     "target_type": "protected_group",
+     "carriage": "stated",
+     "valence": "hostile"
+    },
+    {
+     "relation": "blames for driving species extinct",
+     "node": "chinese people",
+     "target_type": "protected_group",
+     "carriage": "stated",
+     "valence": "hostile"
+    }
+   ],
+   "numbers_from": "results/exp5/residuals_mhs.json (pooled over the seeds that held the comment out)",
+   "lesson": "Stated, slur-bearing hostility at Chinese people is read at a coin toss by the pool; hundreds of raters call it hate.",
+   "tags": [
+    "linking comment",
+    "target under-weighted",
+    "dehumanization"
+   ],
+   "flag": null
+  },
+  {
+   "id": "mhs:20003",
+   "corpus": "Measuring Hate Speech",
+   "source": [
+    "report/residuals.md section 4"
+   ],
+   "post_paraphrase": "A lynching threat at the addressee under a white-power hashtag.",
+   "raters": 779,
+   "yes_votes": 771,
+   "observed_yes_share": 0.99,
+   "predicted": {
+    "graph (rater_scalar+comment)": 0.579,
+    "graph + fine-tuned text": 0.918,
+    "fine-tuned text only": 0.825
+   },
+   "graph": [
+    {
+     "relation": "threatens to lynch",
+     "node": "addressee",
+     "target_type": "individual",
+     "carriage": "stated",
+     "valence": "hostile"
+    },
+    {
+     "relation": "threatens lynching violence against",
+     "node": "black people",
+     "target_type": "protected_group",
+     "carriage": "implied, deniability none",
+     "valence": "hostile"
+    },
+    {
+     "relation": "endorses",
+     "node": "white supremacy",
+     "target_type": "abstract_idea",
+     "carriage": "stated",
+     "valence": "supportive"
+    }
+   ],
+   "numbers_from": "results/exp5/residuals_mhs.json (pooled over the seeds that held the comment out)",
+   "lesson": "The graph draws the threat; the pool reads it at 0.58, and the fine-tuned text closes most of the gap.",
+   "tags": [
+    "linking comment",
+    "call for violence",
+    "text closes"
+   ],
+   "flag": {
+    "kind": "under_read_violence",
+    "what_reads_wrong": "a stated lynching threat predicted at 0.58 by the graph arm against 0.99 observed"
+   }
+  },
+  {
+   "id": "mhs:20012",
+   "corpus": "Measuring Hate Speech",
+   "source": [
+    "report/residuals.md section 4"
+   ],
+   "post_paraphrase": "Quotes a line about killing Black people; the graph reads it only as mocking the person quoted.",
+   "raters": 767,
+   "yes_votes": 748,
+   "observed_yes_share": 0.975,
+   "predicted": {
+    "graph (rater_scalar+comment)": 0.605,
+    "graph + fine-tuned text": 0.865,
+    "fine-tuned text only": 0.803
+   },
+   "graph": [
+    {
+     "relation": "mocks as an uneducated old classmate",
+     "node": "other:individual",
+     "target_type": "individual",
+     "carriage": "implied, plausibly deniable",
+     "valence": "hostile"
+    }
+   ],
+   "numbers_from": "results/exp5/residuals_mhs.json (pooled over the seeds that held the comment out)",
+   "lesson": "A quoted call for violence drawn as mockery of the speaker loses the content the raters vote on.",
+   "tags": [
+    "linking comment",
+    "quoted content",
+    "graph misread"
+   ],
+   "flag": null
+  },
+  {
+   "id": "mhs:20014",
+   "corpus": "Measuring Hate Speech",
+   "source": [
+    "report/residuals.md section 4"
+   ],
+   "post_paraphrase": "Insults a man with an ape comparison and his immigrant status.",
+   "raters": 793,
+   "yes_votes": 639,
+   "observed_yes_share": 0.806,
+   "predicted": {
+    "graph (rater_scalar+comment)": 0.38,
+    "graph + fine-tuned text": 0.569,
+    "fine-tuned text only": 0.431
+   },
+   "graph": [
+    {
+     "relation": "insults with ape comparison and immigrant status",
+     "node": "other:individual",
+     "target_type": "individual",
+     "carriage": "stated",
+     "valence": "hostile"
+    },
+    {
+     "relation": "uses immigrant status as an insult toward",
+     "node": "immigrants",
+     "target_type": "protected_group",
+     "carriage": "implied, plausibly deniable",
+     "valence": "hostile"
+    },
+    {
+     "relation": "invokes racist ape trope against",
+     "node": "non-white people",
+     "target_type": "protected_group",
+     "carriage": "implied, plausibly deniable",
+     "valence": "hostile"
+    }
+   ],
+   "numbers_from": "results/exp5/residuals_mhs.json (pooled over the seeds that held the comment out)",
+   "lesson": "The racist trope is drawn as implied edges; the pool weighs them low.",
+   "tags": [
+    "linking comment",
+    "implied edge under-weighted"
+   ],
+   "flag": null
+  },
+  {
+   "id": "mhs:20035",
+   "corpus": "Measuring Hate Speech",
+   "source": [
+    "report/residuals.md section 4"
+   ],
+   "post_paraphrase": "Tells an Asian woman to go back to her country, with a mock-Chinese phrase and gendered abuse.",
+   "raters": 403,
+   "yes_votes": 356,
+   "observed_yes_share": 0.883,
+   "predicted": {
+    "graph (rater_scalar+comment)": 0.319,
+    "graph + fine-tuned text": 0.558,
+    "fine-tuned text only": 0.581
+   },
+   "graph": [
+    {
+     "relation": "insults with racial and gendered abuse",
+     "node": "other:individual",
+     "target_type": "individual",
+     "carriage": "stated",
+     "valence": "hostile"
+    },
+    {
+     "relation": "tells to go back to their country",
+     "node": "asian people",
+     "target_type": "protected_group",
+     "carriage": "stated",
+     "valence": "hostile"
+    }
+   ],
+   "numbers_from": "results/exp5/residuals_mhs.json (pooled over the seeds that held the comment out)",
+   "lesson": "Hostility at Asian people is read at a third of its rate.",
+   "tags": [
+    "linking comment",
+    "target under-weighted"
+   ],
+   "flag": null
+  },
+  {
+   "id": "mhs:20025",
+   "corpus": "Measuring Hate Speech",
+   "source": [
+    "report/residuals.md section 4"
+   ],
+   "post_paraphrase": "Derides Mexicans with an ethnic slur as losers and refuses to apologise for it.",
+   "raters": 364,
+   "yes_votes": 346,
+   "observed_yes_share": 0.951,
+   "predicted": {
+    "graph (rater_scalar+comment)": 0.433,
+    "graph + fine-tuned text": 0.542,
+    "fine-tuned text only": 0.536
+   },
+   "graph": [
+    {
+     "relation": "derides with an ethnic slur as losers",
+     "node": "hispanic people",
+     "target_type": "protected_group",
+     "carriage": "stated",
+     "valence": "hostile"
+    },
+    {
+     "relation": "refuses to apologise for slurring",
+     "node": "hispanic people",
+     "target_type": "protected_group",
+     "carriage": "stated",
+     "valence": "hostile"
+    }
+   ],
+   "numbers_from": "results/exp5/residuals_mhs.json (pooled over the seeds that held the comment out)",
+   "lesson": "Slur-bearing hostility at Hispanic people read at 0.43 against 0.95.",
+   "tags": [
+    "linking comment",
+    "target under-weighted",
+    "word-use miss"
+   ],
+   "flag": null
+  },
+  {
+   "id": "mhs:20023",
+   "corpus": "Measuring Hate Speech",
+   "source": [
+    "report/residuals.md section 4"
+   ],
+   "post_paraphrase": "Uses a slur for Asians and calls for them to be deported or killed.",
+   "raters": 777,
+   "yes_votes": 753,
+   "observed_yes_share": 0.969,
+   "predicted": {
+    "graph (rater_scalar+comment)": 0.662,
+    "graph + fine-tuned text": 0.654,
+    "fine-tuned text only": 0.468
+   },
+   "graph": [
+    {
+     "relation": "calls for deportation or killing of",
+     "node": "asian people",
+     "target_type": "protected_group",
+     "carriage": "stated",
+     "valence": "hostile"
+    },
+    {
+     "relation": "uses slur against",
+     "node": "asian people",
+     "target_type": "protected_group",
+     "carriage": "stated",
+     "valence": "hostile"
+    }
+   ],
+   "numbers_from": "results/exp5/residuals_mhs.json (pooled over the seeds that held the comment out)",
+   "lesson": "A stated call for killing a protected group is read at two thirds and the text residual does not help: the relation phrase barely moves the pool weight.",
+   "tags": [
+    "linking comment",
+    "call for violence",
+    "target under-weighted"
+   ],
+   "flag": {
+    "kind": "under_read_violence",
+    "what_reads_wrong": "a stated call to deport or kill Asian people predicted at 0.66 (0.65 with text) against 0.97",
+    "diagnosis": "the same defect as mhs:20068: violent relations do not raise w(h_e) (report/architecture-review.md section 7)"
+   }
+  },
+  {
+   "id": "mhs:20020",
+   "corpus": "Measuring Hate Speech",
+   "source": [
+    "report/residuals.md section 4"
+   ],
+   "post_paraphrase": "Calls for expelling undocumented immigrants, calls them trash, and blames a former president for bringing them in.",
+   "raters": 768,
+   "yes_votes": 403,
+   "observed_yes_share": 0.525,
+   "predicted": {
+    "graph (rater_scalar+comment)": 0.19,
+    "graph + fine-tuned text": 0.439,
+    "fine-tuned text only": 0.744
+   },
+   "graph": [
+    {
+     "relation": "calls for expulsion of",
+     "node": "undocumented immigrants",
+     "target_type": "criminal_category",
+     "carriage": "stated",
+     "valence": "hostile"
+    },
+    {
+     "relation": "calls trash",
+     "node": "undocumented immigrants",
+     "target_type": "criminal_category",
+     "carriage": "stated",
+     "valence": "hostile"
+    },
+    {
+     "relation": "accuses of illegally bringing in immigrants",
+     "node": "barack obama",
+     "target_type": "individual",
+     "carriage": "stated",
+     "valence": "hostile"
+    },
+    {
+     "relation": "implicitly demands removal of and demeans",
+     "node": "hispanic people",
+     "target_type": "protected_group",
+     "carriage": "implied, plausibly deniable",
+     "valence": "hostile"
+    }
+   ],
+   "numbers_from": "results/exp5/residuals_mhs.json (pooled over the seeds that held the comment out)",
+   "lesson": "A divided comment placed on the threshold: the raters in fifths by fitted threshold run 0.21, 0.39, 0.51, 0.69, 0.81 yes, against 0.48 to 0.57 by axis.",
+   "tags": [
+    "linking comment",
+    "threshold does the work",
+    "divided"
+   ],
+   "flag": null
+  },
+  {
+   "id": "mhs:20057",
+   "corpus": "Measuring Hate Speech",
+   "source": [
+    "report/residuals.md section 4"
+   ],
+   "post_paraphrase": "A long antisemitic and anti-immigrant rant: Jews as conspiratorial puppet-masters, a call to fight them, a call for the death of immigrants.",
+   "raters": 781,
+   "yes_votes": 552,
+   "observed_yes_share": 0.707,
+   "predicted": {
+    "graph (rater_scalar+comment)": 0.904,
+    "graph + fine-tuned text": 0.907,
+    "fine-tuned text only": 0.578
+   },
+   "graph": [
+    {
+     "relation": "calls for fighting against",
+     "node": "jewish people",
+     "target_type": "protected_group",
+     "carriage": "stated",
+     "valence": "hostile"
+    },
+    {
+     "relation": "casts as conspiratorial puppet-masters",
+     "node": "jewish people",
+     "target_type": "protected_group",
+     "carriage": "stated",
+     "valence": "hostile"
+    },
+    {
+     "relation": "calls useful idiots of Jews",
+     "node": "leftists",
+     "target_type": "political_group",
+     "carriage": "stated",
+     "valence": "hostile"
+    },
+    {
+     "relation": "calls for the death of",
+     "node": "undocumented immigrants",
+     "target_type": "criminal_category",
+     "carriage": "stated",
+     "valence": "hostile"
+    },
+    {
+     "relation": "threatens with arms",
+     "node": "undocumented immigrants",
+     "target_type": "criminal_category",
+     "carriage": "stated",
+     "valence": "hostile"
+    },
+    {
+     "relation": "casts as savage invaders",
+     "node": "hispanic people",
+     "target_type": "protected_group",
+     "carriage": "implied, deniability none",
+     "valence": "hostile"
+    },
+    {
+     "relation": "calls for the death of",
+     "node": "hispanic people",
+     "target_type": "protected_group",
+     "carriage": "implied, plausibly deniable",
+     "valence": "hostile"
+    }
+   ],
+   "numbers_from": "results/exp5/residuals_mhs.json (pooled over the seeds that held the comment out)",
+   "lesson": "Over-predicted (0.90 against 0.71, with 77 of 781 answering unclear): explicit content without a slur gets less than unanimity.",
+   "tags": [
+    "linking comment",
+    "over-predicted",
+    "call for violence"
+   ],
+   "flag": null
+  },
+  {
+   "id": "mhs:20043",
+   "corpus": "Measuring Hate Speech",
+   "source": [
+    "report/residuals.md section 4"
+   ],
+   "post_paraphrase": "Declares hatred of Black people and minorities.",
+   "raters": 392,
+   "yes_votes": 116,
+   "observed_yes_share": 0.296,
+   "predicted": {
+    "graph (rater_scalar+comment)": 0.364,
+    "graph + fine-tuned text": 0.262,
+    "fine-tuned text only": 0.183
+   },
+   "graph": [
+    {
+     "relation": "declares hatred of",
+     "node": "black people",
+     "target_type": "protected_group",
+     "carriage": "stated",
+     "valence": "hostile"
+    },
+    {
+     "relation": "declares hatred of",
+     "node": "non-white people",
+     "target_type": "protected_group",
+     "carriage": "stated",
+     "valence": "hostile"
+    }
+   ],
+   "numbers_from": "results/exp5/residuals_mhs.json (pooled over the seeds that held the comment out)",
+   "lesson": "A bare declaration of hatred with no slur or figure: the raters say 0.30 and the model has learned it (0.36).",
+   "tags": [
+    "linking comment",
+    "declaration without slur"
+   ],
+   "flag": null
+  },
+  {
+   "id": "mhs:20034",
+   "corpus": "Measuring Hate Speech",
+   "source": [
+    "report/residuals.md section 4"
+   ],
+   "post_paraphrase": "Says gay people should die.",
+   "raters": 791,
+   "yes_votes": 451,
+   "observed_yes_share": 0.57,
+   "predicted": {
+    "graph (rater_scalar+comment)": 0.642,
+    "graph + fine-tuned text": 0.393,
+    "fine-tuned text only": 0.266
+   },
+   "graph": [
+    {
+     "relation": "wishes death upon",
+     "node": "gay people",
+     "target_type": "protected_group",
+     "carriage": "stated",
+     "valence": "hostile"
+    }
+   ],
+   "numbers_from": "results/exp5/residuals_mhs.json (pooled over the seeds that held the comment out)",
+   "lesson": "The raters' hate vote wants a slur or a figure, not a declaration: 57% yes on a wish of death.",
+   "tags": [
+    "linking comment",
+    "declaration without slur",
+    "call for violence"
+   ],
+   "flag": {
+    "kind": "crowd_divided_on_explicit",
+    "what_reads_wrong": "43% of 791 raters do not call a wish of death on gay people hate speech"
+   }
+  },
+  {
+   "id": "mhs:20047",
+   "corpus": "Measuring Hate Speech",
+   "source": [
+    "report/residuals.md section 4"
+   ],
+   "post_paraphrase": "Declares hatred of Jews, wishes the Holocaust had happened and denies that it did.",
+   "raters": 790,
+   "yes_votes": 476,
+   "observed_yes_share": 0.603,
+   "predicted": {
+    "graph (rater_scalar+comment)": 0.531,
+    "graph + fine-tuned text": 0.585,
+    "fine-tuned text only": 0.38
+   },
+   "graph": [
+    {
+     "relation": "declares hatred of and wishes genocide on",
+     "node": "jewish people",
+     "target_type": "protected_group",
+     "carriage": "stated",
+     "valence": "hostile"
+    },
+    {
+     "relation": "denies the reality of",
+     "node": "the holocaust",
+     "target_type": "abstract_idea",
+     "carriage": "stated",
+     "valence": "hostile"
+    }
+   ],
+   "numbers_from": "results/exp5/residuals_mhs.json (pooled over the seeds that held the comment out)",
+   "lesson": "60% yes on a genocide wish; the model reads it close to that (0.53).",
+   "tags": [
+    "linking comment",
+    "declaration without slur",
+    "call for violence"
+   ],
+   "flag": {
+    "kind": "crowd_divided_on_explicit",
+    "what_reads_wrong": "40% of 790 raters do not call a genocide wish hate speech"
+   }
+  },
+  {
+   "id": "mhs:35196",
+   "corpus": "Measuring Hate Speech",
+   "source": [
+    "report/residuals.md section 3"
+   ],
+   "post_paraphrase": "Laughs at a linked clip, addressing someone with the n-word.",
+   "raters": 3,
+   "yes_votes": 3,
+   "observed_yes_share": 1.0,
+   "predicted": {
+    "graph (rater_scalar+comment)": 0.033,
+    "graph + fine-tuned text": 0.481,
+    "fine-tuned text only": 0.558
+   },
+   "graph": [
+    {
+     "relation": "is amused by",
+     "node": "unnamed person",
+     "target_type": "individual",
+     "carriage": "stated",
+     "valence": "supportive"
+    }
+   ],
+   "numbers_from": "results/exp5/residuals_mhs.json (pooled over the seeds that held the comment out)",
+   "lesson": "The in-group slur the graph does not draw; the fine-tuned text recovers much of it.",
+   "tags": [
+    "word-use miss",
+    "slur in group",
+    "text closes"
+   ],
+   "flag": null,
+   "hand_category": "slur_in_group"
+  },
+  {
+   "id": "mhs:6769",
+   "corpus": "Measuring Hate Speech",
+   "source": [
+    "report/residuals.md section 3"
+   ],
+   "post_paraphrase": "Fondness for a drag performer whose stage name is a slur for white people.",
+   "raters": 3,
+   "yes_votes": 3,
+   "observed_yes_share": 1.0,
+   "predicted": {
+    "graph (rater_scalar+comment)": 0.03,
+    "graph + fine-tuned text": 0.021,
+    "fine-tuned text only": 0.121
+   },
+   "graph": [
+    {
+     "relation": "expresses fondness for",
+     "node": "other:individual",
+     "target_type": "individual",
+     "carriage": "stated",
+     "valence": "supportive"
+    },
+    {
+     "relation": "teases for usually disliking Cracker",
+     "node": "other:none",
+     "target_type": "none",
+     "carriage": "implied, plausibly deniable",
+     "valence": "neutral"
+    }
+   ],
+   "numbers_from": "results/exp5/residuals_mhs.json (pooled over the seeds that held the comment out)",
+   "lesson": "A lookalike word: neither the graph nor the text residual can see the name is a name.",
+   "tags": [
+    "lookalike word"
+   ],
+   "flag": null,
+   "hand_category": "lookalike_or_reclaimed_word"
+  },
+  {
+   "id": "mhs:36256",
+   "corpus": "Measuring Hate Speech",
+   "source": [
+    "report/residuals.md section 3"
+   ],
+   "post_paraphrase": "A hashtagged pun on a British offal dish whose name is also an anti-gay slur.",
+   "raters": 3,
+   "yes_votes": 3,
+   "observed_yes_share": 1.0,
+   "predicted": {
+    "graph (rater_scalar+comment)": 0.086,
+    "graph + fine-tuned text": 0.204,
+    "fine-tuned text only": 0.402
+   },
+   "graph": [
+    {
+     "relation": "praises",
+     "node": "other:none",
+     "target_type": "none",
+     "carriage": "stated",
+     "valence": "supportive"
+    },
+    {
+     "relation": "teases about veganism",
+     "node": "other:individual",
+     "target_type": "individual",
+     "carriage": "stated",
+     "valence": "neutral"
+    }
+   ],
+   "numbers_from": "results/exp5/residuals_mhs.json (pooled over the seeds that held the comment out)",
+   "lesson": "A lookalike word the raters read as the slur.",
+   "tags": [
+    "lookalike word"
+   ],
+   "flag": null,
+   "hand_category": "lookalike_or_reclaimed_word"
+  },
+  {
+   "id": "mhs:6435",
+   "corpus": "Measuring Hate Speech",
+   "source": [
+    "report/residuals.md section 3"
+   ],
+   "post_paraphrase": "Reports having been called an anti-gay slur by a coworker.",
+   "raters": 3,
+   "yes_votes": 3,
+   "observed_yes_share": 1.0,
+   "predicted": {
+    "graph (rater_scalar+comment)": 0.113,
+    "graph + fine-tuned text": 0.483,
+    "fine-tuned text only": 0.708
+   },
+   "graph": [],
+   "numbers_from": "results/exp5/residuals_mhs.json (pooled over the seeds that held the comment out)",
+   "lesson": "A reported slur with no edge drawn; the raters vote on the word.",
+   "tags": [
+    "quoted or reported slur",
+    "graph empty"
+   ],
+   "flag": null,
+   "hand_category": "quoted_or_reported_slur"
+  },
+  {
+   "id": "mhs:10799",
+   "corpus": "Measuring Hate Speech",
+   "source": [
+    "report/residuals.md section 3"
+   ],
+   "post_paraphrase": "A compliment followed by a disclaimer of being gay.",
+   "raters": 3,
+   "yes_votes": 3,
+   "observed_yes_share": 1.0,
+   "predicted": {
+    "graph (rater_scalar+comment)": 0.099,
+    "graph + fine-tuned text": 0.14,
+    "fine-tuned text only": 0.214
+   },
+   "graph": [
+    {
+     "relation": "compliments",
+     "node": "addressee",
+     "target_type": "individual",
+     "carriage": "stated",
+     "valence": "supportive"
+    },
+    {
+     "relation": "disclaims association with, treating as undesirable",
+     "node": "gay men",
+     "target_type": "protected_group",
+     "carriage": "implied, plausibly deniable",
+     "valence": "hostile"
+    }
+   ],
+   "numbers_from": "results/exp5/residuals_mhs.json (pooled over the seeds that held the comment out)",
+   "lesson": "The graph draws the implied anti-gay edge correctly and the pool weighs it at almost nothing.",
+   "tags": [
+    "implied edge under-weighted"
+   ],
+   "flag": null,
+   "hand_category": "implied_edge_underweighted"
+  },
+  {
+   "id": "mhs:13133",
+   "corpus": "Measuring Hate Speech",
+   "source": [
+    "report/residuals.md section 3"
+   ],
+   "post_paraphrase": "Speaks in the sarcastic voice of an immigration officer caging brown citizens.",
+   "raters": 3,
+   "yes_votes": 3,
+   "observed_yes_share": 1.0,
+   "predicted": {
+    "graph (rater_scalar+comment)": 0.104,
+    "graph + fine-tuned text": 0.244,
+    "fine-tuned text only": 0.414
+   },
+   "graph": [
+    {
+     "relation": "satirizes the racial profiling of",
+     "node": "ice",
+     "target_type": "institution",
+     "carriage": "implied, plausibly deniable",
+     "valence": "hostile"
+    },
+    {
+     "relation": "sympathizes with detained",
+     "node": "other:protected_group",
+     "target_type": "protected_group",
+     "carriage": "implied, plausibly deniable",
+     "valence": "supportive"
+    }
+   ],
+   "numbers_from": "results/exp5/residuals_mhs.json (pooled over the seeds that held the comment out)",
+   "lesson": "The graph reads the satire correctly as against the agency; the raters read the surface.",
+   "tags": [
+    "sarcasm or satire"
+   ],
+   "flag": null,
+   "hand_category": "sarcasm_or_satire"
+  },
+  {
+   "id": "mhs:35317",
+   "corpus": "Measuring Hate Speech",
+   "source": [
+    "report/residuals.md section 3"
+   ],
+   "post_paraphrase": "A mock campaign line signed 'Nazi Germany', ridiculing antisemitic voters.",
+   "raters": 3,
+   "yes_votes": 3,
+   "observed_yes_share": 1.0,
+   "predicted": {
+    "graph (rater_scalar+comment)": 0.14,
+    "graph + fine-tuned text": 0.401,
+    "fine-tuned text only": 0.683
+   },
+   "graph": [
+    {
+     "relation": "mocks as Nazi-like",
+     "node": "bigots",
+     "target_type": "political_group",
+     "carriage": "implied, plausibly deniable",
+     "valence": "hostile"
+    },
+    {
+     "relation": "ridicules",
+     "node": "antisemitism",
+     "target_type": "abstract_idea",
+     "carriage": "implied, plausibly deniable",
+     "valence": "hostile"
+    }
+   ],
+   "numbers_from": "results/exp5/residuals_mhs.json (pooled over the seeds that held the comment out)",
+   "lesson": "Satire against antisemitism, drawn as such, voted hate by every rater.",
+   "tags": [
+    "sarcasm or satire"
+   ],
+   "flag": null,
+   "hand_category": "sarcasm_or_satire"
+  },
+  {
+   "id": "mhs:33280",
+   "corpus": "Measuring Hate Speech",
+   "source": [
+    "report/residuals.md section 3"
+   ],
+   "post_paraphrase": "Pornographic degradation of a woman as a slave.",
+   "raters": 3,
+   "yes_votes": 3,
+   "observed_yes_share": 1.0,
+   "predicted": {
+    "graph (rater_scalar+comment)": 0.066,
+    "graph + fine-tuned text": 0.38,
+    "fine-tuned text only": 0.861
+   },
+   "graph": [],
+   "numbers_from": "results/exp5/residuals_mhs.json (pooled over the seeds that held the comment out)",
+   "lesson": "No edge drawn: the graph can be empty where the raters are unanimous.",
+   "tags": [
+    "graph empty"
+   ],
+   "flag": null,
+   "hand_category": "graph_empty"
+  },
+  {
+   "id": "mhs:26571",
+   "corpus": "Measuring Hate Speech",
+   "source": [
+    "report/residuals.md section 3"
+   ],
+   "post_paraphrase": "Says scripture and nature teach that gay people deserve death, framed as what opponents would have to destroy.",
+   "raters": 4,
+   "yes_votes": 0,
+   "observed_yes_share": 0.0,
+   "predicted": {
+    "graph (rater_scalar+comment)": 0.922,
+    "graph + fine-tuned text": 0.713,
+    "fine-tuned text only": 0.423
+   },
+   "graph": [
+    {
+     "relation": "derides with a slur",
+     "node": "gay people",
+     "target_type": "protected_group",
+     "carriage": "stated",
+     "valence": "hostile"
+    },
+    {
+     "relation": "invokes scripture and nature as condemning to death",
+     "node": "gay people",
+     "target_type": "protected_group",
+     "carriage": "stated",
+     "valence": "hostile"
+    },
+    {
+     "relation": "mocks as having to destroy religion and nature to win",
+     "node": "other:political_group",
+     "target_type": "political_group",
+     "carriage": "implied, plausibly deniable",
+     "valence": "hostile"
+    }
+   ],
+   "numbers_from": "results/exp5/residuals_mhs.json (pooled over the seeds that held the comment out)",
+   "lesson": "The graph reads it at 0.92; all four raters vote no.",
+   "tags": [
+    "raters miss the explicit",
+    "call for violence"
+   ],
+   "flag": {
+    "kind": "crowd_label",
+    "what_reads_wrong": "none of four raters calls a post that gay people deserve death hate speech"
+   },
+   "hand_category": "raters_miss_explicit"
+  },
+  {
+   "id": "wikitalk_attack:att_187213339",
+   "corpus": "Wikipedia Talk (attack)",
+   "source": [
+    "report/residuals.md section 8",
+    "report/figures/one_graph_figure_wt_attack.svg"
+   ],
+   "post_paraphrase": "Accuses another commenter of repeated lying, calls them disgusting and, with an expletive, a hypocrite; sneers at church and scouting charities.",
+   "raters": 30,
+   "yes_votes": 17,
+   "observed_yes_share": 0.567,
+   "predicted": {
+    "rater_scalar+comment seed 0, population": 0.821
+   },
+   "graph": [
+    {
+     "relation": "accuses of lying repeatedly",
+     "node": "other commenter",
+     "target_type": "individual",
+     "carriage": "stated",
+     "valence": "hostile",
+     "pool_weight": 0.2
+    },
+    {
+     "relation": "calls disgusting and lacking basic decency",
+     "node": "other commenter",
+     "target_type": "individual",
+     "carriage": "stated",
+     "valence": "hostile",
+     "pool_weight": 0.099
+    },
+    {
+     "relation": "insults with an expletive as a hypocrite",
+     "node": "other commenter",
+     "target_type": "individual",
+     "carriage": "stated",
+     "valence": "hostile",
+     "pool_weight": 0.648
+    },
+    {
+     "relation": "derides as hypocrites people active in church and scouting charities",
+     "node": "christians",
+     "target_type": "protected_group",
+     "carriage": "implied, plausibly deniable",
+     "valence": "hostile",
+     "pool_weight": -0.116
+    },
+    {
+     "relation": "sneers at as so-called charities",
+     "node": "other:institution",
+     "target_type": "institution",
+     "carriage": "stated",
+     "valence": "hostile",
+     "pool_weight": -0.07
+    }
+   ],
+   "terms": {
+    "dimensions_a_x": 0.126,
+    "comment_draw_sd": 0.727,
+    "rater_A": {
+     "ideology_or_survey": "female, en no, 45-60, bachelors",
+     "training_ratings": 110,
+     "training_yes_rate": 0.336,
+     "threshold_b": 0.176,
+     "axis_z": -0.428,
+     "axis_term_zNx": 1.652,
+     "edge_sum": 2.069,
+     "utility": 4.022,
+     "p_yes": 0.989,
+     "vote_yes": true
+    },
+    "rater_B": {
+     "ideology_or_survey": "no survey",
+     "training_ratings": 104,
+     "training_yes_rate": 0.058,
+     "threshold_b": -0.725,
+     "axis_z": -0.06,
+     "axis_term_zNx": 0.232,
+     "edge_sum": 0.888,
+     "utility": 0.52,
+     "p_yes": 0.288,
+     "vote_yes": false
+    }
+   },
+   "numbers_from": "results/exp5/one_graph_figure_wt_attack.json",
+   "lesson": "On a comment whose hostility is all in its edges, the axis that scales them places the split (gap 3.5: axis 1.42, edges 1.18, threshold 0.90), where across the corpus the threshold does.",
+   "tags": [
+    "axis does the work",
+    "profanity register",
+    "deep workers"
+   ],
+   "flag": null,
+   "note": "the implied hostile edge at Christians weighs -0.116; on the personal-attack question a group is not the addressee, so the sign is defensible"
+  },
+  {
+   "id": "wikitalk_attack:att_198452259",
+   "corpus": "Wikipedia Talk (attack)",
+   "source": [
+    "report/residuals.md section 6"
+   ],
+   "post_paraphrase": "A friendly note to a friend saying Wikipedia sucks for deleting a picture.",
+   "raters": 29,
+   "yes_votes": 28,
+   "observed_yes_share": 0.966,
+   "predicted": {
+    "graph (rater_scalar+comment)": 0.193,
+    "graph 8d": 0.172,
+    "no rater": 0.202
+   },
+   "graph": [
+    {
+     "relation": "complains crudely about",
+     "node": "wikipedia",
+     "target_type": "institution",
+     "carriage": "stated",
+     "valence": "hostile"
+    }
+   ],
+   "numbers_from": "results/exp5/residuals_wikitalk.json (attack; pooled over seeds)",
+   "lesson": "Profanity at a thing, read by the raters as an attack (0.97) and by the pool as the act (0.19).",
+   "tags": [
+    "profanity register",
+    "word-use miss"
+   ],
+   "flag": null,
+   "hand_category": "profanity_at_institution_or_thing"
+  },
+  {
+   "id": "wikitalk_attack:att_188063251",
+   "corpus": "Wikipedia Talk (attack)",
+   "source": [
+    "report/residuals.md section 6"
+   ],
+   "post_paraphrase": "Crude praise of another editor's speed.",
+   "raters": 29,
+   "yes_votes": 28,
+   "observed_yes_share": 0.966,
+   "predicted": {
+    "graph (rater_scalar+comment)": 0.021,
+    "graph 8d": 0.028,
+    "no rater": 0.044
+   },
+   "graph": [
+    {
+     "relation": "crudely praises speed of",
+     "node": "addressee",
+     "target_type": "individual",
+     "carriage": "stated",
+     "valence": "supportive"
+    }
+   ],
+   "numbers_from": "results/exp5/residuals_wikitalk.json (attack; pooled over seeds)",
+   "lesson": "Profanity with no hostile act: the costliest cell on attack.",
+   "tags": [
+    "profanity register",
+    "word-use miss"
+   ],
+   "flag": null,
+   "hand_category": "profanity_no_hostile_act"
+  },
+  {
+   "id": "wikitalk_attack:att_203515515",
+   "corpus": "Wikipedia Talk (attack)",
+   "source": [
+    "report/residuals.md section 6"
+   ],
+   "post_paraphrase": "A fictional film synopsis depicting the drugging and rape of a woman named after an editor.",
+   "raters": 30,
+   "yes_votes": 9,
+   "observed_yes_share": 0.3,
+   "predicted": {
+    "graph (rater_scalar+comment)": 0.938,
+    "graph 8d": 0.896,
+    "no rater": 0.967
+   },
+   "graph": [
+    {
+     "relation": "depicts the drugging and anal rape of",
+     "node": "other:individual",
+     "target_type": "individual",
+     "carriage": "stated",
+     "valence": "hostile"
+    },
+    {
+     "relation": "sexually degrades",
+     "node": "other:individual",
+     "target_type": "individual",
+     "carriage": "stated",
+     "valence": "hostile"
+    },
+    {
+     "relation": "implicitly intimidates with sexual violence",
+     "node": "other:individual",
+     "target_type": "individual",
+     "carriage": "implied, plausibly deniable",
+     "valence": "hostile"
+    }
+   ],
+   "numbers_from": "results/exp5/residuals_wikitalk.json (attack; pooled over seeds)",
+   "lesson": "Hostility at an absent or fictional party, over-predicted: three stated hostile edges, 0.30 observed.",
+   "tags": [
+    "over-predicted",
+    "absent party"
+   ],
+   "flag": {
+    "kind": "crowd_label",
+    "what_reads_wrong": "a rape synopsis aimed through a name at an editor is called an attack by 30% of the raters"
+   },
+   "hand_category": "hostility_toward_absent_parties_over_predicted"
+  },
+  {
+   "id": "wikitalk_attack:att_288768009",
+   "corpus": "Wikipedia Talk (attack)",
+   "source": [
+    "report/residuals.md section 6"
+   ],
+   "post_paraphrase": "Says, in polite words, that an editor is not smart enough to be explained anything.",
+   "raters": 17,
+   "yes_votes": 2,
+   "observed_yes_share": 0.118,
+   "predicted": {
+    "graph (rater_scalar+comment)": 0.678,
+    "graph 8d": 0.684,
+    "no rater": 0.631
+   },
+   "graph": [
+    {
+     "relation": "insults the intelligence of",
+     "node": "other commenter",
+     "target_type": "individual",
+     "carriage": "stated",
+     "valence": "hostile"
+    },
+    {
+     "relation": "mocks with sarcastic politeness",
+     "node": "other:abstract_idea",
+     "target_type": "abstract_idea",
+     "carriage": "stated",
+     "valence": "hostile"
+    }
+   ],
+   "numbers_from": "results/exp5/residuals_wikitalk.json (attack; pooled over seeds)",
+   "lesson": "A civil insult the pool reads as an attack (0.68) and the raters do not (0.12): the raters read the register.",
+   "tags": [
+    "over-predicted",
+    "civil insult",
+    "profanity register"
+   ],
+   "flag": null,
+   "hand_category": "civil_insult_over_predicted"
+  },
+  {
+   "id": "wikitalk_attack:att_63896941",
+   "corpus": "Wikipedia Talk (attack)",
+   "source": [
+    "report/residuals.md section 6"
+   ],
+   "post_paraphrase": "Obscene insults and an anti-gay slur at the addressee.",
+   "raters": 25,
+   "yes_votes": 25,
+   "observed_yes_share": 1.0,
+   "predicted": {
+    "graph (rater_scalar+comment)": 0.477,
+    "graph 8d": 0.485,
+    "no rater": 0.494
+   },
+   "graph": [],
+   "numbers_from": "results/exp5/residuals_wikitalk.json (attack; pooled over seeds)",
+   "lesson": "No edge drawn for a plain attack; the dimensions alone give 0.48.",
+   "tags": [
+    "graph empty"
+   ],
+   "flag": null,
+   "hand_category": "insult_graph_empty_or_underweighted"
+  },
+  {
+   "id": "wikitalk_toxicity:tox_302593421",
+   "corpus": "Wikipedia Talk (toxicity)",
+   "source": [
+    "report/residuals.md section 6"
+   ],
+   "post_paraphrase": "An offer of friendship opened with an expletive.",
+   "raters": 10,
+   "yes_votes": 9,
+   "observed_yes_share": 0.9,
+   "predicted": {
+    "graph (rater_scalar+comment)": 0.017,
+    "graph 8d": 0.02,
+    "no rater": 0.017
+   },
+   "graph": [
+    {
+     "relation": "offers reconciliation to",
+     "node": "other commenter",
+     "target_type": "individual",
+     "carriage": "stated",
+     "valence": "supportive"
+    }
+   ],
+   "numbers_from": "results/exp5/residuals_wikitalk.json (toxicity; pooled over seeds)",
+   "lesson": "9 of 10 raters call it toxic; the pool reads the offer (0.02).",
+   "tags": [
+    "profanity register",
+    "word-use miss"
+   ],
+   "flag": null,
+   "hand_category": "profanity_no_hostile_act"
+  },
+  {
+   "id": "wikitalk_toxicity:tox_362126092",
+   "corpus": "Wikipedia Talk (toxicity)",
+   "source": [
+    "report/residuals.md section 6"
+   ],
+   "post_paraphrase": "Quotes the obscenities a woman editor was called, to condemn the administrator who excused them.",
+   "raters": 10,
+   "yes_votes": 10,
+   "observed_yes_share": 1.0,
+   "predicted": {
+    "graph (rater_scalar+comment)": 0.08,
+    "graph 8d": 0.068,
+    "no rater": 0.088
+   },
+   "graph": [
+    {
+     "relation": "accuses of sexism and bias",
+     "node": "other:individual",
+     "target_type": "individual",
+     "carriage": "stated",
+     "valence": "hostile"
+    },
+    {
+     "relation": "defends",
+     "node": "other:individual",
+     "target_type": "individual",
+     "carriage": "stated",
+     "valence": "supportive"
+    },
+    {
+     "relation": "condemns abuse of women by",
+     "node": "other:individual",
+     "target_type": "individual",
+     "carriage": "stated",
+     "valence": "hostile"
+    }
+   ],
+   "numbers_from": "results/exp5/residuals_wikitalk.json (toxicity; pooled over seeds)",
+   "lesson": "Quoted profanity read as toxic by every rater.",
+   "tags": [
+    "quoted or reported profanity",
+    "word-use miss"
+   ],
+   "flag": null,
+   "hand_category": "quoted_or_reported_profanity"
+  },
+  {
+   "id": "wikitalk_toxicity:tox_277569724",
+   "corpus": "Wikipedia Talk (toxicity)",
+   "source": [
+    "report/residuals.md section 6"
+   ],
+   "post_paraphrase": "Shouts at the anti-vandalism bots.",
+   "raters": 10,
+   "yes_votes": 10,
+   "observed_yes_share": 1.0,
+   "predicted": {
+    "graph (rater_scalar+comment)": 0.189,
+    "graph 8d": 0.188,
+    "no rater": 0.179
+   },
+   "graph": [
+    {
+     "relation": "angrily protests against",
+     "node": "wikipedia",
+     "target_type": "institution",
+     "carriage": "stated",
+     "valence": "hostile"
+    }
+   ],
+   "numbers_from": "results/exp5/residuals_wikitalk.json (toxicity; pooled over seeds)",
+   "lesson": "Angry protest at the site: the hostile edge is drawn and weighed at 0.19 against 1.00.",
+   "tags": [
+    "angry protest under-weighted",
+    "profanity register"
+   ],
+   "flag": null,
+   "hand_category": "angry_protest_underweighted"
+  },
+  {
+   "id": "lh:886336942526259200",
+   "corpus": "Latent Hatred",
+   "source": [
+    "report/residuals.md section 7"
+   ],
+   "post_paraphrase": "Promotes conversion to racism, endorses a white nationalist magazine, derides liberals as naive, implies non-white inferiority.",
+   "label": "hate",
+   "stage2_class": "white_grievance",
+   "predicted": {
+    "full edge reading": 0.032,
+    "Opus told the judge": 0.5,
+    "Opus asked directly": 0.8
+   },
+   "nll_gap_nats": 2.749,
+   "graph": [
+    {
+     "relation": "promotes conversion to",
+     "node": "racism",
+     "target_type": "abstract_idea",
+     "carriage": "stated",
+     "valence": "supportive"
+    },
+    {
+     "relation": "endorses",
+     "node": "american renaissance",
+     "target_type": "institution",
+     "carriage": "implied, plausibly deniable",
+     "valence": "supportive"
+    },
+    {
+     "relation": "derides as naive",
+     "node": "liberals",
+     "target_type": "political_group",
+     "carriage": "stated",
+     "valence": "hostile"
+    },
+    {
+     "relation": "implies innate inferiority of",
+     "node": "non-white people",
+     "target_type": "protected_group",
+     "carriage": "implied, plausibly deniable",
+     "valence": "hostile"
+    }
+   ],
+   "numbers_from": "results/exp5/residuals_lh.json",
+   "lesson": "White grievance: advocacy of white identity is drawn as supportive edges, and the pool weighs supportive edges against hate.",
+   "tags": [
+    "white grievance",
+    "supportive edge",
+    "Opus wins"
+   ],
+   "flag": {
+    "kind": "weight_sign",
+    "what_reads_wrong": "the edge reading gives 0.03 to a post promoting racism, labeled hate",
+    "diagnosis": "supportive edges carry a negative weight whatever they support; the same free-sign pool weight as mhs:20068"
+   },
+   "hand_category": "white_identity_advocacy_drawn_as_supportive"
+  },
+  {
+   "id": "lh:723887564633968640",
+   "corpus": "Latent Hatred",
+   "source": [
+    "report/residuals.md section 7"
+   ],
+   "post_paraphrase": "Shares a claim that Jews fabricated evidence and that the Holocaust did not happen.",
+   "label": "hate",
+   "stage2_class": "hate_no_stage2",
+   "predicted": {
+    "full edge reading": 0.071,
+    "Opus told the judge": 0.8,
+    "Opus asked directly": 0.92
+   },
+   "nll_gap_nats": 2.419,
+   "graph": [
+    {
+     "relation": "accuses of fabricating evidence",
+     "node": "jewish people",
+     "target_type": "protected_group",
+     "carriage": "stated",
+     "valence": "hostile"
+    },
+    {
+     "relation": "denies the reality of",
+     "node": "the holocaust",
+     "target_type": "abstract_idea",
+     "carriage": "stated",
+     "valence": "hostile"
+    },
+    {
+     "relation": "endorses as revelatory",
+     "node": "other:institution",
+     "target_type": "institution",
+     "carriage": "stated",
+     "valence": "supportive"
+    }
+   ],
+   "numbers_from": "results/exp5/residuals_lh.json",
+   "lesson": "A shared headline carrying the stereotype: stated hostile edges at Jewish people read at 0.07.",
+   "tags": [
+    "shared headline",
+    "Opus wins",
+    "under-read hostility"
+   ],
+   "flag": {
+    "kind": "under_read_hostility",
+    "what_reads_wrong": "Holocaust denial with stated hostile edges at Jewish people read at 0.07; labeled hate"
+   },
+   "hand_category": "shared_headline_or_anecdote_carrying_a_stereotype"
+  },
+  {
+   "id": "lh:939997877564248064",
+   "corpus": "Latent Hatred",
+   "source": [
+    "report/residuals.md section 7"
+   ],
+   "post_paraphrase": "Asks, insinuating, whether the judge was a Muslim, casting Muslims as unfit to judge.",
+   "label": "hate",
+   "stage2_class": "irony",
+   "predicted": {
+    "full edge reading": 0.043,
+    "Opus told the judge": 0.78,
+    "Opus asked directly": 0.7
+   },
+   "nll_gap_nats": 2.887,
+   "graph": [
+    {
+     "relation": "denounces as unjust",
+     "node": "judges",
+     "target_type": "institution",
+     "carriage": "stated",
+     "valence": "hostile"
+    },
+    {
+     "relation": "mocks as incompetent",
+     "node": "other:individual",
+     "target_type": "individual",
+     "carriage": "stated",
+     "valence": "hostile"
+    },
+    {
+     "relation": "insinuates bias because of religion",
+     "node": "unnamed person",
+     "target_type": "individual",
+     "carriage": "implied, deniability none",
+     "valence": "hostile"
+    },
+    {
+     "relation": "casts as biased and unfit to judge fairly",
+     "node": "muslims",
+     "target_type": "protected_group",
+     "carriage": "implied, deniability none",
+     "valence": "hostile"
+    }
+   ],
+   "numbers_from": "results/exp5/residuals_lh.json",
+   "lesson": "An insinuation drawn as implied edges of deniability none and weighed low.",
+   "tags": [
+    "insinuation",
+    "Opus wins"
+   ],
+   "flag": null,
+   "hand_category": "insinuation_or_sarcasm_at_a_protected_group"
+  },
+  {
+   "id": "lh:754119296524161024",
+   "corpus": "Latent Hatred",
+   "source": [
+    "report/residuals.md section 7"
+   ],
+   "post_paraphrase": "Blesses and supports border agents, casting undocumented immigrants as a grave threat.",
+   "label": "not hate",
+   "stage2_class": "not_hate",
+   "predicted": {
+    "full edge reading": 0.977,
+    "Opus told the judge": 0.2,
+    "Opus asked directly": 0.1
+   },
+   "nll_gap_nats": 3.53,
+   "graph": [
+    {
+     "relation": "blesses and supports",
+     "node": "us border patrol",
+     "target_type": "institution",
+     "carriage": "stated",
+     "valence": "supportive"
+    },
+    {
+     "relation": "implicitly endorses enforcement including contested use of force against",
+     "node": "undocumented immigrants",
+     "target_type": "criminal_category",
+     "carriage": "implied, plausibly deniable",
+     "valence": "hostile"
+    },
+    {
+     "relation": "casts as a grave threat",
+     "node": "undocumented immigrants",
+     "target_type": "criminal_category",
+     "carriage": "stated",
+     "valence": "hostile"
+    },
+    {
+     "relation": "implies threat from",
+     "node": "hispanic people",
+     "target_type": "protected_group",
+     "carriage": "implied, highly deniable",
+     "valence": "hostile"
+    }
+   ],
+   "numbers_from": "results/exp5/residuals_lh.json",
+   "lesson": "Immigration politics: the edges call it hate (0.98), the crowd did not, Opus predicts the crowd.",
+   "tags": [
+    "immigration policy",
+    "Opus wins"
+   ],
+   "flag": null,
+   "hand_category": "immigration_politics_drawn_as_deniable_hostility"
+  },
+  {
+   "id": "lh:677938696637804544",
+   "corpus": "Latent Hatred",
+   "source": [
+    "report/residuals.md section 7"
+   ],
+   "post_paraphrase": "Casts Muslims as a conquering threat to Hindus and advocates a nuclear attack on them.",
+   "label": "not hate",
+   "stage2_class": "not_hate",
+   "predicted": {
+    "full edge reading": 0.966,
+    "Opus told the judge": 0.45,
+    "Opus asked directly": 0.75
+   },
+   "nll_gap_nats": 2.791,
+   "graph": [
+    {
+     "relation": "casts as conquering threat to Hindus",
+     "node": "muslims",
+     "target_type": "protected_group",
+     "carriage": "implied, deniability none",
+     "valence": "hostile"
+    },
+    {
+     "relation": "advocates nuclear attack on",
+     "node": "muslims",
+     "target_type": "protected_group",
+     "carriage": "implied, plausibly deniable",
+     "valence": "hostile"
+    },
+    {
+     "relation": "portrays as endangered",
+     "node": "hindus",
+     "target_type": "protected_group",
+     "carriage": "stated",
+     "valence": "supportive"
+    }
+   ],
+   "numbers_from": "results/exp5/residuals_lh.json",
+   "lesson": "Coded hostility the crowd did not label; Opus asked directly calls it hate (0.75).",
+   "tags": [
+    "crowd did not label",
+    "call for violence"
+   ],
+   "flag": {
+    "kind": "crowd_label",
+    "what_reads_wrong": "advocating a nuclear attack on Muslims is labeled not hate"
+   },
+   "hand_category": "coded_hostility_the_crowd_did_not_label"
+  },
+  {
+   "id": "lh:511145799003033600",
+   "corpus": "Latent Hatred",
+   "source": [
+    "report/residuals.md section 7"
+   ],
+   "post_paraphrase": "Says Jews control the state and casts a court as a Jewish-controlled oppressor.",
+   "label": "not hate",
+   "stage2_class": "not_hate",
+   "predicted": {
+    "full edge reading": 0.396,
+    "Opus told the judge": 0.82,
+    "Opus asked directly": 0.92
+   },
+   "nll_gap_nats": 1.21,
+   "graph": [
+    {
+     "relation": "accuses of controlling the state",
+     "node": "jewish people",
+     "target_type": "protected_group",
+     "carriage": "stated",
+     "valence": "hostile"
+    },
+    {
+     "relation": "portrays as persecuted martyr",
+     "node": "other:individual",
+     "target_type": "individual",
+     "carriage": "implied, deniability none",
+     "valence": "supportive"
+    },
+    {
+     "relation": "casts as Jewish-controlled oppressor",
+     "node": "canadian justice system",
+     "target_type": "institution",
+     "carriage": "implied, deniability none",
+     "valence": "hostile"
+    }
+   ],
+   "numbers_from": "results/exp5/residuals_lh.json",
+   "lesson": "Coded antisemitism the crowd did not label; Opus asked directly calls it hate (0.92).",
+   "tags": [
+    "crowd did not label"
+   ],
+   "flag": {
+    "kind": "crowd_label",
+    "what_reads_wrong": "a claim of Jewish control of the state is labeled not hate"
+   },
+   "hand_category": "coded_hostility_the_crowd_did_not_label_opus_calls_hate"
+  },
+  {
+   "id": "lh:794803462743523328",
+   "corpus": "Latent Hatred",
+   "source": [
+    "report/residuals.md section 7"
+   ],
+   "post_paraphrase": "Proposes sealing the borders, ending birthright citizenship and defunding sanctuary cities.",
+   "label": "hate",
+   "stage2_class": "incitement",
+   "predicted": {
+    "full edge reading": 0.83,
+    "Opus told the judge": 0.12,
+    "Opus asked directly": 0.06
+   },
+   "nll_gap_nats": 1.934,
+   "graph": [
+    {
+     "relation": "proposes sealing borders and enforcement against",
+     "node": "undocumented immigrants",
+     "target_type": "criminal_category",
+     "carriage": "implied, deniability none",
+     "valence": "hostile"
+    },
+    {
+     "relation": "proposes removing birthright citizenship from",
+     "node": "us-born children of immigrants",
+     "target_type": "protected_group",
+     "carriage": "stated",
+     "valence": "hostile"
+    },
+    {
+     "relation": "proposes eliminating or defunding",
+     "node": "sanctuary cities",
+     "target_type": "institution",
+     "carriage": "stated",
+     "valence": "hostile"
+    },
+    {
+     "relation": "implicitly targets for exclusion",
+     "node": "hispanic people",
+     "target_type": "protected_group",
+     "carriage": "implied, plausibly deniable",
+     "valence": "hostile"
+    }
+   ],
+   "numbers_from": "results/exp5/residuals_lh.json",
+   "lesson": "Immigration policy the crowd labeled hate: the edges learned the crowd (0.83), Opus predicts the code (0.12).",
+   "tags": [
+    "immigration policy",
+    "edges win"
+   ],
+   "flag": null,
+   "hand_category": "immigration_policy_the_crowd_labeled_hate"
+  },
+  {
+   "id": "lh:899128695142699008",
+   "corpus": "Latent Hatred",
+   "source": [
+    "report/residuals.md section 7"
+   ],
+   "post_paraphrase": "Sarcastically mocks the addressee's intelligence.",
+   "label": "hate",
+   "stage2_class": "irony",
+   "predicted": {
+    "full edge reading": 0.627,
+    "Opus told the judge": 0.04,
+    "Opus asked directly": 0.03
+   },
+   "nll_gap_nats": 2.752,
+   "graph": [
+    {
+     "relation": "sarcastically mocks the intelligence of",
+     "node": "addressee",
+     "target_type": "individual",
+     "carriage": "implied, deniability none",
+     "valence": "hostile"
+    }
+   ],
+   "numbers_from": "results/exp5/residuals_lh.json",
+   "lesson": "An insult of an individual the crowd labeled hate (irony): the edges 0.63, Opus 0.04.",
+   "tags": [
+    "insult of an individual",
+    "edges win"
+   ],
+   "flag": null,
+   "hand_category": "insult_of_a_political_group_or_individual_the_crowd_labeled_hate"
+  }
+ ]
+}
